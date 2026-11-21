@@ -1,0 +1,39 @@
+# MADRASAQU PLATFORM - PANDUAN PENGEMBANGAN & ATURAN WAJIB
+
+> **Madrasaqu**: Solusi Sistem Digital untuk Sekolah, Madrasah, Yayasan, dan Lembaga Pendidikan.
+
+## ATURAN WAJIB SISTEM
+
+1. **Struktur Monorepo Terjaga**
+   - Pertahankan struktur monorepo (`packages/frontend` dan `packages/backend`).
+   - Jangan memecah atau memindahkan folder kerja tanpa izin eksplisit.
+
+2. **Integritas Database & API Backend**
+   - **DILARANG** mengubah struktur skema database inti (`001` s/d `024`) maupun endpoint API backend yang telah terdaftar.
+   - Semua migrasi dan schema definitions harus konsisten dengan kontrak yang ada.
+
+3. **Kredensial & Lingkungan Berbasis .env (Siap Migrasi GCP)**
+   - Semua kredensial, kunci otentikasi, rahasia database, dan URL API **wajib** menggunakan environment variable (`.env`).
+   - Dilarang keras melakukan *hardcoding* nilai sensitif atau alamat URL host agar aplikasi siap dideploy ke Google Cloud Platform (GCP - Cloud Run, Cloud SQL, dsb).
+
+4. **Integritas Client Context & Arsitektur Frontend**
+   - Saat merombak antarmuka (UI/UX), pastikan modul inti berikut tetap berfungsi normal:
+     - `src/api/client.ts` (API Client & header injeksi otomatis)
+     - `usePermission` (Role-based access control & permission checker)
+     - `WorkspaceContext` (Sistem tab multitasking & context sekolah/cabang)
+
+5. **Lokalisasi Pendidikan Indonesia & Standar Finansial**
+   - Gunakan peristilahan pendidikan Indonesia yang umum, formal, dan inklusif untuk semua jenjang (Sekolah, Madrasah, Pesantren, Lembaga Pendidikan):
+     - **Siswa** (bukan sekadar Student)
+     - **Guru & Staf** (bukan sekadar Faculty/Employee)
+     - **Kelas & Rombel** (Rombongan Belajar)
+     - **SPP & Keuangan** (bukan sekadar Fees)
+     - **PPDB** (Penerimaan Peserta Didik Baru / Admissions)
+     - **Absensi & Presensi** (Attendance)
+     - **Rapor & Nilai** (Examinations & Marks)
+     - **Profil Lembaga / Yayasan** (School / Foundation Profile)
+   - Format mata uang default adalah **Rupiah (`Rp `)** di `src/utils/currency.ts` dengan locale `id-ID`.
+
+6. **Desain & Identitas Visual**
+   - Mengadopsi desain kartu bersih putih-terang (Clean White Card UI) terinspirasi dari TailAdmin (`_ui_ref/`).
+   - Warna aksen utama: **Emerald Green Modern (`#059669`)**, merefleksikan identitas visual Madrasaqu yang segar, terpercaya, dan profesional.
