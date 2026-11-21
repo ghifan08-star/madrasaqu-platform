@@ -42,7 +42,7 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 const DEFAULT_TAB: WorkspaceTab = {
   id: 'tab-dashboard',
   moduleKey: 'dashboard',
-  title: 'Dashboard',
+  title: 'Dasbor',
   icon: 'LayoutDashboard',
   state: {},
 };

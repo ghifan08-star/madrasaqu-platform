@@ -1,5 +1,5 @@
 // ========================================================================
-// DashboardModule
+// DashboardModule - Madrasaqu Modern TailAdmin Design
 // System overview, active tenant metrics, and workspace shortcuts
 // ========================================================================
 
@@ -10,10 +10,13 @@ import {
   ShieldCheck,
   ToggleRight,
   School,
-  ArrowRight,
   CheckCircle2,
   Clock,
   Layers,
+  GraduationCap,
+  Briefcase,
+  CreditCard,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
@@ -56,93 +59,93 @@ export const DashboardModule: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
+      {/* Welcome Banner - Modern Bright Blue ala _ui_ref */}
       <div
-        className="bg-gradient-to-r from-teal-800 via-teal-900 to-slate-900 rounded-2xl p-6 text-white shadow-md relative overflow-hidden"
+        className="rounded-2xl p-6 md:p-8 text-white shadow-theme-sm relative overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, #0F766E 0%, #134E4A 50%, #0F172A 100%)',
+          background: 'linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #0EA5E9 100%)',
         }}
       >
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-teal-200 border border-white/15 text-xs font-semibold mb-3 backdrop-blur-xs shadow-xs">
-            <School className="w-3.5 h-3.5 text-teal-300" />
-            <span>{userContext?.school_name || 'SaaS Platform Core'}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white border border-white/20 text-xs font-semibold mb-3.5 backdrop-blur-xs shadow-2xs">
+            <School className="w-3.5 h-3.5 text-blue-200" />
+            <span>{userContext?.school_name || 'Madrasaqu Digital Platform'}</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Welcome, {userContext?.username}!
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white font-sans">
+            Selamat Datang, {userContext?.username}!
           </h1>
-          <p className="text-slate-200 text-xs mt-1.5 leading-relaxed">
-            Multi-Tenant School Management System with strict tenant isolation, universal users, dynamic RBAC, and multitasking workspace.
+          <p className="text-blue-100 text-xs md:text-sm mt-2 leading-relaxed">
+            Solusi Sistem Digital untuk Sekolah, Madrasah, Yayasan, dan Lembaga Pendidikan dengan isolasi multi-tenant ketat, hak akses berbasis peran, dan ruang kerja multitasking.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1.5 rounded-lg backdrop-blur-xs text-white">
-              <MapPin className="w-3.5 h-3.5 text-teal-300 shrink-0" />
-              <span>Branch: <strong className="font-semibold text-white">{activeBranch?.location_name || 'All Locations'}</strong></span>
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-xl backdrop-blur-xs text-white">
+              <MapPin className="w-3.5 h-3.5 text-blue-200 shrink-0" />
+              <span>Kampus / Cabang: <strong className="font-semibold text-white">{activeBranch?.location_name || 'Semua Lokasi'}</strong></span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1.5 rounded-lg backdrop-blur-xs text-white">
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-300 shrink-0" />
-              <span>Roles: <strong className="font-semibold text-white">{userContext?.roles.map(r => r.name).join(', ') || 'Super Admin'}</strong></span>
+            <div className="flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-xl backdrop-blur-xs text-white">
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-200 shrink-0" />
+              <span>Peran: <strong className="font-semibold text-white">{userContext?.roles.map(r => r.name).join(', ') || 'Super Admin'}</strong></span>
             </div>
           </div>
         </div>
 
-        <div className="absolute -right-6 -bottom-6 opacity-10 pointer-events-none select-none" aria-hidden="true">
-          <School className="w-64 h-64 text-white" />
+        <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none select-none" aria-hidden="true">
+          <School className="w-72 h-72 text-white" />
         </div>
       </div>
 
       {/* KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="hover:border-teal-300 transition-colors">
+        <Card className="hover:border-blue-300 hover:shadow-theme-md transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Universal Users</p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pengguna Terdaftar</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{loading ? '...' : stats.userCount}</h3>
-              <p className="text-[11px] text-teal-600 font-medium mt-1">Multi-role directory</p>
+              <p className="text-[11px] text-blue-600 font-medium mt-1">Direktori Siswa & Guru</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-2xs">
               <Users className="w-6 h-6" />
             </div>
           </div>
         </Card>
 
-        <Card className="hover:border-teal-300 transition-colors">
+        <Card className="hover:border-blue-300 hover:shadow-theme-md transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Branches / Locations</p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Kampus & Cabang</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{loading ? '...' : stats.locationCount}</h3>
-              <p className="text-[11px] text-teal-600 font-medium mt-1">Multi-branch scope</p>
+              <p className="text-[11px] text-sky-600 font-medium mt-1">Cakupan Multi-Lokasi</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shadow-2xs">
               <MapPin className="w-6 h-6" />
             </div>
           </div>
         </Card>
 
-        <Card className="hover:border-teal-300 transition-colors">
+        <Card className="hover:border-blue-300 hover:shadow-theme-md transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Effective Permissions</p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Hak Akses Modul</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">
-                {userContext?.is_super_admin ? 'ALL' : userContext?.permissions.length || 0}
+                {userContext?.is_super_admin ? 'Lengkap' : userContext?.permissions.length || 0}
               </h3>
-              <p className="text-[11px] text-teal-600 font-medium mt-1">Dynamic data scopes</p>
+              <p className="text-[11px] text-emerald-600 font-medium mt-1">Cakupan Data Aman</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
               <ShieldCheck className="w-6 h-6" />
             </div>
           </div>
         </Card>
 
-        <Card className="hover:border-teal-300 transition-colors">
+        <Card className="hover:border-blue-300 hover:shadow-theme-md transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Audit Trail Records</p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Catatan Audit</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{loading ? '...' : stats.auditCount}</h3>
-              <p className="text-[11px] text-teal-600 font-medium mt-1">Immutable security log</p>
+              <p className="text-[11px] text-amber-600 font-medium mt-1">Jejak Keamanan Sistem</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-2xs">
               <Clock className="w-6 h-6" />
             </div>
           </div>
@@ -152,103 +155,103 @@ export const DashboardModule: React.FC = () => {
       {/* Quick Launch & Multitasking Workspace Spotlight */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Card title="Quick Module Launcher" description="Open modules in the tab workspace without losing context">
+          <Card title="Akses Cepat Modul" description="Buka modul dalam ruang kerja tab tanpa kehilangan konteks data">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <button
-                onClick={() => openTab('users', 'Universal Users', 'Users')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 transition-all text-left group"
+                onClick={() => openTab('students', 'Data Induk Siswa', 'GraduationCap')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
               >
-                <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <Users className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                  <GraduationCap className="w-4 h-4" />
                 </div>
-                <div className="font-semibold text-xs text-slate-900">Users Directory</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Manage students, teachers, staff</div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">Data Induk Siswa</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Kelola biodata & rombel</div>
               </button>
 
               <button
-                onClick={() => openTab('roles', 'Roles & Permissions', 'ShieldCheck')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition-all text-left group"
+                onClick={() => openTab('staff', 'Guru & Tenaga Kependidikan', 'Briefcase')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
               >
                 <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <ShieldCheck className="w-4 h-4" />
+                  <Briefcase className="w-4 h-4" />
                 </div>
-                <div className="font-semibold text-xs text-slate-900">Access Control</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Roles & scope matrices</div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">Guru & Staf</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Pendidik & administrasi</div>
               </button>
 
               <button
-                onClick={() => openTab('locations', 'Branches', 'MapPin')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition-all text-left group"
+                onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
               >
                 <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <MapPin className="w-4 h-4" />
+                  <CreditCard className="w-4 h-4" />
                 </div>
-                <div className="font-semibold text-xs text-slate-900">Branches</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Locations & campuses</div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">SPP & Keuangan</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Kasir & tagihan siswa</div>
               </button>
 
               <button
-                onClick={() => openTab('settings', 'School Settings', 'Sliders')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/50 transition-all text-left group"
+                onClick={() => openTab('locations', 'Lokasi & Cabang', 'MapPin')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">Kampus / Cabang</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Lokasi & gedung madrasah</div>
+              </button>
+
+              <button
+                onClick={() => openTab('settings', 'Pengaturan Lembaga', 'Sliders')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
               >
                 <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <ToggleRight className="w-4 h-4" />
                 </div>
-                <div className="font-semibold text-xs text-slate-900">Settings</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Dynamic school configurations</div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">Profil Lembaga</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Konfigurasi dinamis yayasan</div>
               </button>
 
               <button
-                onClick={() => openTab('features', 'Feature Flags', 'ToggleRight')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition-all text-left group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <ToggleRight className="w-4 h-4" />
-                </div>
-                <div className="font-semibold text-xs text-slate-900">Feature Flags</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Toggle active modules</div>
-              </button>
-
-              <button
-                onClick={() => openTab('audit', 'Audit Ledger', 'ClipboardList')}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-all text-left group"
+                onClick={() => openTab('audit', 'Buku Audit Keamanan', 'ClipboardList')}
+                className="p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-400 hover:bg-slate-50 transition-all text-left group"
               >
                 <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <Clock className="w-4 h-4" />
                 </div>
-                <div className="font-semibold text-xs text-slate-900">Audit Logs</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Security & operational trail</div>
+                <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">Audit Sistem</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Jejak log operasional</div>
               </button>
             </div>
           </Card>
         </div>
 
         <div>
-          <Card title="Multitasking Workspace" description="Productivity feature details">
-            <div className="space-y-3 text-xs text-slate-600">
+          <Card title="Ruang Kerja Multitasking" description="Fitur produktivitas multi-tab">
+            <div className="space-y-3.5 text-xs text-slate-600">
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-slate-800">Up to 10 Open Tabs</strong>: Keep multiple screens active simultaneously.
+                  <strong className="text-slate-800">Hingga 10 Tab Aktif</strong>: Kelola berbagai proses secara simultan tanpa bolak-balik menu.
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-slate-800">Full State Preservation</strong>: Form inputs, filters, and searches are preserved when switching tabs.
+                  <strong className="text-slate-800">Preservasi Status Penuh</strong>: Input form, filter pencarian, dan halaman tersimpan saat berganti tab.
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-slate-800">Overflow Protection</strong>: An interactive modal allows choosing which tab to replace upon attempting to open an 11th module.
+                  <strong className="text-slate-800">Proteksi Overflow</strong>: Dialog interaktif memungkinkan pemilihan tab yang diganti bila membuka tab ke-11.
                 </div>
               </div>
 
               <div className="pt-2 border-t border-slate-100">
-                <div className="p-2.5 bg-slate-50 rounded-lg text-[11px] text-slate-500 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-slate-400" />
-                  <span>Try clicking several modules in the sidebar to test tab multitasking!</span>
+                <div className="p-2.5 bg-blue-50/60 rounded-xl text-[11px] text-blue-700 flex items-center gap-2 border border-blue-100">
+                  <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>Klik kategori dan modul pada sidebar accordion di sebelah kiri untuk membuka tab baru!</span>
                 </div>
               </div>
             </div>

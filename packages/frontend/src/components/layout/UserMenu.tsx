@@ -1,10 +1,10 @@
 // ========================================================================
-// UserMenu Component
-// Profile details, assigned roles, permissions count, and logout
+// UserMenu Component - Madrasaqu TailAdmin Design
+// Profile details, role badges, branch info, and logout
 // ========================================================================
 
 import React, { useState, useRef } from 'react';
-import { LogOut, ChevronDown } from 'lucide-react';
+import { LogOut, ChevronDown, User, Shield, Building, Key } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { Badge } from '../common/Badge.js';
 import { FloatingPortal } from '../common/FloatingPortal.js';
@@ -22,20 +22,20 @@ export const UserMenu: React.FC = () => {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+        className="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 transition-all shadow-theme-xs hover:shadow-theme-sm group"
       >
-        <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center font-bold text-xs">
+        <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
           {userContext.username.slice(0, 2).toUpperCase()}
         </div>
         <div className="hidden md:block text-left">
-          <div className="text-xs font-semibold text-slate-800 leading-tight">
+          <div className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">
             {userContext.username}
           </div>
-          <div className="text-[10px] text-slate-500 capitalize">
+          <div className="text-[10px] text-slate-400 capitalize">
             {userContext.user_type_code.toLowerCase().replace('_', ' ')}
           </div>
         </div>
-        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
       </button>
 
       <FloatingPortal
@@ -44,10 +44,17 @@ export const UserMenu: React.FC = () => {
         triggerRef={triggerRef}
         width={280}
       >
-        <div className="px-4 py-3 border-b border-slate-100">
-          <div className="font-semibold text-xs text-slate-900">{userContext.username}</div>
-          <div className="text-[11px] text-slate-500 truncate">{userContext.email}</div>
-          <div className="mt-2 flex flex-wrap gap-1">
+        <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs">
+              {userContext.username.slice(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-xs text-slate-900 truncate">{userContext.username}</div>
+              <div className="text-[11px] text-slate-500 truncate">{userContext.email}</div>
+            </div>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1">
             {userContext.roles.map(r => (
               <Badge key={r.id} variant="primary" size="sm">
                 {r.name}
@@ -55,38 +62,42 @@ export const UserMenu: React.FC = () => {
             ))}
             {userContext.is_super_admin && (
               <Badge variant="indigo" size="sm">
-                Platform Admin
+                Super Admin
               </Badge>
             )}
           </div>
         </div>
 
-        <div className="px-4 py-2 border-b border-slate-100 text-xs text-slate-600 space-y-1.5">
+        <div className="px-4 py-2.5 border-b border-slate-100 text-xs text-slate-600 space-y-2">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">School:</span>
-            <span className="font-medium text-slate-700 truncate max-w-[150px]">
-              {userContext.school_name || 'Global Platform'}
+            <span className="text-slate-400 flex items-center gap-1.5">
+              <Building className="w-3 h-3 text-slate-400" /> Lembaga:
+            </span>
+            <span className="font-medium text-slate-700 truncate max-w-[140px]">
+              {userContext.school_name || 'Madrasaqu Core'}
             </span>
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Effective Permissions:</span>
+            <span className="text-slate-400 flex items-center gap-1.5">
+              <Key className="w-3 h-3 text-slate-400" /> Izin Akses:
+            </span>
             <span className="font-mono text-slate-700">
-              {userContext.is_super_admin ? 'Full Access' : `${userContext.permissions.length} granted`}
+              {userContext.is_super_admin ? 'Akses Penuh' : `${userContext.permissions.length} modul`}
             </span>
           </div>
         </div>
 
-        <div className="pt-1">
+        <div className="p-1.5">
           <button
             type="button"
             onClick={() => {
               setIsOpen(false);
               logout();
             }}
-            className="w-full px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors font-medium rounded-b-xl"
+            className="w-full px-3 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors font-semibold rounded-xl"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            Sign Out
+            <LogOut className="w-3.5 h-3.5 text-rose-500" />
+            Keluar dari Sistem
           </button>
         </div>
       </FloatingPortal>

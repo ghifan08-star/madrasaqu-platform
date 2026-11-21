@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'slate' | 'teal' | 'emerald' | 'amber' | 'rose' | 'indigo' | 'purple' | 'success' | 'warning' | 'danger' | 'default';
+  variant?: 'primary' | 'slate' | 'blue' | 'teal' | 'emerald' | 'amber' | 'rose' | 'indigo' | 'purple' | 'success' | 'warning' | 'danger' | 'default';
   size?: 'sm' | 'md';
   className?: string;
 }
@@ -16,7 +16,8 @@ export const Badge: React.FC<BadgeProps> = ({
   className,
 }) => {
   const variantStyles: Record<string, string> = {
-    primary: 'bg-teal-50 text-teal-700 border-teal-200',
+    primary: 'bg-blue-50 text-blue-700 border-blue-200',
+    blue: 'bg-blue-50 text-blue-700 border-blue-200',
     teal: 'bg-teal-50 text-teal-700 border-teal-200',
     slate: 'bg-slate-100 text-slate-700 border-slate-200',
     default: 'bg-slate-100 text-slate-700 border-slate-200',

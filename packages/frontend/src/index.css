@@ -4,25 +4,34 @@
 
 @layer base {
   body {
-    @apply antialiased text-slate-800 bg-slate-50/70 font-sans;
+    @apply antialiased text-slate-800 bg-[#F8FAFC] font-sans;
   }
 }
 
-/* TailAdmin Clean White Card Design System & Madrasaqu Styles */
+/* TailAdmin Clean White & Bright Blue Card Design System */
 @layer components {
   .card-clean {
-    @apply bg-white rounded-2xl border border-gray-200/80 shadow-theme-xs transition-all duration-200;
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-theme-xs transition-all duration-200;
   }
 
   .card-clean-hover {
-    @apply bg-white rounded-2xl border border-gray-200/80 shadow-theme-xs hover:shadow-theme-md hover:border-emerald-200 transition-all duration-200;
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-theme-xs hover:shadow-theme-md hover:border-blue-200 transition-all duration-200;
+  }
+
+  /* Accordion item styles */
+  .sidebar-menu-btn {
+    @apply flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200;
+  }
+
+  .sidebar-subitem-btn {
+    @apply flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs transition-all duration-150;
   }
 }
 
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -38,18 +47,20 @@
   background: #94a3b8;
 }
 
-/* Keyframes for entrance and pulse animations */
-@keyframes countUpGrow {
-  0% {
+/* Smooth Accordion Expansion */
+@keyframes accordionDown {
+  from {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    max-height: 0;
+    transform: translateY(-4px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    max-height: 800px;
+    transform: translateY(0);
   }
 }
 
-.animate-chart-grow {
-  animation: countUpGrow 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.accordion-animate-down {
+  animation: accordionDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
   
   const sizeStyles = {
     sm: 'text-xs px-2.5 py-1.5 gap-1.5',
@@ -28,9 +28,9 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variantStyles = {
-    primary: 'bg-teal-600 text-white hover:bg-teal-700 active:bg-teal-800 focus:ring-2 focus:ring-teal-500 shadow-sm font-semibold transition-all active:scale-[0.98]',
-    soft: 'bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100 active:bg-teal-200 focus:ring-2 focus:ring-teal-500 font-medium shadow-2xs',
-    outline: 'border border-teal-300 text-teal-700 bg-white hover:bg-teal-50 hover:border-teal-400 active:bg-teal-100 focus:ring-2 focus:ring-teal-500 font-medium shadow-2xs',
+    primary: 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus:ring-2 focus:ring-blue-500 shadow-sm font-semibold transition-all active:scale-[0.98]',
+    soft: 'bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 active:bg-blue-200 focus:ring-2 focus:ring-blue-500 font-medium shadow-2xs',
+    outline: 'border border-blue-200 text-blue-700 bg-white hover:bg-blue-50 hover:border-blue-300 active:bg-blue-100 focus:ring-2 focus:ring-blue-500 font-medium shadow-2xs',
     secondary: 'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 focus:ring-2 focus:ring-slate-400 font-medium shadow-2xs',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-2 focus:ring-slate-300',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus:ring-2 focus:ring-rose-500 shadow-sm font-semibold',

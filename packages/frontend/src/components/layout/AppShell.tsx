@@ -636,12 +636,12 @@ export const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F8FAFC] font-sans">
       {/* Sidebar Navigation */}
       <Sidebar />
 
       {/* Main Workspace Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F8FAFC]">
         {/* Top Header */}
         <Header />
 
@@ -651,7 +651,7 @@ export const AppShell: React.FC = () => {
         </div>
 
         {/* Tab Module Screens Container with Full State & DOM Preservation */}
-        <main className="flex-1 relative min-h-0 overflow-hidden bg-slate-50/50">
+        <main className="flex-1 relative min-h-0 overflow-hidden bg-[#F8FAFC]">
           {tabs.map(tab => (
             <div
               key={tab.id}
