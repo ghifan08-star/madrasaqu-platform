@@ -84,10 +84,10 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <MapPin className="w-5 h-5 text-brand-600" />
-            School Branches & Locations
+            Cabang Kampus & Fasilitas Madrasah
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure multi-campus facilities, branch codes, and operational addresses.
+            Konfigurasi multi-kampus, kode cabang, dan alamat operasional lembaga.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
             icon={<Plus className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            Add Branch Campus
+            Tambah Cabang Kampus
           </Button>
         )}
       </div>
@@ -106,11 +106,11 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
           <div className="col-span-3 text-center py-12 text-slate-400 text-xs">
-            Loading branches...
+            Memuat data cabang...
           </div>
         ) : locations.length === 0 ? (
           <div className="col-span-3 text-center py-12 text-slate-400 text-xs">
-            No branch locations found.
+            Tidak ada lokasi cabang ditemukan.
           </div>
         ) : (
           locations.map(loc => {
@@ -136,7 +136,7 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
                   </div>
                   {isActive ? (
                     <Badge variant="primary" size="sm">
-                      <CheckCircle2 className="w-3 h-3 mr-1" /> Active Session
+                      <CheckCircle2 className="w-3 h-3 mr-1" /> Cabang Aktif
                     </Badge>
                   ) : (
                     <Button
@@ -171,51 +171,51 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Add Branch Location"
-        subtitle="Register a new campus or physical location for this school."
+        title="Tambah Cabang Kampus Baru"
+        subtitle="Daftarkan lokasi atau kampus cabang baru untuk madrasah."
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Branch Code"
+              label="Kode Cabang"
               required
-              placeholder="e.g. DEL-NORTH"
+              placeholder="contoh: CBG-UTARA"
               value={form.location_code}
               onChange={e => setForm({ ...form, location_code: e.target.value.toUpperCase() })}
-              helperText="Unique code within school"
+              helperText="Kode unik cabang di madrasah"
             />
             <Input
-              label="Campus Name"
+              label="Nama Cabang / Kampus"
               required
-              placeholder="e.g. North Delhi Campus"
+              placeholder="contoh: Kampus Utama / Kampus 2"
               value={form.location_name}
               onChange={e => setForm({ ...form, location_name: e.target.value })}
             />
           </div>
 
           <Input
-            label="Street Address"
-            placeholder="Plot 10, Sector 2"
+            label="Alamat Jalan"
+            placeholder="Jl. Raya No. 123"
             value={form.address}
             onChange={e => setForm({ ...form, address: e.target.value })}
           />
 
           <div className="grid grid-cols-3 gap-2">
             <Input
-              label="City"
-              placeholder="New Delhi"
+              label="Kota / Kab"
+              placeholder="Jakarta Selatan"
               value={form.city}
               onChange={e => setForm({ ...form, city: e.target.value })}
             />
             <Input
-              label="State"
-              placeholder="Delhi"
+              label="Provinsi"
+              placeholder="DKI Jakarta"
               value={form.state}
               onChange={e => setForm({ ...form, state: e.target.value })}
             />
             <Input
-              label="Pincode"
-              placeholder="110001"
+              label="Kode Pos"
+              placeholder="12345"
               value={form.pincode}
               onChange={e => setForm({ ...form, pincode: e.target.value })}
             />
@@ -223,15 +223,15 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Phone"
-              placeholder="+91 11 2345 6789"
+              label="Telepon"
+              placeholder="021-12345678"
               value={form.phone}
               onChange={e => setForm({ ...form, phone: e.target.value })}
             />
             <Input
               label="Email"
               type="email"
-              placeholder="branch@dpa.edu"
+              placeholder="cabang@madrasah.sch.id"
               value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })}
             />
@@ -239,10 +239,10 @@ export const LocationsModule: React.FC<LocationsModuleProps> = ({ tabId: _tabId 
 
           <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={submitting}>
-              Create Branch
+              Buat Cabang
             </Button>
           </div>
         </form>

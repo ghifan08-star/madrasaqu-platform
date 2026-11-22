@@ -96,8 +96,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
   const workflowSteps = [
     {
       step: 1,
-      title: 'Exam Master',
-      desc: 'Define exam codes, dates & academic session',
+      title: 'Master Ujian',
+      desc: 'Penetapan kode ujian, tanggal & tahun ajaran',
       moduleKey: 'exam-master',
       icon: 'Calendar',
       iconComponent: Calendar,
@@ -105,8 +105,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 2,
-      title: 'Exam Structure',
-      desc: 'Configure classes, subjects, max & pass marks',
+      title: 'Struktur Penilaian',
+      desc: 'Konfigurasi kelas, mapel, bobot & KKM kelulusan',
       moduleKey: 'exam-structure',
       icon: 'Layers',
       iconComponent: Layers,
@@ -114,8 +114,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 3,
-      title: 'Exam Schedule',
-      desc: 'Publish timetable papers and exam venues',
+      title: 'Jadwal & Ruang',
+      desc: 'Publikasi jadwal hari/jam ujian dan denah ruang',
       moduleKey: 'exam-schedule',
       icon: 'Clock',
       iconComponent: Clock,
@@ -123,8 +123,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 4,
-      title: 'Marks Entry',
-      desc: 'Enter scores, attendance & grades per student',
+      title: 'Input Nilai',
+      desc: 'Entri nilai ujian, presensi & predikat siswa',
       moduleKey: 'marks-entry',
       icon: 'Edit3',
       iconComponent: Edit3,
@@ -132,8 +132,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 5,
-      title: 'Results Ledger',
-      desc: 'Review computed percentages & grade allocations',
+      title: 'Rekapitulasi Nilai',
+      desc: 'Review persentase kumulatif, nilai rata-rata & ranking',
       moduleKey: 'exam-results',
       icon: 'Award',
       iconComponent: Award,
@@ -141,8 +141,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 6,
-      title: 'Publish Results',
-      desc: 'Certify & seal official results in database',
+      title: 'Publikasi Resmi',
+      desc: 'Sahkan & kunci nilai resmi dalam database',
       moduleKey: 'exam-results',
       icon: 'Send',
       iconComponent: Send,
@@ -150,8 +150,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
     },
     {
       step: 7,
-      title: 'Report Cards',
-      desc: 'Print & distribute certified student report cards',
+      title: 'Buku Rapor',
+      desc: 'Cetak & bagikan buku rapor siswa tersertifikasi',
       moduleKey: 'report-cards',
       icon: 'Printer',
       iconComponent: Printer,
@@ -166,17 +166,17 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
             <Award className="w-6 h-6 text-brand-600" />
-            Exams & Results Command Center
+            Pusat Ujian, Asesmen & Rapor Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            End-to-end examination lifecycle: definition, timetable, marks entry, ledger calculation, publication & certified report cards.
+            Siklus komprehensif ujian: pendataan, jadwal ujian, input nilai, kalkulasi nilai akhir, publikasi dan buku rapor siswa.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600">
             <Calendar className="w-4 h-4 text-slate-400" />
-            <span className="font-semibold">Session:</span>
+            <span className="font-semibold">Tahun Ajaran:</span>
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}
@@ -184,7 +184,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             >
               {sessions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                  {s.name} {s.status === 'ACTIVE' ? '(Aktif Berjalan)' : ''}
                 </option>
               ))}
             </select>
@@ -198,7 +198,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             className="flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Refresh
+            Segarkan
           </Button>
         </div>
       </div>
@@ -209,13 +209,13 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Layers className="w-4 h-4 text-brand-600" />
-              Examination Lifecycle & Workflow
+              Alur & Tahapan Pelaksanaan Ujian
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Follow the 7-step connected workflow to configure, administer, and publish examination report cards.
+              Ikuti 7 langkah alur terpadu untuk menyusun, melaksanakan, dan menerbitkan buku rapor madrasah.
             </p>
           </div>
-          <Badge variant="primary">7 Steps to Publish</Badge>
+          <Badge variant="primary">7 Langkah Penerbitan</Badge>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
@@ -250,23 +250,23 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
         {/* Total Exams */}
         <Card className="p-4 border-l-4 border-l-indigo-500">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Exams</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Ujian</span>
             <FileText className="w-4 h-4 text-indigo-500" />
           </div>
           <p className="text-2xl font-black text-slate-900 mt-2">
             {stats ? stats.total_exams : '—'}
           </p>
           <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-500">
-            <span className="text-indigo-600 font-semibold">{stats?.scheduled_exams || 0} Scheduled</span>
+            <span className="text-indigo-600 font-semibold">{stats?.scheduled_exams || 0} Terjadwal</span>
             <span>•</span>
-            <span className="text-amber-600 font-semibold">{stats?.ongoing_exams || 0} Ongoing</span>
+            <span className="text-amber-600 font-semibold">{stats?.ongoing_exams || 0} Berlangsung</span>
           </div>
         </Card>
 
         {/* Completed Exams */}
         <Card className="p-4 border-l-4 border-l-emerald-500">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ujian Selesai</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <p className="text-2xl font-black text-slate-900 mt-2">

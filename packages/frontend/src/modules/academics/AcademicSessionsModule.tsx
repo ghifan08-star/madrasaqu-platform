@@ -154,16 +154,16 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Calendar className="w-5 h-5 text-teal-600" />
-            Academic Session Master
+            Tahun Ajaran & Kalender Akademik
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure school academic sessions, date horizons, and operational current session.
+            Konfigurasi tahun ajaran madrasah, rentang tanggal kalender, dan penentuan tahun ajaran operasional aktif.
           </p>
         </div>
         {canManage && (
           <Button onClick={handleOpenCreate} className="flex items-center gap-1.5 self-start">
             <Plus className="w-4 h-4" />
-            New Academic Session
+            Tambah Tahun Ajaran
           </Button>
         )}
       </div>
@@ -171,36 +171,36 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-4 bg-white border-slate-200">
-          <p className="text-xs font-semibold text-slate-500">Current Session</p>
+          <p className="text-xs font-semibold text-slate-500">Tahun Ajaran Berjalan</p>
           <div className="flex items-center gap-2 mt-2">
             <Star className="w-4 h-4 text-emerald-600 fill-emerald-600" />
             <p className="text-lg font-bold text-slate-900">
-              {currentSession ? currentSession.name : 'None Selected'}
+              {currentSession ? currentSession.name : 'Belum Dipilih'}
             </p>
           </div>
           <p className="text-[11px] text-slate-400 mt-1">{currentSession?.code || '—'}</p>
         </Card>
 
         <Card className="p-4 bg-white border-slate-200">
-          <p className="text-xs font-semibold text-slate-500">Total Sessions</p>
+          <p className="text-xs font-semibold text-slate-500">Total Tahun Ajaran</p>
           <p className="text-lg font-bold text-slate-900 mt-2">{sessions.length}</p>
-          <p className="text-[11px] text-slate-400 mt-1">Configured in system</p>
+          <p className="text-[11px] text-slate-400 mt-1">Tersimpan dalam sistem</p>
         </Card>
 
         <Card className="p-4 bg-white border-slate-200">
-          <p className="text-xs font-semibold text-slate-500">Active Sessions</p>
+          <p className="text-xs font-semibold text-slate-500">Status Aktif</p>
           <p className="text-lg font-bold text-emerald-600 mt-2">
             {sessions.filter(s => s.status === 'ACTIVE').length}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">Operational cycles</p>
+          <p className="text-[11px] text-slate-400 mt-1">Siklus operasional</p>
         </Card>
 
         <Card className="p-4 bg-white border-slate-200">
-          <p className="text-xs font-semibold text-slate-500">Historical Cycles</p>
+          <p className="text-xs font-semibold text-slate-500">Arsip Selesai</p>
           <p className="text-lg font-bold text-indigo-600 mt-2">
             {sessions.filter(s => s.status === 'COMPLETED').length}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">Archived academic years</p>
+          <p className="text-[11px] text-slate-400 mt-1">Tahun ajaran lampau</p>
         </Card>
       </div>
 
@@ -211,7 +211,7 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by session name or code..."
+              placeholder="Cari berdasarkan nama tahun ajaran atau kode..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
@@ -224,10 +224,10 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
               onChange={e => setStatusFilter(e.target.value)}
               className="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="ALL">Semua Status</option>
+              <option value="ACTIVE">Aktif (ACTIVE)</option>
+              <option value="COMPLETED">Selesai (COMPLETED)</option>
+              <option value="INACTIVE">Nonaktif (INACTIVE)</option>
             </select>
           </div>
         </div>
@@ -239,25 +239,25 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/75 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <th className="py-3 px-4">Session Name</th>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Timeline (Start — End)</th>
-                <th className="py-3 px-4">Current Flag</th>
+                <th className="py-3 px-4">Tahun Ajaran</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Rentang Waktu (Mulai — Selesai)</th>
+                <th className="py-3 px-4">Penanda Aktif</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading academic sessions...
+                    Memuat data tahun ajaran...
                   </td>
                 </tr>
               ) : filteredSessions.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No academic sessions found.
+                    Tidak ada data tahun ajaran ditemukan.
                   </td>
                 </tr>
               ) : (
@@ -267,7 +267,7 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
                       {s.name}
                       {s.is_current && (
                         <Badge variant="emerald" className="text-[10px] py-0">
-                          Current
+                          Aktif Berjalan
                         </Badge>
                       )}
                     </td>
@@ -276,21 +276,21 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
                       <div className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         <span>{s.start_date ? s.start_date.split('T')[0] : '—'}</span>
-                        <span className="text-slate-400">to</span>
+                        <span className="text-slate-400">s/d</span>
                         <span>{s.end_date ? s.end_date.split('T')[0] : '—'}</span>
                       </div>
                     </td>
                     <td className="py-3 px-4">
                       {s.is_current ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 font-medium text-[11px]">
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> Primary Operational
+                          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> Utama Operasional
                         </span>
                       ) : canManage ? (
                         <button
                           onClick={() => handleSetCurrent(s.id, s.name)}
                           className="text-[11px] text-teal-600 hover:text-teal-800 hover:underline font-medium"
                         >
-                          Make Current
+                          Jadikan Aktif
                         </button>
                       ) : (
                         <span className="text-slate-400 text-[11px]">—</span>
@@ -316,7 +316,7 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
                             <button
                               onClick={() => handleOpenEdit(s)}
                               className="p-1.5 text-slate-500 hover:text-teal-600 hover:bg-slate-100 rounded"
-                              title="Edit Session"
+                              title="Edit Tahun Ajaran"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -345,7 +345,7 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingId ? 'Edit Academic Session' : 'Create New Academic Session'}
+        title={editingId ? 'Edit Tahun Ajaran' : 'Tambah Tahun Ajaran Baru'}
       >
         <form onSubmit={handleSave} className="space-y-4">
           {errorMessage && (
@@ -357,32 +357,32 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Session Name (e.g. 2026-27)"
+              label="Nama Tahun Ajaran (contoh: 2026/2027)"
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. 2026-27"
+              placeholder="contoh: 2026/2027"
             />
             <Input
-              label="Session Code"
+              label="Kode Tahun Ajaran"
               required
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. AY2026-27"
+              placeholder="contoh: TA-2026-27"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Input
               type="date"
-              label="Start Date"
+              label="Tanggal Mulai"
               required
               value={formData.start_date}
               onChange={e => setFormData({ ...formData, start_date: e.target.value })}
             />
             <Input
               type="date"
-              label="End Date"
+              label="Tanggal Selesai"
               required
               value={formData.end_date}
               onChange={e => setFormData({ ...formData, end_date: e.target.value })}
@@ -396,9 +396,9 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
               onChange={e => setFormData({ ...formData, status: e.target.value as any })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="COMPLETED">COMPLETED</option>
-              <option value="INACTIVE">INACTIVE</option>
+              <option value="ACTIVE">Aktif (ACTIVE)</option>
+              <option value="COMPLETED">Selesai (COMPLETED)</option>
+              <option value="INACTIVE">Nonaktif (INACTIVE)</option>
             </select>
           </div>
 
@@ -411,17 +411,17 @@ export const AcademicSessionsModule: React.FC<AcademicSessionsModuleProps> = () 
                 className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 h-4 w-4"
               />
               <span className="text-xs font-medium text-slate-700">
-                Mark as Current Active Session for this School
+                Jadikan sebagai Tahun Ajaran Utama / Aktif Operasional
               </span>
             </label>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Saving...' : editingId ? 'Update Session' : 'Create Session'}
+              {submitting ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Tahun Ajaran'}
             </Button>
           </div>
         </form>

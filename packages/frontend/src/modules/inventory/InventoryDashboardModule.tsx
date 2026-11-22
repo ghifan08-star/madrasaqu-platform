@@ -91,38 +91,38 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-xs">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Inventory & Order Management</h1>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Inventaris & Logistik Madrasah</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time stock valuation, multi-branch tracking, purchase receipts, and order fulfillment.
+            Valuasi stok real-time, pencatatan mutasi barang, penerimaan pengadaan, dan logistik sarana.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
             variant="outline"
-            onClick={() => openTab('purchase_orders', 'Purchase Orders', 'ShoppingCart')}
+            onClick={() => openTab('purchase_orders', 'Pesanan Pembelian (PO)', 'ShoppingCart')}
             className="text-xs gap-1.5"
           >
-            <ShoppingCart className="w-3.5 h-3.5 text-indigo-600" />
-            Purchase Orders
+            <ShoppingCart className="w-3.5 h-3.5 text-blue-600" />
+            Pesanan Pembelian
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => openTab('sales_orders', 'Sales Orders', 'Receipt')}
+            onClick={() => openTab('sales_orders', 'Distribusi Barang', 'Receipt')}
             className="text-xs gap-1.5"
           >
-            <Receipt className="w-3.5 h-3.5 text-brand-600" />
-            Sales Orders
+            <Receipt className="w-3.5 h-3.5 text-blue-600" />
+            Distribusi Barang
           </Button>
           <Button
             size="sm"
             variant="primary"
-            onClick={() => openTab('inventory_stock_in', 'Stock In', 'ArrowDownLeft')}
+            onClick={() => openTab('inventory_stock_in', 'Penerimaan Stok', 'ArrowDownLeft')}
             className="text-xs gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            Receive Stock
+            Terima Barang
           </Button>
         </div>
       </div>
@@ -131,38 +131,38 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-4 bg-white border border-slate-200/80 rounded-xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Products / SKUs</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+            <span className="text-xs font-medium text-slate-500">Total Barang / SKU</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {stats?.total_products || 0}{' '}
-            <span className="text-xs font-normal text-slate-400">/ {stats?.total_skus || 0} SKUs</span>
+            <span className="text-xs font-normal text-slate-400">/ {stats?.total_skus || 0} SKU</span>
           </div>
-          <div className="mt-1 flex items-center gap-1 text-[11px] text-brand-600">
-            <span>{stats?.total_stock_units || 0} Total Units on Hand</span>
+          <div className="mt-1 flex items-center gap-1 text-[11px] text-blue-600">
+            <span>{stats?.total_stock_units || 0} Total Unit Tersedia</span>
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200/80 rounded-xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Stock Valuation</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <span className="text-xs font-medium text-slate-500">Total Valuasi Stok</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <Layers className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {format(stats?.total_stock_valuation || 0)}
           </div>
-          <div className="mt-1 flex items-center gap-1 text-[11px] text-indigo-600">
-            <span>Cost basis inventory value</span>
+          <div className="mt-1 flex items-center gap-1 text-[11px] text-blue-600">
+            <span>Nilai aset persediaan barang</span>
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200/80 rounded-xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Low Stock / Out of Stock</span>
+            <span className="text-xs font-medium text-slate-500">Stok Menipis & Habis</span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
@@ -170,27 +170,27 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {stats?.low_stock_count || 0}{' '}
             <span className="text-xs font-normal text-rose-500">
-              ({stats?.out_of_stock_count || 0} Out of Stock)
+              ({stats?.out_of_stock_count || 0} Habis)
             </span>
           </div>
           <div className="mt-1 flex items-center gap-1 text-[11px] text-amber-600">
-            <span>At or below reorder threshold</span>
+            <span>Di bawah ambang batas minimum</span>
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200/80 rounded-xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Pending Orders</span>
+            <span className="text-xs font-medium text-slate-500">Pesanan Berjalan</span>
             <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
               <TrendingDown className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
-            {stats?.pending_pos_count || 0} POs{' '}
-            <span className="text-xs font-normal text-slate-400">/ {stats?.pending_sos_count || 0} SOs</span>
+            {stats?.pending_pos_count || 0} PO{' '}
+            <span className="text-xs font-normal text-slate-400">/ {stats?.pending_sos_count || 0} DO</span>
           </div>
           <div className="mt-1 flex items-center gap-1 text-[11px] text-purple-600">
-            <span>Awaiting receipt or fulfillment</span>
+            <span>Menunggu penerimaan/pengiriman</span>
           </div>
         </Card>
       </div>

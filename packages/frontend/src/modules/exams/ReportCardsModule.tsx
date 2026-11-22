@@ -227,11 +227,11 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
       <div className="print:hidden flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
-            <FileText className="w-6 h-6 text-brand-600" />
-            Student Report Card
+            <FileText className="w-6 h-6 text-blue-600" />
+            Buku Rapor & Nilai Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Official printable progress report card, subject breakdown, and grade certification.
+            Lembar rapor hasil belajar resmi siswa, rincian per mata pelajaran, dan sertifikasi nilai madrasah.
           </p>
         </div>
 
@@ -244,7 +244,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
             className="flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Regenerate
+            Perbarui Rapor
           </Button>
 
           <Button
@@ -254,7 +254,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Printer className="w-4 h-4" />
-            Print / Save PDF
+            Cetak / Simpan PDF
           </Button>
         </div>
       </div>
@@ -263,7 +263,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
       <div className="print:hidden bg-white p-4 rounded-xl border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {/* Session */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Academic Session</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
           <select
             value={selectedSessionId}
             onChange={(e) => setSelectedSessionId(e.target.value)}
@@ -271,7 +271,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           >
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                {s.name} {s.status === 'ACTIVE' ? '(Aktif)' : ''}
               </option>
             ))}
           </select>
@@ -279,7 +279,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
         {/* Exam */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Examination</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Ujian / Asesmen</label>
           <select
             value={selectedExamId}
             onChange={(e) => setSelectedExamId(e.target.value)}
@@ -295,7 +295,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
         {/* Class */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Class</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tingkat Kelas</label>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
@@ -311,16 +311,16 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
         {/* Section */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Section</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Rombel</label>
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Sections</option>
+            <option value="">Semua Rombel</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
-                Section {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -328,19 +328,19 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
         {/* Student */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Select Student</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Pilih Siswa</label>
           <select
             value={selectedStudentUserId}
             onChange={(e) => setSelectedStudentUserId(e.target.value)}
-            className="w-full text-xs bg-brand-50 px-3 py-2 rounded-lg border border-brand-300 text-brand-900 font-semibold focus:outline-hidden"
+            className="w-full text-xs bg-blue-50 px-3 py-2 rounded-lg border border-blue-300 text-blue-900 font-semibold focus:outline-hidden"
           >
             {students.map((enr) => {
               const name = enr.student
                 ? `${enr.student.first_name} ${enr.student.last_name || ''}`.trim()
-                : 'Student';
+                : 'Siswa';
               return (
                 <option key={enr.student_user_id} value={enr.student_user_id}>
-                  {enr.roll_number ? `[Roll ${enr.roll_number}] ` : ''}{name} ({enr.admission_number})
+                  {enr.roll_number ? `[No. ${enr.roll_number}] ` : ''}{name} ({enr.admission_number})
                 </option>
               );
             })}

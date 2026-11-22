@@ -123,10 +123,10 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Grid className="w-5 h-5 text-teal-600" />
-            Sections Master
+            Rombongan Belajar (Rombel)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurable division labels (A, B, C or Alpha, Beta). Newest created sections appear first.
+            Konfigurasi nama rombel (A, B, C atau Reguler, Tahfidz). Urutan berdasarkan data terbaru.
           </p>
         </div>
         {hasPermission('sections.manage') && (
@@ -136,7 +136,7 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Add Section
+            Tambah Rombel
           </Button>
         )}
       </div>
@@ -149,7 +149,7 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search sections by name or code..."
+              placeholder="Cari rombel berdasarkan nama atau kode..."
               className="pl-9"
             />
           </div>
@@ -165,23 +165,23 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Section Name</th>
-                <th className="py-3 px-4">Section Code</th>
+                <th className="py-3 px-4">Nama Rombel</th>
+                <th className="py-3 px-4">Kode Rombel</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={4} className="text-center py-10 text-slate-400">
-                    Loading sections...
+                    Memuat data rombel...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="text-center py-10 text-slate-400">
-                    No sections found.
+                    Tidak ada data rombel ditemukan.
                   </td>
                 </tr>
               ) : (
@@ -232,7 +232,7 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingId ? 'Edit Section' : 'Create New Section'}
+        title={editingId ? 'Edit Rombel' : 'Tambah Rombel Baru'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -242,23 +242,23 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Section Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Rombel *</label>
             <Input
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. A or Alpha"
+              placeholder="contoh: A atau Tahfidz Putra"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Kode *</label>
             <Input
               required
               disabled={!!editingId}
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. SEC-A"
+              placeholder="contoh: SEC-A"
             />
           </div>
 
@@ -268,14 +268,14 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Saving...' : editingId ? 'Update Section' : 'Create Section'}
+              {submitting ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Rombel'}
             </Button>
           </div>
         </form>

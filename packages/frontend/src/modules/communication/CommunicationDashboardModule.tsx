@@ -119,14 +119,14 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-brand-50 text-brand-700">
+            <div className="p-2 rounded-lg bg-blue-50 text-blue-700">
               <MessageSquare className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Communication Dashboard</h1>
+              <h1 className="text-xl font-bold text-slate-900">Pusat Komunikasi & Pengumuman</h1>
               <p className="text-xs text-slate-500">
-                Create, target, publish, track and review school communications
-                {activeBranch ? ` • ${activeBranch.location_name}` : ' • All Branches'}
+                Kelola, buat, terbitkan, dan pantau pengumuman resmi madrasah
+                {activeBranch ? ` • ${activeBranch.location_name}` : ' • Semua Cabang'}
               </p>
             </div>
           </div>
@@ -140,25 +140,25 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
             disabled={loading}
             icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
           >
-            Refresh
+            Segarkan
           </Button>
 
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => navigateTo('communication_templates', 'Communication Templates', 'BookmarkCheck')}
+            onClick={() => navigateTo('communication_templates', 'Templat Pesan', 'BookmarkCheck')}
             icon={<BookmarkCheck className="w-4 h-4" />}
           >
-            Templates
+            Templat
           </Button>
 
           <Button
             variant="primary"
             size="sm"
-            onClick={() => navigateTo('compose_communication', 'Compose Communication', 'Send')}
+            onClick={() => navigateTo('compose_communication', 'Tulis Pengumuman', 'Send')}
             icon={<Plus className="w-4 h-4" />}
           >
-            Compose Notice
+            Buat Pengumuman
           </Button>
         </div>
       </div>
@@ -175,7 +175,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
         {/* Total Communications */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Communications</span>
+            <span className="text-xs font-medium text-slate-500">Total Pengumuman</span>
             <div className="p-1.5 rounded-md bg-slate-100 text-slate-600">
               <MessageSquare className="w-4 h-4" />
             </div>
@@ -183,13 +183,13 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {stats?.total_communications ?? 0}
           </div>
-          <p className="mt-1 text-2xs text-slate-400">All created communications</p>
+          <p className="mt-1 text-2xs text-slate-400">Semua pengumuman terdaftar</p>
         </Card>
 
         {/* Published & Sent */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Published / Sent</span>
+            <span className="text-xs font-medium text-slate-500">Terbit & Terkirim</span>
             <div className="p-1.5 rounded-md bg-emerald-50 text-emerald-600">
               <Send className="w-4 h-4" />
             </div>
@@ -198,14 +198,14 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
             {stats?.published_count ?? 0}
           </div>
           <p className="mt-1 text-2xs text-emerald-600 font-medium">
-            Delivery Rate: {stats?.delivery_rate ?? 100}%
+            Tingkat Keterkiriman: {stats?.delivery_rate ?? 100}%
           </p>
         </Card>
 
         {/* Scheduled */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Scheduled</span>
+            <span className="text-xs font-medium text-slate-500">Terjadwal</span>
             <div className="p-1.5 rounded-md bg-blue-50 text-blue-600">
               <Clock className="w-4 h-4" />
             </div>
@@ -213,13 +213,13 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
           <div className="mt-2 text-2xl font-bold text-blue-700">
             {stats?.scheduled_count ?? 0}
           </div>
-          <p className="mt-1 text-2xs text-slate-400">Awaiting scheduled delivery</p>
+          <p className="mt-1 text-2xs text-slate-400">Menunggu jadwal siaran</p>
         </Card>
 
         {/* Drafts */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Drafts</span>
+            <span className="text-xs font-medium text-slate-500">Draf Pesan</span>
             <div className="p-1.5 rounded-md bg-amber-50 text-amber-600">
               <FileEdit className="w-4 h-4" />
             </div>
@@ -227,13 +227,13 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
           <div className="mt-2 text-2xl font-bold text-amber-700">
             {stats?.draft_count ?? 0}
           </div>
-          <p className="mt-1 text-2xs text-slate-400">Unpublished draft notices</p>
+          <p className="mt-1 text-2xs text-slate-400">Draf belum diterbitkan</p>
         </Card>
 
         {/* Total Recipients Reached */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Recipients</span>
+            <span className="text-xs font-medium text-slate-500">Penerima Pesan</span>
             <div className="p-1.5 rounded-md bg-purple-50 text-purple-600">
               <Users className="w-4 h-4" />
             </div>
@@ -241,13 +241,13 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
           <div className="mt-2 text-2xl font-bold text-purple-700">
             {stats?.total_recipients ?? 0}
           </div>
-          <p className="mt-1 text-2xs text-slate-400">Unique delivery snapshots</p>
+          <p className="mt-1 text-2xs text-slate-400">Target penerima unik</p>
         </Card>
 
         {/* Unread Messages */}
         <Card className="p-4 bg-white border-slate-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Unread</span>
+            <span className="text-xs font-medium text-slate-500">Belum Dibaca</span>
             <div className="p-1.5 rounded-md bg-rose-50 text-rose-600">
               <Eye className="w-4 h-4" />
             </div>

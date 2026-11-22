@@ -512,11 +512,11 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs">
         <div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-brand-600" />
-            Student Daily Attendance
+            <UserCheck className="w-5 h-5 text-blue-600" />
+            Presensi Harian Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative class & section attendance derived strictly from student academic enrollments.
+            Pencatatan presensi siswa terdaftar per rombel kelas dan tanggal kalender secara akurat.
           </p>
         </div>
 
@@ -529,8 +529,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
             disabled={loadingRoster || !isFilterComplete}
             className="flex items-center gap-1.5"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loadingRoster ? 'animate-spin text-brand-600' : ''}`} />
-            Reload Roster
+            <RefreshCw className={`w-3.5 h-3.5 ${loadingRoster ? 'animate-spin text-blue-600' : ''}`} />
+            Muat Ulang Roster
           </Button>
 
           <Button
@@ -541,7 +541,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
             className="flex items-center gap-1.5 shadow-xs"
           >
             <Save className="w-3.5 h-3.5" />
-            {saving ? 'Saving...' : 'Save Attendance'}
+            {saving ? 'Menyimpan...' : 'Simpan Presensi'}
           </Button>
         </div>
       </div>
@@ -585,22 +585,22 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           {/* 1. Academic Session */}
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Academic Session
+              Tahun Ajaran
             </label>
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}
               disabled={loadingMasters}
-              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer disabled:bg-slate-100"
+              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:bg-slate-100"
             >
               {loadingMasters ? (
-                <option value="">Loading sessions...</option>
+                <option value="">Memuat tahun ajaran...</option>
               ) : sessions.length === 0 ? (
-                <option value="">No sessions available</option>
+                <option value="">Tidak ada tahun ajaran</option>
               ) : (
                 sessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} {s.is_current ? '(Active)' : ''}
+                    {s.name} {s.is_current ? '(Aktif)' : ''}
                   </option>
                 ))
               )}
@@ -610,7 +610,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           {/* 2. Branch / Location */}
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Branch / Campus
+              Cabang / Kampus
             </label>
             <select
               value={selectedLocationId}
@@ -619,12 +619,12 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                 if (switchBranch) switchBranch(e.target.value);
               }}
               disabled={loadingMasters}
-              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer disabled:bg-slate-100"
+              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:bg-slate-100"
             >
               {loadingMasters ? (
-                <option value="">Loading branches...</option>
+                <option value="">Memuat cabang...</option>
               ) : locations.length === 0 ? (
-                <option value="">No branches available</option>
+                <option value="">Tidak ada cabang</option>
               ) : (
                 locations.map((loc) => (
                   <option key={loc.id} value={loc.id}>
@@ -638,20 +638,20 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           {/* 3. Attendance Date */}
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Attendance Date
+              Tanggal Presensi
             </label>
             <input
               type="date"
               value={attendanceDate}
               onChange={(e) => setAttendanceDate(e.target.value)}
-              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer"
+              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
             />
           </div>
 
           {/* 4. Class Dropdown */}
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Class
+              Tingkat Kelas
             </label>
             <select
               value={selectedClassId}
@@ -662,12 +662,12 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                 setSummary(null);
               }}
               disabled={loadingMasters}
-              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer disabled:bg-slate-100"
+              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:bg-slate-100"
             >
               {loadingMasters ? (
-                <option value="">Loading classes...</option>
+                <option value="">Memuat kelas...</option>
               ) : classes.length === 0 ? (
-                <option value="">No classes found</option>
+                <option value="">Tidak ada kelas</option>
               ) : (
                 classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
@@ -681,18 +681,18 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           {/* 5. Section Dropdown (Depends on selected Class & Session) */}
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Section
+              Rombel / Seksi
             </label>
             <select
               value={selectedSectionId}
               onChange={(e) => setSelectedSectionId(e.target.value)}
               disabled={loadingSections || sections.length === 0}
-              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer disabled:bg-slate-100"
+              className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer disabled:bg-slate-100"
             >
               {loadingSections ? (
-                <option value="">Loading sections...</option>
+                <option value="">Memuat rombel...</option>
               ) : sections.length === 0 ? (
-                <option value="">No sections configured for this class</option>
+                <option value="">Belum ada rombel untuk kelas ini</option>
               ) : (
                 sections.map((sec) => (
                   <option key={sec.id} value={sec.id}>
@@ -710,7 +710,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
         <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600" />
           <span>
-            This attendance register is locked and cannot be modified. Only administrators can unlock attendance.
+            Buku register presensi ini telah dikunci dan tidak dapat diubah. Hanya administrator yang dapat membuka kunci.
           </span>
         </div>
       )}
@@ -719,30 +719,30 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
       {summary && students.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           <div className="p-3.5 bg-white rounded-xl border border-slate-200 shadow-2xs">
-            <div className="text-[11px] font-medium text-slate-500">Total Students</div>
+            <div className="text-[11px] font-medium text-slate-500">Total Siswa</div>
             <div className="text-xl font-bold text-slate-900 mt-0.5">{summary.total}</div>
           </div>
           <div className="p-3.5 bg-white rounded-xl border border-emerald-100 shadow-2xs">
-            <div className="text-[11px] font-medium text-emerald-600">Present</div>
+            <div className="text-[11px] font-medium text-emerald-600">Hadir</div>
             <div className="text-xl font-bold text-emerald-700 mt-0.5">{summary.present}</div>
           </div>
           <div className="p-3.5 bg-white rounded-xl border border-rose-100 shadow-2xs">
-            <div className="text-[11px] font-medium text-rose-600">Absent</div>
+            <div className="text-[11px] font-medium text-rose-600">Alpa / Absen</div>
             <div className="text-xl font-bold text-rose-700 mt-0.5">{summary.absent}</div>
           </div>
           <div className="p-3.5 bg-white rounded-xl border border-amber-100 shadow-2xs">
-            <div className="text-[11px] font-medium text-amber-600">Late</div>
+            <div className="text-[11px] font-medium text-amber-600">Terlambat</div>
             <div className="text-xl font-bold text-amber-700 mt-0.5">{summary.late}</div>
           </div>
           <div className="p-3.5 bg-white rounded-xl border border-purple-100 shadow-2xs">
-            <div className="text-[11px] font-medium text-purple-600">Half Day / Leave</div>
+            <div className="text-[11px] font-medium text-purple-600">Izin / Sakit</div>
             <div className="text-xl font-bold text-purple-700 mt-0.5">
               {(summary.half_day || 0) + (summary.leave || 0)}
             </div>
           </div>
-          <div className="p-3.5 bg-white rounded-xl border border-brand-200 shadow-2xs">
-            <div className="text-[11px] font-medium text-brand-600">Attendance Rate</div>
-            <div className="text-xl font-bold text-brand-700 mt-0.5">
+          <div className="p-3.5 bg-white rounded-xl border border-blue-200 shadow-2xs">
+            <div className="text-[11px] font-medium text-blue-600">Tingkat Kehadiran</div>
+            <div className="text-xl font-bold text-blue-700 mt-0.5">
               {summary.attendance_percentage}%
             </div>
           </div>

@@ -165,10 +165,10 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-teal-600" />
-            Subjects & Offerings
+            Distribusi Mata Pelajaran per Tingkat
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure curriculum subject offerings per class and session. Zero display_order - sorted newest first.
+            Konfigurasi pemetaan mata pelajaran kurikulum per kelas dan tahun ajaran.
           </p>
         </div>
         {(hasPermission('class_subjects.manage') || hasPermission('subjects.manage')) && (
@@ -179,7 +179,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Offer Subject
+            Petakan Mata Pelajaran
           </Button>
         )}
       </div>
@@ -189,19 +189,19 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Calendar className="w-4 h-4 text-teal-600 shrink-0" />
-            <span className="text-xs font-semibold text-slate-700">Academic Session:</span>
+            <span className="text-xs font-semibold text-slate-700">Tahun Ajaran:</span>
             <div className="w-56">
               <Select
                 value={selectedSessionId}
                 onChange={e => setSelectedSessionId(e.target.value)}
                 options={sessions.map(s => ({
                   value: s.id,
-                  label: `${s.name} ${s.is_current ? '(Active Current)' : ''}`,
+                  label: `${s.name} ${s.is_current ? '(Aktif Berjalan)' : ''}`,
                 }))}
               />
             </div>
             {selectedSession?.is_current && (
-              <Badge variant="emerald">Current Session</Badge>
+              <Badge variant="emerald">Tahun Ajaran Berjalan</Badge>
             )}
           </div>
 
@@ -217,26 +217,26 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Class</th>
-                <th className="py-3 px-4">Subject</th>
-                <th className="py-3 px-4">Subject Group</th>
-                <th className="py-3 px-4">Subject Type</th>
-                <th className="py-3 px-4">Classification</th>
-                <th className="py-3 px-4">Max Marks / Credits</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">Tingkat Kelas</th>
+                <th className="py-3 px-4">Mata Pelajaran</th>
+                <th className="py-3 px-4">Rumpun Mapel</th>
+                <th className="py-3 px-4">Tipe Pembelajaran</th>
+                <th className="py-3 px-4">Klasifikasi</th>
+                <th className="py-3 px-4">Nilai Maks / SKS</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
-                    Loading subject offerings...
+                    Memuat data pemetaan mata pelajaran...
                   </td>
                 </tr>
               ) : offerings.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-10 text-slate-400">
-                    No subjects offered for this academic session yet.
+                    Belum ada mata pelajaran yang dipetakan pada tahun ajaran ini.
                   </td>
                 </tr>
               ) : (
@@ -244,7 +244,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
                   const cls = classes.find(c => c.id === off.class_id);
                   const sub = subjects.find(s => s.id === off.subject_id);
                   const grp = groups.find(g => g.id === off.subject_group_id);
-                  const label = `${cls?.display_name || 'Class'} - ${sub?.name || 'Subject'}`;
+                  const label = `${cls?.display_name || 'Kelas'} - ${sub?.name || 'Mata Pelajaran'}`;
 
                   return (
                     <tr key={off.id} className="hover:bg-slate-50 transition-colors">
@@ -259,19 +259,19 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
                         {grp ? (
                           <Badge variant="slate">{grp.name}</Badge>
                         ) : (
-                          <span className="text-slate-400 italic">Standalone</span>
+                          <span className="text-slate-400 italic">Mandiri</span>
                         )}
                       </td>
                       <td className="py-3 px-4 font-mono font-medium text-slate-600">
-                        {off.subject_type}
+                        {off.subject_type === 'THEORY' ? 'Teori' : off.subject_type === 'PRACTICAL' ? 'Praktik' : 'Teori & Praktik'}
                       </td>
                       <td className="py-3 px-4">
                         <Badge variant={off.is_required ? 'indigo' : 'purple'}>
-                          {off.is_required ? 'Compulsory' : 'Elective'}
+                          {off.is_required ? 'Wajib' : 'Pilihan'}
                         </Badge>
                       </td>
                       <td className="py-3 px-4 font-mono text-slate-600">
-                        {off.max_marks ? `${off.max_marks} marks` : '—'} / {off.credits ? `${off.credits} cr` : '—'}
+                        {off.max_marks ? `${off.max_marks} poin` : '—'} / {off.credits ? `${off.credits} sks` : '—'}
                       </td>
                       <td className="py-3 px-4 text-right">
                         {(hasPermission('class_subjects.manage') || hasPermission('subjects.manage')) && (
@@ -297,7 +297,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Setup Subject Offering for Class"
+        title="Petakan Mata Pelajaran ke Tingkat Kelas"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -307,7 +307,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Academic Session</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Tahun Ajaran</label>
             <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800">
               {selectedSession?.name} ({selectedSession?.code})
             </div>
@@ -315,7 +315,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Select Class *</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Pilih Tingkat Kelas *</label>
               <Select
                 value={formClassId}
                 onChange={e => setFormClassId(e.target.value)}
@@ -326,7 +326,7 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Select Subject *</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Pilih Mata Pelajaran *</label>
               <Select
                 value={formSubjectId}
                 onChange={e => setFormSubjectId(e.target.value)}
@@ -340,25 +340,25 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Subject Group (Optional)</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Rumpun Mapel (Opsional)</label>
               <Select
                 value={formGroupId}
                 onChange={e => setFormGroupId(e.target.value)}
                 options={[
-                  { value: '', label: 'None (Standalone)' },
+                  { value: '', label: 'Tidak Ada (Mandiri)' },
                   ...groups.map(g => ({ value: g.id, label: g.name })),
                 ]}
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Delivery Type</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Tipe Pembelajaran</label>
               <Select
                 value={formType}
                 onChange={e => setFormType(e.target.value as any)}
                 options={[
-                  { value: 'THEORY', label: 'Theory Only' },
-                  { value: 'PRACTICAL', label: 'Practical / Lab' },
-                  { value: 'BOTH', label: 'Theory & Practical' },
+                  { value: 'THEORY', label: 'Hanya Teori' },
+                  { value: 'PRACTICAL', label: 'Praktik / Laboratorium' },
+                  { value: 'BOTH', label: 'Teori & Praktik' },
                 ]}
               />
             </div>
@@ -366,21 +366,21 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Max Marks</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Nilai Maksimal</label>
               <Input
                 type="number"
                 value={formMaxMarks}
                 onChange={e => setFormMaxMarks(e.target.value)}
-                placeholder="e.g. 100"
+                placeholder="contoh: 100"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Academic Credits</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Beban SKS / Jam</label>
               <Input
                 type="number"
                 value={formCredits}
                 onChange={e => setFormCredits(e.target.value)}
-                placeholder="e.g. 4"
+                placeholder="contoh: 4"
               />
             </div>
           </div>
@@ -393,8 +393,8 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
                 onChange={e => setFormIsRequired(e.target.checked)}
                 className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
               />
-              <span className="font-semibold">Compulsory Subject</span>
-              <span className="text-slate-400 font-normal">(Uncheck for Electives)</span>
+              <span className="font-semibold">Mata Pelajaran Wajib</span>
+              <span className="text-slate-400 font-normal">(Hilangkan centang untuk Mapel Pilihan)</span>
             </label>
           </div>
 
@@ -404,14 +404,14 @@ export const SubjectOfferingsModule: React.FC<SubjectOfferingsModuleProps> = () 
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Offering...' : 'Offer Subject'}
+              {submitting ? 'Menyimpan...' : 'Petakan Mata Pelajaran'}
             </Button>
           </div>
         </form>

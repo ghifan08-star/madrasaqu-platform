@@ -66,26 +66,26 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Library Circulation & Catalog</h1>
-            <Badge variant="emerald">Live Operations</Badge>
+            <h1 className="text-2xl font-bold text-gray-900">Dasbor Perpustakaan & Sirkulasi</h1>
+            <Badge variant="emerald">Sirkulasi Aktif</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Real-time bibliographic catalog, physical copy tracking, member circulation, and fine ledger
+            Katalog bibliografi madrasah, pelacakan eksemplar buku fisik, peminjaman anggota, dan denda keterlambatan.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={fetchDashboardData} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            Segarkan
           </Button>
 
           <Button
             variant="primary"
-            onClick={() => openTab('library_circulation', 'Issue / Return', 'RotateCcw')}
+            onClick={() => openTab('library_circulation', 'Peminjaman / Pengembalian', 'RotateCcw')}
           >
             <RotateCcw className="w-4 h-4 mr-1.5" />
-            Issue / Return Book
+            Pinjam / Kembali Buku
           </Button>
         </div>
       </div>
@@ -105,11 +105,11 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-blue-500 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Book Titles</p>
+              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Judul Buku</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : metrics?.total_books ?? 0}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">Bibliographic master titles</p>
+              <p className="text-xs text-gray-500 mt-1">Judul katalog terdaftar</p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
               <BookOpen className="w-6 h-6" />
@@ -121,12 +121,12 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-indigo-500 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Total Copies</p>
+              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Total Eksemplar</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : metrics?.total_copies ?? 0}
               </h3>
               <p className="text-xs text-emerald-600 font-medium mt-1">
-                {loading ? '...' : `${metrics?.available_copies ?? 0} Available in Stacks`}
+                {loading ? '...' : `${metrics?.available_copies ?? 0} Tersedia di Rak`}
               </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
@@ -139,11 +139,11 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-teal-500 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Issued on Loan</p>
+              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Sedang Dipinjam</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : metrics?.issued_copies ?? 0}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">Circulating with students & staff</p>
+              <p className="text-xs text-gray-500 mt-1">Dipinjam siswa & guru</p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
               <BookMarked className="w-6 h-6" />
@@ -155,11 +155,11 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-rose-500 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Overdue Books</p>
+              <p className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Terlambat Kembali</p>
               <h3 className="text-2xl font-bold text-rose-600 mt-1">
                 {loading ? '...' : metrics?.overdue_books ?? 0}
               </h3>
-              <p className="text-xs text-rose-500 font-medium mt-1">Requires return reminder</p>
+              <p className="text-xs text-rose-500 font-medium mt-1">Perlu pemberitahuan denda</p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
               <Clock className="w-6 h-6" />

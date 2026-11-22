@@ -83,10 +83,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Building className="w-5 h-5 text-brand-600" />
-            School Tenants (SaaS Governance)
+            Lembaga Pendidikan & Yayasan
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage educational institutions, subscription boundaries, and tenant keys.
+            Kelola profil lembaga, batas yayasan pendidikan, dan identitas tenant madrasah.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
             icon={<Plus className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            Onboard New School
+            Daftarkan Lembaga Baru
           </Button>
         )}
       </div>
@@ -105,11 +105,11 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
           <div className="col-span-2 text-center py-12 text-slate-400 text-xs">
-            Loading tenant schools...
+            Memuat data lembaga madrasah...
           </div>
         ) : schools.length === 0 ? (
           <div className="col-span-2 text-center py-12 text-slate-400 text-xs">
-            No schools found.
+            Tidak ada lembaga madrasah ditemukan.
           </div>
         ) : (
           schools.map(s => (
@@ -164,47 +164,47 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Onboard New School Tenant"
-        subtitle="Create an isolated tenant environment for a new school."
+        title="Daftarkan Lembaga / Yayasan Baru"
+        subtitle="Buat entitas lingkungan lembaga pendidikan mandiri."
       >
         <form onSubmit={handleCreateSchool} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="School Code (Tenant Key)"
+              label="Kode Lembaga (Kunci Tenant)"
               required
-              placeholder="e.g. DPS-RKP"
+              placeholder="contoh: MI-ALIKHLAS"
               value={form.school_code}
               onChange={e => setForm({ ...form, school_code: e.target.value.toUpperCase() })}
-              helperText="Unique uppercase identifier"
+              helperText="Pengenal unik huruf kapital"
             />
             <Input
-              label="School Name"
+              label="Nama Lembaga / Madrasah"
               required
-              placeholder="Delhi Public School"
+              placeholder="contoh: Madrasah Ibtidaiyah Al-Ikhlas"
               value={form.school_name}
               onChange={e => setForm({ ...form, school_name: e.target.value })}
             />
           </div>
 
           <Input
-            label="Legal Entity Name"
-            placeholder="Delhi Public Society Educational Trust"
+            label="Nama Yayasan / Badan Hukum"
+            placeholder="contoh: Yayasan Pendidikan Islam Al-Ikhlas"
             value={form.legal_name}
             onChange={e => setForm({ ...form, legal_name: e.target.value })}
           />
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Official Email"
+              label="Email Resmi"
               type="email"
               required
-              placeholder="info@dps.edu"
+              placeholder="kontak@madrasah.sch.id"
               value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })}
             />
             <Input
-              label="Phone"
-              placeholder="+91 11 2617 1234"
+              label="Nomor Telepon"
+              placeholder="021-12345678"
               value={form.phone}
               onChange={e => setForm({ ...form, phone: e.target.value })}
             />
@@ -212,14 +212,14 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="City"
-              placeholder="New Delhi"
+              label="Kota / Kabupaten"
+              placeholder="Jakarta Selatan"
               value={form.city}
               onChange={e => setForm({ ...form, city: e.target.value })}
             />
             <Input
-              label="State"
-              placeholder="Delhi"
+              label="Provinsi"
+              placeholder="DKI Jakarta"
               value={form.state}
               onChange={e => setForm({ ...form, state: e.target.value })}
             />
@@ -227,10 +227,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
 
           <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={submitting}>
-              Register School
+              Daftarkan Lembaga
             </Button>
           </div>
         </form>

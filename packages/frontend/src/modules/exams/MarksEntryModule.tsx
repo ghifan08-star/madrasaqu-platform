@@ -359,10 +359,10 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
             <Edit3 className="w-6 h-6 text-brand-600" />
-            Marks Entry
+            Entri & Penilaian Ujian Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative marks scoring, attendance marking, and real-time pass/fail validation.
+            Formulir penilaian resmi, pencatatan kehadiran ujian, dan validasi kelulusan (KKM) langsung.
           </p>
         </div>
 
@@ -375,7 +375,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
             className="flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Reload Roster
+            Muat Ulang Siswa
           </Button>
 
           <Button
@@ -386,7 +386,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Save className="w-4 h-4" />
-            Save Marks
+            Simpan Nilai
           </Button>
         </div>
       </div>
@@ -395,7 +395,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {/* Session */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Academic Session</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
           <select
             value={selectedSessionId}
             onChange={(e) => setSelectedSessionId(e.target.value)}
@@ -403,7 +403,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
           >
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                {s.name} {s.status === 'ACTIVE' ? '(Aktif Berjalan)' : ''}
               </option>
             ))}
           </select>
@@ -411,7 +411,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
         {/* Exam */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Examination</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Ujian / Asesmen</label>
           <select
             value={selectedExamId}
             onChange={(e) => setSelectedExamId(e.target.value)}
@@ -427,7 +427,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
         {/* Class */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Class</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tingkat Kelas</label>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
@@ -443,16 +443,16 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
         {/* Section */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Section</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Rombel</label>
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Sections</option>
+            <option value="">Semua Rombel</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
-                Section {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -460,7 +460,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
         {/* Subject */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Subject</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Mata Pelajaran</label>
           <select
             value={selectedSubjectId}
             onChange={(e) => setSelectedSubjectId(e.target.value)}
@@ -479,27 +479,27 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3 rounded-lg border border-slate-200 text-xs">
         <div className="flex items-center gap-4">
           <span className="text-slate-600">
-            Maximum Marks: <strong className="text-slate-900 font-bold">{maximumMarks}</strong>
+            Nilai Maksimal: <strong className="text-slate-900 font-bold">{maximumMarks}</strong>
           </span>
           <span className="text-slate-300">|</span>
           <span className="text-slate-600">
-            Passing Marks: <strong className="text-slate-900 font-bold">{passingMarks}</strong>
+            Batas Kelulusan (KKM): <strong className="text-slate-900 font-bold">{passingMarks}</strong>
           </span>
           <span className="text-slate-300">|</span>
           <span className="text-slate-600">
-            Enrolled Candidates: <strong className="text-brand-700 font-bold">{roster.length}</strong>
+            Siswa Terdaftar: <strong className="text-brand-700 font-bold">{roster.length} Siswa</strong>
           </span>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] text-slate-500">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" /> Pass
+            <span className="w-2 h-2 rounded-full bg-emerald-500" /> Lulus
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-rose-500" /> Fail
+            <span className="w-2 h-2 rounded-full bg-rose-500" /> Remedial
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-500" /> Absent
+            <span className="w-2 h-2 rounded-full bg-amber-500" /> Tidak Hadir
           </span>
         </div>
       </div>
@@ -521,13 +521,13 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
       {/* Roster Table Card */}
       <Card className="overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-400">Loading student roster from academic enrollments...</div>
+          <div className="py-12 text-center text-xs text-slate-400">Memuat data siswa dari daftar rombel aktif...</div>
         ) : roster.length === 0 ? (
           <div className="py-16 text-center">
             <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700">No Enrolled Students Found</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Tidak Ada Siswa Terdaftar</h3>
             <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-              There are no active enrolled students in this Class & Section for the active session. Please enroll students in Academic Assignment.
+              Tidak ada siswa aktif yang terdaftar pada tingkat kelas dan rombel ini untuk tahun ajaran aktif. Silakan lakukan penempatan rombel siswa.
             </p>
           </div>
         ) : (
@@ -535,14 +535,14 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4 w-14">Roll</th>
-                  <th className="py-3 px-4 w-32">Admission No</th>
-                  <th className="py-3 px-4">Student Name</th>
-                  <th className="py-3 px-4 w-36">Attendance</th>
-                  <th className="py-3 px-4 w-32">Marks ({maximumMarks})</th>
-                  <th className="py-3 px-4 w-20 text-center">Grade</th>
-                  <th className="py-3 px-4 w-24 text-center">Result</th>
-                  <th className="py-3 px-4">Remarks (Optional)</th>
+                  <th className="py-3 px-4 w-14">No. Absen</th>
+                  <th className="py-3 px-4 w-32">NIS / No. Induk</th>
+                  <th className="py-3 px-4">Nama Siswa</th>
+                  <th className="py-3 px-4 w-36">Kehadiran</th>
+                  <th className="py-3 px-4 w-32">Nilai ({maximumMarks})</th>
+                  <th className="py-3 px-4 w-20 text-center">Predikat</th>
+                  <th className="py-3 px-4 w-24 text-center">Hasil</th>
+                  <th className="py-3 px-4">Catatan Guru</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

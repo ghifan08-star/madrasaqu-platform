@@ -129,10 +129,10 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-teal-600" />
-            Subjects Master
+            Mata Pelajaran Master
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurable academic subjects catalog. Newest created subjects appear first.
+            Katalog mata pelajaran madrasah & kurikulum. Urutan berdasarkan data terbaru.
           </p>
         </div>
         {hasPermission('subjects.manage') && (
@@ -142,7 +142,7 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Add Subject
+            Tambah Mata Pelajaran
           </Button>
         )}
       </div>
@@ -155,7 +155,7 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search subjects by name, code, or short code..."
+              placeholder="Cari mata pelajaran berdasarkan nama, kode, atau singkatan..."
               className="pl-9"
             />
           </div>
@@ -171,25 +171,25 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Subject Name</th>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Short Code</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Nama Mata Pelajaran</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Singkatan</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading subjects...
+                    Memuat data mata pelajaran...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No subjects found.
+                    Tidak ada data mata pelajaran ditemukan.
                   </td>
                 </tr>
               ) : (
@@ -246,7 +246,7 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingId ? 'Edit Subject' : 'Create New Subject'}
+        title={editingId ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran Baru'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -256,42 +256,42 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Subject Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Mata Pelajaran *</label>
             <Input
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Mathematics"
+              placeholder="contoh: Al-Qur'an Hadits atau Matematika"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Kode *</label>
               <Input
                 required
                 disabled={!!editingId}
                 value={formData.code}
                 onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. SUB-MATH"
+                placeholder="contoh: MP-QURHAD"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Short Code</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Singkatan</label>
               <Input
                 value={formData.short_name}
                 onChange={e => setFormData({ ...formData, short_name: e.target.value.toUpperCase() })}
-                placeholder="e.g. MATH"
+                placeholder="contoh: QH"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Deskripsi</label>
             <Input
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Curriculum summary or notes"
+              placeholder="Ringkasan kurikulum atau silabus mata pelajaran"
             />
           </div>
 
@@ -301,14 +301,14 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Saving...' : editingId ? 'Update Subject' : 'Create Subject'}
+              {submitting ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Mata Pelajaran'}
             </Button>
           </div>
         </form>

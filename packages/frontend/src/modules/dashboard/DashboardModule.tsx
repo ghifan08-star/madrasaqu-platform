@@ -431,25 +431,25 @@ export const DashboardModule: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5">
         {/* KPI 1: Total Siswa Aktif */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
               Total Siswa Aktif
             </span>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
-              <GraduationCap className="w-5 h-5" />
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+                <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                <span>+8.4%</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <GraduationCap className="w-4.5 h-4.5" />
+              </div>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
-                {animatedStudents.toLocaleString('id-ID')}
-              </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">Siswa terdaftar aktif</p>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>+8.4%</span>
-            </div>
+          <div className="mt-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
+              {animatedStudents.toLocaleString('id-ID')}
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">Siswa terdaftar aktif</p>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Rombel Belajar: <strong>32 Rombel</strong></span>
@@ -459,25 +459,25 @@ export const DashboardModule: React.FC = () => {
 
         {/* KPI 2: Realisasi SPP Bulan Ini */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
               Realisasi SPP Bulan Ini
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
-              <CreditCard className="w-5 h-5" />
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+                <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                <span>+12.1%</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <CreditCard className="w-4.5 h-4.5" />
+              </div>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg sm:text-xl 2xl:text-2xl font-bold text-slate-900 tracking-tight whitespace-nowrap tabular-nums">
-                {formatCurrency(animatedRevenue)}
-              </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5 truncate">Target: {formatCurrency(kpiData.targetAmount)}</p>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>+12.1%</span>
-            </div>
+          <div className="mt-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums truncate">
+              {formatCurrency(animatedRevenue)}
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5 truncate">Target: {formatCurrency(kpiData.targetAmount)}</p>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Kasir Masuk: <strong>894 Kuitansi</strong></span>
@@ -487,25 +487,25 @@ export const DashboardModule: React.FC = () => {
 
         {/* KPI 3: Tingkat Kehadiran Hari Ini */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
               Tingkat Kehadiran
             </span>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
-              <CalendarCheck className="w-5 h-5" />
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+                <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                <span>+2.3%</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <CalendarCheck className="w-4.5 h-4.5" />
+              </div>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
-                {animatedAttendance.toFixed(1)}%
-              </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">Presensi harian madrasah</p>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>+2.3%</span>
-            </div>
+          <div className="mt-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
+              {animatedAttendance.toFixed(1)}%
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">Presensi harian madrasah</p>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Siswa Hadir: <strong>1.239 Siswa</strong></span>
@@ -515,25 +515,25 @@ export const DashboardModule: React.FC = () => {
 
         {/* KPI 4: Pendaftar PPDB */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
               Pendaftar PPDB 2026/2027
             </span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
-              <UserPlus className="w-5 h-5" />
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+                <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                <span>+15.7%</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <UserPlus className="w-4.5 h-4.5" />
+              </div>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
-                {animatedPpdb.toLocaleString('id-ID')}
-              </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">Kouta kuota: 400 calon siswa</p>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>+15.7%</span>
-            </div>
+          <div className="mt-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
+              {animatedPpdb.toLocaleString('id-ID')}
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">Target kuota: 400 calon siswa</p>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Lulus Berkas: <strong>286 Siswa</strong></span>

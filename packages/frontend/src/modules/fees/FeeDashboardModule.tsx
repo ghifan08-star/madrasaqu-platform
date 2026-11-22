@@ -93,18 +93,18 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-indigo-600" />
-            Fees Management Dashboard
+            <TrendingUp className="w-6 h-6 text-blue-600" />
+            Dasbor SPP & Keuangan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative financial analytics, receivable status, and real-time collection metrics.
+            Analisis penerimaan kas madrasah, status pelunasan tagihan, dan rekapitulasi pembayaran SPP real-time.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <Calendar className="w-4 h-4 text-slate-400" />
-            <span className="text-xs font-medium text-slate-600">Session:</span>
+            <span className="text-xs font-medium text-slate-600">Tahun Ajaran:</span>
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}
@@ -112,7 +112,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             >
               {sessions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                  {s.name} {s.status === 'ACTIVE' ? '(Aktif)' : ''}
                 </option>
               ))}
             </select>
@@ -126,17 +126,17 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             className="flex items-center gap-1 text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            Refresh
+            Segarkan
           </Button>
 
           <Button
             variant="primary"
             size="sm"
-            onClick={() => openTab('fee_collection', 'Collect Fees', 'CreditCard')}
+            onClick={() => openTab('fee_collection', 'Input SPP & Kasir', 'CreditCard')}
             className="flex items-center gap-1 text-xs"
           >
             <CreditCard className="w-3.5 h-3.5" />
-            Collect Fees
+            Input SPP
           </Button>
         </div>
       </div>
@@ -147,7 +147,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-blue-500 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Invoiced</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tagihan SPP</p>
               <p className="text-2xl font-bold text-slate-900 mt-1">
                 {formatCurrency(metrics?.total_demand)}
               </p>
@@ -157,8 +157,8 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-            <span>Authoritative Receivables</span>
-            <span className="font-semibold text-blue-600">100% Demand</span>
+            <span>Kewajiban Tagihan Terbit</span>
+            <span className="font-semibold text-blue-600">100% Target</span>
           </div>
         </Card>
 
@@ -166,7 +166,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-emerald-500 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collected</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Kas Masuk</p>
               <p className="text-2xl font-bold text-emerald-600 mt-1">
                 {formatCurrency(metrics?.total_collected)}
               </p>
@@ -176,10 +176,10 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-            <span>Realized Revenue</span>
+            <span>Realisasi Kas Diterima</span>
             <span className="font-semibold text-emerald-600">
               {metrics?.total_demand
-                ? `${Math.round(((metrics.total_collected || 0) / metrics.total_demand) * 100)}% Collected`
+                ? `${Math.round(((metrics.total_collected || 0) / metrics.total_demand) * 100)}% Terbayar`
                 : '0%'}
             </span>
           </div>
@@ -189,7 +189,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-amber-500 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Outstanding Dues</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sisa Tunggakan</p>
               <p className="text-2xl font-bold text-amber-600 mt-1">
                 {formatCurrency(metrics?.total_outstanding)}
               </p>
@@ -199,12 +199,12 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-            <span>Active Receivables</span>
+            <span>Piutang Belum Terbayar</span>
             <button
-              onClick={() => openTab('fee_outstanding', 'Outstanding Dues', 'AlertCircle')}
+              onClick={() => openTab('fee_outstanding', 'Daftar Tunggakan SPP', 'AlertCircle')}
               className="text-amber-600 font-semibold hover:underline"
             >
-              View Roster →
+              Lihat Roster →
             </button>
           </div>
         </Card>
@@ -213,7 +213,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-rose-500 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Overdue</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jatuh Tempo</p>
               <p className="text-2xl font-bold text-rose-600 mt-1">
                 {formatCurrency(metrics?.total_overdue)}
               </p>
@@ -223,8 +223,8 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-            <span>{metrics?.students_overdue_count || 0} overdue accounts</span>
-            <span className="text-rose-600 font-semibold">Immediate Action</span>
+            <span>{metrics?.students_overdue_count || 0} akun siswa jatuh tempo</span>
+            <span className="text-rose-600 font-semibold">Tindak Lanjut Segera</span>
           </div>
         </Card>
       </div>
@@ -232,15 +232,15 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
       {/* Secondary Velocity KPIs & Student Counts */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Today's & Month's Velocity */}
-        <Card className="p-4 bg-gradient-to-br from-indigo-900 to-indigo-950 text-white rounded-xl col-span-1">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-200">Collection Velocity</h3>
+        <Card className="p-4 bg-gradient-to-br from-blue-900 to-indigo-950 text-white rounded-xl col-span-1">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-blue-200">Kecepatan Penerimaan Kas</h3>
           <div className="mt-4 space-y-4">
             <div>
-              <span className="text-xs text-indigo-300">Today's Collections:</span>
+              <span className="text-xs text-blue-200">Penerimaan Hari Ini:</span>
               <p className="text-xl font-bold text-white mt-0.5">{formatCurrency(metrics?.today_collection)}</p>
             </div>
-            <div className="pt-3 border-t border-indigo-800/80">
-              <span className="text-xs text-indigo-300">This Month's Collections:</span>
+            <div className="pt-3 border-t border-blue-800/80">
+              <span className="text-xs text-blue-200">Penerimaan Bulan Ini:</span>
               <p className="text-xl font-bold text-emerald-400 mt-0.5">{formatCurrency(metrics?.month_collection)}</p>
             </div>
           </div>
@@ -250,24 +250,24 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         <Card className="p-4 md:col-span-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
             <Users className="w-4 h-4 text-slate-400" />
-            Student Accounts Status Breakdown
+            Komposisi Status Pembayaran Siswa
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-100 text-center">
               <p className="text-2xl font-bold text-emerald-700">{metrics?.students_fully_paid_count || 0}</p>
-              <p className="text-xs font-medium text-emerald-800 mt-0.5">Fully Paid</p>
+              <p className="text-xs font-medium text-emerald-800 mt-0.5">Lunas Penuh</p>
             </div>
             <div className="p-3 bg-amber-50 rounded-lg border border-amber-100 text-center">
               <p className="text-2xl font-bold text-amber-700">{metrics?.students_partially_paid_count || 0}</p>
-              <p className="text-xs font-medium text-amber-800 mt-0.5">Partially Paid</p>
+              <p className="text-xs font-medium text-amber-800 mt-0.5">Mencicil</p>
             </div>
             <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 text-center">
               <p className="text-2xl font-bold text-blue-700">{metrics?.students_with_dues_count || 0}</p>
-              <p className="text-xs font-medium text-blue-800 mt-0.5">With Pending Dues</p>
+              <p className="text-xs font-medium text-blue-800 mt-0.5">Ada Tunggakan</p>
             </div>
             <div className="p-3 bg-rose-50 rounded-lg border border-rose-100 text-center">
               <p className="text-2xl font-bold text-rose-700">{metrics?.students_overdue_count || 0}</p>
-              <p className="text-xs font-medium text-rose-800 mt-0.5">Overdue Accounts</p>
+              <p className="text-xs font-medium text-rose-800 mt-0.5">Lewat Tempo</p>
             </div>
           </div>
         </Card>
@@ -276,47 +276,47 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
       {/* Quick Launchpad */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <button
-          onClick={() => openTab('fee_collection', 'Fee Collection', 'CreditCard')}
-          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-sm transition-all text-left group"
+          onClick={() => openTab('fee_collection', 'Input SPP & Kasir', 'CreditCard')}
+          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-sm transition-all text-left group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-xs text-slate-800 group-hover:text-indigo-600">Collect Fees</span>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600" />
+            <span className="font-semibold text-xs text-slate-800 group-hover:text-blue-600">Input SPP & Kasir</span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Accept payments and generate instant vouchers</p>
+          <p className="text-[11px] text-slate-500 mt-1">Terima pembayaran dan cetak kuitansi seketika</p>
         </button>
 
         <button
-          onClick={() => openTab('fee_assignment', 'Student Fee Demands', 'FileText')}
-          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-sm transition-all text-left group"
+          onClick={() => openTab('fee_assignment', 'Penetapan Tagihan SPP', 'FileText')}
+          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-sm transition-all text-left group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-xs text-slate-800 group-hover:text-indigo-600">Generate Invoices</span>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600" />
+            <span className="font-semibold text-xs text-slate-800 group-hover:text-blue-600">Buat Tagihan SPP</span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Batch generate demands for classes/sections</p>
+          <p className="text-[11px] text-slate-500 mt-1">Terbitkan tagihan massal per rombel dan kelas</p>
         </button>
 
         <button
-          onClick={() => openTab('fee_receipts', 'Fee Receipts', 'Receipt')}
-          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-sm transition-all text-left group"
+          onClick={() => openTab('fee_receipts', 'Daftar Kuitansi SPP', 'Receipt')}
+          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-sm transition-all text-left group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-xs text-slate-800 group-hover:text-indigo-600">Receipts Archive</span>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600" />
+            <span className="font-semibold text-xs text-slate-800 group-hover:text-blue-600">Arsip Kuitansi</span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Search, view, print and reprint receipts</p>
+          <p className="text-[11px] text-slate-500 mt-1">Cari, lihat, dan cetak ulang kuitansi pembayaran</p>
         </button>
 
         <button
-          onClick={() => openTab('fee_reports', 'Financial Reports', 'FileSpreadsheet')}
-          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-sm transition-all text-left group"
+          onClick={() => openTab('fee_reports', 'Laporan Keuangan & SPP', 'FileSpreadsheet')}
+          className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-sm transition-all text-left group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-xs text-slate-800 group-hover:text-indigo-600">Executive Reports</span>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600" />
+            <span className="font-semibold text-xs text-slate-800 group-hover:text-blue-600">Laporan Keuangan</span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Daily, monthly, class-wise and head-wise reports</p>
+          <p className="text-[11px] text-slate-500 mt-1">Laporan harian, bulanan, per pos dan per kelas</p>
         </button>
       </div>
 
@@ -324,16 +324,16 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
       <Card className="overflow-hidden border border-slate-200">
         <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Recent Fee Collections</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Latest transactional payments processed</p>
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Transaksi Pembayaran SPP Terbaru</h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">Transaksi penerimaan kasir & virtual account terakhir</p>
           </div>
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => openTab('fee_receipts', 'Fee Receipts', 'Receipt')}
+            onClick={() => openTab('fee_receipts', 'Daftar Kuitansi SPP', 'Receipt')}
             className="text-xs"
           >
-            View All Receipts
+            Lihat Semua Kuitansi
           </Button>
         </div>
 
@@ -341,12 +341,12 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Voucher #</th>
-                <th className="px-4 py-3">Student</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Mode</th>
-                <th className="px-4 py-3">Ref #</th>
-                <th className="px-4 py-3 text-right">Amount</th>
+                <th className="px-4 py-3">No. Kuitansi</th>
+                <th className="px-4 py-3">Siswa</th>
+                <th className="px-4 py-3">Tanggal</th>
+                <th className="px-4 py-3">Metode</th>
+                <th className="px-4 py-3">No. Referensi</th>
+                <th className="px-4 py-3 text-right">Nominal</th>
                 <th className="px-4 py-3 text-center">Status</th>
               </tr>
             </thead>
@@ -354,7 +354,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
               {recentPayments.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                    No payment records found for this period.
+                    Belum ada data transaksi pembayaran untuk periode ini.
                   </td>
                 </tr>
               ) : (

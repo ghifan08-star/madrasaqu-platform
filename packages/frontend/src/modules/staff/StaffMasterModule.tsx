@@ -447,45 +447,45 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Staff Master</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold border border-indigo-200">
-              Universal Users View
+            <h1 className="text-xl font-bold text-slate-900">Guru & Tenaga Kependidikan</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold border border-blue-200">
+              Direktori Staf Terdaftar
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Specialized operational directory for teaching faculty and administrative personnel with employment dimensions.
+            Direktori operasional induk tenaga pendidik (guru/asatidz) dan tenaga kependidikan (staf tata usaha).
           </p>
         </div>
 
         {hasPermission('users.create') && (
           <Button variant="primary" onClick={() => setIsAddOpen(true)}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Staff Member
+            Tambah Guru / Staf
           </Button>
         )}
       </div>
 
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 border-l-4 border-l-indigo-500">
+        <Card className="p-4 border-l-4 border-l-blue-600">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Total Staff Members</span>
+              <span className="text-xs text-slate-500 font-medium">Total Guru & Staf</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{totalStaff}</div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <Briefcase className="w-5 h-5" />
             </div>
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-brand-500">
+        <Card className="p-4 border-l-4 border-l-sky-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Teaching Faculty</span>
+              <span className="text-xs text-slate-500 font-medium">Guru & Asatidz</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{facultyCount}</div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
           </div>
@@ -494,7 +494,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
         <Card className="p-4 border-l-4 border-l-amber-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Non-Teaching Support</span>
+              <span className="text-xs text-slate-500 font-medium">Tenaga Kependidikan</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{nonTeachingCount}</div>
             </div>
             <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -503,13 +503,13 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-purple-500">
+        <Card className="p-4 border-l-4 border-l-emerald-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Class Teachers</span>
+              <span className="text-xs text-slate-500 font-medium">Wali Kelas</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{classTeacherCount}</div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Shield className="w-5 h-5" />
             </div>
           </div>
@@ -519,13 +519,13 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
       {/* Advanced Filter Bar */}
       <Card className="p-4 space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <Filter className="w-3.5 h-3.5 text-indigo-600" />
-          Employment Filters & Search
+          <Filter className="w-3.5 h-3.5 text-blue-600" />
+          Filter & Pencarian Guru / Staf
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Search */}
           <Input
-            placeholder="Search name, email, employee code..."
+            placeholder="Cari nama, email, NIP / kode pegawai..."
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="text-xs"
@@ -535,9 +535,9 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
           <select
             value={selectedDesignation}
             onChange={(e) => handleDesignationChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
           >
-            <option value="">All Designations (Database Driven)</option>
+            <option value="">Semua Jabatan</option>
             {designations.map(d => (
               <option key={d.id} value={d.id}>
                 {d.name} ({d.code})
@@ -549,14 +549,14 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
           <select
             value={selectedDepartment}
             onChange={(e) => handleDepartmentChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
           >
-            <option value="">All Departments</option>
-            <option value="Physics & Science">Physics & Science</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Finance & Accounts">Finance & Accounts</option>
-            <option value="Academic Administration">Academic Administration</option>
-            <option value="Executive Management">Executive Management</option>
+            <option value="">Semua Departemen / Unit</option>
+            <option value="Physics & Science">MIPA & Sains</option>
+            <option value="Mathematics">Matematika</option>
+            <option value="Finance & Accounts">Keuangan & Kasir</option>
+            <option value="Academic Administration">Tata Usaha & Kurikulum</option>
+            <option value="Executive Management">Pimpinan & Manajemen</option>
           </select>
         </div>
       </Card>
@@ -567,27 +567,27 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Staff Member</th>
-                <th className="py-3 px-4">Employee Code</th>
-                <th className="py-3 px-4">Designation</th>
-                <th className="py-3 px-4">Department</th>
-                <th className="py-3 px-4">Role & User Type</th>
-                <th className="py-3 px-4">Campus Branches</th>
-                <th className="py-3 px-4">Taxonomy Tags</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">Guru & Staf</th>
+                <th className="py-3 px-4">NIP / Kode Pegawai</th>
+                <th className="py-3 px-4">Jabatan</th>
+                <th className="py-3 px-4">Departemen</th>
+                <th className="py-3 px-4">Peran & Tipe</th>
+                <th className="py-3 px-4">Cabang / Kampus</th>
+                <th className="py-3 px-4">Kategori & Tag</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
-                    Loading staff records from universal users table...
+                    Memuat data guru dan staf...
                   </td>
                 </tr>
               ) : staff.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
-                    No staff members match the selected criteria.
+                    Tidak ada data guru atau staf yang sesuai kriteria.
                   </td>
                 </tr>
               ) : (

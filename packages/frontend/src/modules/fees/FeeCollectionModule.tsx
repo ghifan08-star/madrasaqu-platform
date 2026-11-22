@@ -220,11 +220,11 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-indigo-600" />
-            Fee Collection Point of Sale
+            <CreditCard className="w-6 h-6 text-blue-600" />
+            Kasir Pembayaran SPP & Tagihan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Accept student fee payments, allocate funds against line items, and generate instant vouchers.
+            Terima setoran pembayaran SPP siswa, alokasikan pos tagihan, dan cetak kuitansi resmi seketika.
           </p>
         </div>
       </div>
@@ -234,16 +234,16 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
         <div className="space-y-6">
           <Card className="p-4 space-y-3">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              1. Search Enrolled Student
+              1. Cari Siswa Terdaftar
             </label>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by student name or adm #..."
+                placeholder="Cari nama siswa atau NIS..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 font-medium"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 font-medium"
               />
               {searching && (
                 <RefreshCw className="w-3.5 h-3.5 absolute right-3 top-3 animate-spin text-slate-400" />
@@ -257,11 +257,11 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   <div
                     key={st.id}
                     onClick={() => handleSelectStudent(st)}
-                    className="p-2.5 hover:bg-indigo-50 cursor-pointer text-xs transition-colors"
+                    className="p-2.5 hover:bg-blue-50 cursor-pointer text-xs transition-colors"
                   >
                     <p className="font-bold text-slate-900">{st.full_name}</p>
                     <p className="text-[11px] text-slate-500">
-                      Class: {st.class_name} ({st.section_name}) | Adm: {st.admission_number || '—'}
+                      Kelas: {st.class_name} ({st.section_name}) | NIS: {st.admission_number || '—'}
                     </p>
                   </div>
                 ))}
@@ -271,49 +271,49 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
 
           {/* Selected Student Card */}
           {selectedStudent ? (
-            <Card className="p-4 bg-gradient-to-br from-slate-900 to-indigo-950 text-white space-y-3 rounded-xl">
+            <Card className="p-4 bg-gradient-to-br from-slate-900 to-blue-950 text-white space-y-3 rounded-xl">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                    Selected Student
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                    Siswa Terpilih
                   </span>
                   <h3 className="text-base font-bold text-white mt-0.5">{selectedStudent.full_name}</h3>
                 </div>
-                <div className="p-2 bg-indigo-800/60 rounded-lg text-indigo-200">
+                <div className="p-2 bg-blue-800/60 rounded-lg text-blue-200">
                   <UserCheck className="w-5 h-5" />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-indigo-800/60">
+              <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-blue-800/60">
                 <div>
-                  <span className="text-slate-400">Class & Section:</span>
+                  <span className="text-slate-400">Kelas & Rombel:</span>
                   <p className="font-semibold text-white">
                     {selectedStudent.class_name} - {selectedStudent.section_name}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Admission No:</span>
+                  <span className="text-slate-400">NIS / No. Induk:</span>
                   <p className="font-semibold font-mono text-white">{selectedStudent.admission_number || '—'}</p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-indigo-800/60 flex items-center justify-between">
+              <div className="pt-3 border-t border-blue-800/60 flex items-center justify-between">
                 <div>
-                  <span className="text-slate-400 text-[11px]">Active Invoices:</span>
-                  <p className="font-bold text-lg text-amber-400">{studentDemands.length} Pending</p>
+                  <span className="text-slate-400 text-[11px]">Tagihan Aktif:</span>
+                  <p className="font-bold text-lg text-amber-400">{studentDemands.length} Tertunda</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedStudent(null)}
-                  className="text-xs text-indigo-300 hover:text-white underline"
+                  className="text-xs text-blue-300 hover:text-white underline"
                 >
-                  Clear Selection
+                  Batalkan Pilihan
                 </button>
               </div>
             </Card>
           ) : (
             <div className="p-6 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-400">
-              Search and select an active enrolled student above to begin payment collection.
+              Cari dan pilih siswa terdaftar di atas untuk memulai input pembayaran SPP.
             </div>
           )}
         </div>
@@ -324,31 +324,31 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
                 <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                  2. Select Fee Invoices to Settle
+                  2. Pilih Tagihan SPP yang Dibayar
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Allocate exact payment amount per line item (overpayments strictly protected)
+                  Tentukan nominal pembayaran per pos tagihan (otomatis terproteksi dari kelebihan bayar)
                 </p>
               </div>
 
               {studentDemands.length > 0 && (
                 <Button variant="secondary" size="sm" onClick={handlePayAllOutstanding} className="text-xs">
-                  Pay All Outstanding
+                  Bayar Semua Tagihan
                 </Button>
               )}
             </div>
 
             {loadingDemands ? (
-              <p className="text-xs text-slate-400 py-8 text-center">Loading pending fee demands...</p>
+              <p className="text-xs text-slate-400 py-8 text-center">Memuat tagihan aktif...</p>
             ) : !selectedStudent ? (
               <p className="text-xs text-slate-400 py-8 text-center">
-                Select a student on the left to view active fee dues.
+                Pilih siswa di sebelah kiri untuk melihat tagihan SPP aktif.
               </p>
             ) : studentDemands.length === 0 ? (
               <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center text-xs text-emerald-800">
                 <CheckCircle className="w-8 h-8 mx-auto mb-2 text-emerald-600" />
-                <p className="font-bold text-sm">All Clear! No Pending Dues.</p>
-                <p className="text-emerald-700 mt-1">This student has cleared all issued fee invoices.</p>
+                <p className="font-bold text-sm">Lunas! Tidak Ada Tunggakan.</p>
+                <p className="text-emerald-700 mt-1">Siswa ini telah melunasi seluruh tagihan yang diterbitkan.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -356,13 +356,13 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   <table className="w-full text-left text-xs text-slate-700">
                     <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                       <tr>
-                        <th className="px-3 py-2.5">Invoice #</th>
-                        <th className="px-3 py-2.5">Head & Period</th>
-                        <th className="px-3 py-2.5 text-right">Net Amount</th>
-                        <th className="px-3 py-2.5 text-right">Paid</th>
-                        <th className="px-3 py-2.5 text-right">Due</th>
-                        <th className="px-3 py-2.5 text-right w-36">Pay Amount ({symbol})</th>
-                        <th className="px-3 py-2.5 text-center">Action</th>
+                        <th className="px-3 py-2.5">No. Tagihan</th>
+                        <th className="px-3 py-2.5">Pos & Periode</th>
+                        <th className="px-3 py-2.5 text-right">Total Tagihan</th>
+                        <th className="px-3 py-2.5 text-right">Terbayar</th>
+                        <th className="px-3 py-2.5 text-right">Sisa</th>
+                        <th className="px-3 py-2.5 text-right w-36">Bayar Sekarang ({symbol})</th>
+                        <th className="px-3 py-2.5 text-center">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">

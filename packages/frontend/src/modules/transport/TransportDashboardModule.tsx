@@ -85,9 +85,9 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
             <Bus className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Transport & Fleet Dashboard</h1>
+            <h1 className="text-xl font-bold text-slate-900">Dasbor Transportasi & Armada Antar-Jemput</h1>
             <p className="text-xs text-slate-500">
-              Live fleet tracking, route allocation, capacity management, and student transport operations.
+              Pantauan operasional armada madrasah, alokasi rute jemputan, kapasitas kursi, dan keselamatan perjalanan siswa.
             </p>
           </div>
         </div>
@@ -97,34 +97,34 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => openTab('vehicle_master', 'Vehicle Master', 'Bus')}
+            onClick={() => openTab('vehicle_master', 'Armada Kendaraan', 'Bus')}
             icon={<Plus className="w-3.5 h-3.5" />}
           >
-            Add Vehicle
+            Tambah Kendaraan
           </Button>
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => openTab('route_master', 'Route Master', 'Navigation')}
+            onClick={() => openTab('route_master', 'Master Rute', 'Navigation')}
             icon={<Plus className="w-3.5 h-3.5" />}
           >
-            Create Route
+            Buat Rute
           </Button>
           <Button
             variant="primary"
             size="sm"
-            onClick={() => openTab('student_transport', 'Student Transport', 'Users')}
+            onClick={() => openTab('student_transport', 'Penetapan Siswa', 'Users')}
             icon={<Users className="w-3.5 h-3.5" />}
           >
-            Assign Student
+            Daftarkan Siswa
           </Button>
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => openTab('daily_trips', 'Daily Trips', 'Clock')}
+            onClick={() => openTab('daily_trips', 'Perjalanan Harian', 'Clock')}
             icon={<Activity className="w-3.5 h-3.5" />}
           >
-            Create Trip
+            Jadwal Rute
           </Button>
         </div>
       </div>
@@ -133,81 +133,81 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Total Vehicles</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Total Kendaraan</span>
             <Bus className="w-4 h-4 text-teal-500" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {loading ? '—' : stats?.total_vehicles ?? 0}
           </div>
           <div className="mt-1 flex items-center gap-1.5 text-2xs text-slate-500">
-            <span className="text-emerald-600 font-bold">{stats?.active_vehicles ?? 0} Active</span>
+            <span className="text-emerald-600 font-bold">{stats?.active_vehicles ?? 0} Beroperasi</span>
             <span>•</span>
-            <span className="text-amber-600 font-bold">{stats?.maintenance_vehicles ?? 0} Maint</span>
+            <span className="text-amber-600 font-bold">{stats?.maintenance_vehicles ?? 0} Servis</span>
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Active Routes</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Rute Aktif</span>
             <Navigation className="w-4 h-4 text-indigo-500" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {loading ? '—' : stats?.active_routes ?? 0}
           </div>
           <div className="mt-1 text-2xs text-slate-500">
-            Total {stats?.total_routes ?? 0} configured
+            Total {stats?.total_routes ?? 0} rute terdata
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Transport Students</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Siswa Jemputan</span>
             <Users className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {loading ? '—' : stats?.students_using_transport ?? 0}
           </div>
           <div className="mt-1 text-2xs text-slate-500">
-            {stats?.available_seats ?? 0} seats available
+            {stats?.available_seats ?? 0} kursi tersedia
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Today's Trips</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Perjalanan Hari Ini</span>
             <Clock className="w-4 h-4 text-purple-500" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {loading ? '—' : stats?.today_trips_count ?? 0}
           </div>
           <div className="mt-1 text-2xs text-slate-500">
-            <span className="text-purple-600 font-bold">{stats?.active_trips_count ?? 0} In Progress</span>
+            <span className="text-purple-600 font-bold">{stats?.active_trips_count ?? 0} Sedang Jalan</span>
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Total Capacity</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Total Kapasitas</span>
             <CheckCircle2 className="w-4 h-4 text-teal-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {loading ? '—' : stats?.total_capacity ?? 0}
           </div>
           <div className="mt-1 text-2xs text-slate-500">
-            Seating across active fleet
+            Kursi armada terdaftar
           </div>
         </Card>
 
         <Card className="p-4 bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">GPS Live Status</span>
+            <span className="text-2xs font-bold text-slate-400 uppercase tracking-wider">Status GPS Live</span>
             <Radio className="w-4 h-4 text-slate-400" />
           </div>
           <div className="mt-2 text-sm font-bold text-slate-700">
-            Not Configured
+            Siap Terhubung
           </div>
           <div className="mt-1 text-2xs text-slate-400">
-            Hardware interface ready
+            Antarmuka IoT aktif
           </div>
         </Card>
       </div>

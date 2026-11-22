@@ -131,10 +131,10 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Layers className="w-5 h-5 text-teal-600" />
-            Classes Master
+            Tingkat Kelas & Jenjang
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurable academic grades and class levels. Newest created classes appear first.
+            Konfigurasi tingkat kelas dan jenjang akademik madrasah. Urutan berdasarkan data terbaru.
           </p>
         </div>
         {hasPermission('classes.manage') && (
@@ -144,7 +144,7 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Add Class
+            Tambah Tingkat Kelas
           </Button>
         )}
       </div>
@@ -157,7 +157,7 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search classes by name, code, or display name..."
+              placeholder="Cari kelas berdasarkan nama, kode, atau label..."
               className="pl-9"
             />
           </div>
@@ -173,25 +173,25 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Class Name</th>
-                <th className="py-3 px-4">Display Label</th>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Numeric Order</th>
+                <th className="py-3 px-4">Nama Tingkat</th>
+                <th className="py-3 px-4">Label Tampilan</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Urutan Numerik</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading classes...
+                    Memuat data tingkat kelas...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No classes found.
+                    Tidak ada data tingkat kelas ditemukan.
                   </td>
                 </tr>
               ) : (
@@ -248,7 +248,7 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingId ? 'Edit Class' : 'Create New Class'}
+        title={editingId ? 'Edit Tingkat Kelas' : 'Tambah Tingkat Kelas Baru'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -258,38 +258,38 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Class Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Tingkat *</label>
             <Input
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. 10 or Nursery"
+              placeholder="contoh: 10 atau VII"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Display Label *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Label Tampilan *</label>
             <Input
               required
               value={formData.display_name}
               onChange={e => setFormData({ ...formData, display_name: e.target.value })}
-              placeholder="e.g. Class 10 or Nursery"
+              placeholder="contoh: Kelas 10 / X Aliyah"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Kode *</label>
               <Input
                 required
                 disabled={!!editingId}
                 value={formData.code}
                 onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. CLS-10"
+                placeholder="contoh: CLS-10"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Numeric Order</label>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Urutan Numerik</label>
               <Input
                 type="number"
                 required
@@ -305,14 +305,14 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Saving...' : editingId ? 'Update Class' : 'Create Class'}
+              {submitting ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Kelas'}
             </Button>
           </div>
         </form>

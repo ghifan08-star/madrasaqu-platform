@@ -68,6 +68,7 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   School,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
@@ -100,8 +101,32 @@ export const Sidebar: React.FC = () => {
   // Single active expanded category accordion state
   const [openCategoryId, setOpenCategoryId] = useState<string | null>('DASHBOARD');
 
+  // Collapsed sidebar state with localStorage persistence
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem('madrasaqu_sidebar_collapsed') === 'true';
+  });
+
+  const toggleCollapse = () => {
+    setIsCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem('madrasaqu_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
+
   // Toggle category with accordion behavior (closing any previously open category)
   const handleCategoryClick = (categoryId: string, hasSingleItem: boolean, singleItem?: NavItem) => {
+    // If clicked while collapsed, automatically open sidebar and expand category
+    if (isCollapsed) {
+      setIsCollapsed(false);
+      localStorage.setItem('madrasaqu_sidebar_collapsed', 'false');
+      setOpenCategoryId(categoryId);
+      if (hasSingleItem && singleItem) {
+        openTab(singleItem.key, singleItem.label, singleItem.iconName);
+      }
+      return;
+    }
+
     if (hasSingleItem && singleItem) {
       openTab(singleItem.key, singleItem.label, singleItem.iconName);
       setOpenCategoryId(categoryId);
@@ -975,26 +1000,69 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className="w-64 bg-white text-slate-700 flex flex-col shrink-0 border-r border-slate-200/80 h-screen select-none shadow-theme-xs z-30"
+      className={`${
+        isCollapsed ? 'w-[76px]' : 'w-64'
+      } bg-white text-slate-700 flex flex-col shrink-0 border-r border-slate-200/90 h-screen select-none shadow-[4px_0_24px_-6px_rgba(15,45,98,0.08)] z-30 transition-all duration-300 ease-in-out relative`}
       role="navigation"
       aria-label="Navigasi Utama Madrasaqu"
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-4 border-b border-slate-200/80 justify-between shrink-0 bg-white">
-        <div className="flex items-center">
-          <img
-            src="/images/logo-madrasaqu-horizontal.svg"
-            alt="Madrasaqu"
-            className="h-9 w-auto object-contain"
-          />
-        </div>
+      <div className="h-16 flex items-center px-4 border-b border-slate-200/90 justify-between shrink-0 bg-white">
+        {!isCollapsed ? (
+          <>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/images/icon-madrasaqu.svg"
+                alt="Madrasaqu"
+                className="w-9 h-9 rounded-xl shadow-2xs shrink-0 object-contain"
+              />
+              <div className="flex items-baseline text-xl font-bold tracking-tight leading-none select-none">
+                <span className="text-[#0F2D62]">Madrasa</span>
+                <span className="text-[#2563EB]">qu</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleCollapse}
+              title="Ciutkan Sidebar"
+              aria-label="Ciutkan Sidebar"
+              className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 text-slate-400 hover:text-blue-600 hover:border-blue-200 flex items-center justify-center transition-all shadow-2xs shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          </>
+        ) : (
+          <div className="w-full flex items-center justify-center relative">
+            <img
+              src="/images/icon-madrasaqu.svg"
+              alt="Madrasaqu"
+              className="w-9 h-9 rounded-xl shadow-2xs object-contain cursor-pointer hover:scale-105 transition-transform"
+              onClick={toggleCollapse}
+              title="Perluas Sidebar"
+            />
+            <button
+              type="button"
+              onClick={toggleCollapse}
+              title="Perluas Sidebar"
+              aria-label="Perluas Sidebar"
+              className="absolute -right-6.5 top-1.5 w-5.5 h-5.5 rounded-full border border-slate-200/90 bg-white text-slate-500 hover:text-blue-600 hover:border-blue-300 shadow-md flex items-center justify-center transition-all z-40 hover:scale-110"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Accordion Navigation */}
-      <nav className="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto scrollbar-thin">
-        <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-          Menu Aplikasi
-        </div>
+      <nav className={`flex-1 py-4 ${isCollapsed ? 'px-2' : 'px-3'} space-y-1.5 overflow-y-auto scrollbar-thin overflow-x-hidden`}>
+        {!isCollapsed ? (
+          <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            Menu Aplikasi
+          </div>
+        ) : (
+          <div className="h-2" />
+        )}
 
         {categories.map(cat => {
           const visibleItems = cat.items.filter(filterItem);
@@ -1004,6 +1072,43 @@ export const Sidebar: React.FC = () => {
           const hasSingleItem = visibleItems.length === 1;
           const containsActiveTab = visibleItems.some(i => i.key === activeModuleKey);
 
+          // Collapsed Mode Item with Tooltip
+          if (isCollapsed) {
+            return (
+              <div key={cat.id} className="relative group/tooltip flex justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCategoryClick(cat.id, hasSingleItem, visibleItems[0])
+                  }
+                  className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 ${
+                    containsActiveTab || isExpanded
+                      ? 'text-[#2563EB] bg-blue-50/80 shadow-2xs font-semibold'
+                      : 'text-slate-500 hover:text-[#2563EB] hover:bg-blue-50/70'
+                  }`}
+                  aria-label={cat.title}
+                >
+                  {/* Active indicator pill on left */}
+                  {(containsActiveTab || isExpanded) && (
+                    <span className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#2563EB]" />
+                  )}
+                  <span className="transition-colors">
+                    {cat.icon}
+                  </span>
+                </button>
+
+                {/* Modern Flyout Tooltip */}
+                <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-200 absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                  <span>{cat.title}</span>
+                  {!hasSingleItem && (
+                    <span className="text-[10px] text-blue-300 font-normal">({visibleItems.length})</span>
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          // Expanded Mode with Accordion Drawer
           return (
             <div key={cat.id} className="rounded-xl overflow-hidden transition-colors">
               {/* Category Header Accordion Trigger */}
@@ -1012,18 +1117,22 @@ export const Sidebar: React.FC = () => {
                 onClick={() =>
                   handleCategoryClick(cat.id, hasSingleItem, visibleItems[0])
                 }
-                className={`sidebar-menu-btn ${
+                className={`relative sidebar-menu-btn group transition-all duration-200 ${
                   containsActiveTab || isExpanded
-                    ? 'text-blue-700 bg-blue-50/70 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
+                    ? 'text-[#2563EB] bg-blue-50/80 font-semibold'
+                    : 'text-slate-600 hover:text-[#2563EB] hover:bg-blue-50/70 font-medium'
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                {/* Active indicator pill */}
+                {(containsActiveTab || isExpanded) && (
+                  <span className="absolute left-0.5 top-2.5 bottom-2.5 w-1 rounded-full bg-[#2563EB]" />
+                )}
+                <div className="flex items-center gap-3 min-w-0 pl-1.5">
                   <span
                     className={`p-1 rounded-lg transition-colors shrink-0 ${
                       containsActiveTab || isExpanded
-                        ? 'text-blue-600 bg-white shadow-2xs'
-                        : 'text-slate-400'
+                        ? 'text-[#2563EB] bg-white shadow-2xs'
+                        : 'text-slate-400 group-hover:text-[#2563EB]'
                     }`}
                   >
                     {cat.icon}
@@ -1034,10 +1143,10 @@ export const Sidebar: React.FC = () => {
                 </div>
 
                 {!hasSingleItem && (
-                  <span className="text-slate-400 shrink-0 ml-1">
+                  <span className="text-slate-400 group-hover:text-[#2563EB] shrink-0 ml-1">
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180 text-blue-600' : ''
+                        isExpanded ? 'rotate-180 text-[#2563EB]' : ''
                       }`}
                     />
                   </span>
@@ -1054,17 +1163,20 @@ export const Sidebar: React.FC = () => {
                         key={item.key}
                         type="button"
                         onClick={() => handleItemClick(item)}
-                        className={`sidebar-subitem-btn group ${
+                        className={`relative sidebar-subitem-btn group transition-all duration-200 ${
                           isItemActive
-                            ? 'bg-blue-50 text-blue-700 font-semibold shadow-2xs rounded-lg'
-                            : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                            ? 'bg-blue-50/90 text-[#2563EB] font-semibold shadow-2xs rounded-lg'
+                            : 'text-slate-500 hover:text-[#2563EB] hover:bg-blue-50/60'
                         }`}
                       >
+                        {isItemActive && (
+                          <span className="absolute left-0.5 top-2 bottom-2 w-0.5 rounded-full bg-[#2563EB]" />
+                        )}
                         <span
-                          className={`shrink-0 transition-colors ${
+                          className={`shrink-0 transition-colors pl-1 ${
                             isItemActive
-                              ? 'text-blue-600'
-                              : 'text-slate-400 group-hover:text-blue-600'
+                              ? 'text-[#2563EB]'
+                              : 'text-slate-400 group-hover:text-[#2563EB]'
                           }`}
                         >
                           {item.icon}
@@ -1073,7 +1185,7 @@ export const Sidebar: React.FC = () => {
                           {item.label}
                         </span>
                         {isItemActive && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mr-1" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0 mr-1" />
                         )}
                       </button>
                     );
@@ -1086,16 +1198,24 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       {/* Sidebar Footer Info */}
-      <div className="p-3.5 border-t border-slate-200/80 bg-slate-50/50 shrink-0">
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
-          <span className="font-semibold text-slate-700">Madrasaqu Platform</span>
-          <span className="px-1.5 py-0.5 rounded-md bg-blue-100/60 text-blue-700 font-mono text-[10px] font-bold">
+      <div className={`p-3.5 border-t border-slate-200/90 bg-slate-50/60 shrink-0 transition-all ${isCollapsed ? 'flex justify-center' : ''}`}>
+        {!isCollapsed ? (
+          <div>
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span className="font-semibold text-slate-700">Madrasaqu Platform</span>
+              <span className="px-1.5 py-0.5 rounded-md bg-blue-100/70 text-blue-700 font-mono text-[10px] font-bold">
+                v1.0
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+              Solusi Digital Sekolah & Madrasah
+            </p>
+          </div>
+        ) : (
+          <span className="px-1.5 py-0.5 rounded-md bg-blue-100/70 text-blue-700 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
             v1.0
           </span>
-        </div>
-        <p className="text-[10px] text-slate-400 mt-0.5 truncate">
-          Solusi Digital Sekolah & Madrasah
-        </p>
+        )}
       </div>
     </aside>
   );

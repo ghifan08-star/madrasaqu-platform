@@ -482,15 +482,15 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-brand-50 rounded-lg text-brand-600">
+            <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
               <UserPlus className="w-6 h-6" />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                PPDB & Calon Siswa (Admissions CRM)
+                PPDB & Calon Siswa Baru
               </h1>
               <p className="text-sm text-slate-500">
-                End-to-end prospective student admissions, follow-ups, applications, and conversion
+                Penerimaan Peserta Didik Baru, penanganan calon siswa, formulir, dan verifikasi kelulusan.
               </p>
             </div>
           </div>
@@ -504,7 +504,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             disabled={loading}
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            Segarkan
           </Button>
           <Button
             variant="outline"
@@ -519,7 +519,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             }}
           >
             <FileText className="w-4 h-4 mr-2" />
-            Direct Application
+            Pendaftaran Langsung
           </Button>
           <Button
             variant="primary"
@@ -527,7 +527,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             onClick={() => setShowEnquiryModal(true)}
           >
             <Plus className="w-4 h-4 mr-2" />
-            New Enquiry / Lead
+            Tambah Calon Siswa
           </Button>
         </div>
       </div>
@@ -549,20 +549,20 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
       {/* KPI Metric Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card className="p-4 border-l-4 border-l-brand-600">
+        <Card className="p-4 border-l-4 border-l-blue-600">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Total Enquiries
+                Total Calon Siswa
               </p>
               <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.total_enquiries}
               </h3>
             </div>
-            <Users className="w-5 h-5 text-brand-600" />
+            <Users className="w-5 h-5 text-blue-600" />
           </div>
-          <p className="text-xs text-brand-600 mt-2 font-medium">
-            {metrics.new_enquiries} new untreated leads
+          <p className="text-xs text-blue-600 mt-2 font-medium">
+            {metrics.new_enquiries} calon siswa baru belum diproses
           </p>
         </Card>
 
@@ -570,7 +570,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Active Follow-ups
+                Tindak Lanjut Aktif
               </p>
               <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.scheduled_followups}
@@ -579,7 +579,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <Clock className="w-5 h-5 text-amber-500" />
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Scheduled communications
+            Komunikasi terjadwal
           </p>
         </Card>
 
@@ -587,7 +587,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Applications
+                Formulir Masuk
               </p>
               <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.total_applications}
@@ -596,7 +596,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <FileText className="w-5 h-5 text-purple-500" />
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Formal applications submitted
+            Berkas pendaftaran diajukan
           </p>
         </Card>
 
@@ -604,7 +604,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Admitted Students
+                Siswa Diterima
               </p>
               <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.admitted_count}
@@ -613,7 +613,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <GraduationCap className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-xs text-emerald-600 mt-2 font-medium">
-            Enrolled in academic roster
+            Terdaftar resmi di madrasah
           </p>
         </Card>
 
@@ -621,7 +621,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Conversion Rate
+                Rasio Konversi
               </p>
               <h3 className="text-2xl font-bold mt-1 text-indigo-600">
                 {metrics.conversion_rate_percentage}%
@@ -630,7 +630,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <TrendingUp className="w-5 h-5 text-indigo-500" />
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Leads to enrolled ratio
+            Persentase calon jadi siswa
           </p>
         </Card>
       </div>
@@ -647,7 +647,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             }`}
           >
             <Users className="w-4 h-4" />
-            Enquiry Pipeline
+            Alur Calon Siswa
             <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
               {enquiries.length}
             </span>
@@ -662,7 +662,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             }`}
           >
             <FileText className="w-4 h-4" />
-            Formal Applications
+            Berkas Formulir PPDB
             <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
               {applications.length}
             </span>
@@ -677,7 +677,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             }`}
           >
             <TrendingUp className="w-4 h-4" />
-            Lead Sources
+            Sumber Informasi
           </button>
 
           <button
@@ -689,7 +689,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             }`}
           >
             <Sparkles className="w-4 h-4" />
-            Public Website Form Simulator
+            Simulator Formulir Web Publik
           </button>
         </nav>
       </div>
@@ -703,7 +703,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by student name, parent name, or phone number..."
+                placeholder="Cari berdasarkan nama calon siswa, orang tua, atau nomor telepon..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border rounded-xl bg-white border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all"
@@ -715,13 +715,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               onChange={e => setStatusFilter(e.target.value)}
               className="appearance-none px-3.5 py-2 pr-9 border rounded-xl bg-white border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all cursor-pointer"
             >
-              <option value="">All Statuses</option>
-              <option value="NEW">New Lead</option>
-              <option value="CONTACTED">Contacted</option>
-              <option value="CAMPUS_VISIT_SCHEDULED">Visit Scheduled</option>
-              <option value="APPLICATION_SUBMITTED">App Submitted</option>
-              <option value="ADMITTED">Admitted</option>
-              <option value="CLOSED_LOST">Closed / Lost</option>
+              <option value="">Semua Status</option>
+              <option value="NEW">Pendaftar Baru</option>
+              <option value="CONTACTED">Sudah Dihubungi</option>
+              <option value="CAMPUS_VISIT_SCHEDULED">Jadwal Kunjungan</option>
+              <option value="APPLICATION_SUBMITTED">Formulir Masuk</option>
+              <option value="ADMITTED">Diterima</option>
+              <option value="CLOSED_LOST">Batal / Tidak Lanjut</option>
             </select>
 
             <select
@@ -729,7 +729,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               onChange={e => setClassFilter(e.target.value)}
               className="appearance-none px-3.5 py-2 pr-9 border rounded-xl bg-white border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all cursor-pointer"
             >
-              <option value="">All Classes</option>
+              <option value="">Semua Kelas</option>
               {classes.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -743,20 +743,20 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4 font-semibold text-slate-700">Student & Parent</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Seeking Class</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Contact</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Source</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Calon Siswa & Orang Tua</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Pilihan Kelas</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Kontak</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Sumber Info</th>
                   <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Date</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Actions</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Tanggal</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredEnquiries.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-slate-500">
-                      No enquiries match the current filters.
+                      Tidak ada calon siswa yang sesuai dengan filter.
                     </td>
                   </tr>
                 ) : (
@@ -834,19 +834,19 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4 font-semibold text-slate-700">App #</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Student & Contact</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Applied Class</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">No. Pendaftaran</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Calon Siswa & Kontak</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Kelas Tujuan</th>
                   <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700">Documents</th>
-                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Actions</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Dokumen / Berkas</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {applications.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-12 text-center text-slate-500">
-                      No applications recorded yet.
+                      Belum ada berkas formulir pendaftaran tercatat.
                     </td>
                   </tr>
                 ) : (
@@ -867,9 +867,9 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium">{app.class_name || 'Assigned Class'}</div>
+                        <div className="font-medium">{app.class_name || 'Kelas Tujuan'}</div>
                         {app.section_name && (
-                          <div className="text-xs text-slate-500">Section {app.section_name}</div>
+                          <div className="text-xs text-slate-500">Rombel {app.section_name}</div>
                         )}
                       </td>
                       <td className="py-3 px-4">{getStatusBadge(app.status)}</td>
@@ -887,7 +887,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">None attached</span>
+                          <span className="text-xs text-slate-400 italic">Belum ada berkas</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -895,11 +895,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => openTab('students', 'Students Master', 'GraduationCap')}
+                            onClick={() => openTab('students', 'Data Induk Siswa', 'GraduationCap')}
                             className="text-emerald-600 border-emerald-300"
                           >
                             <GraduationCap className="w-3.5 h-3.5 mr-1" />
-                            View Enrolled
+                            Lihat Siswa Terdaftar
                           </Button>
                         ) : (
                           <Button
@@ -908,7 +908,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                             onClick={() => handleOpenConvertModal(app)}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                            Admit & Convert
+                            Terima Jadi Siswa
                           </Button>
                         )}
                       </td>

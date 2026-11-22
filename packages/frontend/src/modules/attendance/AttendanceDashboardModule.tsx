@@ -121,10 +121,10 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
         <div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-brand-600" />
-            Attendance Executive Dashboard
+            Dasbor Eksekutif Presensi & Kehadiran
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time multi-tenant snapshot of student and staff presence, punctuality, and class registers.
+            Pantauan langsung kehadiran siswa dan guru & staf, ketepatan waktu, serta buku presensi kelas madrasah.
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
             onClick={fetchDashboard}
             disabled={loading}
             className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs"
-            title="Refresh dashboard"
+            title="Segarkan data dasbor"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand-600' : ''}`} />
           </button>
@@ -194,7 +194,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
       {/* Quick Launch Action Shortcuts */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <button
-          onClick={() => openTab('student_attendance', 'Student Attendance', 'GraduationCap')}
+          onClick={() => openTab('student_attendance', 'Presensi Siswa', 'GraduationCap')}
           className="flex items-center justify-between p-3.5 bg-white border border-brand-100 hover:border-brand-300 rounded-xl hover:shadow-sm transition-all group text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
@@ -202,15 +202,15 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <GraduationCap className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900 group-hover:text-brand-700">Mark Students</div>
-              <div className="text-[10px] text-slate-500">By class & section</div>
+              <div className="text-xs font-bold text-slate-900 group-hover:text-brand-700">Presensi Siswa</div>
+              <div className="text-[10px] text-slate-500">Berdasarkan kelas & rombel</div>
             </div>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all" />
         </button>
 
         <button
-          onClick={() => openTab('staff_attendance', 'Staff & Faculty Attendance', 'Briefcase')}
+          onClick={() => openTab('staff_attendance', 'Presensi Guru & Staf', 'Briefcase')}
           className="flex items-center justify-between p-3.5 bg-white border border-blue-100 hover:border-blue-300 rounded-xl hover:shadow-sm transition-all group text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
@@ -218,15 +218,15 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900 group-hover:text-blue-700">Mark Staff</div>
-              <div className="text-[10px] text-slate-500">Check-in & punctuality</div>
+              <div className="text-xs font-bold text-slate-900 group-hover:text-blue-700">Presensi Guru & Staf</div>
+              <div className="text-[10px] text-slate-500">Kehadiran & jam kerja</div>
             </div>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
         </button>
 
         <button
-          onClick={() => openTab('attendance_history', 'Attendance History', 'Clock')}
+          onClick={() => openTab('attendance_history', 'Riwayat Presensi', 'Clock')}
           className="flex items-center justify-between p-3.5 bg-white border border-purple-100 hover:border-purple-300 rounded-xl hover:shadow-sm transition-all group text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
@@ -234,15 +234,15 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900 group-hover:text-purple-700">Audit & History</div>
-              <div className="text-[10px] text-slate-500">Timeline & log ledger</div>
+              <div className="text-xs font-bold text-slate-900 group-hover:text-purple-700">Riwayat & Log</div>
+              <div className="text-[10px] text-slate-500">Buku rekam jejak presensi</div>
             </div>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 transition-all" />
         </button>
 
         <button
-          onClick={() => openTab('attendance_reports', 'Attendance Reports', 'FileSpreadsheet')}
+          onClick={() => openTab('attendance_reports', 'Laporan Presensi', 'FileSpreadsheet')}
           className="flex items-center justify-between p-3.5 bg-white border border-amber-100 hover:border-amber-300 rounded-xl hover:shadow-sm transition-all group text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
@@ -250,8 +250,8 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <FileSpreadsheet className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900 group-hover:text-amber-700">Reports & Export</div>
-              <div className="text-[10px] text-slate-500">Registers, monthly, print</div>
+              <div className="text-xs font-bold text-slate-900 group-hover:text-amber-700">Laporan & Unduh</div>
+              <div className="text-[10px] text-slate-500">Rekap bulanan & cetak</div>
             </div>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all" />
@@ -266,28 +266,28 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <Users className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Student Attendance Snapshot</h2>
-              <p className="text-[11px] text-slate-500">Derived from active student academic enrollments</p>
+              <h2 className="text-sm font-bold text-slate-900">Ringkasan Presensi Siswa</h2>
+              <p className="text-[11px] text-slate-500">Berdasarkan data rombel siswa aktif terdaftar</p>
             </div>
           </div>
           <div className="text-right">
             <span className="text-2xl font-black text-slate-900">
               {studentSummary?.attendance_percentage ?? 0}%
             </span>
-            <span className="text-xs font-medium text-slate-500 ml-1">Overall Present Rate</span>
+            <span className="text-xs font-medium text-slate-500 ml-1">Tingkat Kehadiran Siswa</span>
           </div>
         </div>
 
         <div className="p-5 grid grid-cols-2 md:grid-cols-6 gap-3 bg-slate-50/50">
           <div className="p-3 bg-white rounded-lg border border-slate-200">
-            <div className="text-[11px] font-medium text-slate-500">Total Enrolled</div>
+            <div className="text-[11px] font-medium text-slate-500">Total Terdaftar</div>
             <div className="text-xl font-bold text-slate-900 mt-0.5">
               {studentSummary?.total_enrolled || studentSummary?.total || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-emerald-100">
             <div className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" /> Present
+              <CheckCircle2 className="w-3 h-3" /> Hadir
             </div>
             <div className="text-xl font-bold text-emerald-700 mt-0.5">
               {studentSummary?.present || 0}
@@ -295,7 +295,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
           </div>
           <div className="p-3 bg-white rounded-lg border border-rose-100">
             <div className="text-[11px] font-medium text-rose-600 flex items-center gap-1">
-              <XCircle className="w-3 h-3" /> Absent
+              <XCircle className="w-3 h-3" /> Alpa
             </div>
             <div className="text-xl font-bold text-rose-700 mt-0.5">
               {studentSummary?.absent || 0}
@@ -303,20 +303,20 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
           </div>
           <div className="p-3 bg-white rounded-lg border border-amber-100">
             <div className="text-[11px] font-medium text-amber-600 flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Late Arrivals
+              <Clock className="w-3 h-3" /> Terlambat
             </div>
             <div className="text-xl font-bold text-amber-700 mt-0.5">
               {studentSummary?.late || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-orange-100">
-            <div className="text-[11px] font-medium text-orange-600">Half Day</div>
+            <div className="text-[11px] font-medium text-orange-600">Setengah Hari</div>
             <div className="text-xl font-bold text-orange-700 mt-0.5">
               {studentSummary?.half_day || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-sky-100">
-            <div className="text-[11px] font-medium text-sky-600">Leave / Excused</div>
+            <div className="text-[11px] font-medium text-sky-600">Izin / Sakit</div>
             <div className="text-xl font-bold text-sky-700 mt-0.5">
               {(studentSummary?.leave || 0) + (studentSummary?.excused || 0)}
             </div>
@@ -329,7 +329,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
             <div
               className="bg-emerald-500 h-full transition-all duration-500"
               style={{ width: `${studentSummary?.attendance_percentage || 0}%` }}
-              title={`Present: ${studentSummary?.attendance_percentage || 0}%`}
+              title={`Hadir: ${studentSummary?.attendance_percentage || 0}%`}
             />
             <div
               className="bg-amber-400 h-full transition-all duration-500"
@@ -338,7 +338,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
                   studentSummary?.total ? ((studentSummary.late || 0) / studentSummary.total) * 100 : 0
                 }%`,
               }}
-              title={`Late: ${studentSummary?.late || 0}`}
+              title={`Terlambat: ${studentSummary?.late || 0}`}
             />
             <div
               className="bg-rose-500 h-full transition-all duration-500"
@@ -347,7 +347,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
                   studentSummary?.total ? ((studentSummary.absent || 0) / studentSummary.total) * 100 : 0
                 }%`,
               }}
-              title={`Absent: ${studentSummary?.absent || 0}`}
+              title={`Alpa: ${studentSummary?.absent || 0}`}
             />
           </div>
         </div>
@@ -361,28 +361,28 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Staff & Faculty Punctuality Snapshot</h2>
-              <p className="text-[11px] text-slate-500">Universal users with staff profile and branch access</p>
+              <h2 className="text-sm font-bold text-slate-900">Ringkasan Presensi Guru & Staf</h2>
+              <p className="text-[11px] text-slate-500">Seluruh pegawai dan tenaga kependidikan aktif di cabang</p>
             </div>
           </div>
           <div className="text-right">
             <span className="text-2xl font-black text-slate-900">
               {staffSummary?.attendance_percentage ?? 0}%
             </span>
-            <span className="text-xs font-medium text-slate-500 ml-1">Staff Present Rate</span>
+            <span className="text-xs font-medium text-slate-500 ml-1">Tingkat Kehadiran Guru & Staf</span>
           </div>
         </div>
 
         <div className="p-5 grid grid-cols-2 md:grid-cols-6 gap-3 bg-slate-50/50">
           <div className="p-3 bg-white rounded-lg border border-slate-200">
-            <div className="text-[11px] font-medium text-slate-500">Total Staff</div>
+            <div className="text-[11px] font-medium text-slate-500">Total Pegawai</div>
             <div className="text-xl font-bold text-slate-900 mt-0.5">
               {staffSummary?.total_enrolled || staffSummary?.total || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-emerald-100">
             <div className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" /> Present
+              <CheckCircle2 className="w-3 h-3" /> Hadir
             </div>
             <div className="text-xl font-bold text-emerald-700 mt-0.5">
               {staffSummary?.present || 0}
@@ -390,7 +390,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
           </div>
           <div className="p-3 bg-white rounded-lg border border-rose-100">
             <div className="text-[11px] font-medium text-rose-600 flex items-center gap-1">
-              <XCircle className="w-3 h-3" /> Absent
+              <XCircle className="w-3 h-3" /> Alpa
             </div>
             <div className="text-xl font-bold text-rose-700 mt-0.5">
               {staffSummary?.absent || 0}
@@ -398,22 +398,22 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
           </div>
           <div className="p-3 bg-white rounded-lg border border-amber-100">
             <div className="text-[11px] font-medium text-amber-600 flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Late Check-in
+              <Clock className="w-3 h-3" /> Terlambat
             </div>
             <div className="text-xl font-bold text-amber-700 mt-0.5">
               {staffSummary?.late || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-purple-100">
-            <div className="text-[11px] font-medium text-purple-600">On Leave</div>
+            <div className="text-[11px] font-medium text-purple-600">Cuti / Izin</div>
             <div className="text-xl font-bold text-purple-700 mt-0.5">
               {staffSummary?.leave || 0}
             </div>
           </div>
           <div className="p-3 bg-white rounded-lg border border-slate-200">
-            <div className="text-[11px] font-medium text-slate-500">Avg Punctuality</div>
+            <div className="text-[11px] font-medium text-slate-500">Ketepatan Waktu</div>
             <div className="text-xl font-bold text-slate-700 mt-0.5">
-              {(staffSummary?.late || 0) > 0 ? `${staffSummary?.late} late` : '100% On-time'}
+              {(staffSummary?.late || 0) > 0 ? `${staffSummary?.late} terlambat` : '100% Tepat Waktu'}
             </div>
           </div>
         </div>
@@ -423,21 +423,21 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
             <div
               className="bg-blue-600 h-full transition-all duration-500"
               style={{ width: `${staffSummary?.attendance_percentage || 0}%` }}
-              title={`Present: ${staffSummary?.attendance_percentage || 0}%`}
+              title={`Hadir: ${staffSummary?.attendance_percentage || 0}%`}
             />
             <div
               className="bg-amber-400 h-full transition-all duration-500"
               style={{
                 width: `${staffSummary?.total ? ((staffSummary.late || 0) / staffSummary.total) * 100 : 0}%`,
               }}
-              title={`Late: ${staffSummary?.late || 0}`}
+              title={`Terlambat: ${staffSummary?.late || 0}`}
             />
             <div
               className="bg-rose-500 h-full transition-all duration-500"
               style={{
                 width: `${staffSummary?.total ? ((staffSummary.absent || 0) / staffSummary.total) * 100 : 0}%`,
               }}
-              title={`Absent: ${staffSummary?.absent || 0}`}
+              title={`Alpa: ${staffSummary?.absent || 0}`}
             />
           </div>
         </div>
@@ -451,12 +451,12 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Class-Wise Register Breakdown</h2>
-              <p className="text-[11px] text-slate-500">Attendance percentages recorded for {dashboardDate}</p>
+              <h2 className="text-sm font-bold text-slate-900">Rekapitulasi Presensi per Rombel</h2>
+              <p className="text-[11px] text-slate-500">Persentase kehadiran tercatat pada tanggal {dashboardDate}</p>
             </div>
           </div>
           <Badge variant={classBreakdown.length > 0 ? 'emerald' : 'slate'}>
-            {classBreakdown.length} Registers Active
+            {classBreakdown.length} Rombel Terdata
           </Badge>
         </div>
 
@@ -464,21 +464,21 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
           {classBreakdown.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
               <Layers className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-              <div className="text-xs font-medium text-slate-600">No attendance registered for this date yet.</div>
+              <div className="text-xs font-medium text-slate-600">Belum ada presensi yang tercatat untuk tanggal ini.</div>
               <div className="text-[11px] text-slate-400 mt-0.5">
-                Click "Mark Students" above to mark attendance for classes.
+                Klik tombol "Presensi Siswa" di atas untuk mengisi absensi kelas.
               </div>
             </div>
           ) : (
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
-                  <th className="py-3 px-4">Class & Section</th>
-                  <th className="py-3 px-4 text-center">Total Students</th>
-                  <th className="py-3 px-4 text-center">Present</th>
-                  <th className="py-3 px-4 text-center">Absent</th>
-                  <th className="py-3 px-4">Attendance Rate</th>
-                  <th className="py-3 px-4 text-right">Quick Action</th>
+                  <th className="py-3 px-4">Kelas & Rombel</th>
+                  <th className="py-3 px-4 text-center">Total Siswa</th>
+                  <th className="py-3 px-4 text-center">Hadir</th>
+                  <th className="py-3 px-4 text-center">Alpa</th>
+                  <th className="py-3 px-4">Tingkat Kehadiran</th>
+                  <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

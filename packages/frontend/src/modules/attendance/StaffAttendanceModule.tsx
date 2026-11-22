@@ -294,10 +294,10 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Briefcase className="w-6 h-6 text-brand-600" />
-            Staff & Faculty Attendance
+            Presensi Guru & Tenaga Kependidikan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative employee attendance with check-in, check-out, and late arrival calculations.
+            Pencatatan resmi presensi pegawai, jam masuk (check-in), jam pulang (check-out), dan kalkulasi keterlambatan.
           </p>
         </div>
 
@@ -310,7 +310,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
             className="flex items-center gap-1.5"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            Segarkan
           </Button>
 
           <Button
@@ -321,7 +321,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
             className="flex items-center gap-1.5 shadow-sm"
           >
             <Save className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Save Attendance'}
+            {saving ? 'Menyimpan...' : 'Simpan Presensi'}
           </Button>
         </div>
       </div>
@@ -354,7 +354,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Branch / Campus
+              Cabang / Kampus
             </label>
             <select
               value={selectedLocationId}
@@ -371,7 +371,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Attendance Date
+              Tanggal Presensi
             </label>
             <input
               type="date"
@@ -383,7 +383,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Department
+              Departemen / Bidang
             </label>
             <select
               value={selectedDepartment}
@@ -392,7 +392,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
             >
               {departments.map((dept) => (
                 <option key={dept} value={dept}>
-                  {dept === 'ALL' ? 'All Departments' : dept}
+                  {dept === 'ALL' ? 'Semua Departemen' : dept}
                 </option>
               ))}
             </select>
@@ -404,27 +404,27 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
           <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
-            <div className="text-xs text-slate-500 font-medium">Total Staff</div>
+            <div className="text-xs text-slate-500 font-medium">Total Pegawai</div>
             <div className="text-xl font-bold text-slate-800 mt-0.5">{summary.total_count}</div>
           </div>
           <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 text-center">
-            <div className="text-xs text-emerald-700 font-medium">Present</div>
+            <div className="text-xs text-emerald-700 font-medium">Hadir</div>
             <div className="text-xl font-bold text-emerald-700 mt-0.5">{summary.present_count}</div>
           </div>
           <div className="bg-rose-50/60 p-3 rounded-xl border border-rose-200 text-center">
-            <div className="text-xs text-rose-700 font-medium">Absent</div>
+            <div className="text-xs text-rose-700 font-medium">Alpa</div>
             <div className="text-xl font-bold text-rose-700 mt-0.5">{summary.absent_count}</div>
           </div>
           <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200 text-center">
-            <div className="text-xs text-amber-700 font-medium">Late</div>
+            <div className="text-xs text-amber-700 font-medium">Terlambat</div>
             <div className="text-xl font-bold text-amber-700 mt-0.5">{summary.late_count}</div>
           </div>
           <div className="bg-blue-50/60 p-3 rounded-xl border border-blue-200 text-center">
-            <div className="text-xs text-blue-700 font-medium">On Leave</div>
+            <div className="text-xs text-blue-700 font-medium">Cuti / Izin</div>
             <div className="text-xl font-bold text-blue-700 mt-0.5">{summary.leave_count}</div>
           </div>
           <div className="bg-brand-50 p-3 rounded-xl border border-brand-200 text-center">
-            <div className="text-xs text-brand-700 font-medium">Present %</div>
+            <div className="text-xs text-brand-700 font-medium">% Hadir</div>
             <div className="text-xl font-bold text-brand-700 mt-0.5">{summary.attendance_percentage}%</div>
           </div>
         </div>
@@ -433,7 +433,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
       {/* Action bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-700 mr-1">Quick Action:</span>
+          <span className="text-xs font-semibold text-slate-700 mr-1">Aksi Cepat:</span>
           <Button
             size="sm"
             variant="outline"
@@ -442,7 +442,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
             className="text-xs font-semibold text-emerald-700 hover:bg-emerald-50 border-emerald-300"
           >
             <CheckCheck className="w-3.5 h-3.5 mr-1" />
-            Mark All Present
+            Tandai Semua Hadir
           </Button>
         </div>
 
@@ -450,7 +450,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
           <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search staff name or code..."
+            placeholder="Cari nama pegawai atau kode NIP..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full text-xs pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -463,25 +463,25 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
         {loading ? (
           <div className="p-12 text-center text-slate-500 text-xs flex flex-col items-center gap-2">
             <RefreshCw className="w-6 h-6 animate-spin text-brand-600" />
-            <span>Loading staff attendance roster...</span>
+            <span>Memuat data presensi pegawai...</span>
           </div>
         ) : staff.length === 0 ? (
           <div className="p-12 text-center text-slate-500 text-xs">
             <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="font-medium text-slate-700">No staff members found for the selected branch / department.</p>
+            <p className="font-medium text-slate-700">Tidak ada data pegawai pada cabang / departemen terpilih.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
-                  <th className="py-3 px-4 w-28">Emp Code</th>
-                  <th className="py-3 px-4">Staff Member</th>
-                  <th className="py-3 px-4 w-40">Department</th>
+                  <th className="py-3 px-4 w-28">NIP / Kode</th>
+                  <th className="py-3 px-4">Nama Pegawai</th>
+                  <th className="py-3 px-4 w-40">Departemen</th>
                   <th className="py-3 px-4 w-32">Status</th>
-                  <th className="py-3 px-4 w-80 text-center">Mark Status</th>
-                  <th className="py-3 px-4 w-32 text-center">In / Out</th>
-                  <th className="py-3 px-4 w-48">Remarks</th>
+                  <th className="py-3 px-4 w-80 text-center">Pilihan Kehadiran</th>
+                  <th className="py-3 px-4 w-32 text-center">Masuk / Pulang</th>
+                  <th className="py-3 px-4 w-48">Keterangan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

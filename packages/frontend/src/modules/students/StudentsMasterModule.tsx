@@ -447,33 +447,33 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Students Master</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 font-semibold border border-brand-200">
-              Universal Users View
+            <h1 className="text-xl font-bold text-slate-900">Data Induk Siswa</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold border border-blue-200">
+              Daftar Siswa Aktif
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Specialized operational directory for enrolled learners with academic dimensions and taxonomy tags.
+            Direktori operasional induk siswa terdaftar, rombel akademik, kontak orang tua, dan status asrama.
           </p>
         </div>
 
         {hasPermission('users.create') && (
           <Button variant="primary" onClick={handleOpenEnrollModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Enroll New Student
+            Daftarkan Siswa Baru
           </Button>
         )}
       </div>
 
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 border-l-4 border-l-brand-500">
+        <Card className="p-4 border-l-4 border-l-blue-600">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Total Enrolled</span>
+              <span className="text-xs text-slate-500 font-medium">Total Siswa</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{totalStudents}</div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
           </div>
@@ -482,7 +482,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
         <Card className="p-4 border-l-4 border-l-sky-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Class 10 Wing</span>
+              <span className="text-xs text-slate-500 font-medium">Jenjang Menengah</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{class10Count}</div>
             </div>
             <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
@@ -494,7 +494,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
         <Card className="p-4 border-l-4 border-l-indigo-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Senior Secondary</span>
+              <span className="text-xs text-slate-500 font-medium">Jenjang Atas / Aliyah</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{srSecondaryCount}</div>
             </div>
             <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -506,7 +506,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
         <Card className="p-4 border-l-4 border-l-emerald-500">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-500 font-medium">Merit Scholars</span>
+              <span className="text-xs text-slate-500 font-medium">Siswa Berprestasi</span>
               <div className="text-2xl font-bold text-slate-900 mt-0.5">{meritCount}</div>
             </div>
             <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -519,14 +519,14 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
       {/* Advanced Filter Bar */}
       <Card className="p-4 space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <Filter className="w-3.5 h-3.5 text-brand-600" />
-          Academic Filters & Search
+          <Filter className="w-3.5 h-3.5 text-blue-600" />
+          Filter & Pencarian Siswa
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           {/* Search Input */}
           <div className="md:col-span-1">
             <Input
-              placeholder="Search name, roll no, admission no..."
+              placeholder="Cari nama, NIS, no. absen..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="text-xs"
@@ -539,7 +539,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
             onChange={(e) => handleClassChange(e.target.value)}
             className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
-            <option value="">All Academic Classes</option>
+            <option value="">Semua Tingkat Kelas</option>
             {classesList.map(c => (
               <option key={c.id} value={c.display_name || c.name}>
                 {c.display_name || c.name}
@@ -553,10 +553,10 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
             onChange={(e) => handleSectionChange(e.target.value)}
             className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
-            <option value="">All Sections</option>
+            <option value="">Semua Rombel</option>
             {sectionsList.map(s => (
               <option key={s.id} value={s.name}>
-                {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -567,11 +567,11 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
             onChange={(e) => handleHouseChange(e.target.value)}
             className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
-            <option value="">All Houses</option>
-            <option value="Red">Red House</option>
-            <option value="Blue">Blue House</option>
-            <option value="Green">Green House</option>
-            <option value="Yellow">Yellow House</option>
+            <option value="">Semua Asrama / Kelompok</option>
+            <option value="Red">Asrama Merah</option>
+            <option value="Blue">Asrama Biru</option>
+            <option value="Green">Asrama Hijau</option>
+            <option value="Yellow">Asrama Kuning</option>
           </select>
 
           {/* Stream Filter */}
@@ -580,11 +580,11 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
             onChange={(e) => handleStreamChange(e.target.value)}
             className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
-            <option value="">All Streams</option>
-            <option value="General">General</option>
-            <option value="Science">Science</option>
-            <option value="Commerce">Commerce</option>
-            <option value="Arts">Arts</option>
+            <option value="">Semua Peminatan / Jurusan</option>
+            <option value="General">Umum</option>
+            <option value="Science">IPA / Sains</option>
+            <option value="Commerce">IPS / Ekonomi</option>
+            <option value="Arts">Keagamaan / Bahasa</option>
           </select>
         </div>
       </Card>
@@ -595,28 +595,28 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Student</th>
-                <th className="py-3 px-4">Admission No</th>
-                <th className="py-3 px-4">Class & Sec</th>
-                <th className="py-3 px-4">Roll No</th>
-                <th className="py-3 px-4">Parents / Guardians</th>
-                <th className="py-3 px-4">Campus Branch</th>
-                <th className="py-3 px-4">Login Access</th>
-                <th className="py-3 px-4">Taxonomy Tags & Labels</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">Siswa</th>
+                <th className="py-3 px-4">NIS / No. Induk</th>
+                <th className="py-3 px-4">Kelas & Rombel</th>
+                <th className="py-3 px-4">No. Absen</th>
+                <th className="py-3 px-4">Orang Tua / Wali</th>
+                <th className="py-3 px-4">Kampus / Cabang</th>
+                <th className="py-3 px-4">Akses Akun</th>
+                <th className="py-3 px-4">Tag & Kategori</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-slate-400">
-                    Loading student records from universal users table...
+                  <td colSpan={9} className="text-center py-10 text-slate-400">
+                    Memuat data induk siswa...
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-slate-400">
-                    No students match the current filters.
+                  <td colSpan={9} className="text-center py-10 text-slate-400">
+                    Tidak ada siswa yang sesuai dengan filter pencarian.
                   </td>
                 </tr>
               ) : (
@@ -627,7 +627,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     <tr key={student.id} className={isSelected ? tableStyles.rowSelected : tableStyles.rowDefault}>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0">
                             {student.first_name?.[0]?.toUpperCase() || 'S'}
                             {student.last_name ? student.last_name[0]?.toUpperCase() : ''}
                           </div>
@@ -643,12 +643,12 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       </td>
 
                       <td className="py-3 px-4 font-mono font-medium text-slate-800">
-                        {sp?.admission_number || 'N/A'}
+                        {sp?.admission_number || '-'}
                       </td>
 
                       <td className="py-3 px-4">
                         <Badge variant="primary">
-                          {sp?.class_name || 'N/A'} {sp?.section_name && `• ${sp.section_name}`}
+                          {sp?.class_name || '-'} {sp?.section_name && `• ${sp.section_name}`}
                         </Badge>
                       </td>
 
@@ -662,30 +662,32 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                             {student.parents.map((p, idx) => {
                               const parentUser = (p as any).parent || (p as any).user;
                               if (!parentUser) return null;
+                              const rel = (p.relationship_type || '').toLowerCase();
+                              const relDisplay = rel === 'father' ? 'Ayah' : rel === 'mother' ? 'Ibu' : 'Wali';
                               return (
                                 <span key={parentUser.id || idx} className="text-[11px] text-slate-700">
                                   <span className="font-semibold">{parentUser.first_name || ''} {parentUser.last_name || ''}</span>
-                                  <span className="text-slate-400 text-[10px]"> ({p.relationship_type ? p.relationship_type.toLowerCase() : 'guardian'})</span>
+                                  <span className="text-slate-400 text-[10px]"> ({relDisplay})</span>
                                 </span>
                               );
                             })}
                           </div>
                         ) : (
-                          <span className="text-slate-400 text-xs italic">None</span>
+                          <span className="text-slate-400 text-xs italic">Belum Ada</span>
                         )}
                       </td>
 
                       <td className="py-3 px-4">
                         <span className="text-slate-700 font-medium">
-                          {student.locations?.[0]?.location_name || 'Main Campus'}
+                          {student.locations?.[0]?.location_name || 'Kampus Utama'}
                         </span>
                       </td>
 
                       <td className="py-3 px-4">
                         {student.login_access?.has_login ? (
-                          <Badge variant="primary" className="text-[10px]">Active</Badge>
+                          <Badge variant="primary" className="text-[10px]">Aktif</Badge>
                         ) : (
-                          <span className="text-slate-400 text-xs">No Access</span>
+                          <span className="text-slate-400 text-xs">Belum Ada</span>
                         )}
                       </td>
 
@@ -698,7 +700,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                               style={{ backgroundColor: `${t.color}20`, color: t.color, borderColor: `${t.color}40` }}
                               className="text-[10px] font-semibold px-2 py-0.5 rounded-full border"
                             >
-                              {t.name}
+                              {t.name === 'Hosteler' ? 'Asrama (Mukim)' : t.name === 'Day Scholar' ? 'Non-Asrama' : t.name}
                             </span>
                           ))}
                           {/* Labels */}
@@ -713,7 +715,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                             </span>
                           ))}
                           {(!student.tags?.length && !student.labels?.length) && (
-                            <span className="text-slate-400 text-[11px]">None</span>
+                            <span className="text-slate-400 text-[11px]">-</span>
                           )}
                         </div>
                       </td>
@@ -725,7 +727,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           onClick={() => setSelectedUserId(student.id)}
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
-                          View Profile
+                          Lihat Profil
                         </Button>
                       </td>
                     </tr>

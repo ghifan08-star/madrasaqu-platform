@@ -126,12 +126,12 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
   };
 
   const handleDelete = async (id: string, label: string) => {
-    if (!window.confirm(`Are you sure you want to remove offering "${label}"?`)) return;
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus rombel "${label}"?`)) return;
     try {
       await api.delete(`/academics/class-sections/${id}`);
       setClassSections(prev => prev.filter(cs => cs.id !== id));
     } catch (err: any) {
-      alert(err.message || 'Failed to delete class section setup');
+      alert(err.message || 'Gagal menghapus rombel kelas');
     }
   };
 
@@ -144,10 +144,10 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Layers className="w-5 h-5 text-teal-600" />
-            Class & Section Setup
+            Pengaturan Kelas & Rombel
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure active class and section offerings per academic session. Sorted newest first.
+            Konfigurasi penawaran kelas dan rombongan belajar (rombel) aktif per tahun ajaran.
           </p>
         </div>
         {hasPermission('classes.manage') && (
@@ -158,7 +158,7 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Setup Class Section
+            Tambah Rombel Kelas
           </Button>
         )}
       </div>
@@ -168,23 +168,23 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Calendar className="w-4 h-4 text-teal-600 shrink-0" />
-            <span className="text-xs font-semibold text-slate-700">Academic Session:</span>
-            <div className="w-56">
+            <span className="text-xs font-semibold text-slate-700">Tahun Ajaran:</span>
+            <div className="w-64">
               <Select
                 value={selectedSessionId}
                 onChange={e => setSelectedSessionId(e.target.value)}
                 options={sessions.map(s => ({
                   value: s.id,
-                  label: `${s.name} ${s.is_current ? '(Active Current)' : ''}`,
+                  label: `${s.name} ${s.is_current ? '(Aktif Saat Ini)' : ''}`,
                 }))}
               />
             </div>
             {selectedSession?.is_current && (
-              <Badge variant="emerald">Current Session</Badge>
+              <Badge variant="emerald">Tahun Ajaran Aktif</Badge>
             )}
           </div>
 
-          <Button variant="secondary" size="sm" onClick={loadData}>
+          <Button variant="secondary" size="sm" onClick={loadData} title="Segarkan Data">
             <RefreshCw className="w-4 h-4" />
           </Button>
         </div>
@@ -196,25 +196,25 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Class</th>
-                <th className="py-3 px-4">Section</th>
-                <th className="py-3 px-4">Combined Code</th>
-                <th className="py-3 px-4">Student Capacity</th>
+                <th className="py-3 px-4">Tingkat Kelas</th>
+                <th className="py-3 px-4">Rombel</th>
+                <th className="py-3 px-4">Kode Rombel</th>
+                <th className="py-3 px-4">Kapasitas Siswa</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading class section setup...
+                    Memuat pengaturan kelas & rombel...
                   </td>
                 </tr>
               ) : classSections.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No class-section pairings set up for this academic session yet.
+                    Belum ada rombel yang dikonfigurasi untuk tahun ajaran ini.
                   </td>
                 </tr>
               ) : (
@@ -265,7 +265,7 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Setup Class & Section Pairing"
+        title="Atur Pasangan Kelas & Rombel"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -275,14 +275,14 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Academic Session</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Tahun Ajaran</label>
             <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800">
               {selectedSession?.name} ({selectedSession?.code})
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Select Class *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Pilih Tingkat Kelas *</label>
             <Select
               value={formClassId}
               onChange={e => setFormClassId(e.target.value)}
@@ -294,24 +294,24 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Select Section *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Pilih Rombel / Seksi *</label>
             <Select
               value={formSectionId}
               onChange={e => setFormSectionId(e.target.value)}
               options={sections.map(s => ({
                 value: s.id,
-                label: `Section ${s.name} (${s.code})`,
+                label: `Rombel ${s.name} (${s.code})`,
               }))}
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Student Capacity</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Kapasitas Maksimal Siswa</label>
             <Input
               type="number"
               value={formCapacity}
               onChange={e => setFormCapacity(e.target.value)}
-              placeholder="e.g. 40"
+              placeholder="Contoh: 40"
             />
           </div>
 
@@ -321,14 +321,14 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Setting up...' : 'Setup Offering'}
+              {submitting ? 'Menyimpan...' : 'Simpan Rombel'}
             </Button>
           </div>
         </form>

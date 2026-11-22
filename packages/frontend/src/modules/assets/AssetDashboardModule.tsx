@@ -12,7 +12,7 @@ import {
   Wrench,
   AlertTriangle,
   Clock,
-  IndianRupee,
+  Banknote,
   RefreshCw,
   Plus,
   ArrowRight,
@@ -82,11 +82,11 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Management Overview</h1>
-            <Badge variant="indigo">Fixed Assets</Badge>
+            <h1 className="text-2xl font-bold text-gray-900">Dasbor Aset & Sarana Prasarana</h1>
+            <Badge variant="indigo">Aset Tetap</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Real-time physical asset registers, custody assignments, preventative maintenance & valuations
+            Buku register aset fisik, pemegang tanggung jawab (kustodi), pemeliharaan berkala & valuasi modal madrasah.
           </p>
         </div>
 
@@ -99,17 +99,17 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
             />
           </div>
 
-          <Button variant="outline" onClick={loadMetrics} disabled={loading} title="Refresh metrics">
+          <Button variant="outline" onClick={loadMetrics} disabled={loading} title="Segarkan data metrik">
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            Segarkan
           </Button>
 
           <Button
             variant="primary"
-            onClick={() => openTab('assets_master', 'Asset Master Register', 'Boxes')}
+            onClick={() => openTab('assets_master', 'Daftar Aset Master', 'Boxes')}
           >
             <Plus className="w-4 h-4 mr-1.5" />
-            Register Asset
+            Daftarkan Aset
           </Button>
         </div>
       </div>
@@ -120,11 +120,11 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-blue-500 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Assets</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Barang / Aset</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : (metrics?.total_assets ?? 0).toLocaleString()}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">Active inventory in master</p>
+              <p className="text-xs text-gray-500 mt-1">Aset terdata aktif di master</p>
             </div>
             <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
               <Boxes className="w-6 h-6" />
@@ -136,14 +136,14 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-indigo-500 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">In Custody / Assigned</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Dalam Penggunaan / Kustodi</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : (metrics?.assigned_assets ?? 0).toLocaleString()}
               </h3>
               <p className="text-xs text-indigo-600 font-medium mt-1">
                 {metrics && metrics.total_assets > 0
-                  ? `${Math.round(((metrics.assigned_assets || 0) / metrics.total_assets) * 100)}% utilization`
-                  : '0% utilization'}
+                  ? `${Math.round(((metrics.assigned_assets || 0) / metrics.total_assets) * 100)}% utilitas`
+                  : '0% utilitas'}
               </p>
             </div>
             <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -156,12 +156,12 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-amber-500 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Under Service</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Sedang Diservis</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : (metrics?.under_maintenance ?? 0).toLocaleString()}
               </h3>
               <p className="text-xs text-amber-600 font-medium mt-1">
-                {(metrics?.maintenance_due ?? 0)} pending jobs
+                {(metrics?.maintenance_due ?? 0)} jadwal perbaikan
               </p>
             </div>
             <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
@@ -174,14 +174,14 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 border-l-4 border-l-emerald-500 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Acquisition Value</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Nilai Perolehan Aset</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
                 {loading ? '...' : format(metrics?.total_acquisition_value || 0)}
               </h3>
-              <p className="text-xs text-emerald-600 font-medium mt-1">Total capitalization</p>
+              <p className="text-xs text-emerald-600 font-medium mt-1">Total kapitalisasi modal</p>
             </div>
             <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-              <IndianRupee className="w-6 h-6" />
+              <Banknote className="w-6 h-6" />
             </div>
           </div>
         </Card>
