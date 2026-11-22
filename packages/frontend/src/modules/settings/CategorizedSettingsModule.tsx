@@ -56,27 +56,24 @@ const MONTHS = [
 ];
 
 const CURRENCY_PRESETS = [
-  { code: 'INR', symbol: '₹', position: 'BEFORE' as const, decimals: 2, locale: 'en-IN', label: 'INR - Indian Rupee (₹)' },
+  { code: 'IDR', symbol: 'Rp ', position: 'BEFORE' as const, decimals: 0, locale: 'id-ID', label: 'IDR - Rupiah Indonesia (Rp )' },
   { code: 'USD', symbol: '$', position: 'BEFORE' as const, decimals: 2, locale: 'en-US', label: 'USD - US Dollar ($)' },
   { code: 'EUR', symbol: '€', position: 'AFTER' as const, decimals: 2, locale: 'de-DE', label: 'EUR - Euro (€)' },
   { code: 'GBP', symbol: '£', position: 'BEFORE' as const, decimals: 2, locale: 'en-GB', label: 'GBP - British Pound (£)' },
-  { code: 'AED', symbol: 'د.إ', position: 'BEFORE' as const, decimals: 2, locale: 'ar-AE', label: 'AED - UAE Dirham (د.إ)' },
+  { code: 'SAR', symbol: 'SR', position: 'BEFORE' as const, decimals: 2, locale: 'ar-SA', label: 'SAR - Saudi Riyal (SR)' },
+  { code: 'MYR', symbol: 'RM', position: 'BEFORE' as const, decimals: 2, locale: 'ms-MY', label: 'MYR - Malaysian Ringgit (RM)' },
   { code: 'SGD', symbol: 'S$', position: 'BEFORE' as const, decimals: 2, locale: 'en-SG', label: 'SGD - Singapore Dollar (S$)' },
-  { code: 'AUD', symbol: 'A$', position: 'BEFORE' as const, decimals: 2, locale: 'en-AU', label: 'AUD - Australian Dollar (A$)' },
-  { code: 'CAD', symbol: 'C$', position: 'BEFORE' as const, decimals: 2, locale: 'en-CA', label: 'CAD - Canadian Dollar (C$)' },
-  { code: 'JPY', symbol: '¥', position: 'BEFORE' as const, decimals: 0, locale: 'ja-JP', label: 'JPY - Japanese Yen (¥)' },
+  { code: 'INR', symbol: '₹', position: 'BEFORE' as const, decimals: 2, locale: 'en-IN', label: 'INR - Indian Rupee (₹)' },
 ];
 
 const TIMEZONES = [
-  { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST +05:30)' },
+  { value: 'Asia/Jakarta', label: 'Asia/Jakarta (WIB +07:00)' },
+  { value: 'Asia/Makassar', label: 'Asia/Makassar (WITA +08:00)' },
+  { value: 'Asia/Jayapura', label: 'Asia/Jayapura (WIT +09:00)' },
   { value: 'UTC', label: 'UTC (Coordinated Universal Time)' },
-  { value: 'Asia/Dubai', label: 'Asia/Dubai (GST +04:00)' },
+  { value: 'Asia/Riyadh', label: 'Asia/Riyadh (AST +03:00)' },
   { value: 'Asia/Singapore', label: 'Asia/Singapore (SGT +08:00)' },
-  { value: 'Europe/London', label: 'Europe/London (GMT/BST)' },
-  { value: 'America/New_York', label: 'America/New_York (EST/EDT)' },
-  { value: 'America/Chicago', label: 'America/Chicago (CST/CDT)' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST/PDT)' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST/AEDT)' },
+  { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST +05:30)' },
 ];
 
 const DATE_FORMATS = [
@@ -104,14 +101,14 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
 
   // Localization state
   const [locData, setLocData] = useState<LocalizationSetting>({
-    currency: userContext?.currency || 'INR',
-    currency_symbol: userContext?.currency_symbol || '₹',
+    currency: userContext?.currency || 'IDR',
+    currency_symbol: userContext?.currency_symbol || 'Rp ',
     currency_position: userContext?.currency_position || 'BEFORE',
-    decimal_places: typeof userContext?.decimal_places === 'number' ? userContext.decimal_places : 2,
+    decimal_places: typeof userContext?.decimal_places === 'number' ? userContext.decimal_places : 0,
     date_format: userContext?.date_format || 'DD/MM/YYYY',
-    time_format: userContext?.time_format || '12h',
-    timezone: userContext?.timezone || 'Asia/Kolkata',
-    locale: userContext?.locale || 'en-IN',
+    time_format: userContext?.time_format || '24h',
+    timezone: userContext?.timezone || 'Asia/Jakarta',
+    locale: userContext?.locale || 'id-ID',
   });
   const [locSaving, setLocSaving] = useState(false);
   const [locSavedSuccess, setLocSavedSuccess] = useState(false);
@@ -500,49 +497,49 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                           <Input
                             value={locData.currency_symbol}
                             onChange={e => setLocData({ ...locData, currency_symbol: e.target.value })}
-                            placeholder="e.g. ₹ or $"
+                            placeholder="contoh: Rp atau $"
                             required
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Symbol rendered on cards, receipts & statements.
+                            Simbol mata uang pada kartu, kuitansi, dan laporan keuangan.
                           </p>
                         </div>
 
                         {/* Symbol Position */}
                         <div>
                           <label className="text-xs font-semibold text-slate-700 block mb-1">
-                            Symbol Position *
+                            Posisi Simbol Mata Uang *
                           </label>
                           <Select
                             value={locData.currency_position}
                             onChange={e => setLocData({ ...locData, currency_position: e.target.value as 'BEFORE' | 'AFTER' })}
                             options={[
-                              { value: 'BEFORE', label: 'Before Amount (e.g. ₹ 100.00)' },
-                              { value: 'AFTER', label: 'After Amount (e.g. 100.00 €)' },
+                              { value: 'BEFORE', label: 'Di Depan Nominal (contoh: Rp 100.000)' },
+                              { value: 'AFTER', label: 'Di Belakang Nominal (contoh: 100.000 Rp)' },
                             ]}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Placement relative to the numerical quantity.
+                            Penempatan simbol mata uang terhadap angka nominal.
                           </p>
                         </div>
 
                         {/* Decimal Places */}
                         <div>
                           <label className="text-xs font-semibold text-slate-700 block mb-1">
-                            Decimal Places *
+                            Jumlah Angka Desimal *
                           </label>
                           <Select
                             value={String(locData.decimal_places)}
                             onChange={e => setLocData({ ...locData, decimal_places: parseInt(e.target.value, 10) })}
                             options={[
-                              { value: '0', label: '0 (e.g. ₹ 1,000)' },
-                              { value: '2', label: '2 (Standard e.g. ₹ 1,000.00)' },
-                              { value: '3', label: '3 (e.g. ₹ 1,000.000)' },
-                              { value: '4', label: '4 (e.g. ₹ 1,000.0000)' },
+                              { value: '0', label: '0 Desimal (Standar Rupiah, contoh: Rp 100.000)' },
+                              { value: '2', label: '2 Desimal (contoh: Rp 100.000,00)' },
+                              { value: '3', label: '3 Desimal' },
+                              { value: '4', label: '4 Desimal' },
                             ]}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Monetary fractional digits precision.
+                            Presisi pecahan desimal mata uang (default 0 untuk Rupiah).
                           </p>
                         </div>
                       </div>

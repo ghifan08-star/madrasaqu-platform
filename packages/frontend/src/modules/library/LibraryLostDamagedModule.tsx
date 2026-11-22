@@ -178,11 +178,11 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <ShieldAlert className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            <ShieldAlert className="w-7 h-7 text-indigo-600" />
             Lost, Damaged & Weeded Books
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Track de-accessioning, patron damage assessments, loss billing, and obsolete book disposals
           </p>
         </div>
@@ -219,48 +219,48 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Reported Lost</p>
-              <h3 className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{lostCount}</h3>
+              <h3 className="text-2xl font-bold text-rose-600 mt-1">{lostCount}</h3>
             </div>
-            <div className="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-600 rounded-lg">
+            <div className="p-3 bg-rose-50 text-rose-600 rounded-lg">
               <AlertTriangle className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Damaged Items</p>
-              <h3 className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{damagedCount}</h3>
+              <h3 className="text-2xl font-bold text-amber-600 mt-1">{damagedCount}</h3>
             </div>
-            <div className="p-3 bg-amber-50 dark:bg-amber-900/30 text-amber-600 rounded-lg">
+            <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
               <FileWarning className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Weeded / Scrapped</p>
-              <h3 className="text-2xl font-bold text-slate-700 dark:text-slate-300 mt-1">{disposedCount}</h3>
+              <h3 className="text-2xl font-bold text-slate-700 mt-1">{disposedCount}</h3>
             </div>
-            <div className="p-3 bg-slate-100 dark:bg-slate-800 text-slate-600 rounded-lg">
+            <div className="p-3 bg-slate-100 text-slate-600 rounded-lg">
               <Trash2 className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Total Billed / Assessed</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+              <h3 className="text-2xl font-bold text-slate-900 mt-1">
                 {format(totalCostAssessed)}
               </h3>
             </div>
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-lg">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
@@ -268,7 +268,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
       </div>
 
       {/* Filters */}
-      <Card className="p-4 border border-slate-200 dark:border-slate-800">
+      <Card className="p-4 border border-slate-200">
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -296,11 +296,11 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
       </Card>
 
       {/* Table */}
-      <Card className="border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <Card className="border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-3 px-4">Book & Copy</th>
                 <th className="py-3 px-4">Event Type</th>
                 <th className="py-3 px-4">Incident Date</th>
@@ -309,7 +309,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4 text-right">Cost Charged</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
@@ -327,10 +327,10 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                 filtered.map((record) => (
                   <tr
                     key={record.id}
-                    className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                    className="hover:bg-slate-50/50 transition-colors"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <div className="font-semibold text-slate-900 flex items-center gap-1.5">
                         <BookOpen className="w-4 h-4 text-indigo-500 shrink-0" />
                         {record.book_copy?.book?.title || 'Book Title'}
                       </div>
@@ -341,12 +341,12 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">{getTypeBadge(record.record_type)}</td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-4 text-slate-600">
                       {new Date(record.record_date).toLocaleDateString()}
                     </td>
                     <td className="py-3 px-4">
                       {record.responsible_member ? (
-                        <div className="flex items-center gap-1 text-slate-800 dark:text-slate-200">
+                        <div className="flex items-center gap-1 text-slate-800">
                           <User className="w-3.5 h-3.5 text-slate-400" />
                           <span>
                             {record.responsible_member.first_name} {record.responsible_member.last_name}
@@ -356,10 +356,10 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                         <span className="text-slate-400 italic">None / General</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 max-w-xs truncate text-slate-700 dark:text-slate-300">
+                    <td className="py-3 px-4 max-w-xs truncate text-slate-700">
                       {record.description}
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-white">
+                    <td className="py-3 px-4 text-right font-medium text-slate-900">
                       {record.cost_charged && record.cost_charged > 0
                         ? format(record.cost_charged)
                         : '--'}
@@ -389,14 +389,14 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-sm flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Select Book Copy <span className="text-rose-500">*</span>
             </label>
             <Select
@@ -417,7 +417,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
 
           {activeModal !== 'DISPOSE' && (
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Responsible Borrower (Optional)
               </label>
               <Select
@@ -435,7 +435,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               {activeModal === 'DISPOSE' ? 'Disposal / Weeding Reason' : 'Incident Details / Damage Notes'}{' '}
               <span className="text-rose-500">*</span>
             </label>
@@ -456,7 +456,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
           {activeModal !== 'DISPOSE' && (
             <>
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {activeModal === 'LOST' ? 'Replacement Cost' : 'Repair / Rebinding Cost'} ({symbol})
                 </label>
                 <Input
@@ -477,7 +477,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                     onChange={(e) => setChargeFine(e.target.checked)}
                     className="w-4 h-4 text-indigo-600 rounded border-slate-300"
                   />
-                  <label htmlFor="chargeFine" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label htmlFor="chargeFine" className="text-sm font-medium text-slate-700">
                     Automatically create pending fine entry in Borrower's account
                   </label>
                 </div>
@@ -485,7 +485,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
             </>
           )}
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"

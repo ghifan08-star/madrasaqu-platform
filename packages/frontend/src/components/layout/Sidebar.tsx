@@ -980,19 +980,13 @@ export const Sidebar: React.FC = () => {
       aria-label="Navigasi Utama Madrasaqu"
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-5 border-b border-slate-200/80 justify-between shrink-0 bg-white">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-blue-500/20 ring-4 ring-blue-50">
-            <School className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-slate-900 text-base tracking-tight font-sans">
-              Madrasaqu
-            </span>
-            <span className="text-[10px] text-slate-400 font-medium tracking-tight -mt-0.5">
-              Sistem Digital Terpadu
-            </span>
-          </div>
+      <div className="h-16 flex items-center px-4 border-b border-slate-200/80 justify-between shrink-0 bg-white">
+        <div className="flex items-center">
+          <img
+            src="/images/logo-madrasaqu-horizontal.svg"
+            alt="Madrasaqu"
+            className="h-9 w-auto object-contain"
+          />
         </div>
       </div>
 

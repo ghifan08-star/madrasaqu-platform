@@ -66,11 +66,14 @@ export function formatCurrency(
 export function useCurrency() {
   const { userContext } = useAuth();
 
-  const currency = userContext?.currency || 'IDR';
-  const symbol = userContext?.currency_symbol || (currency === 'USD' ? '$' : currency === 'INR' ? '₹' : 'Rp ');
+  const rawCurrency = userContext?.currency;
+  const currency = (!rawCurrency || rawCurrency === 'INR') ? 'IDR' : rawCurrency;
+  const rawSymbol = userContext?.currency_symbol;
+  const symbol = (!rawSymbol || rawSymbol === '₹') ? 'Rp ' : (currency === 'USD' ? '$' : rawSymbol);
   const position = userContext?.currency_position || (currency === 'EUR' ? 'AFTER' : 'BEFORE');
   const decimalPlaces = typeof userContext?.decimal_places === 'number' ? userContext.decimal_places : 0;
-  const locale = userContext?.locale || (currency === 'USD' ? 'en-US' : currency === 'EUR' ? 'de-DE' : currency === 'INR' ? 'en-IN' : 'id-ID');
+  const rawLocale = userContext?.locale;
+  const locale = (!rawLocale || rawLocale === 'en-IN') ? 'id-ID' : (currency === 'USD' ? 'en-US' : currency === 'EUR' ? 'de-DE' : rawLocale);
 
   const format = (
     amount: number | string | undefined | null,

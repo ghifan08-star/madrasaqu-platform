@@ -26,7 +26,7 @@ const createSchoolSchema = z.object({
   state: z.string().optional(),
   country: z.string().default('India'),
   timezone: z.string().default('Asia/Kolkata'),
-  currency: z.string().default('INR'),
+  currency: z.string().default('IDR'),
   currency_symbol: z.string().optional(),
   currency_position: z.enum(['BEFORE', 'AFTER']).default('BEFORE'),
   decimal_places: z.number().int().min(0).max(4).default(2),

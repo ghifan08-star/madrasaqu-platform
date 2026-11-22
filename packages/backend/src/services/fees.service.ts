@@ -322,7 +322,7 @@ export class FeesService {
 
     if (demand.paid_amount > 0) {
       throw new Error(
-        `Cannot cancel demand ${demand.demand_number}: ₹${demand.paid_amount.toFixed(2)} has already been paid on this invoice. Refund or reverse payment first.`
+        `Cannot cancel demand ${demand.demand_number}: Rp ${demand.paid_amount.toLocaleString('id-ID')} has already been paid on this invoice. Refund or reverse payment first.`
       );
     }
 
@@ -359,7 +359,7 @@ export class FeesService {
 
     if (adjAmount > currentOutstanding) {
       throw new Error(
-        `Adjustment amount (₹${adjAmount.toFixed(2)}) cannot exceed the current outstanding balance (₹${currentOutstanding.toFixed(2)})`
+        `Adjustment amount (Rp ${adjAmount.toLocaleString('id-ID')}) cannot exceed the current outstanding balance (Rp ${currentOutstanding.toLocaleString('id-ID')})`
       );
     }
 
@@ -441,7 +441,7 @@ export class FeesService {
       // Small epsilon for float tolerances
       if (amount > outstanding + 0.01) {
         throw new Error(
-          `Overpayment rejected: Allocated amount ₹${amount.toFixed(2)} exceeds outstanding balance ₹${outstanding.toFixed(2)} on demand ${demand.demand_number}`
+          `Overpayment rejected: Allocated amount Rp ${amount.toLocaleString('id-ID')} exceeds outstanding balance Rp ${outstanding.toLocaleString('id-ID')} on demand ${demand.demand_number}`
         );
       }
 
@@ -544,7 +544,7 @@ export class FeesService {
     const maxRefundable = Math.max(0, payment.total_amount - payment.refunded_amount);
     if (amount > maxRefundable + 0.01) {
       throw new Error(
-        `Refund amount ₹${amount.toFixed(2)} exceeds remaining refundable balance ₹${maxRefundable.toFixed(2)} on this payment.`
+        `Refund amount Rp ${amount.toLocaleString('id-ID')} exceeds remaining refundable balance Rp ${maxRefundable.toLocaleString('id-ID')} on this payment.`
       );
     }
 

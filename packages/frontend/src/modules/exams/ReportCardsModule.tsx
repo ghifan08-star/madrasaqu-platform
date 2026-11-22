@@ -474,7 +474,8 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
           {/* Subjects Table */}
           <div className="border border-slate-300 rounded-lg overflow-hidden mb-6">
-            <table className="w-full text-left text-xs text-slate-700">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-300 uppercase text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Subject Name</th>
@@ -512,6 +513,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Grand Aggregate Summary Box */}

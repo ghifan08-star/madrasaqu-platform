@@ -302,11 +302,15 @@ export function seedInMemoryDatabase() {
     phone: '+91 11 2899 4321',
     website: 'https://dpa.edu',
     address: 'Sector 14, Dwarka',
-    city: 'New Delhi',
-    state: 'Delhi',
-    country: 'India',
-    timezone: 'Asia/Kolkata',
-    currency: 'INR',
+    city: 'Jakarta Selatan',
+    state: 'DKI Jakarta',
+    country: 'Indonesia',
+    timezone: 'Asia/Jakarta',
+    currency: 'IDR',
+    currency_symbol: 'Rp ',
+    currency_position: 'BEFORE',
+    decimal_places: 0,
+    locale: 'id-ID',
     status: 'ACTIVE',
   };
   mem.insert('schools', schoolA);
@@ -314,17 +318,21 @@ export function seedInMemoryDatabase() {
   const schoolB = {
     id: 'b0000000-0000-0000-0000-000000000001',
     school_code: 'GWI',
-    school_name: 'Greenwood International School',
-    legal_name: 'Greenwood Educational Foundation Ltd.',
-    email: 'info@greenwood.edu',
-    phone: '+91 22 4788 1200',
-    website: 'https://greenwood.edu',
-    address: 'Bandra Kurla Complex',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    country: 'India',
-    timezone: 'Asia/Kolkata',
-    currency: 'INR',
+    school_name: 'Madrasah Aliyah Negeri Unggulan',
+    legal_name: 'Yayasan Pendidikan Islam Madrasaqu',
+    email: 'info@madrasaqu.id',
+    phone: '+62 21 7890 1200',
+    website: 'https://madrasaqu.id',
+    address: 'Jl. Pendidikan No. 45',
+    city: 'Surabaya',
+    state: 'Jawa Timur',
+    country: 'Indonesia',
+    timezone: 'Asia/Jakarta',
+    currency: 'IDR',
+    currency_symbol: 'Rp ',
+    currency_position: 'BEFORE',
+    decimal_places: 0,
+    locale: 'id-ID',
     status: 'ACTIVE',
   };
   mem.insert('schools', schoolB);
@@ -671,7 +679,7 @@ export function seedInMemoryDatabase() {
 
   // Features for School A
   mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'online_admissions', is_enabled: true, configuration: { form_fee: 500 } });
-  mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'fee_management', is_enabled: true, configuration: { currency: 'INR', allow_online_partial: true } });
+  mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'fee_management', is_enabled: true, configuration: { currency: 'IDR', allow_online_partial: true } });
   mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'attendance', is_enabled: true, configuration: { mode: 'DAILY_SUBJECT' } });
   mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'homework', is_enabled: true, configuration: { max_file_size_mb: 15 } });
   mem.insert('school_features', { id: crypto.randomUUID(), school_id: schoolA.id, feature_key: 'examinations', is_enabled: true, configuration: { grading_system: 'CBSE_10_POINT' } });

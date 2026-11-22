@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tBlueArch" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="tSkyPages" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="tGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dome Silhouette Arch (Royal Blue #2563EB) -->
+  <path d="M 256 80 C 244 104 212 138 182 172 C 150 208 136 248 136 294 L 136 326 C 136 330 140 334 144 334 C 154 334 160 328 162 320 L 162 294 C 162 252 176 218 202 188 C 226 158 250 130 256 114 C 262 130 286 158 310 188 C 336 218 350 252 350 294 L 350 320 C 352 328 358 334 368 334 C 372 334 376 330 376 326 L 376 294 C 376 248 362 208 330 172 C 300 138 268 104 256 80 Z" fill="url(#tBlueArch)" />
+
+  <!-- Crescent Moon and Star (Golden Yellow) -->
+  <g transform="translate(256, 172)">
+    <!-- Crescent Moon -->
+    <path d="M -10 -24 C 12 -24 26 -11 26 8 C 26 25 13 38 -6 40 C -4 34 -3 26 -3 19 C -3 -2 -13 -17 -30 -22 C -24 -23 -17 -24 -10 -24 Z" fill="url(#tGold)" />
+    <!-- 5-Pointed Star -->
+    <polygon points="13,-7 15,-2 20,-2 16,1 18,6 13,3 8,6 10,1 6,-2 11,-2" fill="url(#tGold)" />
+  </g>
+
+  <!-- Open Book & Letter 'M' Main Shape (Deep Navy #0F2D62) -->
+  <path d="M 256 292 C 234 268 196 248 146 256 C 134 258 128 266 128 276 L 128 348 C 128 354 133 359 139 358 C 186 350 226 368 252 390 C 254 392 258 392 260 390 C 286 368 326 350 373 358 C 379 359 384 354 384 348 L 384 276 C 384 266 378 258 366 256 C 316 248 278 268 256 292 Z" fill="#0F2D62" />
+
+  <!-- Open Book Bottom Floating Pages (Sky Blue #38BDF8) -->
+  <path d="M 252 394 C 226 376 186 366 142 372 C 136 373 130 378 130 384 C 130 390 135 395 141 394 C 184 388 224 398 252 414 C 254 415 258 415 260 414 C 288 398 328 388 371 394 C 377 395 382 390 382 384 C 382 378 376 373 370 372 C 326 366 286 376 260 394 L 256 397 Z" fill="url(#tSkyPages)" />
+</svg>

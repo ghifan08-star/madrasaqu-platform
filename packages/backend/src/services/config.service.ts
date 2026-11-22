@@ -119,15 +119,15 @@ export class ConfigService {
     if (!school) throw new Error('School not found');
 
     return {
-      currency: school.currency || 'INR',
-      currency_symbol: school.currency_symbol || (school.currency === 'USD' ? '$' : '₹'),
+      currency: school.currency || 'IDR',
+      currency_symbol: school.currency_symbol || (school.currency === 'USD' ? '$' : school.currency === 'INR' ? '₹' : 'Rp '),
       currency_position: school.currency_position || 'BEFORE',
-      decimal_places: school.decimal_places ?? 2,
+      decimal_places: school.decimal_places ?? 0,
       date_format: school.date_format || 'DD/MM/YYYY',
-      time_format: school.time_format || '12h',
-      timezone: school.timezone || 'Asia/Kolkata',
-      locale: school.locale || (school.currency === 'USD' ? 'en-US' : 'en-IN'),
-      country: school.country || 'India',
+      time_format: school.time_format || '24h',
+      timezone: school.timezone || 'Asia/Jakarta',
+      locale: school.locale || (school.currency === 'USD' ? 'en-US' : school.currency === 'INR' ? 'en-IN' : 'id-ID'),
+      country: school.country || 'Indonesia',
     };
   }
 
@@ -191,14 +191,14 @@ export class ConfigService {
     });
 
     return {
-      currency: updated?.currency || updates.currency || 'INR',
-      currency_symbol: updated?.currency_symbol || updates.currency_symbol || '₹',
+      currency: updated?.currency || updates.currency || 'IDR',
+      currency_symbol: updated?.currency_symbol || updates.currency_symbol || 'Rp ',
       currency_position: updated?.currency_position || updates.currency_position || 'BEFORE',
-      decimal_places: updated?.decimal_places ?? updates.decimal_places ?? 2,
+      decimal_places: updated?.decimal_places ?? updates.decimal_places ?? 0,
       date_format: updated?.date_format || updates.date_format || 'DD/MM/YYYY',
-      time_format: updated?.time_format || updates.time_format || '12h',
-      timezone: updated?.timezone || updates.timezone || 'Asia/Kolkata',
-      locale: updated?.locale || updates.locale || 'en-IN',
+      time_format: updated?.time_format || updates.time_format || '24h',
+      timezone: updated?.timezone || updates.timezone || 'Asia/Jakarta',
+      locale: updated?.locale || updates.locale || 'id-ID',
     };
   }
 }

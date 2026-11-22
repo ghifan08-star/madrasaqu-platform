@@ -43,15 +43,14 @@ export const LoginScreen: React.FC = () => {
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
-        <div className="flex justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/25 ring-4 ring-blue-50">
-            <School className="w-7 h-7" />
-          </div>
+        <div className="flex justify-center mb-3">
+          <img
+            src="/images/logo-madrasaqu-horizontal.svg"
+            alt="Madrasaqu"
+            className="h-12 w-auto object-contain drop-shadow-xs"
+          />
         </div>
-        <h2 className="mt-4 text-center text-2xl font-extrabold tracking-tight text-slate-900 font-sans">
-          Madrasaqu
-        </h2>
-        <p className="mt-1 text-center text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+        <p className="text-center text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
           Solusi Sistem Digital untuk Sekolah, Madrasah, Yayasan, dan Lembaga Pendidikan
         </p>
       </div>

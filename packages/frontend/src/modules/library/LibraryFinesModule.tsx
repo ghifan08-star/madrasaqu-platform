@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  IndianRupee,
+  Banknote,
   Search,
   Filter,
   RefreshCw,
@@ -173,11 +173,11 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <IndianRupee className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            <Banknote className="w-7 h-7 text-indigo-600" />
             Library Fines & Collections
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Overdue book fines, loss/damage penalty ledger, cash/UPI collection, and authorized waivers
           </p>
         </div>
@@ -191,54 +191,54 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Total Fines Assessed</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+              <h3 className="text-2xl font-bold text-slate-900 mt-1">
                 {format(totalAssessed)}
               </h3>
             </div>
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-lg">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
               <Receipt className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Total Collected</p>
-              <h3 className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+              <h3 className="text-2xl font-bold text-emerald-600 mt-1">
                 {format(totalCollected)}
               </h3>
             </div>
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 rounded-lg">
+            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
               <FileCheck className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Outstanding Balance</p>
-              <h3 className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">
+              <h3 className="text-2xl font-bold text-rose-600 mt-1">
                 {format(totalOutstanding)}
               </h3>
             </div>
-            <div className="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-600 rounded-lg">
+            <div className="p-3 bg-rose-50 text-rose-600 rounded-lg">
               <AlertTriangle className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Authorized Waivers</p>
-              <h3 className="text-2xl font-bold text-slate-600 dark:text-slate-400 mt-1">
+              <h3 className="text-2xl font-bold text-slate-600 mt-1">
                 {format(totalWaived)}
               </h3>
             </div>
-            <div className="p-3 bg-slate-100 dark:bg-slate-800 text-slate-600 rounded-lg">
+            <div className="p-3 bg-slate-100 text-slate-600 rounded-lg">
               <Ban className="w-5 h-5" />
             </div>
           </div>
@@ -246,7 +246,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <Card className="p-4 border border-slate-200 dark:border-slate-800">
+      <Card className="p-4 border border-slate-200">
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -275,11 +275,11 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
       </Card>
 
       {/* Fines Table */}
-      <Card className="border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <Card className="border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-3 px-4">Borrower / Member</th>
                 <th className="py-3 px-4">Reason & Date</th>
                 <th className="py-3 px-4 text-right">Fine Total</th>
@@ -289,7 +289,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
@@ -307,10 +307,10 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 filtered.map((fine) => (
                   <tr
                     key={fine.id}
-                    className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                    className="hover:bg-slate-50/50 transition-colors"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <div className="font-semibold text-slate-900 flex items-center gap-1.5">
                         <User className="w-3.5 h-3.5 text-slate-400" />
                         {fine.member_user
                           ? `${fine.member_user.first_name} ${fine.member_user.last_name}`
@@ -321,7 +321,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-slate-800 dark:text-slate-200">
+                      <div className="font-medium text-slate-800">
                         {fine.reason}
                       </div>
                       <div className="text-xs text-slate-500">
@@ -329,13 +329,13 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                         {fine.waiver_reason && ` • Waived: ${fine.waiver_reason}`}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-white">
+                    <td className="py-3 px-4 text-right font-medium text-slate-900">
                       {format(fine.amount)}
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-emerald-600 dark:text-emerald-400">
+                    <td className="py-3 px-4 text-right font-medium text-emerald-600">
                       {format(fine.paid_amount || 0)}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-rose-600 dark:text-rose-400">
+                    <td className="py-3 px-4 text-right font-bold text-rose-600">
                       {format(fine.balance_amount || 0)}
                     </td>
                     <td className="py-3 px-4 text-center">{getStatusBadge(fine.status)}</td>
@@ -353,7 +353,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-slate-600 dark:text-slate-300"
+                            className="text-slate-600"
                             onClick={() => openWaiveModal(fine)}
                           >
                             Waive
@@ -361,7 +361,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                         </div>
                       )}
                       {fine.status === 'PAID' && (
-                        <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-xs text-emerald-600 font-medium">
                           Receipt: {fine.payment_reference || fine.payment_mode || 'Cash'}
                         </span>
                       )}
@@ -386,16 +386,16 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
         {payModalFine && (
           <form onSubmit={handlePayFine} className="space-y-4">
             {payError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-sm flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{payError}</span>
               </div>
             )}
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 text-sm">
+            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-sm">
               <div className="flex justify-between py-1">
                 <span className="text-slate-500">Borrower:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="font-semibold text-slate-800">
                   {payModalFine.member_user
                     ? `${payModalFine.member_user.first_name} ${payModalFine.member_user.last_name}`
                     : 'Library Member'}
@@ -403,24 +403,24 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-slate-500">Fine Reason:</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">
+                <span className="font-medium text-slate-700">
                   {payModalFine.reason}
                 </span>
               </div>
-              <div className="flex justify-between py-1 border-t border-slate-200 dark:border-slate-700 mt-1 pt-1">
+              <div className="flex justify-between py-1 border-t border-slate-200 mt-1 pt-1">
                 <span className="text-slate-500">Total Assessed:</span>
-                <span className="font-medium text-slate-700 dark:text-slate-300">
+                <span className="font-medium text-slate-700">
                   {format(payModalFine.amount)}
                 </span>
               </div>
-              <div className="flex justify-between py-1 font-bold text-rose-600 dark:text-rose-400">
+              <div className="flex justify-between py-1 font-bold text-rose-600">
                 <span>Outstanding Due:</span>
                 <span>{format(payModalFine.balance_amount)}</span>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Payment Amount ({symbol}) <span className="text-rose-500">*</span>
               </label>
               <Input
@@ -435,7 +435,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Payment Mode <span className="text-rose-500">*</span>
               </label>
               <Select
@@ -453,7 +453,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Transaction / Receipt Reference
               </label>
               <Input
@@ -463,7 +463,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -489,13 +489,13 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
         {waiveModalFine && (
           <form onSubmit={handleWaiveFine} className="space-y-4">
             {waiveError && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-sm flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{waiveError}</span>
               </div>
             )}
 
-            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg text-amber-800 dark:text-amber-200 text-sm">
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
               <p className="font-semibold flex items-center gap-1.5 mb-1">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 Waiver Authorization
@@ -513,7 +513,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Waiver Justification / Reason <span className="text-rose-500">*</span>
               </label>
               <Input
@@ -524,7 +524,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"

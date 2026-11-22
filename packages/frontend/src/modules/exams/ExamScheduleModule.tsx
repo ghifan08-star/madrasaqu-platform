@@ -436,11 +436,11 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
               <tbody className="divide-y divide-slate-100">
                 {schedules.map((sc) => {
                   const d = new Date(sc.exam_date);
-                  const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                  const dayName = d.toLocaleDateString('id-ID', { weekday: 'short' });
                   return (
                     <tr key={sc.id} className="hover:bg-slate-50/50">
                       <td className="py-3.5 px-4 font-semibold text-slate-900">
-                        {d.toLocaleDateString()}
+                        {d.toLocaleDateString('id-ID')}
                         <span className="block text-[11px] text-brand-700 font-normal uppercase">
                           {dayName}
                         </span>

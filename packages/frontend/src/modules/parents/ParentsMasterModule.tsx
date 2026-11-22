@@ -373,7 +373,8 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
           </div>
         ) : (
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <table className="w-full text-left border-collapse text-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
                   <th className="py-3 px-4">Parent / Guardian</th>
@@ -529,6 +530,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>

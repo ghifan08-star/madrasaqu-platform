@@ -286,11 +286,11 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
                     </td>
                     <td className="py-3 px-4 text-xs font-semibold">
                       {(m.total_fines_unpaid ?? 0) > 0 ? (
-                        <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 tabular-nums">
                           {format(m.total_fines_unpaid!)}
                         </span>
                       ) : (
-                        <span className="text-gray-400">₹0.00</span>
+                        <span className="text-slate-400 font-medium tabular-nums">{format(0)}</span>
                       )}
                     </td>
                     <td className="py-3 px-4">

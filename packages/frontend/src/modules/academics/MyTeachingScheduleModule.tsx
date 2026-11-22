@@ -41,6 +41,23 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Select } from '../../components/common/Select.js';
 
+const DAY_TRANSLATIONS: Record<string, string> = {
+  monday: 'Senin',
+  tuesday: 'Selasa',
+  wednesday: 'Rabu',
+  thursday: 'Kamis',
+  friday: 'Jumat',
+  saturday: 'Sabtu',
+  sunday: 'Minggu',
+  senin: 'Senin',
+  selasa: 'Selasa',
+  rabu: 'Rabu',
+  kamis: 'Kamis',
+  jumat: 'Jumat',
+  sabtu: 'Sabtu',
+  minggu: 'Minggu',
+};
+
 interface MyTeachingScheduleModuleProps {
   tabId: string;
 }
@@ -62,9 +79,12 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Today's day of week name (e.g. "Monday", "Tuesday", etc.)
-  const todayDayName = useMemo(() => {
-    return new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
+  // Today's day of week name (supports comparison in EN and ID)
+  const todayDayNameEn = useMemo(() => {
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date()).toLowerCase();
+  }, []);
+  const todayDayNameId = useMemo(() => {
+    return new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(new Date()).toLowerCase();
   }, []);
 
   const loadScheduleData = async () => {
@@ -389,19 +409,21 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                       Period & Timing
                     </th>
                     {scheduleData.working_days.map((day) => {
-                      const isToday = day.toLowerCase() === todayDayName.toLowerCase();
+                      const dayLower = day.toLowerCase();
+                      const isToday = dayLower === todayDayNameEn || dayLower === todayDayNameId;
+                      const dayDisplay = DAY_TRANSLATIONS[dayLower] || day;
                       return (
                         <th
                           key={day}
                           className={`py-3 px-4 border-r border-slate-200 min-w-[180px] text-center ${
-                            isToday ? 'bg-indigo-50/80 text-indigo-900 font-extrabold border-b-2 border-b-indigo-600' : ''
+                            isToday ? 'bg-blue-50/80 text-blue-900 font-extrabold border-b-2 border-b-blue-600' : ''
                           }`}
                         >
                           <div className="flex items-center justify-center gap-1.5">
-                            <span>{day}</span>
+                            <span>{dayDisplay}</span>
                             {isToday && (
-                              <span className="px-1.5 py-0.2 text-[9px] font-bold bg-indigo-600 text-white rounded-full uppercase tracking-tight">
-                                Today
+                              <span className="px-1.5 py-0.2 text-[9px] font-bold bg-blue-600 text-white rounded-full uppercase tracking-tight">
+                                Hari Ini
                               </span>
                             )}
                           </div>
@@ -453,13 +475,14 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
 
                         {scheduleData.working_days.map((day) => {
                           const detail = getCellDetail(day, period.period_no);
-                          const isToday = day.toLowerCase() === todayDayName.toLowerCase();
+                          const dayLower = day.toLowerCase();
+                          const isToday = dayLower === todayDayNameEn || dayLower === todayDayNameId;
 
                           return (
                             <td
                               key={`${day}-${period.period_no}`}
                               className={`py-2 px-2.5 border-r border-slate-200 align-top h-24 ${
-                                isToday ? 'bg-indigo-50/20' : ''
+                                isToday ? 'bg-blue-50/20' : ''
                               }`}
                             >
                               {detail ? (

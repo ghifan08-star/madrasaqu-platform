@@ -149,11 +149,11 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <BookmarkCheck className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            <BookmarkCheck className="w-7 h-7 text-indigo-600" />
             Book Reservations
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Manage student & staff book reservation queues and allocation priorities
           </p>
         </div>
@@ -171,46 +171,46 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Total Requests</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{reservations.length}</h3>
+              <h3 className="text-2xl font-bold text-slate-900 mt-1">{reservations.length}</h3>
             </div>
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-lg">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
               <BookmarkCheck className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Active Queue</p>
-              <h3 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">{activeCount}</h3>
+              <h3 className="text-2xl font-bold text-indigo-600 mt-1">{activeCount}</h3>
             </div>
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-lg">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
               <Clock className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Fulfilled Holds</p>
-              <h3 className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{fulfilledCount}</h3>
+              <h3 className="text-2xl font-bold text-emerald-600 mt-1">{fulfilledCount}</h3>
             </div>
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 rounded-lg">
+            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
         </Card>
-        <Card className="p-4 border border-slate-200 dark:border-slate-800">
+        <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase font-medium text-slate-500">Expired / Void</p>
-              <h3 className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{expiredCount}</h3>
+              <h3 className="text-2xl font-bold text-rose-600 mt-1">{expiredCount}</h3>
             </div>
-            <div className="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-600 rounded-lg">
+            <div className="p-3 bg-rose-50 text-rose-600 rounded-lg">
               <XCircle className="w-5 h-5" />
             </div>
           </div>
@@ -218,7 +218,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <Card className="p-4 border border-slate-200 dark:border-slate-800">
+      <Card className="p-4 border border-slate-200">
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -247,11 +247,11 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
       </Card>
 
       {/* Reservations Table */}
-      <Card className="border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <Card className="border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-3 px-4">Book Details</th>
                 <th className="py-3 px-4">Borrower</th>
                 <th className="py-3 px-4">Queue Pos.</th>
@@ -261,7 +261,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
@@ -279,10 +279,10 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                 filtered.map((resv) => (
                   <tr
                     key={resv.id}
-                    className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                    className="hover:bg-slate-50/50 transition-colors"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                      <div className="font-semibold text-slate-900 flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-indigo-500 shrink-0" />
                         {resv.book?.title || 'Unknown Title'}
                       </div>
@@ -291,7 +291,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <div className="font-medium text-slate-900 flex items-center gap-1.5">
                         <User className="w-3.5 h-3.5 text-slate-400" />
                         {resv.member_user
                           ? `${resv.member_user.first_name} ${resv.member_user.last_name}`
@@ -303,17 +303,17 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                     </td>
                     <td className="py-3 px-4">
                       {resv.status === 'ACTIVE' ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
                           #{resv.queue_position}
                         </span>
                       ) : (
                         <span className="text-slate-400 font-mono text-xs">--</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-4 text-slate-600">
                       {new Date(resv.reservation_date).toLocaleDateString()}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-4 text-slate-600">
                       {new Date(resv.expiry_date).toLocaleDateString()}
                     </td>
                     <td className="py-3 px-4">{getStatusBadge(resv.status)}</td>
@@ -322,7 +322,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-rose-600 border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                          className="text-rose-600 border-rose-300 hover:bg-rose-50"
                           disabled={cancellingId === resv.id}
                           onClick={() => handleCancelReservation(resv.id)}
                         >
@@ -350,14 +350,14 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
       >
         <form onSubmit={handlePlaceReservation} className="space-y-4">
           {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-sm flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Select Book <span className="text-rose-500">*</span>
             </label>
             <Select
@@ -378,7 +378,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Select Library Member <span className="text-rose-500">*</span>
             </label>
             <Select
@@ -398,7 +398,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Remarks / Justification
             </label>
             <Input
@@ -408,7 +408,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"
