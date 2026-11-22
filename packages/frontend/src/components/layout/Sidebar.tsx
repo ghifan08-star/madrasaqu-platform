@@ -1034,15 +1034,15 @@ export const Sidebar: React.FC = () => {
         onClick={toggleCollapse}
         title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
         aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-        className="absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:text-blue-600 text-slate-500 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+        className="absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
       >
         {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
       </button>
 
       {/* Floating Island Panel Card */}
-      <div className="w-full h-full flex flex-col bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_8px_30px_rgb(15,45,98,0.06)] lg:rounded-2xl overflow-hidden">
+      <div className="w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:rounded-2xl overflow-hidden transition-colors">
         {/* Brand Header */}
-        <div className="h-16 flex items-center px-4 border-b border-slate-200/80 shrink-0 bg-white/60">
+        <div className="h-16 flex items-center px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/60 dark:bg-slate-900/60">
           {!isCollapsed ? (
             <div className="flex items-center gap-2.5 min-w-0">
               <img
@@ -1051,7 +1051,7 @@ export const Sidebar: React.FC = () => {
                 className="w-9 h-9 rounded-xl shadow-2xs shrink-0 object-contain"
               />
               <div className="flex items-baseline text-xl font-bold tracking-tight leading-none select-none">
-                <span className="text-[#0F2D62]">Madrasa</span>
+                <span className="text-[#0F2D62] dark:text-white transition-colors">Madrasa</span>
                 <span className="text-[#2563EB]">qu</span>
               </div>
             </div>
@@ -1076,7 +1076,7 @@ export const Sidebar: React.FC = () => {
           } [scrollbar-gutter:stable] overflow-x-hidden`}
         >
           {!isCollapsed ? (
-            <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
               Menu Aplikasi
             </div>
           ) : (
@@ -1105,7 +1105,7 @@ export const Sidebar: React.FC = () => {
                     className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 cursor-pointer ${
                       isCollapsedActive
                         ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20'
-                        : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100/80'
+                        : 'text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
                     }`}
                     aria-label={cat.title}
                   >
@@ -1115,7 +1115,7 @@ export const Sidebar: React.FC = () => {
                   </button>
 
                   {/* Modern Dark Flyout Tooltip */}
-                  <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-200 absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                  <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-200 absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap flex items-center gap-1.5 border border-slate-700">
                     <span>{cat.title}</span>
                     {!hasSingleItem && (
                       <span className="text-[10px] text-blue-300 font-normal">({visibleItems.length})</span>
@@ -1136,11 +1136,11 @@ export const Sidebar: React.FC = () => {
                     className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer ${
                       isSingleActive
                         ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 font-medium'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className={`shrink-0 transition-colors ${isSingleActive ? 'text-white' : 'text-slate-400'}`}>
+                      <span className={`shrink-0 transition-colors ${isSingleActive ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`}>
                         {singleItem.icon}
                       </span>
                       <span className="truncate tracking-tight">
@@ -1163,20 +1163,20 @@ export const Sidebar: React.FC = () => {
                   }
                   className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer ${
                     containsActiveTab
-                      ? 'bg-blue-50/70 text-blue-700 font-semibold'
+                      ? 'bg-blue-50/70 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-semibold'
                       : isExpanded
-                      ? 'bg-slate-100/80 text-slate-900 font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
+                      ? 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-900 dark:text-white font-semibold'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 font-medium'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`shrink-0 transition-colors ${
                         containsActiveTab
-                          ? 'text-blue-600'
+                          ? 'text-blue-600 dark:text-blue-400'
                           : isExpanded
-                          ? 'text-slate-700'
-                          : 'text-slate-400'
+                          ? 'text-slate-700 dark:text-slate-200'
+                          : 'text-slate-400 dark:text-slate-500'
                       }`}
                     >
                       {cat.icon}
@@ -1187,7 +1187,7 @@ export const Sidebar: React.FC = () => {
                   </div>
 
                   <span className={`shrink-0 ml-1 transition-transform duration-200 ${
-                    containsActiveTab ? 'text-blue-600' : 'text-slate-400'
+                    containsActiveTab ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'
                   }`}>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -1199,7 +1199,7 @@ export const Sidebar: React.FC = () => {
 
                 {/* Sub-menu Collapsible Accordion Drawer */}
                 {isExpanded && (
-                  <div className="pl-3 pr-1 py-1 space-y-1 accordion-animate-down border-l-2 border-slate-200/80 ml-4.5 my-1">
+                  <div className="pl-3 pr-1 py-1 space-y-1 accordion-animate-down border-l-2 border-slate-200/80 dark:border-slate-700 ml-4.5 my-1">
                     {visibleItems.map(item => {
                       const isItemActive = activeModuleKey === item.key;
                       return (
@@ -1210,12 +1210,12 @@ export const Sidebar: React.FC = () => {
                           className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs transition-all duration-200 text-left cursor-pointer ${
                             isItemActive
                               ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20 font-semibold'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80 font-medium'
                           }`}
                         >
                           <span
                             className={`shrink-0 transition-colors ${
-                              isItemActive ? 'text-white' : 'text-slate-400'
+                              isItemActive ? 'text-white' : 'text-slate-400 dark:text-slate-500'
                             }`}
                           >
                             {item.icon}
@@ -1237,21 +1237,21 @@ export const Sidebar: React.FC = () => {
         </nav>
 
         {/* Sidebar Footer Info */}
-        <div className={`p-3.5 border-t border-slate-200/80 bg-slate-50/60 shrink-0 transition-all ${isCollapsed ? 'flex justify-center' : ''}`}>
+        <div className={`p-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 shrink-0 transition-all ${isCollapsed ? 'flex justify-center' : ''}`}>
           {!isCollapsed ? (
             <div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500">
-                <span className="font-semibold text-slate-700">Madrasaqu Platform</span>
-                <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700 font-mono text-[10px] font-bold">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">Madrasaqu Platform</span>
+                <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold">
                   v1.0
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
                 Solusi Digital Sekolah & Madrasah
               </p>
             </div>
           ) : (
-            <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
+            <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
               v1.0
             </span>
           )}

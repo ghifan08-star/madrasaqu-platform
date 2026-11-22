@@ -40,6 +40,7 @@ import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
 import { formatCurrency } from '../../utils/currency.js';
 import { Badge } from '../../components/common/Badge.js';
+import { useTheme } from '../../context/ThemeContext.js';
 
 // ------------------------------------------------------------------------
 // Custom Count-Up Animation Hook
@@ -104,6 +105,7 @@ interface MonthlyRevenueItem {
 export const DashboardModule: React.FC = () => {
   const { userContext, activeBranch } = useAuth();
   const { openTab } = useWorkspace();
+  const { isDark } = useTheme();
 
   // Loading & Refresh State
   const [loading, setLoading] = useState(true);
@@ -370,30 +372,30 @@ export const DashboardModule: React.FC = () => {
       {/* -------------------------------------------------------------------- */}
       {/* 1. Header Salam Ringkas di Pojok Atas ala TailAdmin */}
       {/* -------------------------------------------------------------------- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-theme-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-theme-xs transition-colors">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 ring-4 ring-blue-50 shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 ring-4 ring-blue-50 dark:ring-blue-950/50 shrink-0">
             <School className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-lg md:text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                 Assalamu’alaikum, {userContext?.username || 'Pimpinan'}!
               </h1>
-              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Sistem Aktif
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
               <span>{formattedToday}</span>
-              <span className="text-slate-300">•</span>
-              <span className="font-semibold text-blue-600">{userContext?.school_name || 'Madrasaqu Digital Platform'}</span>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400">{userContext?.school_name || 'Madrasaqu Digital Platform'}</span>
               {activeBranch && (
                 <>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-slate-600 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-slate-400" />
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-slate-400 dark:text-slate-500" />
                     {activeBranch.location_name}
                   </span>
                 </>
@@ -407,10 +409,10 @@ export const DashboardModule: React.FC = () => {
           <button
             type="button"
             onClick={() => setRefreshKey(k => k + 1)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 hover:border-blue-200 rounded-xl transition-all shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 rounded-xl transition-all shadow-2xs"
             title="Muat ulang data statistik"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`} />
             <span>Segarkan</span>
           </button>
 
@@ -433,33 +435,33 @@ export const DashboardModule: React.FC = () => {
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Total Siswa Aktif
             </span>
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
               <GraduationCap className="w-4.5 h-4.5" />
             </div>
           </div>
 
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
               {animatedStudents.toLocaleString('id-ID')}
             </h2>
           </div>
 
           {/* Baris 3: Badge Persentase + Keterangan */}
           <div className="mt-2 flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
+              <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>+8.4%</span>
             </div>
-            <span className="text-[11px] text-slate-500">Siswa terdaftar aktif</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Siswa terdaftar aktif</span>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Rombel Belajar: <strong>32 Rombel</strong></span>
-            <span className="text-blue-600 font-medium tabular-nums">99.2% Terverifikasi</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Rombel Belajar: <strong className="text-slate-700 dark:text-slate-200">32 Rombel</strong></span>
+            <span className="text-blue-600 dark:text-blue-400 font-medium tabular-nums">99.2% Terverifikasi</span>
           </div>
         </div>
 
@@ -467,33 +469,33 @@ export const DashboardModule: React.FC = () => {
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Realisasi SPP Bulan Ini
             </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
               <CreditCard className="w-4.5 h-4.5" />
             </div>
           </div>
 
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
               {formatCurrency(animatedRevenue)}
             </h2>
           </div>
 
           {/* Baris 3: Badge Persentase + Keterangan */}
           <div className="mt-2 flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
+              <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>+12.1%</span>
             </div>
-            <span className="text-[11px] text-slate-500">Target: {formatCurrency(kpiData.targetAmount)}</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target: {formatCurrency(kpiData.targetAmount)}</span>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Kasir Masuk: <strong>894 Kuitansi</strong></span>
-            <span className="text-emerald-600 font-medium tabular-nums">{targetPercentage}% Capaian</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Kasir Masuk: <strong className="text-slate-700 dark:text-slate-200">894 Kuitansi</strong></span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">{targetPercentage}% Capaian</span>
           </div>
         </div>
 
@@ -501,33 +503,33 @@ export const DashboardModule: React.FC = () => {
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Tingkat Kehadiran
             </span>
-            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
               <CalendarCheck className="w-4.5 h-4.5" />
             </div>
           </div>
 
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
               {animatedAttendance.toFixed(1)}%
             </h2>
           </div>
 
           {/* Baris 3: Badge Persentase + Keterangan */}
           <div className="mt-2 flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
+              <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>+2.3%</span>
             </div>
-            <span className="text-[11px] text-slate-500">Presensi harian madrasah</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Presensi harian madrasah</span>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Siswa Hadir: <strong>1.239 Siswa</strong></span>
-            <span className="text-sky-600 font-medium tabular-nums">Guru: 100%</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Siswa Hadir: <strong className="text-slate-700 dark:text-slate-200">1.239 Siswa</strong></span>
+            <span className="text-sky-600 dark:text-sky-400 font-medium tabular-nums">Guru: 100%</span>
           </div>
         </div>
 
@@ -535,33 +537,33 @@ export const DashboardModule: React.FC = () => {
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Pendaftar PPDB
             </span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
               <UserPlus className="w-4.5 h-4.5" />
             </div>
           </div>
 
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
               {animatedPpdb.toLocaleString('id-ID')}
             </h2>
           </div>
 
           {/* Baris 3: Badge Persentase + Keterangan */}
           <div className="mt-2 flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
-              <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+            <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
+              <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>+15.7%</span>
             </div>
-            <span className="text-[11px] text-slate-500">Target kuota: 400 calon siswa</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target kuota: 400 calon siswa</span>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Lulus Berkas: <strong>286 Siswa</strong></span>
-            <span className="text-indigo-600 font-medium tabular-nums">85.5% Terisi</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Lulus Berkas: <strong className="text-slate-700 dark:text-slate-200">286 Siswa</strong></span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-medium tabular-nums">85.5% Terisi</span>
           </div>
         </div>
       </div>
@@ -572,17 +574,17 @@ export const DashboardModule: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Diagram Batang Pemasukan SPP (12 Bulan) - 7 Kolom */}
         <div className="lg:col-span-7 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Penerimaan SPP Bulanan
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                 Realisasi kas SPP tahun berjalan (Januari – Desember)
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <span className="w-3 h-3 rounded-full bg-blue-600 inline-block" />
                 <span>Realisasi Kas</span>
               </div>
@@ -607,7 +609,7 @@ export const DashboardModule: React.FC = () => {
                   >
                     {/* Tooltip on Hover */}
                     {isHovered && (
-                      <div className="absolute -top-16 z-30 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] shadow-theme-lg whitespace-nowrap animate-in fade-in duration-150 pointer-events-none">
+                      <div className="absolute -top-16 z-30 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] shadow-theme-lg whitespace-nowrap animate-in fade-in duration-150 pointer-events-none border border-slate-700">
                         <div className="font-bold text-blue-300">{item.month} 2026</div>
                         <div className="font-mono text-white font-semibold">{formatCurrency(item.amount)}</div>
                         <div className="text-[10px] text-slate-400">Target: {item.percentage}% tercapai</div>
@@ -615,19 +617,19 @@ export const DashboardModule: React.FC = () => {
                     )}
 
                     {/* Percentage text above bar */}
-                    <span className="text-[10px] font-semibold text-slate-400 mb-1 opacity-80 group-hover:opacity-100 group-hover:text-blue-600 transition-colors">
+                    <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mb-1 opacity-80 group-hover:opacity-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                       {item.percentage}%
                     </span>
 
                     {/* Background Bar Track */}
-                    <div className="w-full max-w-[26px] h-full flex items-end bg-slate-100/70 rounded-lg overflow-hidden">
+                    <div className="w-full max-w-[26px] h-full flex items-end bg-slate-100/70 dark:bg-slate-800/80 rounded-lg overflow-hidden">
                       {/* Active Blue Bar that grows from bottom */}
                       <div
                         className={`w-full rounded-lg transition-all duration-700 ease-out ${
                           isHovered
                             ? 'bg-blue-700 shadow-md shadow-blue-500/30'
                             : idx === 10 // November (current month)
-                            ? 'bg-gradient-to-t from-blue-700 to-blue-500 ring-2 ring-blue-300'
+                            ? 'bg-gradient-to-t from-blue-700 to-blue-500 ring-2 ring-blue-300 dark:ring-blue-700'
                             : 'bg-gradient-to-t from-blue-600 to-sky-400 hover:from-blue-700 hover:to-blue-500'
                         }`}
                         style={{
@@ -639,7 +641,7 @@ export const DashboardModule: React.FC = () => {
 
                     {/* Month Label */}
                     <span className={`text-xs mt-2 font-medium transition-colors ${
-                      isHovered || idx === 10 ? 'text-blue-600 font-bold' : 'text-slate-500'
+                      isHovered || idx === 10 ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'
                     }`}>
                       {item.month}
                     </span>
@@ -649,9 +651,9 @@ export const DashboardModule: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Rata-rata Penerimaan: <strong>Rp 132.850.000 / bln</strong></span>
-            <span className="text-blue-600 font-semibold cursor-pointer hover:underline" onClick={() => openTab('fee_reports', 'Laporan Rekonsiliasi SPP', 'FileSpreadsheet')}>
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Rata-rata Penerimaan: <strong className="text-slate-700 dark:text-slate-200">Rp 132.850.000 / bln</strong></span>
+            <span className="text-blue-600 dark:text-blue-400 font-semibold cursor-pointer hover:underline" onClick={() => openTab('fee_reports', 'Laporan Rekonsiliasi SPP', 'FileSpreadsheet')}>
               Buka Laporan SPP Lengkap →
             </span>
           </div>
@@ -659,16 +661,16 @@ export const DashboardModule: React.FC = () => {
 
         {/* Diagram Target Pelunasan SPP (Semi-Circle Radial Gauge) - 5 Kolom */}
         <div className="lg:col-span-5 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Target Pelunasan SPP
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                 Bulan berjalan (November 2026)
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200">
+            <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-xs border border-blue-200 dark:border-blue-800">
               Nov 2026
             </span>
           </div>
@@ -687,7 +689,7 @@ export const DashboardModule: React.FC = () => {
               <path
                 d="M 30 105 A 70 70 0 0 1 170 105"
                 fill="none"
-                stroke="#F1F5F9"
+                stroke={isDark ? '#334155' : '#F1F5F9'}
                 strokeWidth="16"
                 strokeLinecap="round"
               />
@@ -707,37 +709,37 @@ export const DashboardModule: React.FC = () => {
 
             {/* Percentage Display in Center */}
             <div className="absolute inset-x-0 bottom-1 sm:bottom-2 flex flex-col items-center justify-center text-center">
-              <div className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+              <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums">
                 {animatedGaugePct.toFixed(1)}%
               </div>
-              <span className="mt-0.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] sm:text-xs font-semibold border border-emerald-100">
+              <span className="mt-0.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-xs font-semibold border border-emerald-100 dark:border-emerald-800">
                 <ArrowUpRight className="w-3 h-3" />
                 +8.2% vs bln lalu
               </span>
             </div>
           </div>
 
-          <p className="text-center text-xs text-slate-500 max-w-xs mx-auto leading-relaxed mb-4">
-            Alhamdulillah, realisasi SPP bulan ini mencapai <strong className="text-slate-800 font-semibold">{formatCurrency(kpiData.monthCollection)}</strong>, berada di jalur target optimal.
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed mb-4">
+            Alhamdulillah, realisasi SPP bulan ini mencapai <strong className="text-slate-800 dark:text-slate-200 font-semibold">{formatCurrency(kpiData.monthCollection)}</strong>, berada di jalur target optimal.
           </p>
 
           {/* 3 Metrics Bottom Stats Grid ala _ui_ref */}
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
             <div className="px-1">
-              <span className="text-[11px] text-slate-400 block truncate">Target Tagihan</span>
-              <p className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
+              <span className="text-[11px] text-slate-400 dark:text-slate-500 block truncate">Target Tagihan</span>
+              <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5 tabular-nums">
                 Rp 189 Jt
               </p>
             </div>
-            <div className="border-x border-slate-100 px-1">
-              <span className="text-[11px] text-emerald-600 font-semibold block truncate">Terbayar</span>
-              <p className="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">
+            <div className="border-x border-slate-100 dark:border-slate-800 px-1">
+              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block truncate">Terbayar</span>
+              <p className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
                 Rp 148.5 Jt
               </p>
             </div>
             <div className="px-1">
-              <span className="text-[11px] text-amber-600 font-semibold block truncate">Tunggakan</span>
-              <p className="text-xs sm:text-sm font-bold text-amber-700 mt-0.5 tabular-nums">
+              <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold block truncate">Tunggakan</span>
+              <p className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
                 Rp 40.5 Jt
               </p>
             </div>
@@ -751,25 +753,25 @@ export const DashboardModule: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Grafik Area Gradasi Biru Tren Kehadiran - 8 Kolom */}
         <div className="lg:col-span-8 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Tren Kehadiran & Partisipasi Harian
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                 Persentase absensi harian kelas dan staf madrasah
               </p>
             </div>
 
             {/* Filter Tabs ala _ui_ref statistics-chart */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setAttendanceTab('semua')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                   attendanceTab === 'semua'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Semua
@@ -779,8 +781,8 @@ export const DashboardModule: React.FC = () => {
                 onClick={() => setAttendanceTab('siswa')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                   attendanceTab === 'siswa'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Siswa
@@ -790,8 +792,8 @@ export const DashboardModule: React.FC = () => {
                 onClick={() => setAttendanceTab('guru')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                   attendanceTab === 'guru'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Guru & Staf
@@ -804,7 +806,7 @@ export const DashboardModule: React.FC = () => {
             <div className="h-52 w-full relative">
               {hoveredAreaPoint && (
                 <div
-                  className="absolute pointer-events-none z-20 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-semibold rounded-lg shadow-lg -translate-x-1/2 -translate-y-full mb-2 transition-all duration-150"
+                  className="absolute pointer-events-none z-20 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-semibold rounded-lg shadow-lg -translate-x-1/2 -translate-y-full mb-2 transition-all duration-150 border border-slate-700"
                   style={{
                     left: `${(hoveredAreaPoint.x / 600) * 100}%`,
                     top: `${(hoveredAreaPoint.y / 200) * 100}%`,
@@ -819,15 +821,15 @@ export const DashboardModule: React.FC = () => {
                 <defs>
                   {/* Blue Area Fill Gradient */}
                   <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.25" />
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity={isDark ? 0.35 : 0.25} />
                     <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
                 {/* Grid Lines */}
-                <line x1="20" y1="40" x2="580" y2="40" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="20" y1="95" x2="580" y2="95" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="20" y1="150" x2="580" y2="150" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="40" x2="580" y2="40" stroke={isDark ? '#334155' : '#F1F5F9'} strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="95" x2="580" y2="95" stroke={isDark ? '#334155' : '#F1F5F9'} strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="150" x2="580" y2="150" stroke={isDark ? '#334155' : '#F1F5F9'} strokeWidth="1" strokeDasharray="4 4" />
 
                 {/* Smooth Area Path */}
                 <path
@@ -858,7 +860,7 @@ export const DashboardModule: React.FC = () => {
                       cx={pt.x}
                       cy={pt.y}
                       r="5"
-                      fill="#FFFFFF"
+                      fill={isDark ? '#0F172A' : '#FFFFFF'}
                       stroke="#2563EB"
                       strokeWidth="3"
                       className="group-hover:r-7 transition-all duration-150"
@@ -868,7 +870,7 @@ export const DashboardModule: React.FC = () => {
               </svg>
 
               {/* X-Axis Labels */}
-              <div className="flex justify-between text-xs text-slate-400 mt-2 px-1">
+              <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-2 px-1">
                 {attendanceChartData.pts.map(pt => (
                   <span key={pt.item.label} className="text-center font-medium">
                     {pt.item.label}
@@ -878,13 +880,13 @@ export const DashboardModule: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Tingkat Kehadiran Rata-rata 7 Hari: <strong>97.2%</strong>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              Tingkat Kehadiran Rata-rata 7 Hari: <strong className="text-slate-700 dark:text-slate-200">97.2%</strong>
             </span>
             <span
-              className="text-blue-600 font-semibold cursor-pointer hover:underline"
+              className="text-blue-600 dark:text-blue-400 font-semibold cursor-pointer hover:underline"
               onClick={() => openTab('attendance_dashboard', 'Dasbor Analitik Presensi', 'TrendingUp')}
             >
               Buka Rekapitulasi Presensi →
@@ -894,11 +896,11 @@ export const DashboardModule: React.FC = () => {
 
         {/* Diagram Donat Komposisi Status SPP - 4 Kolom */}
         <div className="lg:col-span-4 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
+          <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Status Pembayaran SPP
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               Komposisi 1.280 tagihan bulan ini
             </p>
           </div>
@@ -947,42 +949,42 @@ export const DashboardModule: React.FC = () => {
 
             {/* Donut Center Content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span className="text-xl font-black text-slate-900 font-mono tracking-tight">
+              <span className="text-xl font-black text-slate-900 dark:text-slate-100 font-mono tracking-tight">
                 {animatedStudents.toLocaleString('id-ID')}
               </span>
-              <span className="text-[10px] text-slate-400 font-semibold uppercase">Total Siswa</span>
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase">Total Siswa</span>
             </div>
           </div>
 
           {/* Donut Legend */}
-          <div className="space-y-2 pt-2 border-t border-slate-100">
+          <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="text-slate-700 font-medium">Lunas Penuh</span>
+                <span className="text-slate-700 dark:text-slate-300 font-medium">Lunas Penuh</span>
               </div>
-              <div className="font-mono text-slate-900 font-bold">
-                870 Siswa <span className="text-slate-400 font-normal">(68%)</span>
+              <div className="font-mono text-slate-900 dark:text-slate-100 font-bold">
+                870 Siswa <span className="text-slate-400 dark:text-slate-500 font-normal">(68%)</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-                <span className="text-slate-700 font-medium">Mencicil</span>
+                <span className="text-slate-700 dark:text-slate-300 font-medium">Mencicil</span>
               </div>
-              <div className="font-mono text-slate-900 font-bold">
-                282 Siswa <span className="text-slate-400 font-normal">(22%)</span>
+              <div className="font-mono text-slate-900 dark:text-slate-100 font-bold">
+                282 Siswa <span className="text-slate-400 dark:text-slate-500 font-normal">(22%)</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                <span className="text-slate-700 font-medium">Belum Bayar</span>
+                <span className="text-slate-700 dark:text-slate-300 font-medium">Belum Bayar</span>
               </div>
-              <div className="font-mono text-slate-900 font-bold">
-                128 Siswa <span className="text-slate-400 font-normal">(10%)</span>
+              <div className="font-mono text-slate-900 dark:text-slate-100 font-bold">
+                128 Siswa <span className="text-slate-400 dark:text-slate-500 font-normal">(10%)</span>
               </div>
             </div>
           </div>
@@ -995,19 +997,19 @@ export const DashboardModule: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Tabel Transaksi SPP Terbaru ala recent-orders _ui_ref - 8 Kolom */}
         <div className="lg:col-span-8 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Transaksi Pembayaran SPP Terbaru
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                 5 transaksi penerimaan kasir & virtual account terakhir
               </p>
             </div>
             <button
               type="button"
               onClick={() => openTab('fee_receipts', 'Kuitansi & Bukti Bayar', 'Receipt')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline flex items-center gap-1"
             >
               <span>Lihat Semua Kuitansi</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1017,7 +1019,7 @@ export const DashboardModule: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   <th className="py-3 px-2">Siswa & Rombel</th>
                   <th className="py-3 px-2">Pos Pembayaran</th>
                   <th className="py-3 px-2">Metode / Waktu</th>
@@ -1025,35 +1027,35 @@ export const DashboardModule: React.FC = () => {
                   <th className="py-3 px-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-sans">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
                 {recentTransactions.map(tx => (
-                  <tr key={tx.id} className="hover:bg-blue-50/40 transition-colors group">
+                  <tr key={tx.id} className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors group">
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">
                           {tx.studentName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {tx.studentName}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-medium tabular-nums">
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium tabular-nums">
                             {tx.studentNis} • {tx.className}
                           </p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-3 px-2 text-slate-600 font-medium">
+                    <td className="py-3 px-2 text-slate-600 dark:text-slate-300 font-medium">
                       {tx.feeTitle}
                     </td>
 
                     <td className="py-3 px-2">
-                      <div className="text-slate-700 font-medium">{tx.paymentMethod}</div>
-                      <div className="text-[10px] text-slate-400 tabular-nums">{tx.paymentDate}</div>
+                      <div className="text-slate-700 dark:text-slate-300 font-medium">{tx.paymentMethod}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">{tx.paymentDate}</div>
                     </td>
 
-                    <td className="py-3 px-2 font-bold text-slate-900 tabular-nums">
+                    <td className="py-3 px-2 font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {formatCurrency(tx.amount)}
                     </td>
 
@@ -1061,13 +1063,13 @@ export const DashboardModule: React.FC = () => {
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                           tx.status === 'LUNAS'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                             : tx.status === 'CICILAN'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                            ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                            : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                         }`}
                       >
-                        {tx.status === 'LUNAS' && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                        {tx.status === 'LUNAS' && <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
                         {tx.status}
                       </span>
                     </td>
@@ -1077,19 +1079,19 @@ export const DashboardModule: React.FC = () => {
             </table>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
             <span>Sistem Kasir Terintegrasi Real-Time</span>
-            <span className="font-mono text-emerald-700 font-semibold">Tercatat di Buku Kasir Harian</span>
+            <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">Tercatat di Buku Kasir Harian</span>
           </div>
         </div>
 
         {/* Akses Cepat Modul Utama - 4 Kolom */}
         <div className="lg:col-span-4 card-clean p-5 md:p-6 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
+          <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Akses Cepat Modul
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               Buka menu harian langsung dalam tab
             </p>
           </div>
@@ -1098,94 +1100,94 @@ export const DashboardModule: React.FC = () => {
             <button
               type="button"
               onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <CreditCard className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Input SPP
               </div>
-              <div className="text-[10px] text-slate-400">Loket kasir siswa</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Loket kasir siswa</div>
             </button>
 
             <button
               type="button"
               onClick={() => openTab('students', 'Data Induk Siswa', 'GraduationCap')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <GraduationCap className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Data Siswa
               </div>
-              <div className="text-[10px] text-slate-400">Biodata & rombel</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Biodata & rombel</div>
             </button>
 
             <button
               type="button"
               onClick={() => openTab('student_attendance', 'Presensi Harian Siswa', 'UserCheck')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <UserCheck className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Presensi
               </div>
-              <div className="text-[10px] text-slate-400">Absensi harian</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Absensi harian</div>
             </button>
 
             <button
               type="button"
               onClick={() => openTab('marks_entry', 'Input Nilai & Asesmen Guru', 'Edit3')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <BookOpen className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Buku Nilai
               </div>
-              <div className="text-[10px] text-slate-400">Asesmen & rapor</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Asesmen & rapor</div>
             </button>
 
             <button
               type="button"
               onClick={() => openTab('admissions', 'PPDB & Calon Siswa', 'UserPlus')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <UserPlus className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Pendaftar PPDB
               </div>
-              <div className="text-[10px] text-slate-400">Siswa baru</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Siswa baru</div>
             </button>
 
             <button
               type="button"
               onClick={() => openTab('student_timetable', 'Jadwal Pelajaran Siswa', 'CalendarRange')}
-              className="p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+              className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
                 <Calendar className="w-4 h-4" />
               </div>
-              <div className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
+              <div className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Jadwal Belajar
               </div>
-              <div className="text-[10px] text-slate-400">Roster kelas</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500">Roster kelas</div>
             </button>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Ruang Kerja Madrasaqu
             </span>
-            <span className="font-mono text-blue-700 font-semibold" title="Up to 10 Open Tabs">10 Tab Terpadu</span>
+            <span className="font-mono text-blue-700 dark:text-blue-300 font-semibold" title="Up to 10 Open Tabs">10 Tab Terpadu</span>
           </div>
         </div>
       </div>

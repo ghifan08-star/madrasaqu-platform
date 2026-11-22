@@ -54,23 +54,23 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Dialog Box */}
         <div
-          className={`relative w-full ${maxWidthStyles[maxWidth]} my-auto transform overflow-hidden rounded-xl bg-white p-6 text-left shadow-2xl transition-all border border-slate-200 z-10 max-h-[calc(100vh-140px)] flex flex-col`}
+          className={`relative w-full ${maxWidthStyles[maxWidth]} my-auto transform overflow-hidden rounded-xl bg-white dark:bg-slate-900 p-6 text-left shadow-2xl transition-all border border-slate-200 dark:border-slate-800 z-10 max-h-[calc(100vh-140px)] flex flex-col`}
         >
-          <div className="flex items-start justify-between pb-4 border-b border-slate-100 mb-5 shrink-0">
+          <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-5 shrink-0">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-              {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+              {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="overflow-y-auto flex-1">{children}</div>
+          <div className="overflow-y-auto flex-1 text-slate-800 dark:text-slate-200">{children}</div>
         </div>
       </div>
     </div>

@@ -121,7 +121,7 @@ export const FloatingPortal: React.FC<FloatingPortalProps> = ({
         width,
         zIndex: 200,
       }}
-      className={`rounded-xl bg-white border border-slate-200 shadow-2xl ${className}`}
+      className={`rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl text-slate-800 dark:text-slate-100 ${className}`}
     >
       {children}
     </div>,

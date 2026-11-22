@@ -54,14 +54,14 @@ export const WorkspaceTabBar: React.FC = () => {
               onClick={() => activateTab(tab.id)}
               className={`group shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-all border ${
                 isActive
-                  ? 'bg-blue-50/90 border-blue-200 text-blue-700 shadow-2xs font-semibold ring-1 ring-blue-500/20'
-                  : 'bg-white border-slate-200/80 text-slate-600 hover:bg-blue-50/50 hover:border-blue-100 hover:text-blue-700 shadow-2xs'
+                  ? 'bg-blue-50/90 dark:bg-blue-950/70 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 shadow-2xs font-semibold ring-1 ring-blue-500/20'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50/50 dark:hover:bg-slate-800 hover:border-blue-100 dark:hover:border-slate-700 hover:text-blue-700 dark:hover:text-blue-400 shadow-2xs'
               }`}
             >
               {isActive ? (
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0" />
               ) : null}
-              <span className={`shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-blue-600'}`}>
+              <span className={`shrink-0 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500 group-hover:text-blue-600 dark:group-hover:text-blue-400'}`}>
                 <IconHelper name={tab.icon} className="w-3.5 h-3.5" />
               </span>
               <span className="truncate max-w-[120px] sm:max-w-[150px]">{tab.title}</span>
@@ -73,7 +73,7 @@ export const WorkspaceTabBar: React.FC = () => {
                     e.stopPropagation();
                     closeTab(tab.id);
                   }}
-                  className="rounded-md p-0.5 text-slate-400 hover:bg-slate-200/80 hover:text-slate-700 transition-colors opacity-70 group-hover:opacity-100 shrink-0 ml-0.5"
+                  className="rounded-md p-0.5 text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors opacity-70 group-hover:opacity-100 shrink-0 ml-0.5"
                   title="Tutup tab modul"
                 >
                   <X className="w-3 h-3" />
@@ -94,14 +94,14 @@ export const WorkspaceTabBar: React.FC = () => {
           aria-label="Open Workspaces"
           className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg text-xs font-medium transition-colors border shadow-2xs ${
             isDropdownOpen
-              ? 'bg-blue-50 border-blue-200 text-blue-700 font-semibold'
-              : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-semibold'
+              : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
           }`}
           title="Daftar seluruh tab yang terbuka"
         >
-          <Layers className="w-3.5 h-3.5 text-slate-500" />
+          <Layers className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           <span className="font-mono text-[11px] tabular-nums font-semibold">{tabs.length}</span>
-          <ChevronDown className={`w-3 h-3 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
+          <ChevronDown className={`w-3 h-3 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'}`} />
         </button>
 
         {/* Dropdown Menu rendered via Portal */}
@@ -111,9 +111,9 @@ export const WorkspaceTabBar: React.FC = () => {
           triggerRef={triggerRef}
           width={280}
         >
-          <div className="px-3.5 py-2.5 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
+          <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between bg-slate-50/50 dark:bg-slate-850 rounded-t-2xl">
             <span>Tab Terbuka</span>
-            <span className="font-mono text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md font-semibold tabular-nums">
+            <span className="font-mono text-[10px] px-2 py-0.5 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-md font-semibold tabular-nums">
               {tabs.length} tab aktif
             </span>
           </div>
@@ -130,12 +130,12 @@ export const WorkspaceTabBar: React.FC = () => {
                   }}
                   className={`px-3 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate min-w-0">
-                    <span className={`shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400'}`}>
+                    <span className={`shrink-0 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'}`}>
                       <IconHelper name={tab.icon} className="w-3.5 h-3.5" />
                     </span>
                     <span className="truncate">{tab.title}</span>

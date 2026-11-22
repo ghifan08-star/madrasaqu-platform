@@ -4,8 +4,12 @@
 
 @layer base {
   body {
-    @apply antialiased text-slate-800 bg-[#F8FAFC] font-sans;
+    @apply antialiased text-slate-800 bg-[#F1F5F9] font-sans;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html.dark body {
+    @apply text-slate-100 bg-slate-950;
   }
 
   /* Universal clean styling for dropdown selects with custom crisp Chevron */
@@ -19,25 +23,42 @@
     background-size: 1.1em 1.1em;
     padding-right: 2.25rem !important;
   }
+
+  html.dark select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  /* Global Dark Mode Support for Tables */
+  html.dark table thead th {
+    @apply bg-slate-800/80 text-slate-300 border-slate-700/80;
+  }
+
+  html.dark table tbody tr {
+    @apply border-slate-800 text-slate-200 hover:bg-slate-800/40;
+  }
+
+  html.dark table tbody td {
+    @apply border-slate-800 text-slate-300;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* TailAdmin Clean White & Bright Blue Card Design System */
+/* TailAdmin Clean White & Modern Dark Card Design System */
 @layer components {
   .card-clean {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-theme-xs transition-all duration-200;
+    @apply bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-theme-xs transition-colors duration-150;
   }
 
   .card-clean-hover {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-theme-xs hover:shadow-theme-md hover:border-blue-200 transition-all duration-200;
+    @apply bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-theme-xs hover:shadow-theme-md hover:border-blue-200 dark:hover:border-blue-700/60 transition-all duration-150;
   }
 
   /* Accordion item styles */
   .sidebar-menu-btn {
-    @apply flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200;
+    @apply flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150;
   }
 
   .sidebar-subitem-btn {
@@ -62,6 +83,14 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Sidebar Ultra-Thin Auto-Hide Scrollbar */
@@ -95,6 +124,18 @@
 
 .sidebar-scroll-container.is-scrolling::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
+}
+
+html.dark .sidebar-scroll-container.is-scrolling {
+  scrollbar-color: rgba(71, 85, 105, 0.6) transparent;
+}
+
+html.dark .sidebar-scroll-container.is-scrolling::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.6);
+}
+
+html.dark .sidebar-scroll-container.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
 }
 
 /* Smooth Accordion Expansion */
