@@ -2,6 +2,8 @@
 // API Client (Typed HTTP Client with Security Headers)
 // ========================================================================
 
+import { isDemoModeActive, handleDemoRequest } from '../demo/demoSandbox.js';
+
 const rawApiUrl = (import.meta as any).env?.VITE_API_URL?.trim();
 const API_BASE_URL = rawApiUrl ? `${rawApiUrl.replace(/\/$/, '')}/api/v1` : '/api/v1';
 
@@ -45,6 +47,11 @@ export class ApiError extends Error {
 }
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  // If Interactive Demo Sandbox Mode is active, handle client-side without calling backend
+  if (isDemoModeActive()) {
+    return handleDemoRequest<T>(endpoint, options);
+  }
+
   const url = `${API_BASE_URL}${endpoint}`;
   const headers = new Headers(options.headers || {});
 

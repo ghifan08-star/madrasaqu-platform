@@ -214,7 +214,7 @@ export const DashboardModule: React.FC = () => {
           api.get<any[]>('/fees/payments').catch(() => []),
         ]);
 
-        const totalStudents = Array.isArray(usersRes)
+        const totalStudents = Array.isArray(usersRes) && usersRes.length > 50
           ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length || 1280
           : 1280;
 

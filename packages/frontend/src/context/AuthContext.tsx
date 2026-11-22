@@ -6,14 +6,25 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api, setApiAuthToken, setApiActiveBranchId } from '../api/client.js';
 import { UserContext, Location } from '../types/index.js';
+import {
+  isDemoModeActive,
+  setDemoModeActive,
+  resetDemoData as resetDemoSandboxData,
+  DEMO_USER_CONTEXT,
+  DEMO_BRANCHES,
+} from '../demo/demoSandbox.js';
 
 interface AuthContextType {
   userContext: UserContext | null;
   loading: boolean;
   branches: Location[];
   activeBranch: Location | null;
+  isDemoMode: boolean;
   login: (schoolId: string, userId: string, password: string) => Promise<void>;
   logout: () => void;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
+  resetDemoData: () => void;
   switchBranch: (branchId: string) => Promise<void>;
   refreshContext: () => Promise<void>;
 }
@@ -24,6 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userContext, setUserContext] = useState<UserContext | null>(null);
   const [branches, setBranches] = useState<Location[]>([]);
   const [activeBranch, setActiveBranch] = useState<Location | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(() => isDemoModeActive());
   const [loading, setLoading] = useState(true);
 
   const fetchBranches = async (schoolId: string | null) => {
@@ -43,6 +55,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshContext = async () => {
+    if (isDemoModeActive()) {
+      setUserContext(DEMO_USER_CONTEXT);
+      setBranches(DEMO_BRANCHES);
+      setActiveBranch(DEMO_BRANCHES[0]);
+      setIsDemoMode(true);
+      setLoading(false);
+      return;
+    }
+
     try {
       const context = await api.get<UserContext>('/auth/me');
       setUserContext(context);
@@ -66,6 +87,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    if (isDemoModeActive()) {
+      setIsDemoMode(true);
+      setUserContext(DEMO_USER_CONTEXT);
+      setBranches(DEMO_BRANCHES);
+      setActiveBranch(DEMO_BRANCHES[0]);
+      setLoading(false);
+      return;
+    }
+
     const savedToken = localStorage.getItem('sms_auth_token');
     if (savedToken) {
       setApiAuthToken(savedToken);
@@ -75,7 +105,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const enterDemoMode = () => {
+    setDemoModeActive(true);
+    setIsDemoMode(true);
+    setApiAuthToken(null);
+    setApiActiveBranchId(DEMO_BRANCHES[0].id);
+    setUserContext(DEMO_USER_CONTEXT);
+    setBranches(DEMO_BRANCHES);
+    setActiveBranch(DEMO_BRANCHES[0]);
+    setLoading(false);
+  };
+
+  const exitDemoMode = () => {
+    setDemoModeActive(false);
+    setIsDemoMode(false);
+    logout();
+  };
+
+  const resetDemoData = () => {
+    resetDemoSandboxData();
+    setUserContext({ ...DEMO_USER_CONTEXT });
+    setBranches([...DEMO_BRANCHES]);
+    setActiveBranch(DEMO_BRANCHES[0]);
+  };
+
   const login = async (schoolId: string, userId: string, password: string) => {
+    // If was in demo mode, disable it for genuine login
+    if (isDemoModeActive()) {
+      setDemoModeActive(false);
+      setIsDemoMode(false);
+    }
+
     const res = await api.post<{ token: string; context: UserContext }>('/auth/login', {
       schoolId,
       userId,
@@ -97,6 +157,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    if (isDemoModeActive()) {
+      setDemoModeActive(false);
+      setIsDemoMode(false);
+    }
     setApiAuthToken(null);
     setApiActiveBranchId(null);
     setUserContext(null);
@@ -105,6 +169,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const switchBranch = async (branchId: string) => {
+    if (isDemoModeActive()) {
+      const matched = branches.find(b => b.id === branchId) || branches[0];
+      setActiveBranch(matched);
+      if (userContext) {
+        setUserContext({ ...userContext, active_location_id: branchId });
+      }
+      return;
+    }
+
     const updated = await api.post<UserContext>('/auth/switch-branch', { locationId: branchId });
     setUserContext(updated);
     setApiActiveBranchId(branchId);
@@ -119,8 +192,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading,
         branches,
         activeBranch,
+        isDemoMode,
         login,
         logout,
+        enterDemoMode,
+        exitDemoMode,
+        resetDemoData,
         switchBranch,
         refreshContext,
       }}
