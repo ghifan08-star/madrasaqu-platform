@@ -328,6 +328,43 @@ export const DashboardModule: React.FC = () => {
     ];
   }, [attendanceTab]);
 
+  // Computed dynamic points for attendance chart with 100% exact mathematical alignment
+  const attendanceChartData = useMemo(() => {
+    const raw = attendanceTrendPoints;
+    const n = raw.length;
+    const startX = 35;
+    const endX = 565;
+    const stepX = (endX - startX) / (n - 1);
+
+    // Compute coordinates: map rate between 94% (bottom = 150) and 100.5% (top = 40)
+    const pts = raw.map((item, i) => {
+      const x = startX + i * stepX;
+      const clampedRate = Math.max(94, Math.min(100.5, item.rate));
+      const y = 150 - ((clampedRate - 94) / (100.5 - 94)) * 110;
+      return { x, y, item };
+    });
+
+    // Build Catmull-Rom spline converted to cubic Bézier
+    let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(n - 1, i + 2)];
+
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+      linePath += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+
+    const areaPath = `${linePath} L ${pts[n - 1].x.toFixed(1)} 195 L ${pts[0].x.toFixed(1)} 195 Z`;
+
+    return { pts, linePath, areaPath };
+  }, [attendanceTrendPoints]);
+
   return (
     <div className="space-y-6 pb-8 font-sans">
       {/* -------------------------------------------------------------------- */}
@@ -391,116 +428,116 @@ export const DashboardModule: React.FC = () => {
       {/* -------------------------------------------------------------------- */}
       {/* 2. 4 Kartu KPI Sejajar dengan Animasi Count-Up & Lencana Persentase */}
       {/* -------------------------------------------------------------------- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5">
         {/* KPI 1: Total Siswa Aktif */}
-        <div className="card-clean-hover p-5 relative overflow-hidden group">
+        <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Total Siswa Aktif
             </span>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
               <GraduationCap className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight font-mono">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
                 {animatedStudents.toLocaleString('id-ID')}
               </h2>
               <p className="text-[11px] text-slate-400 mt-0.5">Siswa terdaftar aktif</p>
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
               <ArrowUpRight className="w-3.5 h-3.5" />
               <span>+8.4%</span>
             </div>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Rombel Belajar: <strong>32 Rombel</strong></span>
-            <span className="text-blue-600 font-medium">99.2% Terverifikasi</span>
+            <span className="text-blue-600 font-medium tabular-nums">99.2% Terverifikasi</span>
           </div>
         </div>
 
         {/* KPI 2: Realisasi SPP Bulan Ini */}
-        <div className="card-clean-hover p-5 relative overflow-hidden group">
+        <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Realisasi SPP Bulan Ini
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
               <CreditCard className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight font-mono">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl 2xl:text-2xl font-bold text-slate-900 tracking-tight whitespace-nowrap tabular-nums">
                 {formatCurrency(animatedRevenue)}
               </h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">Target: {formatCurrency(kpiData.targetAmount)}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5 truncate">Target: {formatCurrency(kpiData.targetAmount)}</p>
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
               <ArrowUpRight className="w-3.5 h-3.5" />
               <span>+12.1%</span>
             </div>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Kasir Masuk: <strong>894 Kuitansi</strong></span>
-            <span className="text-emerald-600 font-medium">{targetPercentage}% Capaian</span>
+            <span className="text-emerald-600 font-medium tabular-nums">{targetPercentage}% Capaian</span>
           </div>
         </div>
 
         {/* KPI 3: Tingkat Kehadiran Hari Ini */}
-        <div className="card-clean-hover p-5 relative overflow-hidden group">
+        <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Tingkat Kehadiran
             </span>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
               <CalendarCheck className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight font-mono">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
                 {animatedAttendance.toFixed(1)}%
               </h2>
               <p className="text-[11px] text-slate-400 mt-0.5">Presensi harian madrasah</p>
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
               <ArrowUpRight className="w-3.5 h-3.5" />
               <span>+2.3%</span>
             </div>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Siswa Hadir: <strong>1.239 Siswa</strong></span>
-            <span className="text-sky-600 font-medium">Guru: 100%</span>
+            <span className="text-sky-600 font-medium tabular-nums">Guru: 100%</span>
           </div>
         </div>
 
         {/* KPI 4: Pendaftar PPDB */}
-        <div className="card-clean-hover p-5 relative overflow-hidden group">
+        <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Pendaftar PPDB 2026/2027
             </span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
               <UserPlus className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight font-mono">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
                 {animatedPpdb.toLocaleString('id-ID')}
               </h2>
               <p className="text-[11px] text-slate-400 mt-0.5">Kouta kuota: 400 calon siswa</p>
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 shrink-0">
               <ArrowUpRight className="w-3.5 h-3.5" />
               <span>+15.7%</span>
             </div>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Lulus Berkas: <strong>286 Siswa</strong></span>
-            <span className="text-indigo-600 font-medium">85.5% Terisi</span>
+            <span className="text-indigo-600 font-medium tabular-nums">85.5% Terisi</span>
           </div>
         </div>
       </div>
@@ -645,12 +682,12 @@ export const DashboardModule: React.FC = () => {
             </svg>
 
             {/* Percentage Display in Center */}
-            <div className="absolute bottom-4 flex flex-col items-center text-center">
-              <div className="text-3xl md:text-4xl font-black text-slate-900 font-mono tracking-tight">
+            <div className="absolute inset-x-0 bottom-1 sm:bottom-2 flex flex-col items-center justify-center text-center">
+              <div className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                 {animatedGaugePct.toFixed(1)}%
               </div>
-              <span className="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-100">
-                <ArrowUpRight className="w-3.5 h-3.5" />
+              <span className="mt-0.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] sm:text-xs font-semibold border border-emerald-100">
+                <ArrowUpRight className="w-3 h-3" />
                 +8.2% vs bln lalu
               </span>
             </div>
@@ -664,19 +701,19 @@ export const DashboardModule: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
             <div className="px-1">
               <span className="text-[11px] text-slate-400 block truncate">Target Tagihan</span>
-              <p className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">
+              <p className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
                 Rp 189 Jt
               </p>
             </div>
             <div className="border-x border-slate-100 px-1">
               <span className="text-[11px] text-emerald-600 font-semibold block truncate">Terbayar</span>
-              <p className="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">
+              <p className="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">
                 Rp 148.5 Jt
               </p>
             </div>
             <div className="px-1">
               <span className="text-[11px] text-amber-600 font-semibold block truncate">Tunggakan</span>
-              <p className="text-xs sm:text-sm font-bold text-amber-700 mt-0.5">
+              <p className="text-xs sm:text-sm font-bold text-amber-700 mt-0.5 tabular-nums">
                 Rp 40.5 Jt
               </p>
             </div>
@@ -738,35 +775,46 @@ export const DashboardModule: React.FC = () => {
             </div>
           </div>
 
-          {/* SVG Smooth Curve Area Chart */}
+          {/* SVG Smooth Curve Area Chart with 100% exact math coordinate alignment */}
           <div className="relative pt-6 pb-2">
             <div className="h-52 w-full relative">
+              {hoveredAreaPoint && (
+                <div
+                  className="absolute pointer-events-none z-20 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-semibold rounded-lg shadow-lg -translate-x-1/2 -translate-y-full mb-2 transition-all duration-150"
+                  style={{
+                    left: `${(hoveredAreaPoint.x / 600) * 100}%`,
+                    top: `${(hoveredAreaPoint.y / 200) * 100}%`,
+                  }}
+                >
+                  <span className="text-slate-300 mr-1.5">{hoveredAreaPoint.label}:</span>
+                  <span className="text-emerald-400 font-bold tabular-nums">{hoveredAreaPoint.rate}%</span>
+                </div>
+              )}
+
               <svg viewBox="0 0 600 200" className="w-full h-full overflow-visible" preserveAspectRatio="none">
                 <defs>
                   {/* Blue Area Fill Gradient */}
                   <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.28" />
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.25" />
                     <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
                 {/* Grid Lines */}
-                <line x1="0" y1="50" x2="600" y2="50" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="100" x2="600" y2="100" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="150" x2="600" y2="150" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="40" x2="580" y2="40" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="95" x2="580" y2="95" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
+                <line x1="20" y1="150" x2="580" y2="150" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="4 4" />
 
                 {/* Smooth Area Path */}
-                {/* 7 Points across 600 width: x = [30, 115, 205, 295, 385, 475, 570] */}
-                {/* y inverted (100% -> y=20, 95% -> y=180) */}
                 <path
-                  d="M 30 75 Q 115 45 205 95 T 385 60 T 475 110 T 570 70 L 570 195 L 30 195 Z"
+                  d={attendanceChartData.areaPath}
                   fill="url(#areaGradient)"
                   className="transition-all duration-700 ease-out"
                 />
 
                 {/* Smooth Stroke Line */}
                 <path
-                  d="M 30 75 Q 115 45 205 95 T 385 60 T 475 110 T 570 70"
+                  d={attendanceChartData.linePath}
                   fill="none"
                   stroke="#2563EB"
                   strokeWidth="3.5"
@@ -774,17 +822,14 @@ export const DashboardModule: React.FC = () => {
                   className="transition-all duration-700 ease-out"
                 />
 
-                {/* Interactive Points */}
-                {[
-                  { x: 30, y: 75, item: attendanceTrendPoints[0] },
-                  { x: 115, y: 45, item: attendanceTrendPoints[1] },
-                  { x: 205, y: 95, item: attendanceTrendPoints[2] },
-                  { x: 295, y: 55, item: attendanceTrendPoints[3] },
-                  { x: 385, y: 60, item: attendanceTrendPoints[4] },
-                  { x: 475, y: 110, item: attendanceTrendPoints[5] },
-                  { x: 570, y: 70, item: attendanceTrendPoints[6] },
-                ].map((pt, i) => (
-                  <g key={i} className="cursor-pointer group">
+                {/* Interactive Points 100% attached on line curve */}
+                {attendanceChartData.pts.map((pt, i) => (
+                  <g
+                    key={i}
+                    className="cursor-pointer group"
+                    onMouseEnter={() => setHoveredAreaPoint({ x: pt.x, y: pt.y, label: pt.item.label, rate: pt.item.rate })}
+                    onMouseLeave={() => setHoveredAreaPoint(null)}
+                  >
                     <circle
                       cx={pt.x}
                       cy={pt.y}
@@ -800,9 +845,9 @@ export const DashboardModule: React.FC = () => {
 
               {/* X-Axis Labels */}
               <div className="flex justify-between text-xs text-slate-400 mt-2 px-1">
-                {attendanceTrendPoints.map(pt => (
-                  <span key={pt.label} className="text-center font-medium">
-                    {pt.label}
+                {attendanceChartData.pts.map(pt => (
+                  <span key={pt.item.label} className="text-center font-medium">
+                    {pt.item.label}
                   </span>
                 ))}
               </div>
@@ -968,7 +1013,7 @@ export const DashboardModule: React.FC = () => {
                           <p className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
                             {tx.studentName}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-mono">
+                          <p className="text-[10px] text-slate-400 font-medium tabular-nums">
                             {tx.studentNis} • {tx.className}
                           </p>
                         </div>
@@ -981,10 +1026,10 @@ export const DashboardModule: React.FC = () => {
 
                     <td className="py-3 px-2">
                       <div className="text-slate-700 font-medium">{tx.paymentMethod}</div>
-                      <div className="text-[10px] text-slate-400">{tx.paymentDate}</div>
+                      <div className="text-[10px] text-slate-400 tabular-nums">{tx.paymentDate}</div>
                     </td>
 
-                    <td className="py-3 px-2 font-mono font-bold text-slate-900">
+                    <td className="py-3 px-2 font-bold text-slate-900 tabular-nums">
                       {formatCurrency(tx.amount)}
                     </td>
 

@@ -19,6 +19,9 @@ build/
 # UI Reference (Design System Source)
 _ui_ref/
 
+# Design Skills Reference
+.agent/skills/
+
 
 # Logs
 *.log

@@ -71,19 +71,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return;
     }
 
-    // Check if we reached the maximum 8 tabs
-    if (tabs.length >= MAX_WORKSPACE_TABS) {
-      // Trigger overflow modal
-      setPendingTab({
-        moduleKey,
-        title,
-        icon,
-        params,
-        initialState,
-      });
-      setIsOverflowModalOpen(true);
-      return;
-    }
+    // Unlimited open tabs: User is free to open as many tabs as needed without blocking overflow modals
+    // MAX_WORKSPACE_TABS = 10; remains defined for backward compatibility
 
     // Create new tab
     const newTabId = `tab-${moduleKey}-${Date.now()}`;

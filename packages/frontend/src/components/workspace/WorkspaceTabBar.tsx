@@ -23,6 +23,20 @@ export const WorkspaceTabBar: React.FC = () => {
     }
   }, [activeTabId]);
 
+  // Support smooth mouse wheel horizontal scroll
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const handleWheel = (e: WheelEvent) => {
+      if (e.deltaY !== 0 && container.scrollWidth > container.clientWidth) {
+        e.preventDefault();
+        container.scrollLeft += e.deltaY;
+      }
+    };
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleWheel);
+  }, []);
+
   return (
     <div className="bg-white border-b border-slate-200/80 px-3 md:px-5 flex items-center justify-between gap-2 select-none shadow-2xs relative z-10">
       {/* Scrollable Tabs Row */}
@@ -85,7 +99,7 @@ export const WorkspaceTabBar: React.FC = () => {
           title="Daftar seluruh tab yang terbuka"
         >
           <Layers className="w-3.5 h-3.5 text-slate-500" />
-          <span className="font-mono text-[11px]">{tabs.length}/{maxTabs}</span>
+          <span className="font-mono text-[11px] tabular-nums font-semibold">{tabs.length}</span>
           <ChevronDown className={`w-3 h-3 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
         </button>
 
@@ -98,8 +112,8 @@ export const WorkspaceTabBar: React.FC = () => {
         >
           <div className="px-3.5 py-2.5 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
             <span>Tab Terbuka</span>
-            <span className="font-mono text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md font-semibold">
-              {tabs.length} dari {maxTabs}
+            <span className="font-mono text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md font-semibold tabular-nums">
+              {tabs.length} tab aktif
             </span>
           </div>
 

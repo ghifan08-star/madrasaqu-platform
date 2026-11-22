@@ -35,5 +35,8 @@
    - Format mata uang default adalah **Rupiah (`Rp `)** di `src/utils/currency.ts` dengan locale `id-ID`.
 
 6. **Desain & Identitas Visual**
-   - Mengadopsi desain kartu bersih putih-terang (Clean White Card UI) terinspirasi dari TailAdmin (`_ui_ref/`).
-   - Warna aksen utama: **Emerald Green Modern (`#059669`)**, merefleksikan identitas visual Madrasaqu yang segar, terpercaya, dan profesional.
+   - Mengadopsi desain kartu bersih putih-terang (Clean White Card UI) terinspirasi dari TailAdmin (`_ui_ref/`) dengan tema Biru Cerah & Putih (#2563EB / #0EA5E9 dan #FFFFFF / #F8FAFC) yang modern, segar, dan profesional.
+
+7. **Standar Desain & Aturan UI-UX Pro Max (Wajib)**
+   - Sebelum membuat atau mengedit komponen UI apa pun di Madrasaqu, wajib membaca dan menerapkan aturan dari `.agent/skills/ui-ux-pro-max/SKILL.md`, `references/pro-rules.md`, `data/stacks/react.csv`, `data/stacks/html-tailwind.csv`, dan `.agent/skills/ui-styling/references/tailwind-responsive.md`.
+

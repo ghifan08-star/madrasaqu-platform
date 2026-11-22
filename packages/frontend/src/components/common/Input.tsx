@@ -20,7 +20,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         )}
-        <div className="relative rounded-lg shadow-xs">
+        <div className="relative rounded-xl shadow-2xs">
           {leftIcon && (
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               {leftIcon}
@@ -31,9 +31,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             className={twMerge(
               clsx(
-                'block w-full rounded-lg border border-slate-300 bg-white py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors',
-                leftIcon ? 'pl-9 pr-3' : 'px-3',
-                error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500',
+                'block w-full rounded-xl border border-slate-200 bg-white py-2 text-xs text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all',
+                leftIcon ? 'pl-9 pr-3.5' : 'px-3.5',
+                error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
                 className
               )
             )}

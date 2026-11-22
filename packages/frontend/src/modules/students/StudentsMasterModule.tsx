@@ -537,7 +537,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           <select
             value={selectedClass}
             onChange={(e) => handleClassChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors"
+            className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
             <option value="">All Academic Classes</option>
             {classesList.map(c => (
@@ -551,7 +551,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           <select
             value={selectedSection}
             onChange={(e) => handleSectionChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors"
+            className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
             <option value="">All Sections</option>
             {sectionsList.map(s => (
@@ -565,7 +565,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           <select
             value={selectedHouse}
             onChange={(e) => handleHouseChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors"
+            className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
             <option value="">All Houses</option>
             <option value="Red">Red House</option>
@@ -578,7 +578,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           <select
             value={selectedStream}
             onChange={(e) => handleStreamChange(e.target.value)}
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors"
+            className="block w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-xs font-medium text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
           >
             <option value="">All Streams</option>
             <option value="General">General</option>

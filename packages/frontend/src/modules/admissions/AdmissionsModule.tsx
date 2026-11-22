@@ -479,17 +479,17 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Module Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-brand-50 rounded-lg text-brand-600">
               <UserPlus className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                Admissions & Enquiry CRM
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                PPDB & Calon Siswa (Admissions CRM)
               </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-slate-500">
                 End-to-end prospective student admissions, follow-ups, applications, and conversion
               </p>
             </div>
@@ -534,14 +534,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
       {/* Alerts */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center gap-3 text-red-700 dark:text-red-300">
+        <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <p className="text-sm">{error}</p>
         </div>
       )}
 
       {actionSuccess && (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-center gap-3 text-emerald-700 dark:text-emerald-300">
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3 text-emerald-700">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           <p className="text-sm font-medium">{actionSuccess}</p>
         </div>
@@ -552,10 +552,10 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-brand-600">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Total Enquiries
               </p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-gray-100">
+              <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.total_enquiries}
               </h3>
             </div>
@@ -569,16 +569,16 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-amber-500">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Active Follow-ups
               </p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-gray-100">
+              <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.scheduled_followups}
               </h3>
             </div>
             <Clock className="w-5 h-5 text-amber-500" />
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             Scheduled communications
           </p>
         </Card>
@@ -586,16 +586,16 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-purple-500">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Applications
               </p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-gray-100">
+              <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.total_applications}
               </h3>
             </div>
             <FileText className="w-5 h-5 text-purple-500" />
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             Formal applications submitted
           </p>
         </Card>
@@ -603,16 +603,16 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-emerald-500">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Admitted Students
               </p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-gray-100">
+              <h3 className="text-2xl font-bold mt-1 text-slate-900">
                 {metrics.admitted_count}
               </h3>
             </div>
             <GraduationCap className="w-5 h-5 text-emerald-500" />
           </div>
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-medium">
+          <p className="text-xs text-emerald-600 mt-2 font-medium">
             Enrolled in academic roster
           </p>
         </Card>
@@ -620,60 +620,60 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         <Card className="p-4 border-l-4 border-l-indigo-500">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Conversion Rate
               </p>
-              <h3 className="text-2xl font-bold mt-1 text-indigo-600 dark:text-indigo-400">
+              <h3 className="text-2xl font-bold mt-1 text-indigo-600">
                 {metrics.conversion_rate_percentage}%
               </h3>
             </div>
             <TrendingUp className="w-5 h-5 text-indigo-500" />
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             Leads to enrolled ratio
           </p>
         </Card>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="border-b border-gray-200 dark:border-gray-800">
-        <nav className="flex space-x-8" aria-label="Tabs">
+      <div className="border-b border-slate-200/80">
+        <nav className="flex space-x-6 sm:space-x-8" aria-label="Tabs">
           <button
             onClick={() => setActiveTab('pipeline')}
-            className={`py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+            className={`py-3 px-1 border-b-2 font-medium text-xs sm:text-sm flex items-center gap-2 transition-colors ${
               activeTab === 'pipeline'
-                ? 'border-brand-600 text-brand-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400'
+                ? 'border-blue-600 text-blue-600 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             }`}
           >
             <Users className="w-4 h-4" />
             Enquiry Pipeline
-            <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-brand-50 text-brand-800 font-semibold">
+            <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
               {enquiries.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('applications')}
-            className={`py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+            className={`py-3 px-1 border-b-2 font-medium text-xs sm:text-sm flex items-center gap-2 transition-colors ${
               activeTab === 'applications'
-                ? 'border-brand-600 text-brand-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400'
+                ? 'border-blue-600 text-blue-600 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             }`}
           >
             <FileText className="w-4 h-4" />
             Formal Applications
-            <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-brand-50 text-brand-800 font-semibold">
+            <span className="ml-1.5 px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
               {applications.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('sources')}
-            className={`py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+            className={`py-3 px-1 border-b-2 font-medium text-xs sm:text-sm flex items-center gap-2 transition-colors ${
               activeTab === 'sources'
-                ? 'border-brand-600 text-brand-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400'
+                ? 'border-blue-600 text-blue-600 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             }`}
           >
             <TrendingUp className="w-4 h-4" />
@@ -682,10 +682,10 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
           <button
             onClick={() => setActiveTab('public_tester')}
-            className={`py-3 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+            className={`py-3 px-1 border-b-2 font-medium text-xs sm:text-sm flex items-center gap-2 transition-colors ${
               activeTab === 'public_tester'
-                ? 'border-brand-600 text-brand-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400'
+                ? 'border-blue-600 text-blue-600 font-bold'
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -700,20 +700,20 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search by student name, parent name, or phone number..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-4 py-2 border rounded-xl bg-white border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="appearance-none px-3.5 py-2 pr-9 border rounded-xl bg-white border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="NEW">New Lead</option>
@@ -727,7 +727,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <select
               value={classFilter}
               onChange={e => setClassFilter(e.target.value)}
-              className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="appearance-none px-3.5 py-2 pr-9 border rounded-xl bg-white border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all cursor-pointer"
             >
               <option value="">All Classes</option>
               {classes.map(c => (
@@ -739,50 +739,50 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           </div>
 
           {/* Enquiries Table */}
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-theme-xs">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Student & Parent</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Seeking Class</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Contact</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Source</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Date</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300 text-right">Actions</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="py-3 px-4 font-semibold text-slate-700">Student & Parent</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Seeking Class</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Contact</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Source</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Date</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+              <tbody className="divide-y divide-slate-200">
                 {filteredEnquiries.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-gray-500 dark:text-gray-400">
+                    <td colSpan={7} className="py-12 text-center text-slate-500">
                       No enquiries match the current filters.
                     </td>
                   </tr>
                 ) : (
                   filteredEnquiries.map(enquiry => (
-                    <tr key={enquiry.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                    <tr key={enquiry.id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-medium text-gray-900 dark:text-gray-100">
+                        <div className="font-medium text-slate-900">
                           {enquiry.student_first_name} {enquiry.student_last_name || ''}
                         </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-slate-500">
                           Parent: {enquiry.parent_name}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         {enquiry.seeking_class?.name || (
-                          <span className="text-gray-400 italic">Not specified</span>
+                          <span className="text-slate-400 italic">Not specified</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                          <Phone className="w-3.5 h-3.5 text-gray-400" />
+                        <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
                           {enquiry.primary_phone}
                         </div>
                         {enquiry.email && (
-                          <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            <Mail className="w-3.5 h-3.5 text-gray-400" />
+                          <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                            <Mail className="w-3.5 h-3.5 text-slate-400" />
                             {enquiry.email}
                           </div>
                         )}
@@ -791,7 +791,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                         <Badge variant="slate">{enquiry.source_type}</Badge>
                       </td>
                       <td className="py-3 px-4">{getStatusBadge(enquiry.status)}</td>
-                      <td className="py-3 px-4 text-xs text-gray-500 dark:text-gray-400">
+                      <td className="py-3 px-4 text-xs text-slate-500">
                         {new Date(enquiry.created_at).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -830,46 +830,46 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       {/* TAB 2: FORMAL APPLICATIONS */}
       {activeTab === 'applications' && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-theme-xs">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">App #</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Student & Contact</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Applied Class</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Documents</th>
-                  <th className="py-3 px-4 font-semibold text-gray-700 dark:text-gray-300 text-right">Actions</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="py-3 px-4 font-semibold text-slate-700">App #</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Student & Contact</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Applied Class</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Status</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700">Documents</th>
+                  <th className="py-3 px-4 font-semibold text-slate-700 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+              <tbody className="divide-y divide-slate-200">
                 {applications.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-500 dark:text-gray-400">
+                    <td colSpan={6} className="py-12 text-center text-slate-500">
                       No applications recorded yet.
                     </td>
                   </tr>
                 ) : (
                   applications.map(app => (
-                    <tr key={app.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
-                      <td className="py-3 px-4 font-mono font-semibold text-blue-600 dark:text-blue-400">
+                    <tr key={app.id} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-blue-600">
                         {app.application_number}
-                        <div className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                        <div className="text-xs font-normal text-slate-500">
                           {app.application_date}
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium text-gray-900 dark:text-gray-100">
+                        <div className="font-medium text-slate-900">
                           {app.student_first_name} {app.student_last_name || ''}
                         </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-slate-500">
                           {app.primary_contact_name} ({app.primary_contact_phone})
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium">{app.class_name || 'Assigned Class'}</div>
                         {app.section_name && (
-                          <div className="text-xs text-gray-500">Section {app.section_name}</div>
+                          <div className="text-xs text-slate-500">Section {app.section_name}</div>
                         )}
                       </td>
                       <td className="py-3 px-4">{getStatusBadge(app.status)}</td>
@@ -879,7 +879,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                             {app.documents.map((doc, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+                                className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200"
                               >
                                 <FileText className="w-3 h-3 text-blue-500" />
                                 {doc.file_name}
@@ -887,7 +887,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400 italic">None attached</span>
+                          <span className="text-xs text-slate-400 italic">None attached</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -896,7 +896,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => openTab('students', 'Students Master', 'GraduationCap')}
-                            className="text-emerald-600 dark:text-emerald-400 border-emerald-300"
+                            className="text-emerald-600 border-emerald-300"
                           >
                             <GraduationCap className="w-3.5 h-3.5 mr-1" />
                             View Enrolled
@@ -928,8 +928,8 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             {sources.map(src => (
               <Card key={src.id} className="p-4 flex items-center justify-between">
                 <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-gray-100">{src.name}</h4>
-                  <p className="text-xs text-gray-500 font-mono mt-0.5">Code: {src.code}</p>
+                  <h4 className="font-semibold text-slate-900">{src.name}</h4>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">Code: {src.code}</p>
                 </div>
                 <Badge variant="slate">Active Channel</Badge>
               </Card>
@@ -942,11 +942,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       {activeTab === 'public_tester' && (
         <Card className="p-6 max-w-2xl mx-auto space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-blue-500" />
               Public Website Lead Endpoint Simulator
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Simulates a submission to the unauthenticated rate-limited endpoint (
               <code>POST /api/v1/admissions/public/enquiry</code>).
             </p>
@@ -955,7 +955,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <form onSubmit={handleTestPublicSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Student First Name *
                 </label>
                 <input
@@ -965,11 +965,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setPublicTesterForm(p => ({ ...p, student_first_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Student Last Name
                 </label>
                 <input
@@ -978,14 +978,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setPublicTesterForm(p => ({ ...p, student_last_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name *
                 </label>
                 <input
@@ -995,11 +995,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setPublicTesterForm(p => ({ ...p, parent_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Primary Contact Phone *
                 </label>
                 <input
@@ -1009,32 +1009,32 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setPublicTesterForm(p => ({ ...p, primary_phone: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Parent Email
               </label>
               <input
                 type="email"
                 value={publicTesterForm.email}
                 onChange={e => setPublicTesterForm(p => ({ ...p, email: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Enquiry Notes / Queries
               </label>
               <textarea
                 rows={3}
                 value={publicTesterForm.notes}
                 onChange={e => setPublicTesterForm(p => ({ ...p, notes: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
               />
             </div>
 
@@ -1044,11 +1044,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           </form>
 
           {publicSubmitResult && (
-            <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-              <h4 className="text-sm font-semibold text-emerald-800 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
+            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+              <h4 className="text-sm font-semibold text-emerald-800 mb-2 flex items-center gap-1.5">
                 <Check className="w-4 h-4" /> Received & Ingested into Multi-Tenant Pipeline
               </h4>
-              <pre className="text-xs font-mono overflow-x-auto text-emerald-900 dark:text-emerald-200">
+              <pre className="text-xs font-mono overflow-x-auto text-emerald-900">
                 {JSON.stringify(publicSubmitResult, null, 2)}
               </pre>
             </div>
@@ -1066,7 +1066,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <form onSubmit={handleCreateEnquiry} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Student First Name *
                 </label>
                 <input
@@ -1076,11 +1076,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setEnquiryForm(p => ({ ...p, student_first_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Student Last Name
                 </label>
                 <input
@@ -1089,14 +1089,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setEnquiryForm(p => ({ ...p, student_last_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name *
                 </label>
                 <input
@@ -1104,11 +1104,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   required
                   value={enquiryForm.parent_name}
                   onChange={e => setEnquiryForm(p => ({ ...p, parent_name: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Contact Phone *
                 </label>
                 <input
@@ -1116,14 +1116,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   required
                   value={enquiryForm.primary_phone}
                   onChange={e => setEnquiryForm(p => ({ ...p, primary_phone: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Seeking Class
                 </label>
                 <select
@@ -1131,7 +1131,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setEnquiryForm(p => ({ ...p, seeking_class_id: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="">Select Target Class...</option>
                   {classes.map(c => (
@@ -1142,13 +1142,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Lead Channel
                 </label>
                 <select
                   value={enquiryForm.source_type}
                   onChange={e => setEnquiryForm(p => ({ ...p, source_type: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="WALK_IN">Walk-in Visit</option>
                   <option value="PHONE">Phone Call</option>
@@ -1161,26 +1161,26 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Parent Email
               </label>
               <input
                 type="email"
                 value={enquiryForm.email}
                 onChange={e => setEnquiryForm(p => ({ ...p, email: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Conversation Notes & Remarks
               </label>
               <textarea
                 rows={3}
                 value={enquiryForm.notes}
                 onChange={e => setEnquiryForm(p => ({ ...p, notes: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 placeholder="Parent questions, previous school details, special interests..."
               />
             </div>
@@ -1207,17 +1207,17 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           <div className="space-y-5">
             {/* History */}
             {enquiryFollowups.length > 0 && (
-              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-2 max-h-48 overflow-y-auto">
-                <p className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase">
+              <div className="p-3 bg-slate-50 rounded-lg space-y-2 max-h-48 overflow-y-auto">
+                <p className="text-xs font-bold text-slate-700 uppercase">
                   Past Interactions
                 </p>
                 {enquiryFollowups.map(f => (
-                  <div key={f.id} className="text-xs border-b pb-2 border-gray-200 dark:border-gray-700">
+                  <div key={f.id} className="text-xs border-b pb-2 border-slate-200">
                     <div className="flex justify-between font-medium">
                       <span>{f.contacted_via} - {f.status}</span>
-                      <span className="text-gray-400">{f.followup_date}</span>
+                      <span className="text-slate-400">{f.followup_date}</span>
                     </div>
-                    <p className="text-gray-600 dark:text-gray-300 mt-1">{f.response_notes}</p>
+                    <p className="text-slate-600 mt-1">{f.response_notes}</p>
                   </div>
                 ))}
               </div>
@@ -1226,7 +1226,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <form onSubmit={handleSaveFollowup} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Contact Channel
                   </label>
                   <select
@@ -1234,7 +1234,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     onChange={e =>
                       setFollowupForm(p => ({ ...p, contacted_via: e.target.value as any }))
                     }
-                    className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   >
                     <option value="PHONE">Phone Call</option>
                     <option value="WHATSAPP">WhatsApp</option>
@@ -1244,7 +1244,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Follow-up Date
                   </label>
                   <input
@@ -1254,13 +1254,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     onChange={e =>
                       setFollowupForm(p => ({ ...p, followup_date: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Interaction Outcome & Response Notes *
                 </label>
                 <textarea
@@ -1270,14 +1270,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setFollowupForm(p => ({ ...p, response_notes: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   placeholder="Detail discussion, fee structure shared, scheduled school tour..."
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Next Follow-up Date (Optional)
                   </label>
                   <input
@@ -1286,11 +1286,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     onChange={e =>
                       setFollowupForm(p => ({ ...p, next_followup_date: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Update Lead Pipeline Status
                   </label>
                   <select
@@ -1298,7 +1298,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     onChange={e =>
                       setFollowupForm(p => ({ ...p, updateEnquiryStatus: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   >
                     <option value="">Keep Existing</option>
                     <option value="CONTACTED">Contacted</option>
@@ -1330,7 +1330,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           title="Submit Formal Admission Application"
         >
           <form onSubmit={handleCreateApplication} className="space-y-4 max-h-[75vh] overflow-y-auto px-1">
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Student Details
             </h4>
             <div className="grid grid-cols-3 gap-3">
@@ -1343,7 +1343,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, student_first_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
@@ -1354,7 +1354,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, student_middle_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
@@ -1365,7 +1365,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, student_last_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
@@ -1380,7 +1380,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, date_of_birth: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
@@ -1388,7 +1388,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 <select
                   value={applicationForm.gender}
                   onChange={e => setApplicationForm(p => ({ ...p, gender: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="MALE">Male</option>
                   <option value="FEMALE">Female</option>
@@ -1402,7 +1402,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, blood_group: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="A+">A+</option>
                   <option value="A-">A-</option>
@@ -1416,7 +1416,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               </div>
             </div>
 
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-2 border-t">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider pt-2 border-t">
               Academic Program & Cohort
             </h4>
             <div className="grid grid-cols-2 gap-3">
@@ -1428,7 +1428,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, academic_session_id: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="">Select Academic Session...</option>
                   {sessions.map(s => (
@@ -1444,7 +1444,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   required
                   value={applicationForm.class_id}
                   onChange={e => setApplicationForm(p => ({ ...p, class_id: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="">Select Class...</option>
                   {classes.map(c => (
@@ -1456,7 +1456,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               </div>
             </div>
 
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-2 border-t">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider pt-2 border-t">
               Primary Parent / Guardian Contact
             </h4>
             <div className="grid grid-cols-3 gap-3">
@@ -1469,7 +1469,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, primary_contact_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
               <div>
@@ -1482,7 +1482,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                       primary_contact_relation: e.target.value as any,
                     }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="FATHER">Father</option>
                   <option value="MOTHER">Mother</option>
@@ -1498,17 +1498,17 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e =>
                     setApplicationForm(p => ({ ...p, primary_contact_phone: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
 
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-2 border-t">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider pt-2 border-t">
               Documents & Uploads (Real Supabase Storage)
             </h4>
-            <div className="border border-dashed border-gray-300 dark:border-gray-700 p-4 rounded-lg text-center">
-              <Upload className="w-6 h-6 mx-auto text-gray-400 mb-1" />
-              <p className="text-xs text-gray-500 mb-2">
+            <div className="border border-dashed border-slate-300 p-4 rounded-lg text-center">
+              <Upload className="w-6 h-6 mx-auto text-slate-400 mb-1" />
+              <p className="text-xs text-slate-500 mb-2">
                 Upload Birth Certificate, Previous Report Card, or Transfer Certificate
               </p>
               <input
@@ -1534,7 +1534,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 {applicationForm.documents.map((d, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-xs p-2 bg-gray-50 dark:bg-gray-800 rounded border"
+                    className="flex items-center justify-between text-xs p-2 bg-slate-50 rounded border"
                   >
                     <span className="flex items-center gap-1.5 font-medium">
                       <FileText className="w-3.5 h-3.5 text-blue-500" />
@@ -1581,13 +1581,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           title={`Admit & Enrol: ${selectedApplication.student_first_name} ${selectedApplication.student_last_name || ''}`}
         >
           <form onSubmit={handleExecuteConversion} className="space-y-4">
-            <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg text-xs text-blue-800 dark:text-blue-300">
+            <div className="p-3 bg-blue-50 rounded-lg text-xs text-blue-800">
               This action will create an authoritative Universal User, Student Profile, and
               Academic Enrollment linked to the class.
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Admission Number *
               </label>
               <input
@@ -1597,19 +1597,19 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 onChange={e =>
                   setConvertForm(p => ({ ...p, admission_number: e.target.value }))
                 }
-                className="w-full px-3 py-2 border rounded-md text-sm font-mono bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                className="w-full px-3 py-2 border rounded-md text-sm font-mono bg-white border-slate-200"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Section Assignment
                 </label>
                 <select
                   value={convertForm.section_id}
                   onChange={e => setConvertForm(p => ({ ...p, section_id: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="">No Section Yet</option>
                   {sections.map(s => (
@@ -1620,14 +1620,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Roll Number (Optional)
                 </label>
                 <input
                   type="text"
                   value={convertForm.roll_number}
                   onChange={e => setConvertForm(p => ({ ...p, roll_number: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 />
               </div>
             </div>
@@ -1640,9 +1640,9 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 onChange={e =>
                   setConvertForm(p => ({ ...p, create_login_access: e.target.checked }))
                 }
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
               />
-              <label htmlFor="createLogin" className="text-xs text-gray-700 dark:text-gray-300 font-medium">
+              <label htmlFor="createLogin" className="text-xs text-slate-700 font-medium">
                 Generate student portal login credentials automatically
               </label>
             </div>

@@ -328,7 +328,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                 <select
                   value={selectedSessionId}
                   onChange={e => setSelectedSessionId(e.target.value)}
-                  className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  className="appearance-none px-3.5 py-1.5 pr-9 border border-slate-200 rounded-xl text-xs bg-white text-slate-800 font-medium shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                 >
                   {sessions.map(s => (
                     <option key={s.id} value={s.id}>

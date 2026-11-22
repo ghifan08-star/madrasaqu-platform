@@ -22,13 +22,13 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       onClick={onClick}
-      className={twMerge(clsx('bg-white border border-gray-200/80 rounded-2xl shadow-theme-xs overflow-hidden', className))}
+      className={twMerge(clsx('bg-white border border-slate-200/80 rounded-2xl shadow-theme-xs overflow-hidden transition-all', className))}
     >
       {(title || headerAction) && (
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            {title && <h3 className="font-semibold text-gray-900 text-sm md:text-base">{title}</h3>}
-            {description && <p className="text-xs text-gray-500 mt-0.5">{description}</p>}
+            {title && <h3 className="font-bold text-slate-900 text-sm md:text-base tracking-tight">{title}</h3>}
+            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
           </div>
           {headerAction && <div>{headerAction}</div>}
         </div>

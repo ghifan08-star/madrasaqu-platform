@@ -60,6 +60,8 @@ export const Header: React.FC = () => {
   useEffect(() => {
     if (localStorage.getItem('madrasaqu_theme') === 'dark') {
       document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
   }, []);
 
