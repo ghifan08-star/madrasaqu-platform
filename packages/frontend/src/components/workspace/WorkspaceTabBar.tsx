@@ -86,11 +86,12 @@ export const WorkspaceTabBar: React.FC = () => {
 
       {/* Tab Switcher & Count Indicator */}
       <div className="shrink-0 flex items-center gap-1.5">
-        {/* Quick Dropdown Toggle for Many Tabs */}
+        {/* Quick Dropdown Toggle for Many Tabs (Open Workspaces) */}
         <button
           ref={triggerRef}
           type="button"
           onClick={() => setIsDropdownOpen(prev => !prev)}
+          aria-label="Open Workspaces"
           className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg text-xs font-medium transition-colors border shadow-2xs ${
             isDropdownOpen
               ? 'bg-blue-50 border-blue-200 text-blue-700 font-semibold'

@@ -57,13 +57,13 @@ describe('Teacher Timetable / My Teaching Schedule (Derived Architecture)', () =
 
     // 3. Resolve School A Locations
     const locsA = await tenantService.listLocations(schoolAId, directorAContext);
-    const delMain = locsA.find((l) => l.location_code === 'DEL-MAIN');
-    assert.ok(delMain, 'DEL-MAIN location must exist');
+    const delMain = locsA.find((l) => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN');
+    assert.ok(delMain, 'DEL-MAIN / KAMPUS-PUSAT location must exist');
     branchA1Id = delMain.id;
 
-    // Second location (Noida Extension Campus) that Vikram also has access to in seed
-    const delNoi = locsA.find((l) => l.location_code === 'NOI-EXT');
-    assert.ok(delNoi, 'Noida location must exist');
+    // Second location (Noida Extension Campus / Kampus Asrama) that Vikram also has access to in seed
+    const delNoi = locsA.find((l) => l.location_code === 'KAMPUS-ASRAMA' || l.location_code === 'NOI-EXT');
+    assert.ok(delNoi, 'NOI-EXT / KAMPUS-ASRAMA location must exist');
     branchA2Id = delNoi.id;
 
     // Third location (South Campus) that Vikram does NOT have access to

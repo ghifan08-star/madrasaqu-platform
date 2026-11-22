@@ -411,7 +411,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
               <input
                 type="text"
-                placeholder="e.g. Okhla Phase 2, New Delhi"
+                placeholder="misal: Kawasan Industri Pulo Gadung, Jakarta Timur"
                 value={formAddress}
                 onChange={(e) => setFormAddress(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"

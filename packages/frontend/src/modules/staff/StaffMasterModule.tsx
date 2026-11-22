@@ -1219,7 +1219,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={q.institution}
                         onChange={e => updateQualificationRow(idx, 'institution', e.target.value)}
-                        placeholder="e.g. Delhi University"
+                        placeholder="misal: Universitas Indonesia / UIN Syarif Hidayatullah"
                       />
                     </div>
                     <div>

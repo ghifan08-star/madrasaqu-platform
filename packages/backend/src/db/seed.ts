@@ -292,16 +292,16 @@ export function seedInMemoryDatabase() {
   ];
   for (const pf of platformFeatures) mem.insert('platform_features', pf);
 
-  // 7. Demo Tenants (School A and School B)
+  // 7. Demo Tenants (School A: MAK Al-Hikmah and School B: MAN Unggulan)
   const schoolA = {
     id: 'a0000000-0000-0000-0000-000000000001',
-    school_code: 'DPA',
-    school_name: 'Delhi Public Academy',
-    legal_name: 'Delhi Public Academy Educational Trust',
-    email: 'contact@dpa.edu',
-    phone: '+91 11 2899 4321',
-    website: 'https://dpa.edu',
-    address: 'Sector 14, Dwarka',
+    school_code: 'MAK',
+    school_name: 'MAK Al-Hikmah',
+    legal_name: 'Yayasan Nahdhotus Syubaniyah',
+    email: 'info@makalhikmah.sch.id',
+    phone: '021-78891234',
+    website: 'https://makalhikmah.sch.id',
+    address: 'Jl. Raya Pesantren No. 12, Jagakarsa',
     city: 'Jakarta Selatan',
     state: 'DKI Jakarta',
     country: 'Indonesia',
@@ -341,29 +341,29 @@ export function seedInMemoryDatabase() {
   const locA1 = {
     id: 'a1000000-0000-0000-0000-000000000001',
     school_id: schoolA.id,
-    location_code: 'DEL-MAIN',
-    location_name: 'Dwarka Main Campus',
-    school_id_code: 'DPA-DEL-001',
-    address: 'Plot 4, Institutional Area, Sector 14, Dwarka',
-    city: 'New Delhi',
-    state: 'Delhi',
-    pincode: '110078',
-    phone: '+91 11 2899 4321',
-    email: 'dwarka@dpa.edu',
+    location_code: 'KAMPUS-PUSAT',
+    location_name: 'Kampus Pusat Al-Hikmah (Kampus Utama)',
+    school_id_code: 'MAK-ALH-001',
+    address: 'Jl. Raya Pesantren No. 12, Jagakarsa',
+    city: 'Jakarta Selatan',
+    state: 'DKI Jakarta',
+    pincode: '12620',
+    phone: '021-78891234',
+    email: 'pusat@makalhikmah.sch.id',
     status: 'ACTIVE',
   };
   const locA2 = {
     id: 'a1000000-0000-0000-0000-000000000002',
     school_id: schoolA.id,
-    location_code: 'NOI-EXT',
-    location_name: 'Noida Extension Campus',
-    school_id_code: 'DPA-NOI-002',
-    address: 'Knowledge Park V, Greater Noida West',
-    city: 'Noida',
-    state: 'Uttar Pradesh',
-    pincode: '201306',
-    phone: '+91 120 6554 990',
-    email: 'noida@dpa.edu',
+    location_code: 'KAMPUS-ASRAMA',
+    location_name: 'Kampus 2 — Unit Kejuruan & Asrama',
+    school_id_code: 'MAK-ALH-002',
+    address: 'Jl. Moch. Kahfi II No. 45, Srengseng Sawah, Jagakarsa',
+    city: 'Jakarta Selatan',
+    state: 'DKI Jakarta',
+    pincode: '12640',
+    phone: '021-78895678',
+    email: 'kampus2@makalhikmah.sch.id',
     status: 'ACTIVE',
   };
   mem.insert('locations', locA1);
@@ -387,10 +387,159 @@ export function seedInMemoryDatabase() {
   mem.insert('locations', locB1);
 
   // 8. Universal Users (Zero plaintext passwords in users table)
-  // Super Admin for School A - Delhi Main Campus
-  const uSuperA = {
+  // ----------------------------------------------------------------------
+  // A. Platform Super Admin (Ghifan Adi Salas Anhar)
+  // ----------------------------------------------------------------------
+  const uGhifan = {
     id: '90000000-0000-0000-0000-000000000001',
     auth_user_id: '90000000-0000-0000-0000-000000000001',
+    school_id: schoolA.id,
+    user_type_id: userTypes[0].id, // SUPER_ADMIN
+    username: 'ghifan.superadmin',
+    email: 'ghifan@madrasaqu.com',
+    phone: '081198765432',
+    first_name: 'Ghifan Adi Salas',
+    last_name: 'Anhar',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uGhifan);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uGhifan.id, role_id: roles[0].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uGhifan.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uGhifan.id, location_id: locA2.id, school_id: schoolA.id, is_primary: false });
+
+  // ----------------------------------------------------------------------
+  // B. Kepala Lembaga / Pimpinan Yayasan (H. Ahmad Fauzan, M.Pd.I)
+  // ----------------------------------------------------------------------
+  const uFauzan = {
+    id: 'a2000000-0000-0000-0000-000000000001',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000001',
+    school_id: schoolA.id,
+    user_type_id: userTypes[1].id, // DIRECTOR
+    username: 'kepala.alhikmah',
+    email: 'kepala@makalhikmah.sch.id',
+    phone: '081234567890',
+    first_name: 'H. Ahmad',
+    last_name: 'Fauzan, M.Pd.I',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uFauzan);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uFauzan.id, role_id: roles[1].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uFauzan.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uFauzan.id, location_id: locA2.id, school_id: schoolA.id, is_primary: false });
+
+  // ----------------------------------------------------------------------
+  // C. Admin Cabang / Tata Usaha (Siti Nurhaliza, S.Kom)
+  // ----------------------------------------------------------------------
+  const uSitiAdmin = {
+    id: 'a2000000-0000-0000-0000-000000000002',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000002',
+    school_id: schoolA.id,
+    user_type_id: userTypes[2].id, // ADMIN
+    username: 'admin.alhikmah',
+    email: 'tu@makalhikmah.sch.id',
+    phone: '081298765431',
+    first_name: 'Siti',
+    last_name: 'Nurhaliza, S.Kom',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uSitiAdmin);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uSitiAdmin.id, role_id: roles[3].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uSitiAdmin.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+  // ----------------------------------------------------------------------
+  // D. Guru & Wali Kelas (Muhammad Ridwan, S.Pd.I)
+  // ----------------------------------------------------------------------
+  const uRidwanGuru = {
+    id: 'a2000000-0000-0000-0000-000000000003',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000003',
+    school_id: schoolA.id,
+    user_type_id: userTypes[3].id, // TEACHER
+    username: 'guru.alhikmah',
+    email: 'ridwan@makalhikmah.sch.id',
+    phone: '081345678901',
+    first_name: 'Muhammad',
+    last_name: 'Ridwan, S.Pd.I',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uRidwanGuru);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uRidwanGuru.id, role_id: roles[4].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uRidwanGuru.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uRidwanGuru.id, location_id: locA2.id, school_id: schoolA.id, is_primary: false });
+
+  // ----------------------------------------------------------------------
+  // E. Supir Armada Madrasah (Supriyanto)
+  // ----------------------------------------------------------------------
+  const uSupriyantoDriver = {
+    id: 'a2000000-0000-0000-0000-000000000099',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000099',
+    school_id: schoolA.id,
+    user_type_id: userTypes[4].id, // STAFF
+    username: 'supriyanto.driver',
+    email: 'supriyanto@makalhikmah.sch.id',
+    phone: '081298765499',
+    first_name: 'Supriyanto',
+    last_name: '(Driver Armada)',
+    status: 'ACTIVE' as const,
+  };
+  mem.insert('users', uSupriyantoDriver);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uSupriyantoDriver.id, role_id: roles[5].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uSupriyantoDriver.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+  mem.insert('transport_driver_profiles', {
+    id: 'ad000000-0000-0000-0000-000000000001',
+    school_id: schoolA.id,
+    user_id: uSupriyantoDriver.id,
+    driver_eligible: true,
+    license_number: 'B1-04-2022-0091823',
+    license_type: 'COMMERCIAL_HEAVY',
+    license_expiry: '2030-05-31',
+    contact_phone: '081298765499',
+    status: 'ACTIVE',
+    remarks: 'Supir resmi berlisensi SIM B1 Umum untuk armada bus MAK Al-Hikmah',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // Staf Kasir & Keuangan (Fitri Handayani, S.E)
+  const uFitriKeuangan = {
+    id: 'a2000000-0000-0000-0000-000000000004',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000004',
+    school_id: schoolA.id,
+    user_type_id: userTypes[4].id, // STAFF
+    username: 'fitri.kasir',
+    email: 'keuangan@makalhikmah.sch.id',
+    phone: '081398765404',
+    first_name: 'Fitri',
+    last_name: 'Handayani, S.E',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uFitriKeuangan);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uFitriKeuangan.id, role_id: roles[5].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uFitriKeuangan.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+  // Guru Produktif IT (Agus Pratama, S.Kom)
+  const uAgusPratama = {
+    id: 'a2000000-0000-0000-0000-000000000005',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000005',
+    school_id: schoolA.id,
+    user_type_id: userTypes[3].id, // TEACHER
+    username: 'agus.guru',
+    email: 'agus@makalhikmah.sch.id',
+    phone: '081398765405',
+    first_name: 'Agus',
+    last_name: 'Pratama, S.Kom',
+    status: 'ACTIVE',
+  };
+  mem.insert('users', uAgusPratama);
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uAgusPratama.id, role_id: roles[4].id, school_id: schoolA.id });
+  mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uAgusPratama.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+  // ----------------------------------------------------------------------
+  // Compatibility Fixture Users for Automated Backend Test Suites
+  // ----------------------------------------------------------------------
+  const uSuperA = {
+    id: '90000000-0000-0000-0000-000000000099',
+    auth_user_id: '90000000-0000-0000-0000-000000000099',
     school_id: schoolA.id,
     user_type_id: userTypes[0].id, // SUPER_ADMIN
     username: 'superadmin',
@@ -404,7 +553,6 @@ export function seedInMemoryDatabase() {
   mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uSuperA.id, role_id: roles[0].id, school_id: schoolA.id });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uSuperA.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
 
-  // Super Admin for School B - Mumbai Central Campus
   const uSuperB = {
     id: '90000000-0000-0000-0000-000000000002',
     auth_user_id: '90000000-0000-0000-0000-000000000002',
@@ -421,10 +569,9 @@ export function seedInMemoryDatabase() {
   mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uSuperB.id, role_id: roles[0].id, school_id: schoolB.id });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uSuperB.id, location_id: locB1.id, school_id: schoolB.id, is_primary: true });
 
-  // School A Director (Rajesh Sharma) - Multi-branch access: Delhi + Noida
   const uRajesh = {
-    id: 'a2000000-0000-0000-0000-000000000001',
-    auth_user_id: 'a2000000-0000-0000-0000-000000000001',
+    id: 'a2000000-0000-0000-0000-000000000011',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000011',
     school_id: schoolA.id,
     user_type_id: userTypes[1].id, // DIRECTOR
     username: 'rajesh.sharma',
@@ -439,10 +586,9 @@ export function seedInMemoryDatabase() {
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uRajesh.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uRajesh.id, location_id: locA2.id, school_id: schoolA.id, is_primary: false });
 
-  // School A Branch Admin (Sunita Rao) - Delhi Main ONLY
   const uSunita = {
-    id: 'a2000000-0000-0000-0000-000000000002',
-    auth_user_id: 'a2000000-0000-0000-0000-000000000002',
+    id: 'a2000000-0000-0000-0000-000000000012',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000012',
     school_id: schoolA.id,
     user_type_id: userTypes[2].id, // ADMIN
     username: 'sunita.rao',
@@ -456,10 +602,9 @@ export function seedInMemoryDatabase() {
   mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uSunita.id, role_id: roles[3].id, school_id: schoolA.id });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uSunita.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
 
-  // School A Teacher (Vikram Verma) - Teaches in both Delhi and Noida
   const uVikram = {
-    id: 'a2000000-0000-0000-0000-000000000003',
-    auth_user_id: 'a2000000-0000-0000-0000-000000000003',
+    id: 'a2000000-0000-0000-0000-000000000013',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000013',
     school_id: schoolA.id,
     user_type_id: userTypes[3].id, // TEACHER
     username: 'vikram.verma',
@@ -474,10 +619,9 @@ export function seedInMemoryDatabase() {
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uVikram.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uVikram.id, location_id: locA2.id, school_id: schoolA.id, is_primary: false });
 
-  // School A Dedicated Transport Driver (Ramesh Chandra)
   const uRameshDriver = {
-    id: 'a2000000-0000-0000-0000-000000000099',
-    auth_user_id: 'a2000000-0000-0000-0000-000000000099',
+    id: 'a2000000-0000-0000-0000-000000000098',
+    auth_user_id: 'a2000000-0000-0000-0000-000000000098',
     school_id: schoolA.id,
     user_type_id: userTypes[4].id, // STAFF
     username: 'ramesh.driver',
@@ -488,26 +632,24 @@ export function seedInMemoryDatabase() {
     status: 'ACTIVE' as const,
   };
   mem.insert('users', uRameshDriver);
-  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uRameshDriver.id, role_id: roles[5].id, school_id: schoolA.id }); // STAFF
+  mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uRameshDriver.id, role_id: roles[5].id, school_id: schoolA.id });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uRameshDriver.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
 
-  // Transport Driver Profile for Ramesh Chandra
   mem.insert('transport_driver_profiles', {
-    id: 'ad000000-0000-0000-0000-000000000001',
+    id: 'ad000000-0000-0000-0000-000000000002',
     school_id: schoolA.id,
     user_id: uRameshDriver.id,
     driver_eligible: true,
     license_number: 'DL-04-2021-0091823',
     license_type: 'COMMERCIAL_HEAVY',
     license_expiry: '2030-05-31',
-    contact_phone: '+91 98101 23456',
+    contact_phone: '+91 98111 88899',
     status: 'ACTIVE',
-    remarks: 'Certified heavy passenger vehicle driver for DPA fleet',
+    remarks: 'Certified transport driver for legacy verification',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
 
-  // School B Director (Anita Desai) - Greenwood International (Mumbai)
   const uAnita = {
     id: 'b2000000-0000-0000-0000-000000000001',
     auth_user_id: 'b2000000-0000-0000-0000-000000000001',
@@ -524,10 +666,162 @@ export function seedInMemoryDatabase() {
   mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uAnita.id, role_id: roles[1].id, school_id: schoolB.id });
   mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: uAnita.id, location_id: locB1.id, school_id: schoolB.id, is_primary: true });
 
+  // ----------------------------------------------------------------------
   // 9. Dedicated User Credentials (Secure Scrypt Hashes, School ID Scoped)
+  // ----------------------------------------------------------------------
   const defaultPassHash = hashPassword('password123');
+  const madrasaquPassHash = hashPassword('Madrasaqu2026!');
 
-  // Super Admin for School ID: DPA-DEL-001
+  // Primary Indonesian Personas (Password: Madrasaqu2026!)
+  // 1. Platform Super Admin (ghifan.superadmin)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uGhifan.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'ghifan.superadmin',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: true,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uGhifan.id,
+    school_id: schoolA.id,
+    location_id: locA2.id,
+    school_id_code: 'MAK-ALH-002',
+    username: 'ghifan.superadmin',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: true,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // 2. Kepala Lembaga / Director (kepala.alhikmah)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uFauzan.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'kepala.alhikmah',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uFauzan.id,
+    school_id: schoolA.id,
+    location_id: locA2.id,
+    school_id_code: 'MAK-ALH-002',
+    username: 'kepala.alhikmah',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // 3. Admin Cabang / TU (admin.alhikmah)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uSitiAdmin.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'admin.alhikmah',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // 4. Guru / Wali Kelas (guru.alhikmah)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uRidwanGuru.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'guru.alhikmah',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // 5. Kasir Keuangan SPP (fitri.kasir)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uFitriKeuangan.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'fitri.kasir',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // 6. Guru Produktif IT (agus.guru)
+  mem.insert('user_credentials', {
+    id: crypto.randomUUID(),
+    user_id: uAgusPratama.id,
+    school_id: schoolA.id,
+    location_id: locA1.id,
+    school_id_code: 'MAK-ALH-001',
+    username: 'agus.guru',
+    password_hash: madrasaquPassHash,
+    login_status: 'ACTIVE',
+    is_super_admin: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+    last_login_at: null,
+    password_changed_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // Legacy Test Suite Credentials (password: password123)
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uSuperA.id,
@@ -545,8 +839,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Super Admin for School ID: DPA-NOI-002
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uSuperA.id,
@@ -564,8 +856,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Super Admin for School ID: GWI-MUM-001
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uSuperB.id,
@@ -583,8 +873,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Rajesh Sharma: Login credentials in both DPA-DEL-001 and DPA-NOI-002
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uRajesh.id,
@@ -619,8 +907,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Sunita Rao: Login credential in DPA-DEL-001 ONLY
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uSunita.id,
@@ -638,8 +924,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Vikram Verma: Login credential in DPA-DEL-001
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uVikram.id,
@@ -657,8 +941,6 @@ export function seedInMemoryDatabase() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-
-  // Anita Desai: Login credential in GWI-MUM-001 ONLY
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
     user_id: uAnita.id,
@@ -801,6 +1083,87 @@ export function seedInMemoryDatabase() {
     experience_years: 10,
     emergency_contact_name: 'Neha Verma',
     emergency_contact_phone: '+91 98100 77665',
+  });
+
+  // Indonesian Core Leadership & Academic Staff Profiles
+  // H. Ahmad Fauzan, M.Pd.I (Kepala Madrasah)
+  mem.insert('staff_profiles', {
+    id: crypto.randomUUID(),
+    user_id: uFauzan.id,
+    school_id: schoolA.id,
+    employee_code: 'MAK-G001',
+    designation_id: desigPrinA.id,
+    department: 'Pimpinan & Manajemen Madrasah',
+    employment_type: 'PERMANENT',
+    joining_date: '2016-07-15',
+    qualification: 'S2 Magister Pendidikan Islam (M.Pd.I)',
+    experience_years: 18,
+    emergency_contact_name: 'Hj. Siti Khadijah',
+    emergency_contact_phone: '081234567891',
+  });
+
+  // Siti Nurhaliza, S.Kom (Kepala Tata Usaha)
+  mem.insert('staff_profiles', {
+    id: crypto.randomUUID(),
+    user_id: uSitiAdmin.id,
+    school_id: schoolA.id,
+    employee_code: 'MAK-TU001',
+    designation_id: desigVpA.id,
+    department: 'Tata Usaha & Administrasi',
+    employment_type: 'PERMANENT',
+    joining_date: '2019-01-02',
+    qualification: 'S1 Sistem Informasi (S.Kom)',
+    experience_years: 9,
+    emergency_contact_name: 'Ahmad Faisal',
+    emergency_contact_phone: '081298765430',
+  });
+
+  // Muhammad Ridwan, S.Pd.I (Guru Fikih & Wali Kelas)
+  mem.insert('staff_profiles', {
+    id: crypto.randomUUID(),
+    user_id: uRidwanGuru.id,
+    school_id: schoolA.id,
+    employee_code: 'MAK-G002',
+    designation_id: desigTgtA.id,
+    department: 'Pendidikan Agama Islam',
+    employment_type: 'PERMANENT',
+    joining_date: '2021-07-10',
+    qualification: 'S1 Pendidikan Agama Islam (S.Pd.I)',
+    experience_years: 8,
+    emergency_contact_name: 'Fatimah Ridwan',
+    emergency_contact_phone: '081345678909',
+  });
+
+  // Agus Pratama, S.Kom (Guru Produktif IT & Rekayasa Perangkat Lunak)
+  mem.insert('staff_profiles', {
+    id: crypto.randomUUID(),
+    user_id: uAgusPratama.id,
+    school_id: schoolA.id,
+    employee_code: 'MAK-G003',
+    designation_id: desigPgtA.id,
+    department: 'Kejuruan RPL & Multimedia',
+    employment_type: 'PERMANENT',
+    joining_date: '2022-01-15',
+    qualification: 'S1 Teknik Informatika (S.Kom)',
+    experience_years: 6,
+    emergency_contact_name: 'Ratna Pratama',
+    emergency_contact_phone: '081398765406',
+  });
+
+  // Fitri Handayani, S.E (Bendahara & Kasir SPP)
+  mem.insert('staff_profiles', {
+    id: crypto.randomUUID(),
+    user_id: uFitriKeuangan.id,
+    school_id: schoolA.id,
+    employee_code: 'MAK-TU002',
+    designation_id: desigAccA.id,
+    department: 'Keuangan & Pembayaran SPP',
+    employment_type: 'PERMANENT',
+    joining_date: '2020-03-01',
+    qualification: 'S1 Ekonomi Akuntansi (S.E)',
+    experience_years: 7,
+    emergency_contact_name: 'Budi Handayani',
+    emergency_contact_phone: '081398765407',
   });
 
   // Add Additional Staff Members for School A
@@ -1195,6 +1558,11 @@ export function seedInMemoryDatabase() {
     { name: '10', code: 'CLS-10', display_name: 'Class 10', numeric_order: 12 },
     { name: '11', code: 'CLS-11', display_name: 'Class 11', numeric_order: 13 },
     { name: '12', code: 'CLS-12', display_name: 'Class 12', numeric_order: 14 },
+    { name: 'X RPL', code: 'CLS-XRPL', display_name: 'Kelas X RPL', numeric_order: 15 },
+    { name: 'X TKJ', code: 'CLS-XTKJ', display_name: 'Kelas X TKJ', numeric_order: 16 },
+    { name: 'XI RPL', code: 'CLS-XIRPL', display_name: 'Kelas XI RPL', numeric_order: 17 },
+    { name: 'XI Akuntansi Syariah', code: 'CLS-XIAKL', display_name: 'Kelas XI Akuntansi Syariah', numeric_order: 18 },
+    { name: 'XII TKJ', code: 'CLS-XIITKJ', display_name: 'Kelas XII TKJ', numeric_order: 19 },
   ];
   const classesA: any[] = [];
   classesAData.forEach((c) => {
@@ -1232,15 +1600,15 @@ export function seedInMemoryDatabase() {
     });
   });
 
-  // Sections for School A
-  const sectionsAData = ['A', 'B', 'C', 'D'];
+  // Sections for School A (including Indonesian SMK/MAK rombel: RPL, TKJ, Akuntansi)
+  const sectionsAData = ['A', 'B', 'C', 'D', 'X RPL 1', 'X TKJ 1', 'XI RPL 1', 'XI Akuntansi Syariah', 'XII TKJ 1'];
   const sectionsA: any[] = [];
   sectionsAData.forEach((secName) => {
     const row = {
       id: crypto.randomUUID(),
       school_id: schoolA.id,
       name: secName,
-      code: `SEC-${secName}`,
+      code: `SEC-${secName.replace(/\s+/g, '-').toUpperCase()}`,
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -1264,15 +1632,27 @@ export function seedInMemoryDatabase() {
 
   // Academic Class-Section Offerings
   // In School A current session (2026-27):
-  // Class 10 -> Sections A, B, C
-  // Class 11 -> Sections A, B
+  // Class 10 -> Sections A, B, C, X RPL 1, X TKJ 1
+  // Class 11 -> Sections A, B, XI RPL 1, XI Akuntansi Syariah
+  // Class 12 -> XII TKJ 1
   // Class 9 -> Sections A, B
   const cls9 = classesA.find(c => c.code === 'CLS-9')!;
   const cls10 = classesA.find(c => c.code === 'CLS-10')!;
   const cls11 = classesA.find(c => c.code === 'CLS-11')!;
+  const cls12 = classesA.find(c => c.code === 'CLS-12') || classesA[classesA.length - 1];
+  const clsXRPL = classesA.find(c => c.code === 'CLS-XRPL')!;
+  const clsXTKJ = classesA.find(c => c.code === 'CLS-XTKJ')!;
+  const clsXIRPL = classesA.find(c => c.code === 'CLS-XIRPL')!;
+  const clsXIAkunt = classesA.find(c => c.code === 'CLS-XIAKL')!;
+  const clsXIITKJ = classesA.find(c => c.code === 'CLS-XIITKJ')!;
   const secA = sectionsA.find(s => s.name === 'A')!;
   const secB = sectionsA.find(s => s.name === 'B')!;
   const secC = sectionsA.find(s => s.name === 'C')!;
+  const secXRPL1 = sectionsA.find(s => s.name === 'X RPL 1')!;
+  const secXTKJ1 = sectionsA.find(s => s.name === 'X TKJ 1')!;
+  const secXIRPL1 = sectionsA.find(s => s.name === 'XI RPL 1')!;
+  const secXIAkunt = sectionsA.find(s => s.name === 'XI Akuntansi Syariah')!;
+  const secXIITKJ1 = sectionsA.find(s => s.name === 'XII TKJ 1')!;
 
   const acs10A = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: cls10.id, section_id: secA.id, capacity: 40, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
   const acs10B = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: cls10.id, section_id: secB.id, capacity: 40, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
@@ -1283,6 +1663,13 @@ export function seedInMemoryDatabase() {
   // Historical 2025-26 offering: Class 9 -> Section B
   const acs9B_hist = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA1.id, class_id: cls9.id, section_id: secB.id, capacity: 40, status: 'ACTIVE', created_at: '2025-04-01T00:00:00Z', updated_at: '2025-04-01T00:00:00Z' };
 
+  // Indonesian MAK Vocational Rombel Offerings
+  const acsXRPL1 = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXRPL.id, section_id: secXRPL1.id, capacity: 36, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  const acsXTKJ1 = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXTKJ.id, section_id: secXTKJ1.id, capacity: 36, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  const acsXIRPL1 = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXIRPL.id, section_id: secXIRPL1.id, capacity: 36, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  const acsXIAkunt = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXIAkunt.id, section_id: secXIAkunt.id, capacity: 36, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  const acsXIITKJ1 = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXIITKJ.id, section_id: secXIITKJ1.id, capacity: 36, status: 'ACTIVE', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+
   mem.insert('academic_class_sections', acs10A);
   mem.insert('academic_class_sections', acs10B);
   mem.insert('academic_class_sections', acs10C);
@@ -1290,16 +1677,29 @@ export function seedInMemoryDatabase() {
   mem.insert('academic_class_sections', acs11B);
   mem.insert('academic_class_sections', acs9A);
   mem.insert('academic_class_sections', acs9B_hist);
+  mem.insert('academic_class_sections', acsXRPL1);
+  mem.insert('academic_class_sections', acsXTKJ1);
+  mem.insert('academic_class_sections', acsXIRPL1);
+  mem.insert('academic_class_sections', acsXIAkunt);
+  mem.insert('academic_class_sections', acsXIITKJ1);
 
-  // Subjects for School A
+  // Subjects for School A (including Islamic and Vocational subjects)
   const subjectsAData = [
-    { name: 'Mathematics', code: 'SUB-MATH', short_name: 'MATH', description: 'Core Mathematics' },
-    { name: 'English Core', code: 'SUB-ENG', short_name: 'ENG', description: 'English Language & Literature' },
-    { name: 'Physics', code: 'SUB-PHY', short_name: 'PHY', description: 'Secondary & Higher Secondary Physics' },
-    { name: 'Chemistry', code: 'SUB-CHEM', short_name: 'CHEM', description: 'Secondary & Higher Secondary Chemistry' },
-    { name: 'Biology', code: 'SUB-BIO', short_name: 'BIO', description: 'Life Sciences & Biology' },
-    { name: 'Social Science', code: 'SUB-SST', short_name: 'SST', description: 'History, Civics, Geography' },
-    { name: 'Computer Science', code: 'SUB-CS', short_name: 'CS', description: 'Programming and CS Fundamentals' },
+    { name: 'Matematika Terapan', code: 'SUB-MATH', short_name: 'MATH', description: 'Matematika Terapan & Logika Komputasi' },
+    { name: 'Bahasa Indonesia', code: 'SUB-BIND', short_name: 'BIND', description: 'Bahasa & Sastra Indonesia Formal' },
+    { name: 'Bahasa Arab', code: 'SUB-BARB', short_name: 'BARB', description: 'Kaidah Nahwu, Sharaf, dan Muhadatsah' },
+    { name: 'Fikih & Ushul Fikih', code: 'SUB-FIK', short_name: 'FIK', description: 'Kajian Fikih Ibadah & Muamalah' },
+    { name: 'Al-Qur\'an Hadis', code: 'SUB-QUR', short_name: 'QUR', description: 'Ulumul Qur\'an dan Hadis Tematik' },
+    { name: 'Akidah Akhlak', code: 'SUB-AKH', short_name: 'AKH', description: 'Tauhid dan Karakter Mulia' },
+    { name: 'Pemrograman Web & Mobile', code: 'SUB-PWEB', short_name: 'PWEB', description: 'Frontend React, Node.js & Fullstack Web' },
+    { name: 'Administrasi Infrastruktur Jaringan', code: 'SUB-AIJ', short_name: 'AIJ', description: 'Mikrotik, Cisco, Routing & Switching' },
+    { name: 'Akuntansi Syariah & Perbankan', code: 'SUB-AKS', short_name: 'AKS', description: 'Prinsip Akuntansi Syariah & Pembukuan' },
+    { name: 'English Core', code: 'SUB-ENG', short_name: 'ENG', description: 'English Language & Technical Terms' },
+    { name: 'Physics', code: 'SUB-PHY', short_name: 'PHY', description: 'Fisika Terapan Kejuruan' },
+    { name: 'Chemistry', code: 'SUB-CHEM', short_name: 'CHEM', description: 'Kimia Dasar Kejuruan' },
+    { name: 'Biology', code: 'SUB-BIO', short_name: 'BIO', description: 'Biologi Umum' },
+    { name: 'Social Science', code: 'SUB-SST', short_name: 'SST', description: 'Sejarah Kebudayaan Islam & Sosial' },
+    { name: 'Computer Science', code: 'SUB-CS', short_name: 'CS', description: 'Dasar Pemrograman & Komputer' },
   ];
   const subjectsA: any[] = [];
   subjectsAData.forEach((s) => {
@@ -1341,13 +1741,21 @@ export function seedInMemoryDatabase() {
   mem.insert('subject_groups', grpCore);
   mem.insert('subject_groups', grpStem);
 
-  const subMath = subjectsA.find(s => s.code === 'SUB-MATH')!;
+const subMath = subjectsA.find(s => s.code === 'SUB-MATH')!;
   const subEng = subjectsA.find(s => s.code === 'SUB-ENG')!;
   const subPhy = subjectsA.find(s => s.code === 'SUB-PHY')!;
   const subChem = subjectsA.find(s => s.code === 'SUB-CHEM')!;
   const subBio = subjectsA.find(s => s.code === 'SUB-BIO')!;
   const subSst = subjectsA.find(s => s.code === 'SUB-SST')!;
   const subCs = subjectsA.find(s => s.code === 'SUB-CS')!;
+  const subFik = subjectsA.find(s => s.code === 'SUB-FIK') || subMath;
+  const subQur = subjectsA.find(s => s.code === 'SUB-QUR') || subEng;
+  const subAkh = subjectsA.find(s => s.code === 'SUB-AKH') || subSst;
+  const subBind = subjectsA.find(s => s.code === 'SUB-BIND') || subEng;
+  const subBarb = subjectsA.find(s => s.code === 'SUB-BARB') || subEng;
+  const subPweb = subjectsA.find(s => s.code === 'SUB-PWEB') || subCs;
+  const subAij = subjectsA.find(s => s.code === 'SUB-AIJ') || subCs;
+  const subAks = subjectsA.find(s => s.code === 'SUB-AKS') || subMath;
 
   // Relational Subject Group Items (Zero comma-separated strings)
   mem.insert('subject_group_items', { id: crypto.randomUUID(), school_id: schoolA.id, subject_group_id: grpCore.id, subject_id: subMath.id, created_at: new Date().toISOString() });
@@ -1476,7 +1884,214 @@ export function seedInMemoryDatabase() {
     updated_at: new Date().toISOString(),
   });
 
+  // ======================================================================
+  // 20 Realistic Indonesian Students for MAK Al-Hikmah (NIS 26271001-26271020)
+  // ======================================================================
+  const indoStudentsRaw = [
+    { first: 'Muhammad Farhan', last: 'Al-Farisi', nis: '26271001', roll: '1001', gender: 'MALE', dob: '2010-04-12', blood: 'O+', cls: clsXRPL, sec: secXRPL1, acs: acsXRPL1, parentName: 'Bapak Suryanto', parentRel: 'FATHER' as const, phone: '081211223301', email: 'farhan.siswa@makalhikmah.sch.id', address: 'Jl. Jagakarsa Raya No. 45, Jakarta Selatan' },
+    { first: 'Siti Aisyah', last: 'Azzahra', nis: '26271002', roll: '1002', gender: 'FEMALE', dob: '2010-08-25', blood: 'A+', cls: clsXRPL, sec: secXRPL1, acs: acsXRPL1, parentName: 'Bapak Bambang Pamungkas', parentRel: 'FATHER' as const, phone: '081211223302', email: 'aisyah.siswa@makalhikmah.sch.id', address: 'Jl. Moh. Kahfi 1 No. 12, Jagakarsa' },
+    { first: 'Ahmad Fauzi', last: 'Rahman', nis: '26271003', roll: '1003', gender: 'MALE', dob: '2010-01-15', blood: 'B+', cls: clsXTKJ, sec: secXTKJ1, acs: acsXTKJ1, parentName: 'Bapak Hendra Wijaya', parentRel: 'FATHER' as const, phone: '081211223303', email: 'fauzi.siswa@makalhikmah.sch.id', address: 'Jl. Kebagusan Wates No. 8, Pasar Minggu' },
+    { first: 'Annisa', last: 'Rahmawati', nis: '26271004', roll: '1004', gender: 'FEMALE', dob: '2010-11-03', blood: 'AB+', cls: clsXTKJ, sec: secXTKJ1, acs: acsXTKJ1, parentName: 'Ibu Sri Wahyuni', parentRel: 'MOTHER' as const, phone: '081211223304', email: 'annisa.siswa@makalhikmah.sch.id', address: 'Jl. Lenteng Agung Timur No. 34' },
+    { first: 'Dimas Rizky', last: 'Pratama', nis: '26271005', roll: '1005', gender: 'MALE', dob: '2010-06-19', blood: 'O+', cls: clsXRPL, sec: secXRPL1, acs: acsXRPL1, parentName: 'Bapak Joko Susilo', parentRel: 'FATHER' as const, phone: '081211223305', email: 'dimas.siswa@makalhikmah.sch.id', address: 'Jl. Srengseng Sawah No. 56' },
+    { first: 'Nabila Putri', last: 'Syakirah', nis: '26271006', roll: '1006', gender: 'FEMALE', dob: '2010-03-30', blood: 'A+', cls: clsXTKJ, sec: secXTKJ1, acs: acsXTKJ1, parentName: 'Ibu Ratna Juwita', parentRel: 'MOTHER' as const, phone: '081211223306', email: 'nabila.siswa@makalhikmah.sch.id', address: 'Jl. RM Harsono No. 9, Ragunan' },
+    { first: 'Fajar', last: 'Maulana', nis: '26271007', roll: '2001', gender: 'MALE', dob: '2009-07-14', blood: 'B+', cls: clsXIRPL, sec: secXIRPL1, acs: acsXIRPL1, parentName: 'Bapak Agus Setiawan', parentRel: 'FATHER' as const, phone: '081211223307', email: 'fajar.siswa@makalhikmah.sch.id', address: 'Jl. Cilandak KKO No. 22' },
+    { first: 'Zahra Nur', last: 'Haliza', nis: '26271008', roll: '2002', gender: 'FEMALE', dob: '2009-12-05', blood: 'O+', cls: clsXIRPL, sec: secXIRPL1, acs: acsXIRPL1, parentName: 'Ibu Nurul Hidayah', parentRel: 'MOTHER' as const, phone: '081211223308', email: 'zahra.siswa@makalhikmah.sch.id', address: 'Jl. Margonda Raya No. 78, Depok' },
+    { first: 'Ilham Bintang', last: 'Ramadhan', nis: '26271009', roll: '2003', gender: 'MALE', dob: '2009-09-18', blood: 'A+', cls: clsXIAkunt, sec: secXIAkunt, acs: acsXIAkunt, parentName: 'Bapak Dedi Kurniawan', parentRel: 'FATHER' as const, phone: '081211223309', email: 'ilham.siswa@makalhikmah.sch.id', address: 'Jl. Tanah Baru No. 15, Beji' },
+    { first: 'Salma', last: 'Khoirunnisa', nis: '26271010', roll: '2004', gender: 'FEMALE', dob: '2009-05-22', blood: 'B+', cls: clsXIAkunt, sec: secXIAkunt, acs: acsXIAkunt, parentName: 'Ibu Maryati', parentRel: 'MOTHER' as const, phone: '081211223310', email: 'salma.siswa@makalhikmah.sch.id', address: 'Jl. Kukusan No. 3, Beji' },
+    { first: 'Bagas Dwi', last: 'Cahyo', nis: '26271011', roll: '2005', gender: 'MALE', dob: '2009-02-11', blood: 'O+', cls: clsXIRPL, sec: secXIRPL1, acs: acsXIRPL1, parentName: 'Bapak Suhartono', parentRel: 'FATHER' as const, phone: '081211223311', email: 'bagas.siswa@makalhikmah.sch.id', address: 'Jl. Brigif No. 10, Ciganjur' },
+    { first: 'Rina Kartika', last: 'Dewi', nis: '26271012', roll: '2006', gender: 'FEMALE', dob: '2009-10-09', blood: 'AB+', cls: clsXIAkunt, sec: secXIAkunt, acs: acsXIAkunt, parentName: 'Ibu Endang Sulastri', parentRel: 'MOTHER' as const, phone: '081211223312', email: 'rina.siswa@makalhikmah.sch.id', address: 'Jl. Aselih No. 5, Cipedak' },
+    { first: 'Arya Kusuma', last: 'Putra', nis: '26271013', roll: '3001', gender: 'MALE', dob: '2008-04-17', blood: 'B+', cls: clsXIITKJ, sec: secXIITKJ1, acs: acsXIITKJ1, parentName: 'Bapak Gunawan Prasetyo', parentRel: 'FATHER' as const, phone: '081211223313', email: 'arya.siswa@makalhikmah.sch.id', address: 'Jl. Gandaria No. 18, Jagakarsa' },
+    { first: 'Fatimah', last: 'Azzahra', nis: '26271014', roll: '3002', gender: 'FEMALE', dob: '2008-08-08', blood: 'A+', cls: clsXIITKJ, sec: secXIITKJ1, acs: acsXIITKJ1, parentName: 'Bapak Habib Sholeh', parentRel: 'FATHER' as const, phone: '081211223314', email: 'fatimah.siswa@makalhikmah.sch.id', address: 'Jl. Warung Sila No. 25, Ciganjur' },
+    { first: 'Dafa Ibnu', last: 'Sina', nis: '26271015', roll: '3003', gender: 'MALE', dob: '2008-06-20', blood: 'O+', cls: clsXIITKJ, sec: secXIITKJ1, acs: acsXIITKJ1, parentName: 'Bapak Mansur Hidayat', parentRel: 'FATHER' as const, phone: '081211223315', email: 'dafa.siswa@makalhikmah.sch.id', address: 'Jl. Kebembem No. 7, Jagakarsa' },
+    { first: 'Melani', last: 'Fitriani', nis: '26271016', roll: '1007', gender: 'FEMALE', dob: '2010-05-01', blood: 'B+', cls: clsXRPL, sec: secXRPL1, acs: acsXRPL1, parentName: 'Bapak Eko Prasetyo', parentRel: 'FATHER' as const, phone: '081211223316', email: 'melani.siswa@makalhikmah.sch.id', address: 'Jl. Paso No. 14, Jagakarsa' },
+    { first: 'Wahyu Tri', last: 'Wicaksono', nis: '26271017', roll: '1008', gender: 'MALE', dob: '2010-09-12', blood: 'O+', cls: clsXTKJ, sec: secXTKJ1, acs: acsXTKJ1, parentName: 'Bapak Triyono', parentRel: 'FATHER' as const, phone: '081211223317', email: 'wahyu.siswa@makalhikmah.sch.id', address: 'Jl. Sirsak No. 29, Jagakarsa' },
+    { first: 'Syifa Nurul', last: 'Izzah', nis: '26271018', roll: '2007', gender: 'FEMALE', dob: '2009-03-14', blood: 'A+', cls: clsXIRPL, sec: secXIRPL1, acs: acsXIRPL1, parentName: 'Bapak Achmad Syafii', parentRel: 'FATHER' as const, phone: '081211223318', email: 'syifa.siswa@makalhikmah.sch.id', address: 'Jl. Durian No. 11, Jagakarsa' },
+    { first: 'Rizky Aditya', last: 'Pratama', nis: '26271019', roll: '2008', gender: 'MALE', dob: '2009-11-28', blood: 'O+', cls: clsXIAkunt, sec: secXIAkunt, acs: acsXIAkunt, parentName: 'Bapak Rudi Hartono', parentRel: 'FATHER' as const, phone: '081211223319', email: 'aditya.siswa@makalhikmah.sch.id', address: 'Jl. Pepaya No. 3, Jagakarsa' },
+    { first: 'Tegar', last: 'Alamsyah', nis: '26271020', roll: '3004', gender: 'MALE', dob: '2008-12-01', blood: 'AB+', cls: clsXIITKJ, sec: secXIITKJ1, acs: acsXIITKJ1, parentName: 'Bapak Subagio', parentRel: 'FATHER' as const, phone: '081211223320', email: 'tegar.siswa@makalhikmah.sch.id', address: 'Jl. Kecapi No. 19, Jagakarsa' },
+  ];
+
+  const seededIndoStudents: Array<{ user: any; enrollment: any; data: typeof indoStudentsRaw[0] }> = [];
+  indoStudentsRaw.forEach((st, idx) => {
+    const studentUser = {
+      id: crypto.randomUUID(),
+      auth_user_id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      user_type_id: userTypes[5].id, // STUDENT
+      username: `siswa.${st.nis}`,
+      email: st.email,
+      phone: st.phone,
+      first_name: st.first,
+      last_name: st.last,
+      status: 'ACTIVE',
+    };
+    mem.insert('users', studentUser);
+    mem.insert('user_roles', { id: crypto.randomUUID(), user_id: studentUser.id, role_id: roles[6].id, school_id: schoolA.id });
+    mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: studentUser.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+    mem.insert('student_profiles', {
+      id: crypto.randomUUID(),
+      user_id: studentUser.id,
+      school_id: schoolA.id,
+      admission_number: st.nis,
+      roll_number: st.roll,
+      academic_session: '2026-2027',
+      class_name: st.cls.display_name,
+      section_name: st.sec.name,
+      house: idx % 2 === 0 ? 'Hijau Al-Fatih' : 'Biru Ibnu Sina',
+      stream: st.sec.name.includes('RPL') ? 'Rekayasa Perangkat Lunak' : st.sec.name.includes('TKJ') ? 'Teknik Komputer Jaringan' : 'Akuntansi Syariah',
+      medium: 'Bahasa Indonesia',
+      gender: st.gender,
+      date_of_birth: st.dob,
+      blood_group: st.blood,
+      admission_date: '2026-07-15',
+      emergency_contact_name: st.parentName,
+      emergency_contact_phone: st.phone,
+    });
+
+    const parentUser = {
+      id: crypto.randomUUID(),
+      auth_user_id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      user_type_id: userTypes[6].id, // PARENT
+      username: `wali.${st.nis}`,
+      email: `wali.${st.nis}@parent.makalhikmah.sch.id`,
+      phone: st.phone,
+      first_name: st.parentName,
+      last_name: `(Wali dari ${st.first})`,
+      status: 'ACTIVE',
+    };
+    mem.insert('users', parentUser);
+    mem.insert('user_roles', { id: crypto.randomUUID(), user_id: parentUser.id, role_id: roles[7].id, school_id: schoolA.id });
+    mem.insert('user_location_access', { id: crypto.randomUUID(), user_id: parentUser.id, location_id: locA1.id, school_id: schoolA.id, is_primary: true });
+
+    // Login credentials for student & parent
+    mem.insert('user_credentials', {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      location_id: locA1.id,
+      school_id_code: locA1.school_id_code,
+      user_id: studentUser.id,
+      username: `siswa.${st.nis}`,
+      password_hash: madrasaquPassHash,
+      login_status: 'ACTIVE',
+      is_super_admin: false,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    mem.insert('user_credentials', {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      location_id: locA1.id,
+      school_id_code: locA1.school_id_code,
+      user_id: parentUser.id,
+      username: `wali.${st.nis}`,
+      password_hash: madrasaquPassHash,
+      login_status: 'ACTIVE',
+      is_super_admin: false,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    mem.insert('user_credentials', {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      location_id: locA1.id,
+      school_id_code: locA1.school_id_code,
+      user_id: parentUser.id,
+      username: `orangtua.${st.nis}`,
+      password_hash: madrasaquPassHash,
+      login_status: 'ACTIVE',
+      is_super_admin: false,
+      failed_login_attempts: 0,
+      locked_until: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    mem.insert('parent_student_relationships', {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      parent_user_id: parentUser.id,
+      student_user_id: studentUser.id,
+      relationship_type: st.parentRel,
+      is_emergency_contact: true,
+      created_at: new Date().toISOString(),
+    });
+
+    const enrollment = {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      student_user_id: studentUser.id,
+      academic_session_id: sessA2.id,
+      location_id: locA1.id,
+      class_id: st.cls.id,
+      section_id: st.sec.id,
+      academic_class_section_id: st.acs.id,
+      admission_number: st.nis,
+      roll_number: st.roll,
+      enrollment_status: 'ENROLLED' as const,
+      start_date: '2026-07-15',
+      created_by: uFauzan.id,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    mem.insert('student_academic_enrollments', enrollment);
+
+    seededIndoStudents.push({ user: studentUser, enrollment, data: st });
+  });
+
   // Teacher Subject Assignments (Teaching Allocation)
+  // Academic class subjects for vocational streams
+  const acsXRPL_Fik = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXRPL.id, subject_group_id: grpCore.id, subject_id: subFik.id, is_required: true, subject_type: 'THEORY', status: 'ACTIVE', credits: 3, max_marks: 100, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  const acsXRPL_Pweb = { id: crypto.randomUUID(), school_id: schoolA.id, academic_session_id: sessA2.id, class_id: clsXRPL.id, subject_group_id: grpStem.id, subject_id: subPweb.id, is_required: true, subject_type: 'PRACTICAL', status: 'ACTIVE', credits: 4, max_marks: 100, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  mem.insert('academic_class_subjects', acsXRPL_Fik);
+  mem.insert('academic_class_subjects', acsXRPL_Pweb);
+
+  // Guru Muhammad Ridwan, S.Pd.I teaches Fikih & Qur'an Hadis in X RPL 1
+  mem.insert('teacher_subject_assignments', {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    teacher_user_id: uRidwanGuru.id,
+    academic_session_id: sessA2.id,
+    location_id: locA1.id,
+    class_id: clsXRPL.id,
+    section_id: secXRPL1.id,
+    subject_id: subFik.id,
+    academic_class_section_id: acsXRPL1.id,
+    academic_class_subject_id: acsXRPL_Fik.id,
+    is_primary_teacher: true,
+    status: 'ACTIVE',
+    effective_date: '2026-07-15',
+    created_by: uFauzan.id,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  // Guru Agus Pratama, S.Kom teaches Pemrograman Web in X RPL 1
+  mem.insert('teacher_subject_assignments', {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    teacher_user_id: uAgusPratama.id,
+    academic_session_id: sessA2.id,
+    location_id: locA1.id,
+    class_id: clsXRPL.id,
+    section_id: secXRPL1.id,
+    subject_id: subPweb.id,
+    academic_class_section_id: acsXRPL1.id,
+    academic_class_subject_id: acsXRPL_Pweb.id,
+    is_primary_teacher: true,
+    status: 'ACTIVE',
+    effective_date: '2026-07-15',
+    created_by: uFauzan.id,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
   // Teacher Vikram Verma (uVikram.id) teaches Mathematics in:
   // 1. Class 10 Section A (Dwarka Main)
   mem.insert('teacher_subject_assignments', {
@@ -1599,6 +2214,40 @@ export function seedInMemoryDatabase() {
     });
   }
 
+  // Presensi Harian Siswa MAK Al-Hikmah (20 Siswa Terdata)
+  const sampleDates = ['2026-11-20', '2026-11-21', '2026-11-22'];
+  sampleDates.forEach((attDate) => {
+    seededIndoStudents.forEach((stObj, idx) => {
+      const isLate = (idx === 3 || idx === 11);
+      const isSick = (idx === 7);
+      const status = isSick ? 'SICK' : isLate ? 'LATE' : 'PRESENT';
+      const lateMins = isLate ? 12 : 0;
+      mem.insert('user_attendance', {
+        id: crypto.randomUUID(),
+        attendance_id: `ATT-${attDate.replace(/-/g, '')}-${stObj.data.nis}`,
+        school_id: schoolA.id,
+        user_id: stObj.user.id,
+        attendance_date: attDate,
+        attendance_type: 'STUDENT',
+        academic_session_id: sessA2.id,
+        location_id: locA1.id,
+        student_enrollment_id: stObj.enrollment.id,
+        class_id: stObj.data.cls.id,
+        section_id: stObj.data.sec.id,
+        status,
+        late_minutes: lateMins,
+        early_departure_minutes: 0,
+        remarks: isSick ? 'Surat dokter terlampir' : isLate ? 'Terlambat karena hujan deras' : 'Hadir tepat waktu',
+        marked_by: uRidwanGuru.id,
+        marked_at: `${attDate}T07:15:00Z`,
+        source: 'MANUAL',
+        is_locked: false,
+        created_at: `${attDate}T07:15:00Z`,
+        updated_at: `${attDate}T07:15:00Z`,
+      });
+    });
+  });
+
   // Sample Staff Attendance: 09 Sep 2026 for Rajesh and Vikram in locA1
   mem.insert('user_attendance', {
     id: crypto.randomUUID(),
@@ -1644,6 +2293,42 @@ export function seedInMemoryDatabase() {
     is_locked: false,
     created_at: '2026-09-09T08:25:00Z',
     updated_at: '2026-09-09T08:25:00Z',
+  });
+
+  // Presensi Guru & Staf MAK Al-Hikmah
+  const staffToMark = [
+    { user: uFauzan, checkIn: '07:00', dept: 'Pimpinan' },
+    { user: uSitiAdmin, checkIn: '07:10', dept: 'Tata Usaha' },
+    { user: uRidwanGuru, checkIn: '07:05', dept: 'Dewan Guru' },
+    { user: uAgusPratama, checkIn: '07:12', dept: 'Dewan Guru' },
+    { user: uFitriKeuangan, checkIn: '07:15', dept: 'Keuangan' },
+    { user: uSupriyantoDriver, checkIn: '06:30', dept: 'Armada Transportasi' },
+  ];
+  sampleDates.forEach((attDate) => {
+    staffToMark.forEach((sm, smIdx) => {
+      mem.insert('user_attendance', {
+        id: crypto.randomUUID(),
+        attendance_id: `ATT-${attDate.replace(/-/g, '')}-STF${smIdx}`,
+        school_id: schoolA.id,
+        user_id: sm.user.id,
+        attendance_date: attDate,
+        attendance_type: 'STAFF',
+        location_id: locA1.id,
+        department: sm.dept,
+        status: 'PRESENT',
+        check_in_time: sm.checkIn,
+        check_out_time: '16:00',
+        late_minutes: 0,
+        early_departure_minutes: 0,
+        remarks: 'Hadir dan bertugas di Kampus Pusat',
+        marked_by: uFauzan.id,
+        marked_at: `${attDate}T${sm.checkIn}:00Z`,
+        source: 'MANUAL',
+        is_locked: false,
+        created_at: `${attDate}T${sm.checkIn}:00Z`,
+        updated_at: `${attDate}T${sm.checkIn}:00Z`,
+      });
+    });
   });
 
   // ======================================================================
@@ -1720,6 +2405,83 @@ export function seedInMemoryDatabase() {
     updated_at: new Date().toISOString(),
   };
 
+  // Indonesian Fee Heads for MAK Al-Hikmah
+  const feeHeadSPP = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    code: 'SPP-BULANAN',
+    name: 'SPP Bulanan Terpadu',
+    description: 'Biaya operasional pendidikan dan pembinaan santri bulanan',
+    category: 'ACADEMIC',
+    is_taxable: false,
+    tax_rate: 0,
+    display_order: 1,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const feeHeadLabKomp = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    code: 'LAB-KOMP',
+    name: 'Praktikum Lab Komputer & IT',
+    description: 'Akses laboratorium komputer, jaringan mikrotik & multimedia',
+    category: 'ACADEMIC',
+    is_taxable: false,
+    tax_rate: 0,
+    display_order: 2,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const feeHeadSarpras = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    code: 'SARPRAS-GEDUNG',
+    name: 'Dana Sarana Prasarana & Gedung',
+    description: 'Pemeliharaan fasilitas kelas, asrama, dan sarana ibadah',
+    category: 'FACILITY',
+    is_taxable: false,
+    tax_rate: 0,
+    display_order: 3,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const feeHeadSeragam = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    code: 'SERAGAM-ATRIBUT',
+    name: 'Paket Seragam & Atribut Madrasah',
+    description: 'Seragam identitas, batik madrasah, pramuka, dan kelengkapan',
+    category: 'ONE_TIME',
+    is_taxable: false,
+    tax_rate: 0,
+    display_order: 4,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const feeHeadPPDB = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    code: 'ADM-PPDB',
+    name: 'Biaya Pendaftaran & Tes PPDB',
+    description: 'Registrasi dan asesmen minat bakat calon santri baru',
+    category: 'ONE_TIME',
+    is_taxable: false,
+    tax_rate: 0,
+    display_order: 5,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  mem.insert('fee_heads', feeHeadSPP);
+  mem.insert('fee_heads', feeHeadLabKomp);
+  mem.insert('fee_heads', feeHeadSarpras);
+  mem.insert('fee_heads', feeHeadSeragam);
+  mem.insert('fee_heads', feeHeadPPDB);
   mem.insert('fee_heads', feeHeadTuition);
   mem.insert('fee_heads', feeHeadLab);
   mem.insert('fee_heads', feeHeadDev);
@@ -1796,6 +2558,108 @@ export function seedInMemoryDatabase() {
   mem.insert('fee_structures', structLab10);
   mem.insert('fee_structures', structDev10);
   mem.insert('fee_structures', structSports10);
+
+  // Indonesian Fee Structures for MAK Al-Hikmah
+  const structSPP10 = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    academic_session_id: sessA2.id,
+    location_id: locA1.id,
+    class_id: cls10.id,
+    section_id: null,
+    fee_head_id: feeHeadSPP.id,
+    frequency: 'MONTHLY',
+    amount: 250000,
+    due_day_of_month: 10,
+    notes: 'SPP Bulanan Kelas X MAK Al-Hikmah',
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const structLab10Indo = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    academic_session_id: sessA2.id,
+    location_id: locA1.id,
+    class_id: cls10.id,
+    section_id: null,
+    fee_head_id: feeHeadLabKomp.id,
+    frequency: 'MONTHLY',
+    amount: 150000,
+    due_day_of_month: 10,
+    notes: 'Biaya Praktikum Lab Komputer & Jaringan',
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  mem.insert('fee_structures', structSPP10);
+  mem.insert('fee_structures', structLab10Indo);
+
+  // Demands & Payments for 20 Indonesian students for November 2026
+  seededIndoStudents.forEach((stObj, idx) => {
+    const isPaid = idx < 15;
+    const isPartial = idx >= 15 && idx < 18;
+    const demandSPPId = crypto.randomUUID();
+    const demandSPP = {
+      id: demandSPPId,
+      demand_number: `DEM-202611-${stObj.data.nis}`,
+      school_id: schoolA.id,
+      student_user_id: stObj.user.id,
+      student_enrollment_id: stObj.enrollment.id,
+      academic_session_id: sessA2.id,
+      location_id: locA1.id,
+      class_id: stObj.data.cls.id,
+      section_id: stObj.data.sec.id,
+      fee_structure_id: structSPP10.id,
+      fee_head_id: feeHeadSPP.id,
+      billing_period: 'November 2026',
+      issue_date: '2026-11-01',
+      due_date: '2026-11-10',
+      original_amount: 250000,
+      discount_amount: 0,
+      waiver_amount: 0,
+      late_fee_amount: 0,
+      net_amount: 250000,
+      paid_amount: isPaid ? 250000 : isPartial ? 150000 : 0,
+      status: isPaid ? 'PAID' : isPartial ? 'PARTIALLY_PAID' : 'OVERDUE',
+      created_by: uFitriKeuangan.id,
+      created_at: '2026-11-01T08:00:00Z',
+      updated_at: '2026-11-08T10:00:00Z',
+    };
+    mem.insert('student_fee_demands', demandSPP);
+
+    if (isPaid || isPartial) {
+      const paymentAmount = isPaid ? 250000 : 150000;
+      const paymentMode = idx % 3 === 0 ? 'KASIR_TUNAI' : idx % 3 === 1 ? 'TRANSFER_BSI' : 'VIRTUAL_ACCOUNT';
+      const paymentRecord = {
+        id: crypto.randomUUID(),
+        payment_number: `KWT-202611-${stObj.data.nis}`,
+        school_id: schoolA.id,
+        student_user_id: stObj.user.id,
+        academic_session_id: sessA2.id,
+        location_id: locA1.id,
+        payment_date: '2026-11-08',
+        total_amount: paymentAmount,
+        refunded_amount: 0,
+        payment_mode: paymentMode,
+        transaction_reference: `TRX/ALH/202611/${stObj.data.nis}`,
+        remarks: `Pelunasan SPP bulan November 2026 atas nama ${stObj.data.first}`,
+        status: 'SUCCESS',
+        created_by: uFitriKeuangan.id,
+        created_at: '2026-11-08T09:30:00Z',
+        updated_at: '2026-11-08T09:30:00Z',
+      };
+      mem.insert('fee_payments', paymentRecord);
+      mem.insert('fee_payment_allocations', {
+        id: crypto.randomUUID(),
+        school_id: schoolA.id,
+        payment_id: paymentRecord.id,
+        student_fee_demand_id: demandSPP.id,
+        allocated_amount: paymentAmount,
+        created_at: '2026-11-08T09:30:00Z',
+      });
+    }
+  });
 
   // Sample Generated Demands for Aarav Sharma
   const demand1 = {
@@ -3228,6 +4092,236 @@ export function seedInMemoryDatabase() {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
+
+  // ======================================================================
+  // PPDB (Penerimaan Peserta Didik Baru) Seed Data — MAK Al-Hikmah
+  // ======================================================================
+  const srcWalkIn = { id: crypto.randomUUID(), school_id: schoolA.id, name: 'Datang Langsung (Walk-In)', code: 'WALK_IN', is_active: true };
+  const srcWeb = { id: crypto.randomUUID(), school_id: schoolA.id, name: 'Website Resmi Madrasaqu', code: 'WEBSITE', is_active: true };
+  const srcRef = { id: crypto.randomUUID(), school_id: schoolA.id, name: 'Rekomendasi Alumni / Wali Santri', code: 'REFERRAL', is_active: true };
+  const srcSoc = { id: crypto.randomUUID(), school_id: schoolA.id, name: 'Media Sosial & Instagram', code: 'SOCIAL', is_active: true };
+  mem.insert('admission_sources', srcWalkIn);
+  mem.insert('admission_sources', srcWeb);
+  mem.insert('admission_sources', srcRef);
+  mem.insert('admission_sources', srcSoc);
+
+  const ppdbEnquiriesData = [
+    { num: 'PPDB-2026-001', first: 'Rizki', last: 'Fadillah', parent: 'H. Suparman', rel: 'FATHER' as const, phone: '081298112201', src: srcWalkIn, st: 'NEW' as const, date: '2026-11-20', notes: 'Tertarik jurusan RPL & asrama tahfiz' },
+    { num: 'PPDB-2026-002', first: 'Putri', last: 'Ramadhani', parent: 'Wahid Hasyim', rel: 'FATHER' as const, phone: '081298112202', src: srcWeb, st: 'CONTACTED' as const, date: '2026-11-19', notes: 'Menanyakan fasilitas laboratorium komputer' },
+    { num: 'PPDB-2026-003', first: 'Maulana', last: 'Malik Ibrahim', parent: 'Abdul Rozak', rel: 'FATHER' as const, phone: '081298112203', src: srcRef, st: 'APPOINTMENT_SCHEDULED' as const, date: '2026-11-18', notes: 'Jadwal observasi kampus hari Sabtu' },
+    { num: 'PPDB-2026-004', first: 'Sabrina', last: 'Chairunnisa', parent: 'Irfan Hakim', rel: 'FATHER' as const, phone: '081298112204', src: srcSoc, st: 'APPLICATION_SUBMITTED' as const, date: '2026-11-17', notes: 'Berkas formulir dan rapor SMP lengkap' },
+    { num: 'PPDB-2026-005', first: 'Fauzan', last: 'Kamil', parent: 'Solihin', rel: 'FATHER' as const, phone: '081298112205', src: srcWalkIn, st: 'ADMITTED' as const, date: '2026-11-16', notes: 'Lulus tes baca Qur\'an & wawancara' },
+    { num: 'PPDB-2026-006', first: 'Aisyah', last: 'Humaira', parent: 'M. Ilyas', rel: 'FATHER' as const, phone: '081298112206', src: srcWalkIn, st: 'APPLICATION_SUBMITTED' as const, date: '2026-11-15', notes: 'Pendaftar jalur prestasi tahfiz 3 juz' },
+    { num: 'PPDB-2026-007', first: 'Zaid', last: 'bin Haritsah', parent: 'Haritsah', rel: 'FATHER' as const, phone: '081298112207', src: srcWeb, st: 'NEW' as const, date: '2026-11-14', notes: 'Pendaftaran mandiri via portal online' },
+    { num: 'PPDB-2026-008', first: 'Khadijah', last: 'Al-Kubro', parent: 'Abdullah Umar', rel: 'FATHER' as const, phone: '081298112208', src: srcRef, st: 'CONTACTED' as const, date: '2026-11-12', notes: 'Rencana mendaftar Akuntansi Syariah' },
+  ];
+
+  ppdbEnquiriesData.forEach((enq) => {
+    const enqId = crypto.randomUUID();
+    mem.insert('admission_enquiries', {
+      id: enqId,
+      school_id: schoolA.id,
+      academic_session_id: sessA2.id,
+      enquiry_number: enq.num,
+      enquiry_date: enq.date,
+      source_id: enq.src.id,
+      source_type: enq.src.code === 'WALK_IN' ? 'WALK_IN' : enq.src.code === 'WEBSITE' ? 'WEBSITE' : 'REFERRAL',
+      student_first_name: enq.first,
+      student_last_name: enq.last,
+      seeking_class_id: cls10.id,
+      parent_name: enq.parent,
+      parent_relation: enq.rel,
+      primary_phone: enq.phone,
+      email: `${enq.first.toLowerCase()}@calon.makalhikmah.sch.id`,
+      status: enq.st,
+      notes: enq.notes,
+      created_at: `${enq.date}T09:00:00Z`,
+      updated_at: `${enq.date}T09:00:00Z`,
+    });
+
+    if (enq.st === 'APPLICATION_SUBMITTED' || enq.st === 'ADMITTED') {
+      mem.insert('admission_applications', {
+        id: crypto.randomUUID(),
+        school_id: schoolA.id,
+        enquiry_id: enqId,
+        academic_session_id: sessA2.id,
+        application_number: enq.num.replace('PPDB', 'APP'),
+        application_date: enq.date,
+        class_id: cls10.id,
+        student_first_name: enq.first,
+        student_last_name: enq.last,
+        date_of_birth: '2011-06-15',
+        gender: 'MALE',
+        primary_contact_name: enq.parent,
+        primary_contact_phone: enq.phone,
+        primary_contact_relation: enq.rel,
+        documents: [
+          { storage_path: '/uploads/ijazah.pdf', file_name: 'Ijazah_SMP.pdf', mime_type: 'application/pdf' },
+          { storage_path: '/uploads/kk.pdf', file_name: 'Kartu_Keluarga.pdf', mime_type: 'application/pdf' },
+        ],
+        status: enq.st === 'ADMITTED' ? 'ADMITTED' : 'UNDER_REVIEW',
+        created_at: `${enq.date}T10:00:00Z`,
+        updated_at: `${enq.date}T10:00:00Z`,
+      });
+    }
+  });
+
+  // ======================================================================
+  // Pusat Komunikasi & Pengumuman Sekolah (Official Notices)
+  // ======================================================================
+  const comm1 = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    title: 'Pengumuman Pelaksanaan Penilaian Tengah Semester (PTS) Ganjil TA 2026/2027',
+    content: 'Diberitahukan kepada seluruh siswa, dewan guru, dan wali santri MAK Al-Hikmah bahwa PTS Semester Ganjil akan dilaksanakan mulai tanggal 1-8 Desember 2026. Mohon para siswa mempersiapkan materi pelajaran dan menyelesaikan administrasi SPP.',
+    communication_type: 'NOTICE',
+    channel: 'IN_APP',
+    target_audience: 'ALL',
+    status: 'SENT',
+    sent_by: uFauzan.id,
+    sent_at: '2026-11-20T08:00:00Z',
+    created_at: '2026-11-20T08:00:00Z',
+    updated_at: '2026-11-20T08:00:00Z',
+  };
+  const comm2 = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    title: 'Sosialisasi Program Pembiasaan Ibadah dan Tahfiz Al-Qur\'an',
+    content: 'MAK Al-Hikmah mempertegas komitmen pendidikan karakter Islami melalui program Sholat Dhuha berjamaah dan setoran hafalan Juz 30 setiap hari Selasa dan Kamis pagi pukul 06.45 WIB.',
+    communication_type: 'NOTICE',
+    channel: 'IN_APP',
+    target_audience: 'STUDENTS',
+    status: 'SENT',
+    sent_by: uFauzan.id,
+    sent_at: '2026-11-15T07:30:00Z',
+    created_at: '2026-11-15T07:30:00Z',
+    updated_at: '2026-11-15T07:30:00Z',
+  };
+  const comm3 = {
+    id: crypto.randomUUID(),
+    school_id: schoolA.id,
+    title: 'Informasi Layanan Kasir & Pembayaran SPP Online via Virtual Account',
+    content: 'Untuk mempermudah wali santri, pembayaran SPP dan biaya praktikum kini dapat dilakukan melalui Virtual Account Bank Syariah Indonesia (BSI) dan loket kasir keuangan kampus pusat.',
+    communication_type: 'CIRCULAR',
+    channel: 'IN_APP',
+    target_audience: 'PARENTS',
+    status: 'SENT',
+    sent_by: uSitiAdmin.id,
+    sent_at: '2026-11-10T09:00:00Z',
+    created_at: '2026-11-10T09:00:00Z',
+    updated_at: '2026-11-10T09:00:00Z',
+  };
+  mem.insert('communications', comm1);
+  mem.insert('communications', comm2);
+  mem.insert('communications', comm3);
+
+  // ======================================================================
+  // Perpustakaan Digital MAK Al-Hikmah (Buku Islami & Kejuruan)
+  // ======================================================================
+  const indonesianBooks = [
+    { title: 'Fathul Qorib Al-Mujib & Terjemah', isbn: '978-602-1234-01-1', cat: 'Kitab Kuning / Fikih', auth: 'K.H. Syamsuddin Al-Ghazzi', pub: 'Penerbit Toha Putra', rack: 'R-ISL-01', price: 65000 },
+    { title: 'Fiqih Sunnah Sayyid Sabiq Lengkap', isbn: '978-602-1234-02-8', cat: 'Fikih & Ibadah', auth: 'Sayyid Sabiq', pub: 'Gema Insani Press', rack: 'R-ISL-02', price: 175000 },
+    { title: 'Tafsir Jalalain Lengkap Beserta Terjemahan', isbn: '978-602-1234-03-5', cat: 'Al-Qur\'an & Tafsir', auth: 'Jalaluddin Al-Mahalli & As-Suyuthi', pub: 'Sinar Baru Algensindo', rack: 'R-ISL-03', price: 140000 },
+    { title: 'Riyadhus Shalihin Bab Akhlak & Muamalah', isbn: '978-602-1234-04-2', cat: 'Hadis & Akhlak', auth: 'Imam An-Nawawi', pub: 'Pustaka Darul Haq', rack: 'R-ISL-04', price: 110000 },
+    { title: 'Panduan Praktis Pemrograman Web Modern (React & Node.js)', isbn: '978-602-1234-05-9', cat: 'Teknologi Informasi', auth: 'Agus Pratama, S.Kom', pub: 'Informatika Bandung', rack: 'R-IT-01', price: 95000 },
+    { title: 'Administrasi Infrastruktur Jaringan & Routing Mikrotik', isbn: '978-602-1234-06-6', cat: 'Jaringan Komputer', auth: 'Agus Pratama, S.Kom', pub: 'Andi Publisher', rack: 'R-IT-02', price: 88000 },
+    { title: 'Dasar-Dasar Akuntansi Syariah & Perbankan Islam', isbn: '978-602-1234-07-3', cat: 'Akuntansi & Keuangan', auth: 'Dr. Muhammad Syafii Antonio', pub: 'Tazkia Publishing', rack: 'R-EKO-01', price: 120000 },
+    { title: 'Bahasa Indonesia untuk Madrasah dan SMK Kelas X', isbn: '978-602-1234-08-0', cat: 'Bahasa & Sastra', auth: 'Pusat Kurikulum Kemendikbudristek', pub: 'Balai Pustaka', rack: 'R-UMU-01', price: 55000 },
+  ];
+
+  indonesianBooks.forEach((bk, bIdx) => {
+    const bookId = crypto.randomUUID();
+    mem.insert('library_books', {
+      id: bookId,
+      school_id: schoolA.id,
+      title: bk.title,
+      isbn: bk.isbn,
+      edition: 'Edisi Revisi',
+      publication_year: 2024,
+      classification_code: `600.${bIdx + 1}`,
+      language: 'Bahasa Indonesia / Arab',
+      total_copies: 5,
+      available_copies: 4,
+      location_id: locA1.id,
+      rack_number: bk.rack,
+      status: 'AVAILABLE',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    const copyId = crypto.randomUUID();
+    mem.insert('library_book_copies', {
+      id: copyId,
+      school_id: schoolA.id,
+      book_id: bookId,
+      copy_code: `LIB-ALH-0000${bIdx + 1}`,
+      accession_number: `ACC-ALH-00${bIdx + 1}`,
+      barcode: `BC-ALH-00000${bIdx + 1}`,
+      purchase_date: '2026-07-01',
+      purchase_price: bk.price,
+      location_id: locA1.id,
+      room: 'Perpustakaan Kampus Pusat',
+      rack: bk.rack,
+      condition: 'GOOD',
+      status: 'AVAILABLE',
+      created_by: uFauzan.id,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+  });
+
+  // Transport Fleet for MAK Al-Hikmah
+  if (process.env.NODE_ENV !== 'test') {
+    const busElfId = 'b1000000-0000-0000-0000-000000000002';
+    mem.insert('vehicles', {
+      id: busElfId,
+      school_id: schoolA.id,
+      location_id: locA1.id,
+      vehicle_number: 'ALH-01',
+      registration_number: 'B 7482 ALH',
+      vehicle_type: 'MINIBUS',
+      make: 'Isuzu',
+      model: 'Elf Microbus 20 Seat',
+      capacity: 20,
+      fuel_type: 'DIESEL',
+      purchase_date: '2023-01-10',
+      status: 'ACTIVE',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    const busHiaceId = 'b1000000-0000-0000-0000-000000000003';
+    mem.insert('vehicles', {
+      id: busHiaceId,
+      school_id: schoolA.id,
+      location_id: locA1.id,
+      vehicle_number: 'ALH-02',
+      registration_number: 'B 7190 MAK',
+      vehicle_type: 'MINIBUS',
+      make: 'Toyota',
+      model: 'HiAce Commuter 16 Seat',
+      capacity: 16,
+      fuel_type: 'DIESEL',
+      purchase_date: '2024-03-20',
+      status: 'ACTIVE',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+
+    mem.insert('vehicle_driver_assignments', {
+      id: crypto.randomUUID(),
+      school_id: schoolA.id,
+      vehicle_id: busElfId,
+      driver_user_id: uSupriyantoDriver.id,
+      license_number: 'B1-04-2022-0091823',
+      license_expiry: '2030-05-31',
+      start_date: '2026-07-01',
+      is_primary: true,
+      status: 'ACTIVE',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+  }
 
   // Initial audit log
   mem.insert('audit_logs', {

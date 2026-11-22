@@ -578,7 +578,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 required
                 value={parentForm.email}
                 onChange={e => setParentForm({ ...parentForm, email: e.target.value })}
-                placeholder="e.g. rajesh.parent@example.com"
+                placeholder="misal: orangtua.siswa@gmail.com"
               />
             </div>
             <div>
@@ -675,7 +675,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 <div className="flex items-center justify-between text-[11px] text-slate-500 bg-white p-2 rounded border border-indigo-100">
                   <span>School ID Context:</span>
                   <span className="font-mono font-bold text-indigo-700">
-                    {userContext?.school_id_code || 'DPA-DEL-001'}
+                    {userContext?.school_id_code || 'MAK-ALH-001'}
                   </span>
                 </div>
 

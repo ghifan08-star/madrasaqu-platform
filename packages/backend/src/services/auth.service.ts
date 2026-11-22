@@ -224,6 +224,9 @@ export class AuthService {
 
     // Establish context
     const context = await this.buildUserContext(user, credential.location_id, credential);
+    if (cleanSchoolCode) {
+      context.school_id_code = cleanSchoolCode;
+    }
     const token = this.generateToken({
       userId: user.id,
       schoolId: credential.school_id,

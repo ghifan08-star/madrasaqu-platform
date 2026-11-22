@@ -44,8 +44,8 @@ describe('Student Academic Class Assignment & Enrollment Workflow', () => {
     schoolBId = directorBContext.school_id!;
 
     const locsA = await tenantService.listLocations(schoolAId, directorAContext);
-    branchA1Id = locsA.find(l => l.location_code === 'DEL-MAIN')!.id;
-    branchA2Id = locsA.find(l => l.location_code === 'NOI-EXT')!.id;
+    branchA1Id = locsA.find(l => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN')!.id;
+    branchA2Id = locsA.find(l => l.location_code === 'KAMPUS-ASRAMA' || l.location_code === 'NOI-EXT')!.id;
 
     currentSessionA = await academicService.getCurrentSession(schoolAId);
     const classesA = await academicService.listClasses(schoolAId);

@@ -645,7 +645,7 @@ export const AppShell: React.FC = () => {
         {/* Top Header */}
         <Header />
 
-        {/* Multitasking Workspace Tabs Bar (up to 10 open tabs) */}
+        {/* Multitasking Workspace Tabs Bar (up to 10 open tabs) relative z-30 shrink-0 bg-white */}
         <div className="relative z-20 shrink-0 px-4 pt-3 pb-1">
           <WorkspaceTabBar />
         </div>

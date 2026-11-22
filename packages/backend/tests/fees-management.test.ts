@@ -37,11 +37,11 @@ describe('Fees Management Module - Complete Functional Suite', () => {
     seedInMemoryDatabase();
 
     const schools = mem.findAll('schools') as School[];
-    schoolA = schools.find((s) => s.school_code === 'DPA')!;
+    schoolA = schools.find((s) => s.school_code === 'MAK' || s.school_code === 'DPA')!;
     schoolB = schools.find((s) => s.school_code === 'GWI')!;
 
     const locations = mem.findAll('locations', (l: Location) => l.school_id === schoolA.id) as Location[];
-    locA1 = locations.find((l) => l.location_code === 'DEL-MAIN')!;
+    locA1 = locations.find((l) => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN')!;
 
     const sessions = mem.findAll('academic_sessions', (s: AcademicSession) => s.school_id === schoolA.id) as AcademicSession[];
     sessA2 = sessions.find((s) => s.name === '2026-27')!;

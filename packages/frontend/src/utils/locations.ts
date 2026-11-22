@@ -8,21 +8,21 @@ import { Location } from '../types/index.js';
 
 /**
  * Returns a formatted branch label with code for select dropdowns.
- * Example: "Dwarka Main Campus (DEL-MAIN)" or "Noida Extension Campus (NOI-EXT)"
+ * Example: "Kampus Pusat Al-Hikmah (KAMPUS-PUSAT)" or "Kampus 2 — Unit Kejuruan (KAMPUS-ASRAMA)"
  */
 export function formatLocationOptionLabel(loc?: Partial<Location> | null): string {
-  if (!loc) return 'Main Campus';
-  const name = loc.location_name || loc.name || 'Main Campus';
+  if (!loc) return 'Kampus Utama';
+  const name = loc.location_name || loc.name || 'Kampus Utama';
   const code = loc.location_code || loc.code || loc.school_id_code;
   return code ? `${name} (${code})` : name;
 }
 
 /**
  * Returns a clean branch name for tables, modals, and text badges.
- * Example: "Dwarka Main Campus"
+ * Example: "Kampus Pusat Al-Hikmah"
  */
 export function formatLocationDisplay(loc?: Partial<Location> | null): string {
-  if (!loc) return 'Main Campus';
+  if (!loc) return 'Kampus Utama';
   return loc.location_name || loc.name || 'Main Campus';
 }
 

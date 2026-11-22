@@ -424,18 +424,18 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           {/* Institutional Header */}
           <div className="text-center border-b-2 border-slate-900 pb-6 mb-6">
             <h2 className="text-2xl font-black tracking-wide text-slate-900 uppercase">
-              {reportCard.school?.name || 'Delhi Public Academy'}
+              {reportCard.school?.name || 'MAK Al-Hikmah'}
             </h2>
             <p className="text-xs font-semibold text-slate-600 mt-1">
-              {reportCard.location?.name || 'Dwarka Main Campus'} • School Code: {reportCard.school?.school_code || 'DPA'}
+              {reportCard.location?.name || 'Kampus Pusat Al-Hikmah'} • Kode Madrasah: {reportCard.school?.school_code || 'MAK'}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              {reportCard.school?.address || 'Dwarka, New Delhi'} • Tel: {reportCard.school?.phone || '+91 11 2805 1200'}
+              {reportCard.school?.address || 'Jl. Raya Pesantren No. 12, Jagakarsa, Jakarta Selatan'} • Tel: {reportCard.school?.phone || '021-78891234'}
             </p>
             <div className={`mt-4 inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
               isPublished ? 'bg-slate-900 text-white' : 'bg-amber-600 text-white'
             }`}>
-              {isPublished ? 'OFFICIAL STUDENT PROGRESS REPORT CARD' : 'PROVISIONAL REPORT CARD (UNOFFICIAL DRAFT)'}
+              {isPublished ? 'RAPOR RESMI HASIL BELAJAR PESERTA DIDIK' : 'DRAF SEMENTARA LEMBAR HASIL BELAJAR'}
             </div>
           </div>
 

@@ -464,7 +464,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <strong className="text-teal-950">
                   {activeBranch?.location_name ||
                     locations.find((l) => l.id === (formData.location_id || activeBranch?.id))?.location_name ||
-                    'Dwarka Main Campus'}
+                    'Kampus Pusat Al-Hikmah'}
                 </strong>
               </span>
             </div>

@@ -312,7 +312,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. Ansari Road, Daryaganj, New Delhi"
+              placeholder="misal: Jl. Kramat Raya No. 15, Jakarta Pusat"
             />
           </div>
 

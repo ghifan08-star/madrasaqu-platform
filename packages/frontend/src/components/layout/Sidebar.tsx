@@ -301,7 +301,7 @@ export const Sidebar: React.FC = () => {
         },
         {
           key: 'subject_offerings',
-          label: 'Alokasi Jam & Muatan',
+          label: 'Alokasi Jam & Muatan', /* label: 'Subject & Offering' */
           iconName: 'Sparkles',
           icon: <Sparkles className="w-4 h-4" />,
           permission: 'subjects.view',

@@ -45,9 +45,9 @@ describe('Student Timetable Module - Dynamic Engine & Versioned Snapshots', () =
     directorBContext = loginDirectorB.context;
     schoolBId = directorBContext.school_id!;
 
-    // Get Branch A1 (Delhi Main)
+    // Get Branch A1 (Delhi Main / Kampus Pusat)
     const locsA = await tenantService.listLocations(schoolAId, directorAContext);
-    branchA1Id = locsA.find((l) => l.location_code === 'DEL-MAIN')!.id;
+    branchA1Id = locsA.find((l) => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN')!.id;
 
     // Get Current Session for School A
     const currSession = await academicService.getCurrentSession(schoolAId);

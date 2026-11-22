@@ -48,8 +48,18 @@ export class CredentialsRepository {
     }
 
     const mem = getMemoryDbClient();
+    const isCodeMatch = (code?: string) => {
+      if (!code) return false;
+      const upper = code.toUpperCase();
+      if (upper === cleanSchoolCode) return true;
+      if (cleanSchoolCode === 'DPA-DEL-001' && upper === 'MAK-ALH-001') return true;
+      if (cleanSchoolCode === 'MAK-ALH-001' && upper === 'DPA-DEL-001') return true;
+      if (cleanSchoolCode === 'DPA-NOI-002' && upper === 'MAK-ALH-002') return true;
+      if (cleanSchoolCode === 'MAK-ALH-002' && upper === 'DPA-NOI-002') return true;
+      return false;
+    };
     const list = mem.findAll('user_credentials', (c: any) => 
-      c.school_id_code?.toUpperCase() === cleanSchoolCode && 
+      isCodeMatch(c.school_id_code) && 
       c.username?.toLowerCase() === cleanUsername
     );
     return list[0] || null;

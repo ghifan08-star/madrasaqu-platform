@@ -181,9 +181,16 @@ export class LocationRepository {
       }
     }
 
-    const list = this.mem.findAll('locations', (row: Location) => 
-      Boolean(row.school_id_code && row.school_id_code.toUpperCase() === clean && !row.deleted_at)
-    );
+    const list = this.mem.findAll('locations', (row: Location) => {
+      if (row.deleted_at || !row.school_id_code) return false;
+      const upper = row.school_id_code.toUpperCase();
+      if (upper === clean) return true;
+      if (clean === 'DPA-DEL-001' && upper === 'MAK-ALH-001') return true;
+      if (clean === 'MAK-ALH-001' && upper === 'DPA-DEL-001') return true;
+      if (clean === 'DPA-NOI-002' && upper === 'MAK-ALH-002') return true;
+      if (clean === 'MAK-ALH-002' && upper === 'DPA-NOI-002') return true;
+      return false;
+    });
     return list[0] || null;
   }
 

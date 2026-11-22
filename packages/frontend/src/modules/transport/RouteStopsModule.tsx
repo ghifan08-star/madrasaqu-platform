@@ -138,7 +138,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
     e.preventDefault();
     setFormError('');
     if (!formData.stop_name.trim()) {
-      setFormError('Stop Name is required (e.g. Dwarka Sector 12)');
+      setFormError('Nama pemberhentian/halte wajib diisi (misal: Halte Alun-Alun Jagakarsa)');
       return;
     }
 
@@ -417,7 +417,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Stop Name *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Dwarka Sector 12"
+                  placeholder="misal: Halte Alun-Alun Jagakarsa"
                   value={formData.stop_name}
                   onChange={(e) => setFormData({ ...formData, stop_name: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-500"

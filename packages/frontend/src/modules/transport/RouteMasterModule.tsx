@@ -168,11 +168,11 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
     e.preventDefault();
     setFormError('');
     if (!formData.route_name.trim()) {
-      setFormError('Route Name is required (e.g. Dwarka Sector Route)');
+      setFormError('Nama rute wajib diisi (misal: Rute 1 — Koridor Jagakarsa - Lenteng Agung)');
       return;
     }
     if (!formData.route_code.trim()) {
-      setFormError('Route Code is required (e.g. RT-DW-01)');
+      setFormError('Kode rute wajib diisi (misal: RT-ALH-01)');
       return;
     }
 
@@ -399,7 +399,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Route Name *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Dwarka Sector Route"
+                  placeholder="misal: Rute 1 — Koridor Jagakarsa - Lenteng Agung"
                   value={formData.route_name}
                   onChange={(e) => setFormData({ ...formData, route_name: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-500"
@@ -411,7 +411,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Route Code *</label>
                 <input
                   type="text"
-                  placeholder="e.g. RT-DW-01"
+                  placeholder="misal: RT-ALH-01"
                   value={formData.route_code}
                   onChange={(e) => setFormData({ ...formData, route_code: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono focus:ring-1 focus:ring-teal-500"
@@ -423,7 +423,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Start Point (Origin) *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Dwarka Main Campus"
+                  placeholder="misal: Kampus Pusat Al-Hikmah"
                   value={formData.start_point}
                   onChange={(e) => setFormData({ ...formData, start_point: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -435,7 +435,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">End Point (Destination) *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Dwarka Sector 22"
+                  placeholder="misal: Terminal Pasar Minggu"
                   value={formData.end_point}
                   onChange={(e) => setFormData({ ...formData, end_point: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"

@@ -46,8 +46,8 @@ describe('Academic Structure & Assignments Verification', () => {
     branchAdminAContext = loginBranchAdminA.context;
 
     const locsA = await tenantService.listLocations(schoolAId, directorAContext);
-    branchA1Id = locsA.find(l => l.location_code === 'DEL-MAIN')!.id;
-    branchA2Id = locsA.find(l => l.location_code === 'NOI-EXT')!.id;
+    branchA1Id = locsA.find(l => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN')!.id;
+    branchA2Id = locsA.find(l => l.location_code === 'KAMPUS-ASRAMA' || l.location_code === 'NOI-EXT')!.id;
   });
 
   // ----------------------------------------------------------------------
@@ -350,8 +350,8 @@ describe('Academic Structure & Assignments Verification', () => {
     assert.ok(classNames.some(c => c.includes('10')));
     assert.ok(classNames.some(c => c.includes('11')));
 
-    assert.ok(responsibilities.every(r => r.subject_name === 'Mathematics'));
-    assert.ok(responsibilities.every(r => r.location_name.includes('Dwarka')));
+    assert.ok(responsibilities.every(r => r.subject_name.includes('Matematika') || r.subject_name === 'Mathematics'));
+    assert.ok(responsibilities.every(r => r.location_name.includes('Kampus') || r.location_name.includes('Dwarka')));
   });
 
   // ----------------------------------------------------------------------

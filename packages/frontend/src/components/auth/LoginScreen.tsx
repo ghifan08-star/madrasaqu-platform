@@ -11,11 +11,13 @@ import { Input } from '../common/Input.js';
 
 export const LoginScreen: React.FC = () => {
   const { login } = useAuth();
-  const [schoolId, setSchoolId] = useState('DPA-DEL-001');
-  const [userId, setUserId] = useState('rajesh.sharma');
-  const [password, setPassword] = useState('password123');
+  const [schoolId, setSchoolId] = useState('MAK-ALH-001');
+  const [userId, setUserId] = useState('kepala.alhikmah');
+  const [password, setPassword] = useState('Madrasaqu2026!');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const showDemoAccounts = import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +35,7 @@ export const LoginScreen: React.FC = () => {
   const quickSwitch = (sId: string, uId: string) => {
     setSchoolId(sId);
     setUserId(uId);
-    setPassword('password123');
+    setPassword('Madrasaqu2026!');
   };
 
   return (
@@ -72,7 +74,7 @@ export const LoginScreen: React.FC = () => {
                 required
                 value={schoolId}
                 onChange={e => setSchoolId(e.target.value)}
-                placeholder="misal: DPA-DEL-001"
+                placeholder="misal: MAK-ALH-001"
                 className="uppercase tracking-wide font-mono focus:border-blue-500 focus:ring-blue-500/20"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
@@ -88,7 +90,7 @@ export const LoginScreen: React.FC = () => {
                 required
                 value={userId}
                 onChange={e => setUserId(e.target.value)}
-                placeholder="misal: rajesh.sharma"
+                placeholder="misal: kepala.alhikmah"
                 className="focus:border-blue-500 focus:ring-blue-500/20"
               />
             </div>
@@ -110,7 +112,7 @@ export const LoginScreen: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
-              className="w-full mt-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 shadow-sm shadow-blue-500/20"
+              className="w-full mt-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 shadow-sm shadow-blue-500/20 cursor-pointer"
               loading={loading}
               icon={<ArrowRight className="w-4 h-4" />}
             >
@@ -118,64 +120,98 @@ export const LoginScreen: React.FC = () => {
             </Button>
           </form>
 
-          {/* Quick Demo Personas */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5">
-              Akun Uji Coba Cepat:
-            </div>
-            <div className="space-y-1.5">
-              <button
-                type="button"
-                onClick={() => quickSwitch('DPA-DEL-001', 'rajesh.sharma')}
-                className="w-full text-left p-2.5 rounded-xl hover:bg-blue-50/60 hover:border-blue-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Rajesh Sharma</span>
-                    <span className="text-[10px] text-blue-700 font-medium bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100">
-                      Kepala Lembaga
-                    </span>
+          {/* Quick Demo Personas (Saklar Keamanan Produksi) */}
+          {showDemoAccounts && (
+            <div className="mt-6 pt-5 border-t border-slate-100">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                <span>Akun Uji Coba Cepat:</span>
+                <span className="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold border border-emerald-100">
+                  Demo Aktif
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {/* 1. Platform Super Admin */}
+                <button
+                  type="button"
+                  onClick={() => quickSwitch('MAK-ALH-001', 'ghifan.superadmin')}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50/60 hover:border-purple-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-900 group-hover:text-purple-600 transition-colors">
+                        Ghifan Adi Salas Anhar
+                      </span>
+                      <span className="text-[10px] text-purple-700 font-medium bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-100">
+                        Platform Super Admin
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">ID: MAK-ALH-001 • Akses Tertinggi Lintas Lembaga</div>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">ID: DPA-DEL-001 • Pengelola Utama</div>
-                </div>
-                <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </button>
+                  <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-purple-600 transition-colors" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => quickSwitch('DPA-DEL-001', 'sunita.rao')}
-                className="w-full text-left p-2.5 rounded-xl hover:bg-blue-50/60 hover:border-blue-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Sunita Rao</span>
-                    <span className="text-[10px] text-sky-700 font-medium bg-sky-50 px-1.5 py-0.5 rounded-md border border-sky-100">
-                      Admin Cabang
-                    </span>
+                {/* 2. Yayasan / Kepala Lembaga */}
+                <button
+                  type="button"
+                  onClick={() => quickSwitch('MAK-ALH-001', 'kepala.alhikmah')}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-blue-50/60 hover:border-blue-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                        H. Ahmad Fauzan, M.Pd.I
+                      </span>
+                      <span className="text-[10px] text-blue-700 font-medium bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100">
+                        Yayasan / Kepala Lembaga
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">ID: MAK-ALH-001 • Pimpinan MAK Al-Hikmah</div>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">ID: DPA-DEL-001 • Cabang Utama</div>
-                </div>
-                <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </button>
+                  <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => quickSwitch('DPA-DEL-001', 'superadmin')}
-                className="w-full text-left p-2.5 rounded-xl hover:bg-blue-50/60 hover:border-blue-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Super Admin</span>
-                    <span className="text-[10px] text-indigo-700 font-medium bg-indigo-50 px-1.5 py-0.5 rounded-md border border-indigo-100">
-                      Platform SuperAdmin
-                    </span>
+                {/* 3. Admin Cabang / Tata Usaha */}
+                <button
+                  type="button"
+                  onClick={() => quickSwitch('MAK-ALH-001', 'admin.alhikmah')}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-sky-50/60 hover:border-sky-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-900 group-hover:text-sky-600 transition-colors">
+                        Siti Nurhaliza, S.Kom
+                      </span>
+                      <span className="text-[10px] text-sky-700 font-medium bg-sky-50 px-1.5 py-0.5 rounded-md border border-sky-100">
+                        Admin Cabang / TU
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">ID: MAK-ALH-001 • Tata Usaha Kampus Pusat</div>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">ID: DPA-DEL-001 • Hak Akses Penuh</div>
-                </div>
-                <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
-              </button>
+                  <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-sky-600 transition-colors" />
+                </button>
+
+                {/* 4. Guru / Wali Kelas */}
+                <button
+                  type="button"
+                  onClick={() => quickSwitch('MAK-ALH-001', 'guru.alhikmah')}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-emerald-50/60 hover:border-emerald-200 border border-slate-200/80 transition-all flex items-center justify-between text-xs text-slate-700 group cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-900 group-hover:text-emerald-600 transition-colors">
+                        Muhammad Ridwan, S.Pd.I
+                      </span>
+                      <span className="text-[10px] text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-100">
+                        Guru / Wali Kelas
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">ID: MAK-ALH-001 • Pengajar Fikih & Wali Kelas XI</div>
+                  </div>
+                  <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors" />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -38,12 +38,12 @@ describe('Universal Attendance Module - Student & Staff/Faculty Engine', () => {
     mem = getMemoryDbClient();
 
     const schools = mem.findAll('schools') as School[];
-    schoolA = schools.find((s) => s.school_code === 'DPA')!;
+    schoolA = schools.find((s) => s.school_code === 'MAK' || s.school_code === 'DPA')!;
     schoolB = schools.find((s) => s.school_code === 'GWI')!;
 
     const locations = mem.findAll('locations', (l: Location) => l.school_id === schoolA.id) as Location[];
-    locA1 = locations.find((l) => l.location_code === 'DEL-MAIN')!;
-    locA2 = locations.find((l) => l.location_code === 'NOI-EXT')!;
+    locA1 = locations.find((l) => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN')!;
+    locA2 = locations.find((l) => l.location_code === 'KAMPUS-ASRAMA' || l.location_code === 'NOI-EXT')!;
 
     const sessions = mem.findAll('academic_sessions', (s: AcademicSession) => s.school_id === schoolA.id) as AcademicSession[];
     sessA2 = sessions.find((s) => s.name === '2026-27')!;
@@ -416,7 +416,7 @@ describe('Universal Attendance Module - Student & Staff/Faculty Engine', () => {
     assert.ok(sessions.some((s) => s.name === '2026-27' && s.is_current), 'Active session 2026-27 must be present');
 
     const locations = mem.findAll('locations', (l: Location) => l.school_id === schoolA.id);
-    assert.ok(locations.some((l) => l.location_code === 'DEL-MAIN'), 'Dwarka Main Campus must be present');
+    assert.ok(locations.some((l) => l.location_code === 'KAMPUS-PUSAT' || l.location_code === 'DEL-MAIN'), 'Kampus Pusat / Dwarka Main Campus must be present');
 
     const classes = mem.findAll('classes', (c: ClassItem) => c.school_id === schoolA.id);
     assert.ok(classes.some((c) => c.name === '10' || c.display_name === 'Class 10' || c.name === 'Class 10'), 'Class 10 must be present');
