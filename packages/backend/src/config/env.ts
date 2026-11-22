@@ -32,7 +32,7 @@ export const env = {
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
 
   // CORS
-  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173,https://madrasaqu.lulusinkuy.com',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173,https://madrasaqu.lulusinkuy.com,https://madrasaquu.lulusinkuy.com',
 };
 
 export const isDatabaseConfigured = (): boolean => {
