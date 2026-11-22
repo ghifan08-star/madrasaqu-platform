@@ -6,7 +6,7 @@
 // Integrates with WorkspaceContext (openTab) without altering keys/routes.
 // ========================================================================
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   LayoutDashboard,
   Building,
@@ -105,6 +105,28 @@ export const Sidebar: React.FC = () => {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
     return localStorage.getItem('madrasaqu_sidebar_collapsed') === 'true';
   });
+
+  // Scroll detection for ultra-thin auto-hiding scrollbar
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleScroll = () => {
+    setIsScrolling(true);
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+    scrollTimeoutRef.current = setTimeout(() => {
+      setIsScrolling(false);
+    }, 800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const toggleCollapse = () => {
     setIsCollapsed(prev => {
@@ -1002,14 +1024,26 @@ export const Sidebar: React.FC = () => {
     <aside
       className={`${
         isCollapsed ? 'w-[76px]' : 'w-64'
-      } bg-white text-slate-700 flex flex-col shrink-0 border-r border-slate-200/90 h-screen select-none shadow-[4px_0_24px_-6px_rgba(15,45,98,0.08)] z-30 transition-all duration-300 ease-in-out relative`}
+      } shrink-0 z-30 relative select-none transition-all duration-300 ease-in-out lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] h-screen overflow-visible`}
       role="navigation"
       aria-label="Navigasi Utama Madrasaqu"
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center px-4 border-b border-slate-200/90 justify-between shrink-0 bg-white">
-        {!isCollapsed ? (
-          <>
+      {/* Modern Circular Floating Toggle Button (Sits on the right edge, never overlapping logo) */}
+      <button
+        type="button"
+        onClick={toggleCollapse}
+        title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+        aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+        className="absolute -right-3.5 top-5.5 z-40 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:text-blue-600 text-slate-500 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+      >
+        {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+      </button>
+
+      {/* Floating Island Panel Card */}
+      <div className="w-full h-full flex flex-col bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_8px_30px_rgb(15,45,98,0.06)] lg:rounded-2xl overflow-hidden">
+        {/* Brand Header */}
+        <div className="h-16 flex items-center px-4 border-b border-slate-200/80 shrink-0 bg-white/60">
+          {!isCollapsed ? (
             <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/images/icon-madrasaqu.svg"
@@ -1021,201 +1055,207 @@ export const Sidebar: React.FC = () => {
                 <span className="text-[#2563EB]">qu</span>
               </div>
             </div>
+          ) : (
+            <div className="w-full flex items-center justify-center">
+              <img
+                src="/images/icon-madrasaqu.svg"
+                alt="Madrasaqu"
+                className="w-9 h-9 rounded-xl shadow-2xs object-contain"
+              />
+            </div>
+          )}
+        </div>
 
-            <button
-              type="button"
-              onClick={toggleCollapse}
-              title="Ciutkan Sidebar"
-              aria-label="Ciutkan Sidebar"
-              className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 text-slate-400 hover:text-blue-600 hover:border-blue-200 flex items-center justify-center transition-all shadow-2xs shrink-0"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          </>
-        ) : (
-          <div className="w-full flex items-center justify-center relative">
-            <img
-              src="/images/icon-madrasaqu.svg"
-              alt="Madrasaqu"
-              className="w-9 h-9 rounded-xl shadow-2xs object-contain cursor-pointer hover:scale-105 transition-transform"
-              onClick={toggleCollapse}
-              title="Perluas Sidebar"
-            />
-            <button
-              type="button"
-              onClick={toggleCollapse}
-              title="Perluas Sidebar"
-              aria-label="Perluas Sidebar"
-              className="absolute -right-6.5 top-1.5 w-5.5 h-5.5 rounded-full border border-slate-200/90 bg-white text-slate-500 hover:text-blue-600 hover:border-blue-300 shadow-md flex items-center justify-center transition-all z-40 hover:scale-110"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-      </div>
+        {/* Accordion Navigation with Ultra-Thin Auto-Hide Scrollbar */}
+        <nav
+          onScroll={handleScroll}
+          className={`flex-1 py-3 ${
+            isCollapsed ? 'px-2' : 'px-3'
+          } space-y-1.5 overflow-y-auto sidebar-scroll-container ${
+            isScrolling ? 'is-scrolling' : ''
+          } [scrollbar-gutter:stable] overflow-x-hidden`}
+        >
+          {!isCollapsed ? (
+            <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Menu Aplikasi
+            </div>
+          ) : (
+            <div className="h-1" />
+          )}
 
-      {/* Accordion Navigation */}
-      <nav className={`flex-1 py-4 ${isCollapsed ? 'px-2' : 'px-3'} space-y-1.5 overflow-y-auto scrollbar-thin overflow-x-hidden`}>
-        {!isCollapsed ? (
-          <div className="px-2 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            Menu Aplikasi
-          </div>
-        ) : (
-          <div className="h-2" />
-        )}
+          {categories.map(cat => {
+            const visibleItems = cat.items.filter(filterItem);
+            if (visibleItems.length === 0) return null;
 
-        {categories.map(cat => {
-          const visibleItems = cat.items.filter(filterItem);
-          if (visibleItems.length === 0) return null;
+            const isExpanded = openCategoryId === cat.id;
+            const hasSingleItem = visibleItems.length === 1;
+            const isSingleActive = hasSingleItem && visibleItems[0].key === activeModuleKey;
+            const containsActiveTab = visibleItems.some(i => i.key === activeModuleKey);
 
-          const isExpanded = openCategoryId === cat.id;
-          const hasSingleItem = visibleItems.length === 1;
-          const containsActiveTab = visibleItems.some(i => i.key === activeModuleKey);
+            // Collapsed Mode Item with Tooltip
+            if (isCollapsed) {
+              const isCollapsedActive = containsActiveTab || isExpanded;
+              return (
+                <div key={cat.id} className="relative group/tooltip flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCategoryClick(cat.id, hasSingleItem, visibleItems[0])
+                    }
+                    className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 cursor-pointer ${
+                      isCollapsedActive
+                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20'
+                        : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100/80'
+                    }`}
+                    aria-label={cat.title}
+                  >
+                    <span className="transition-colors">
+                      {cat.icon}
+                    </span>
+                  </button>
 
-          // Collapsed Mode Item with Tooltip
-          if (isCollapsed) {
+                  {/* Modern Dark Flyout Tooltip */}
+                  <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-200 absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                    <span>{cat.title}</span>
+                    {!hasSingleItem && (
+                      <span className="text-[10px] text-blue-300 font-normal">({visibleItems.length})</span>
+                    )}
+                  </div>
+                </div>
+              );
+            }
+
+            // Expanded Mode - Single Item Category (Direct Action Pill)
+            if (hasSingleItem) {
+              const singleItem = visibleItems[0];
+              return (
+                <div key={cat.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleItemClick(singleItem)}
+                    className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer ${
+                      isSingleActive
+                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20 font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className={`shrink-0 transition-colors ${isSingleActive ? 'text-white' : 'text-slate-400'}`}>
+                        {singleItem.icon}
+                      </span>
+                      <span className="truncate tracking-tight">
+                        {cat.title}
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              );
+            }
+
+            // Expanded Mode - Multi-Item Category with Accordion Drawer
             return (
-              <div key={cat.id} className="relative group/tooltip flex justify-center">
+              <div key={cat.id} className="rounded-xl overflow-hidden transition-colors">
+                {/* Category Header Accordion Trigger */}
                 <button
                   type="button"
                   onClick={() =>
                     handleCategoryClick(cat.id, hasSingleItem, visibleItems[0])
                   }
-                  className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 ${
-                    containsActiveTab || isExpanded
-                      ? 'text-[#2563EB] bg-blue-50/80 shadow-2xs font-semibold'
-                      : 'text-slate-500 hover:text-[#2563EB] hover:bg-blue-50/70'
+                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer ${
+                    containsActiveTab
+                      ? 'bg-blue-50/70 text-blue-700 font-semibold'
+                      : isExpanded
+                      ? 'bg-slate-100/80 text-slate-900 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
                   }`}
-                  aria-label={cat.title}
                 >
-                  {/* Active indicator pill on left */}
-                  {(containsActiveTab || isExpanded) && (
-                    <span className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#2563EB]" />
-                  )}
-                  <span className="transition-colors">
-                    {cat.icon}
-                  </span>
-                </button>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`shrink-0 transition-colors ${
+                        containsActiveTab
+                          ? 'text-blue-600'
+                          : isExpanded
+                          ? 'text-slate-700'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      {cat.icon}
+                    </span>
+                    <span className="truncate tracking-tight">
+                      {cat.title}
+                    </span>
+                  </div>
 
-                {/* Modern Flyout Tooltip */}
-                <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity duration-200 absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap flex items-center gap-1.5">
-                  <span>{cat.title}</span>
-                  {!hasSingleItem && (
-                    <span className="text-[10px] text-blue-300 font-normal">({visibleItems.length})</span>
-                  )}
-                </div>
-              </div>
-            );
-          }
-
-          // Expanded Mode with Accordion Drawer
-          return (
-            <div key={cat.id} className="rounded-xl overflow-hidden transition-colors">
-              {/* Category Header Accordion Trigger */}
-              <button
-                type="button"
-                onClick={() =>
-                  handleCategoryClick(cat.id, hasSingleItem, visibleItems[0])
-                }
-                className={`relative sidebar-menu-btn group transition-all duration-200 ${
-                  containsActiveTab || isExpanded
-                    ? 'text-[#2563EB] bg-blue-50/80 font-semibold'
-                    : 'text-slate-600 hover:text-[#2563EB] hover:bg-blue-50/70 font-medium'
-                }`}
-              >
-                {/* Active indicator pill */}
-                {(containsActiveTab || isExpanded) && (
-                  <span className="absolute left-0.5 top-2.5 bottom-2.5 w-1 rounded-full bg-[#2563EB]" />
-                )}
-                <div className="flex items-center gap-3 min-w-0 pl-1.5">
-                  <span
-                    className={`p-1 rounded-lg transition-colors shrink-0 ${
-                      containsActiveTab || isExpanded
-                        ? 'text-[#2563EB] bg-white shadow-2xs'
-                        : 'text-slate-400 group-hover:text-[#2563EB]'
-                    }`}
-                  >
-                    {cat.icon}
-                  </span>
-                  <span className="truncate text-xs tracking-tight">
-                    {cat.title}
-                  </span>
-                </div>
-
-                {!hasSingleItem && (
-                  <span className="text-slate-400 group-hover:text-[#2563EB] shrink-0 ml-1">
+                  <span className={`shrink-0 ml-1 transition-transform duration-200 ${
+                    containsActiveTab ? 'text-blue-600' : 'text-slate-400'
+                  }`}>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180 text-[#2563EB]' : ''
+                        isExpanded ? 'rotate-180' : ''
                       }`}
                     />
                   </span>
-                )}
-              </button>
+                </button>
 
-              {/* Sub-menu Collapsible Accordion Drawer */}
-              {isExpanded && !hasSingleItem && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 accordion-animate-down border-l-2 border-blue-100 ml-4.5 my-1">
-                  {visibleItems.map(item => {
-                    const isItemActive = activeModuleKey === item.key;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => handleItemClick(item)}
-                        className={`relative sidebar-subitem-btn group transition-all duration-200 ${
-                          isItemActive
-                            ? 'bg-blue-50/90 text-[#2563EB] font-semibold shadow-2xs rounded-lg'
-                            : 'text-slate-500 hover:text-[#2563EB] hover:bg-blue-50/60'
-                        }`}
-                      >
-                        {isItemActive && (
-                          <span className="absolute left-0.5 top-2 bottom-2 w-0.5 rounded-full bg-[#2563EB]" />
-                        )}
-                        <span
-                          className={`shrink-0 transition-colors pl-1 ${
+                {/* Sub-menu Collapsible Accordion Drawer */}
+                {isExpanded && (
+                  <div className="pl-3 pr-1 py-1 space-y-1 accordion-animate-down border-l-2 border-slate-200/80 ml-4.5 my-1">
+                    {visibleItems.map(item => {
+                      const isItemActive = activeModuleKey === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => handleItemClick(item)}
+                          className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs transition-all duration-200 text-left cursor-pointer ${
                             isItemActive
-                              ? 'text-[#2563EB]'
-                              : 'text-slate-400 group-hover:text-[#2563EB]'
+                              ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-600/20 font-semibold'
+                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
                           }`}
                         >
-                          {item.icon}
-                        </span>
-                        <span className="truncate flex-1 text-left">
-                          {item.label}
-                        </span>
-                        {isItemActive && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0 mr-1" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </nav>
+                          <span
+                            className={`shrink-0 transition-colors ${
+                              isItemActive ? 'text-white' : 'text-slate-400'
+                            }`}
+                          >
+                            {item.icon}
+                          </span>
+                          <span className="truncate flex-1">
+                            {item.label}
+                          </span>
+                          {isItemActive && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 ml-auto" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
 
-      {/* Sidebar Footer Info */}
-      <div className={`p-3.5 border-t border-slate-200/90 bg-slate-50/60 shrink-0 transition-all ${isCollapsed ? 'flex justify-center' : ''}`}>
-        {!isCollapsed ? (
-          <div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500">
-              <span className="font-semibold text-slate-700">Madrasaqu Platform</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-blue-100/70 text-blue-700 font-mono text-[10px] font-bold">
-                v1.0
-              </span>
+        {/* Sidebar Footer Info */}
+        <div className={`p-3.5 border-t border-slate-200/80 bg-slate-50/60 shrink-0 transition-all ${isCollapsed ? 'flex justify-center' : ''}`}>
+          {!isCollapsed ? (
+            <div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <span className="font-semibold text-slate-700">Madrasaqu Platform</span>
+                <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700 font-mono text-[10px] font-bold">
+                  v1.0
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                Solusi Digital Sekolah & Madrasah
+              </p>
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5 truncate">
-              Solusi Digital Sekolah & Madrasah
-            </p>
-          </div>
-        ) : (
-          <span className="px-1.5 py-0.5 rounded-md bg-blue-100/70 text-blue-700 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
-            v1.0
-          </span>
-        )}
+          ) : (
+            <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
+              v1.0
+            </span>
+          )}
+        </div>
       </div>
     </aside>
   );
