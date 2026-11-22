@@ -164,11 +164,11 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <FolderTree className="w-5 h-5 text-teal-600" />
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+            <FolderTree className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             Categories & Subcategories
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Configurable demographic and functional categories. Zero display_order - sorted newest first.
           </p>
         </div>
@@ -186,7 +186,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       <Card>
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -203,27 +203,27 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       {/* Categories Cards List */}
       {loading ? (
         <Card>
-          <div className="text-center py-16 text-slate-400 text-xs flex items-center justify-center gap-2">
-            <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
+          <div className="text-center py-16 text-slate-400 dark:text-slate-500 text-xs flex items-center justify-center gap-2">
+            <RefreshCw className="w-4 h-4 animate-spin text-teal-600 dark:text-teal-400" />
             Loading categories and subcategories...
           </div>
         </Card>
       ) : filtered.length === 0 ? (
         <Card>
-          <div className="text-center py-12 text-slate-400 text-xs">
+          <div className="text-center py-12 text-slate-400 dark:text-slate-500 text-xs">
             No categories found.
           </div>
         </Card>
       ) : (
         <div className="space-y-4">
           {filtered.map(cat => (
-            <Card key={cat.id} className="overflow-hidden border border-slate-200">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <Card key={cat.id} className="overflow-hidden border border-slate-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{cat.name}</h3>
-                      <span className="text-[10px] font-mono text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded font-medium">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{cat.name}</h3>
+                      <span className="text-[10px] font-mono text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-1.5 py-0.5 rounded font-medium">
                         {cat.code}
                       </span>
                       {cat.applicable_user_type && (
@@ -233,7 +233,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                       )}
                     </div>
                     {cat.description && (
-                      <p className="text-xs text-slate-500 mt-0.5">{cat.description}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{cat.description}</p>
                     )}
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
 
               {/* Subcategories */}
               <div className="pt-3">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <div className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
                   Subcategories ({cat.subcategories?.length || 0})
                 </div>
 
@@ -268,17 +268,17 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                     {cat.subcategories.map(sub => (
                       <div
                         key={sub.id}
-                        className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-lg flex items-center justify-between text-xs hover:bg-white transition-colors"
+                        className="p-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-xl flex items-center justify-between text-xs hover:bg-white dark:hover:bg-slate-800 transition-colors"
                       >
                         <div>
-                          <div className="font-semibold text-slate-800">{sub.name}</div>
-                          <div className="text-[10px] font-mono text-slate-400">{sub.code}</div>
+                          <div className="font-semibold text-slate-800 dark:text-slate-200">{sub.name}</div>
+                          <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">{sub.code}</div>
                         </div>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => handleDeleteSubcategory(sub.id, sub.name)}
-                          className="text-slate-400 hover:text-rose-600"
+                          className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -286,7 +286,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-xs text-slate-400 italic py-1">
+                  <div className="text-xs text-slate-400 dark:text-slate-500 italic py-1">
                     No subcategories defined for this category.
                   </div>
                 )}
@@ -304,13 +304,13 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       >
         <form onSubmit={handleCatSubmit} className="space-y-4">
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs rounded-xl">
               {errorMessage}
             </div>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Category Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category Name *</label>
             <Input
               required
               value={catFormData.name}
@@ -321,7 +321,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
               <Input
                 required
                 disabled={!!editingCatId}
@@ -331,7 +331,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Applicable User Type</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Applicable User Type</label>
               <Select
                 value={catFormData.applicable_user_type}
                 onChange={e => setCatFormData({ ...catFormData, applicable_user_type: e.target.value })}
@@ -346,7 +346,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
             <Input
               value={catFormData.description}
               onChange={e => setCatFormData({ ...catFormData, description: e.target.value })}
@@ -381,13 +381,13 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       >
         <form onSubmit={handleSubSubmit} className="space-y-4">
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs rounded-xl">
               {errorMessage}
             </div>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Subcategory Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Subcategory Name *</label>
             <Input
               required
               value={subFormData.name}
@@ -397,7 +397,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
             <Input
               required
               value={subFormData.code}
@@ -407,7 +407,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
             <Input
               value={subFormData.description}
               onChange={e => setSubFormData({ ...subFormData, description: e.target.value })}

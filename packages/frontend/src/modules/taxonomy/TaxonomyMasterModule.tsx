@@ -198,12 +198,12 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Taxonomy & Tags Master</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Taxonomy & Tags Master</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
               Tenant Master
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Configure flexible classification dimensions, multi-level categories, user tags, and alert labels.
           </p>
         </div>
@@ -239,13 +239,13 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       </div>
 
       {/* Subtab Navigation */}
-      <div className="flex border-b border-slate-200 gap-4">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4">
         <button
           onClick={() => setActiveSubTab('categories')}
           className={`py-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
             activeSubTab === 'categories'
-              ? 'border-teal-600 text-teal-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-teal-600 dark:border-teal-400 text-teal-700 dark:text-teal-300'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <FolderTree className="w-4 h-4" />
@@ -256,8 +256,8 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           onClick={() => setActiveSubTab('tags')}
           className={`py-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
             activeSubTab === 'tags'
-              ? 'border-teal-600 text-teal-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-teal-600 dark:border-teal-400 text-teal-700 dark:text-teal-300'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <Tag className="w-4 h-4" />
@@ -268,8 +268,8 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           onClick={() => setActiveSubTab('labels')}
           className={`py-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
             activeSubTab === 'labels'
-              ? 'border-teal-600 text-teal-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-teal-600 dark:border-teal-400 text-teal-700 dark:text-teal-300'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
           <Bookmark className="w-4 h-4" />
@@ -285,46 +285,46 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               const catSubcats = subcategories.filter(s => s.category_id === cat.id);
               return (
                 <Card key={cat.id} className="p-5 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
                         <Folder className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900">{cat.name}</h3>
-                        <span className="text-[11px] font-mono text-teal-600">{cat.code}</span>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{cat.name}</h3>
+                        <span className="text-[11px] font-mono text-teal-600 dark:text-teal-400">{cat.code}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant="slate">{cat.applicable_user_type || 'ALL'}</Badge>
                       <button
                         onClick={() => handleDeleteCategory(cat.id, cat.name)}
-                        className="text-slate-400 hover:text-rose-600 p-1"
+                        className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-500">{cat.description || 'No description provided.'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{cat.description || 'No description provided.'}</p>
 
                   <div>
-                    <h5 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                    <h5 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
                       Subcategories ({catSubcats.length})
                     </h5>
                     <div className="space-y-1.5">
                       {catSubcats.length === 0 ? (
-                        <span className="text-xs text-slate-400 italic">No subcategories under this category.</span>
+                        <span className="text-xs text-slate-400 dark:text-slate-500 italic">No subcategories under this category.</span>
                       ) : (
                         catSubcats.map(sub => (
-                          <div key={sub.id} className="p-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                          <div key={sub.id} className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
                             <div>
-                              <span className="font-semibold text-slate-800">{sub.name}</span>
-                              <span className="text-[10px] font-mono text-slate-400 block">{sub.code}</span>
+                              <span className="font-semibold text-slate-800 dark:text-slate-200">{sub.name}</span>
+                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 block">{sub.code}</span>
                             </div>
                             <button
                               onClick={() => handleDeleteSubcategory(sub.id)}
-                              className="text-slate-400 hover:text-rose-600 p-1"
+                              className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -362,7 +362,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             ))}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 text-xs text-slate-500">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
             Tags can be attached to any user identity to denote operational responsibilities (e.g., Class Teacher, Bus Incharge, Hosteler).
           </div>
         </Card>
@@ -375,18 +375,18 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             {labels.map(lbl => (
               <div
                 key={lbl.id}
-                className="p-3 rounded-xl border border-slate-200 flex items-center justify-between"
+                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850/60 flex items-center justify-between"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: lbl.color }} />
                   <div>
-                    <span className="text-xs font-bold text-slate-900 block">{lbl.name}</span>
-                    <span className="text-[10px] font-mono text-slate-400">{lbl.code}</span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">{lbl.name}</span>
+                    <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">{lbl.code}</span>
                   </div>
                 </div>
                 <button
                   onClick={() => handleDeleteLabel(lbl.id)}
-                  className="text-slate-400 hover:text-rose-600 p-1"
+                  className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -404,13 +404,13 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateCategory} className="space-y-4">
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs rounded-xl">
               {errorMessage}
             </div>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Category Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category Name *</label>
             <Input
               required
               value={catFormData.name}
@@ -421,7 +421,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
               <Input
                 required
                 value={catFormData.code}
@@ -430,22 +430,22 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Applicable User Type</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Applicable User Type</label>
               <select
                 value={catFormData.applicable_user_type}
                 onChange={e => setCatFormData({ ...catFormData, applicable_user_type: e.target.value })}
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors"
+                className="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/90 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors"
               >
-                <option value="STAFF">Staff & Faculty</option>
-                <option value="STUDENT">Students</option>
-                <option value="PARENT">Parents</option>
-                <option value="ALL">All Personas</option>
+                <option value="STAFF" className="bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100">Staff & Faculty</option>
+                <option value="STUDENT" className="bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100">Students</option>
+                <option value="PARENT" className="bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100">Parents</option>
+                <option value="ALL" className="bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100">All Personas</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
             <Input
               value={catFormData.description}
               onChange={e => setCatFormData({ ...catFormData, description: e.target.value })}
@@ -453,7 +453,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsCatModalOpen(false)}>
               Cancel
             </Button>
@@ -472,20 +472,20 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateSubcategory} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Parent Category *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Parent Category *</label>
             <select
               value={subcatFormData.category_id}
               onChange={e => setSubcatFormData({ ...subcatFormData, category_id: e.target.value })}
-              className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors"
+              className="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/90 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors"
             >
               {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100">{c.name}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Subcategory Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Subcategory Name *</label>
             <Input
               required
               value={subcatFormData.name}
@@ -495,7 +495,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
             <Input
               required
               value={subcatFormData.code}
@@ -504,7 +504,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsSubcatModalOpen(false)}>
               Cancel
             </Button>
@@ -523,7 +523,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateTag} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Tag Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Tag Name *</label>
             <Input
               required
               value={tagFormData.name}
@@ -534,7 +534,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
               <Input
                 required
                 value={tagFormData.code}
@@ -543,13 +543,13 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Badge Color *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Badge Color *</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
                   value={tagFormData.color}
                   onChange={e => setTagFormData({ ...tagFormData, color: e.target.value })}
-                  className="w-8 h-8 rounded border border-slate-300 p-0 cursor-pointer"
+                  className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0 cursor-pointer"
                 />
                 <Input
                   value={tagFormData.color}
@@ -559,7 +559,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsTagModalOpen(false)}>
               Cancel
             </Button>
@@ -578,7 +578,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateLabel} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Label Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Label Name *</label>
             <Input
               required
               value={labelFormData.name}
@@ -589,7 +589,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
               <Input
                 required
                 value={labelFormData.code}
@@ -598,13 +598,13 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Color Indicator *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Color Indicator *</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
                   value={labelFormData.color}
                   onChange={e => setLabelFormData({ ...labelFormData, color: e.target.value })}
-                  className="w-8 h-8 rounded border border-slate-300 p-0 cursor-pointer"
+                  className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0 cursor-pointer"
                 />
                 <Input
                   value={labelFormData.color}
@@ -614,7 +614,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsLabelModalOpen(false)}>
               Cancel
             </Button>
