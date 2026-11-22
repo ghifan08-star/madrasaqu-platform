@@ -1024,7 +1024,7 @@ export const Sidebar: React.FC = () => {
     <aside
       className={`${
         isCollapsed ? 'w-[76px]' : 'w-64'
-      } shrink-0 z-30 relative select-none transition-all duration-300 ease-in-out lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] h-screen overflow-visible`}
+      } shrink-0 z-50 relative select-none transition-all duration-300 ease-in-out lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] h-screen overflow-visible`}
       role="navigation"
       aria-label="Navigasi Utama Madrasaqu"
     >
@@ -1034,7 +1034,7 @@ export const Sidebar: React.FC = () => {
         onClick={toggleCollapse}
         title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
         aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-        className="absolute -right-3.5 top-5.5 z-40 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:text-blue-600 text-slate-500 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+        className="absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:text-blue-600 text-slate-500 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
       >
         {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
       </button>

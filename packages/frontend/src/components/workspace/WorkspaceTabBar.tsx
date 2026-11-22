@@ -38,11 +38,11 @@ export const WorkspaceTabBar: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-white border-b border-slate-200/80 px-3 md:px-5 flex items-center justify-between gap-2 select-none shadow-2xs relative z-10">
+    <div className="flex items-center justify-between gap-2 select-none relative z-10">
       {/* Scrollable Tabs Row */}
       <div
         ref={scrollContainerRef}
-        className="flex items-center gap-1.5 py-2 overflow-x-auto min-w-0 flex-1 scroll-smooth scrollbar-none"
+        className="flex items-center gap-1.5 py-1 overflow-x-auto min-w-0 flex-1 scroll-smooth scrollbar-none"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {tabs.map(tab => {
@@ -55,7 +55,7 @@ export const WorkspaceTabBar: React.FC = () => {
               className={`group shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-all border ${
                 isActive
                   ? 'bg-blue-50/90 border-blue-200 text-blue-700 shadow-2xs font-semibold ring-1 ring-blue-500/20'
-                  : 'bg-slate-50/80 border-slate-200/80 text-slate-600 hover:bg-blue-50/50 hover:border-blue-100 hover:text-blue-700'
+                  : 'bg-white border-slate-200/80 text-slate-600 hover:bg-blue-50/50 hover:border-blue-100 hover:text-blue-700 shadow-2xs'
               }`}
             >
               {isActive ? (
@@ -91,10 +91,10 @@ export const WorkspaceTabBar: React.FC = () => {
           ref={triggerRef}
           type="button"
           onClick={() => setIsDropdownOpen(prev => !prev)}
-          className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg text-xs font-medium transition-colors border ${
+          className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg text-xs font-medium transition-colors border shadow-2xs ${
             isDropdownOpen
               ? 'bg-blue-50 border-blue-200 text-blue-700 font-semibold'
-              : 'bg-slate-50 border-slate-200/80 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
           title="Daftar seluruh tab yang terbuka"
         >

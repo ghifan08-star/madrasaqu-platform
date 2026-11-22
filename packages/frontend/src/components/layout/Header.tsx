@@ -130,7 +130,7 @@ export const Header: React.FC = () => {
     : [];
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200/80 px-4 md:px-6 flex items-center justify-between gap-4 sticky top-0 z-40 shadow-theme-xs">
+    <header className="h-16 mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_4px_20px_rgb(15,45,98,0.04)] px-4 md:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
       {/* Left: Quick Search Bar ala _ui_ref */}
       <div className="flex items-center gap-3 flex-1 max-w-md">
         <div className="relative w-full">
