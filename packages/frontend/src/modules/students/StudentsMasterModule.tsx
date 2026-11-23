@@ -1558,6 +1558,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         </div>
                         <Input
                           type="password"
+                          autoComplete="new-password"
                           required={enrollForm.create_login_access}
                           value={enrollForm.login_password}
                           onChange={e => setEnrollForm({ ...enrollForm, login_password: e.target.value })}
@@ -1568,6 +1569,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         <label className="text-xs font-semibold text-slate-700 block mb-1">Confirm Password *</label>
                         <Input
                           type="password"
+                          autoComplete="new-password"
                           required={enrollForm.create_login_access}
                           value={enrollForm.confirm_password}
                           onChange={e => setEnrollForm({ ...enrollForm, confirm_password: e.target.value })}

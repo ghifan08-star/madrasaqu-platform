@@ -1586,6 +1586,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                         <label className="text-xs font-semibold text-slate-700 block mb-1">Password *</label>
                         <Input
                           type="password"
+                          autoComplete="new-password"
                           required={staffForm.create_login_access}
                           value={staffForm.login_password}
                           onChange={e => setStaffForm({ ...staffForm, login_password: e.target.value })}
@@ -1596,6 +1597,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                         <label className="text-xs font-semibold text-slate-700 block mb-1">Confirm Password *</label>
                         <Input
                           type="password"
+                          autoComplete="new-password"
                           required={staffForm.create_login_access}
                           value={staffForm.confirm_password}
                           onChange={e => setStaffForm({ ...staffForm, confirm_password: e.target.value })}

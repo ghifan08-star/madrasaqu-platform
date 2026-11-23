@@ -209,6 +209,7 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
 export const AppShell: React.FC = () => {
   const { tabs, activeTabId } = useWorkspace();
   const { isDemoMode } = useAuth();
+  const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
   const renderModuleContent = (moduleKey: string, tabId: string) => {
     switch (moduleKey) {
@@ -644,22 +645,25 @@ export const AppShell: React.FC = () => {
       {/* Interactive Demo Mode Banner */}
       {isDemoMode && <DemoModeBanner />}
 
-      <div className="flex flex-1 min-h-0 w-full overflow-hidden">
-        {/* Sidebar Navigation */}
-        <Sidebar />
+      <div className="flex flex-1 min-h-0 w-full overflow-x-hidden overflow-y-hidden relative">
+        {/* Sidebar Navigation (Responsive Desktop Island / Mobile Drawer) */}
+        <Sidebar
+          isMobileOpen={isMobileNavOpen}
+          onCloseMobile={() => setIsMobileNavOpen(false)}
+        />
 
         {/* Main Workspace Area */}
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
           {/* Top Header */}
-          <Header />
+          <Header onToggleMobileMenu={() => setIsMobileNavOpen(prev => !prev)} />
 
           {/* Multitasking Workspace Tabs Bar (up to 10 open tabs) relative z-30 shrink-0 bg-white */}
-          <div className="relative z-20 shrink-0 px-4 pt-3 pb-1">
+          <div className="relative z-20 shrink-0 px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1 overflow-x-auto">
             <WorkspaceTabBar />
           </div>
 
           {/* Tab Module Screens Container with Full State & DOM Preservation */}
-          <main className="flex-1 relative min-h-0 overflow-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
+          <main className="flex-1 relative min-h-0 overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
             {tabs.map(tab => (
               <div
                 key={tab.id}

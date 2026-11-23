@@ -5,6 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/images/icon-madrasaqu.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Madrasaqu - Solusi Sistem Digital untuk Sekolah, Madrasah, Yayasan, dan Lembaga Pendidikan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +14,13 @@
       (function() {
         try {
           var stored = localStorage.getItem('madrasaqu_theme');
+          var meta = document.querySelector('meta[name="color-scheme"]');
           if (stored === 'dark') {
             document.documentElement.classList.add('dark');
+            if (meta) meta.setAttribute('content', 'dark');
           } else {
             document.documentElement.classList.remove('dark');
+            if (meta) meta.setAttribute('content', 'light');
           }
         } catch (e) {}
       })();

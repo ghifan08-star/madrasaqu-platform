@@ -145,6 +145,7 @@ export const LoginScreen: React.FC = () => {
               </label>
               <Input
                 required
+                autoComplete="username"
                 value={userId}
                 onChange={e => setUserId(e.target.value)}
                 placeholder="misal: kepala.alhikmah"
@@ -159,6 +160,7 @@ export const LoginScreen: React.FC = () => {
               <Input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"

@@ -1036,6 +1036,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
           <Input
             label="New Password"
             type="password"
+            autoComplete="new-password"
             placeholder="Enter at least 6 characters"
             value={resetPassword}
             onChange={(e) => setResetPassword(e.target.value)}
@@ -1082,6 +1083,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
           <Input
             label="Password"
             type="password"
+            autoComplete="new-password"
             placeholder="Enter at least 6 characters"
             value={createPassword}
             onChange={(e) => setCreatePassword(e.target.value)}

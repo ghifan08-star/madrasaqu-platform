@@ -12,6 +12,7 @@ import {
   Moon,
   Command,
   X,
+  Menu,
   Layers,
   GraduationCap,
   Users,
@@ -35,7 +36,11 @@ interface SearchResultItem {
   iconName: string;
 }
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onToggleMobileMenu?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
   const { userContext } = useAuth();
   const { openTab } = useWorkspace();
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -108,10 +113,33 @@ export const Header: React.FC = () => {
     : [];
 
   return (
-    <header className="h-16 mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_rgb(15,45,98,0.04)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.35)] px-4 md:px-6 flex items-center justify-between gap-4 shrink-0 z-30 transition-colors">
-      {/* Left: Quick Search Bar ala _ui_ref */}
-      <div className="flex items-center gap-3 flex-1 max-w-md">
-        <div className="relative w-full">
+    <header className="h-16 mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_rgb(15,45,98,0.04)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.35)] px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-30 transition-colors">
+      {/* Left: Mobile Hamburger & Logo + Quick Search Bar ala _ui_ref */}
+      <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md">
+        {/* Mobile Hamburger Toggle Button */}
+        <button
+          type="button"
+          onClick={onToggleMobileMenu}
+          className="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none transition-colors shrink-0"
+          aria-label="Buka navigasi menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        {/* Mobile Brand Logo */}
+        <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+          <img
+            src="/images/icon-madrasaqu.svg"
+            alt="Madrasaqu"
+            className="w-7 h-7 rounded-lg object-contain shadow-2xs"
+          />
+          <span className="font-bold text-sm text-[#0F2D62] dark:text-white hidden sm:inline">
+            Madrasa<span className="text-[#2563EB]">qu</span>
+          </span>
+        </div>
+
+        {/* Search Bar */}
+        <div className="relative w-full min-w-0">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
             <Search className="w-4 h-4" />
           </div>
@@ -121,10 +149,10 @@ export const Header: React.FC = () => {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}
-            placeholder="Cari modul, siswa, SPP, atau kelas..."
-            className="w-full pl-9 pr-14 py-2 bg-slate-50/80 dark:bg-slate-800/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl border border-slate-200/80 dark:border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+            placeholder="Cari modul, siswa, SPP..."
+            className="w-full pl-9 pr-10 sm:pr-14 py-2 bg-slate-50/80 dark:bg-slate-800/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl border border-slate-200/80 dark:border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all truncate"
           />
-          <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+          <div className="hidden sm:flex absolute inset-y-0 right-0 pr-2.5 items-center pointer-events-none">
             <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md shadow-2xs">
               <span className="text-[11px]">⌘</span>K
             </kbd>
@@ -173,9 +201,9 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Right: Tenant/Branch Badge, Notification, Dark Mode Toggle, Profile Dropdown */}
-      <div className="flex items-center gap-2.5 md:gap-3">
-        {/* Active School / Branch Pill */}
+      {/* Right: Tenant/Branch Badge (Desktop), Notification, Dark Mode Toggle, Profile Dropdown */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0">
+        {/* Active School / Branch Pill (Desktop only) */}
         <div className="hidden lg:flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
             <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -192,18 +220,20 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Branch Selector */}
-        <BranchSelector />
+        {/* Branch Selector (Desktop only) */}
+        <div className="hidden lg:flex items-center">
+          <BranchSelector />
+        </div>
 
-        {/* Vertical Divider */}
-        <div className="h-6 w-px bg-slate-200 dark:bg-slate-800" />
+        {/* Vertical Divider (Desktop only) */}
+        <div className="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-800" />
 
         {/* Clean Theme Toggle Button */}
         <button
           type="button"
           onClick={toggleTheme}
           aria-label="Alihkan tema gelap/terang"
-          className="relative w-9 h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
+          className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
           title={isDark ? 'Mode Terang' : 'Mode Gelap'}
         >
           {isDark ? (
@@ -217,7 +247,7 @@ export const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => openTab('communication_inbox', 'Pesan & Kotak Masuk', 'Inbox')}
-          className="relative w-9 h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
+          className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
           title="Kotak Masuk Notifikasi"
         >
           <Bell className="w-4 h-4" />

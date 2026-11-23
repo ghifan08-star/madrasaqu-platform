@@ -405,11 +405,11 @@ export const DashboardModule: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap pt-2.5 sm:pt-0 border-t border-slate-100 dark:border-slate-800 sm:border-0 shrink-0">
           <button
             type="button"
             onClick={() => setRefreshKey(k => k + 1)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 rounded-xl transition-all shadow-2xs"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 rounded-xl transition-all shadow-2xs"
             title="Muat ulang data statistik"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`} />
@@ -419,7 +419,7 @@ export const DashboardModule: React.FC = () => {
           <button
             type="button"
             onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-sm shadow-blue-500/20"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-sm shadow-blue-500/20"
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span>Input SPP</span>
@@ -434,8 +434,8 @@ export const DashboardModule: React.FC = () => {
         {/* KPI 1: Total Siswa Aktif */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-relaxed">
               Total Siswa Aktif
             </span>
             <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
@@ -468,8 +468,8 @@ export const DashboardModule: React.FC = () => {
         {/* KPI 2: Realisasi SPP Bulan Ini */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-relaxed">
               Realisasi SPP Bulan Ini
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
@@ -502,8 +502,8 @@ export const DashboardModule: React.FC = () => {
         {/* KPI 3: Tingkat Kehadiran */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-relaxed">
               Tingkat Kehadiran
             </span>
             <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
@@ -536,8 +536,8 @@ export const DashboardModule: React.FC = () => {
         {/* KPI 4: Pendaftar PPDB */}
         <div className="card-clean-hover p-4 sm:p-5 relative overflow-hidden group">
           {/* Baris 1: Header Judul Penuh + Ikon */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-relaxed">
               Pendaftar PPDB
             </span>
             <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
@@ -592,8 +592,8 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           {/* SVG Animated Rounded Bar Chart ala _ui_ref */}
-          <div className="relative pt-6 pb-2">
-            <div className="h-52 flex items-end justify-between gap-1.5 md:gap-2.5 px-2">
+          <div className="relative pt-6 pb-2 overflow-x-auto">
+            <div className="h-52 min-w-[500px] sm:min-w-0 flex items-end justify-between gap-1.5 md:gap-2.5 px-2">
               {monthlyRevenues.map((item, idx) => {
                 // Bar height proportional to max amount (165jt)
                 const maxVal = 175000000;
@@ -802,8 +802,8 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           {/* SVG Smooth Curve Area Chart with 100% exact math coordinate alignment */}
-          <div className="relative pt-6 pb-2">
-            <div className="h-52 w-full relative">
+          <div className="relative pt-6 pb-2 overflow-x-auto">
+            <div className="h-52 min-w-[500px] sm:min-w-0 w-full relative">
               {hoveredAreaPoint && (
                 <div
                   className="absolute pointer-events-none z-20 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-semibold rounded-lg shadow-lg -translate-x-1/2 -translate-y-full mb-2 transition-all duration-150 border border-slate-700"

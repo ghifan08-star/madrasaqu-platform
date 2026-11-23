@@ -67,11 +67,7 @@ export const SchoolSettingsModule: React.FC<SchoolSettingsModuleProps> = ({ tabI
   };
 
   // Group settings by category
-  const categorized = settings.reduce((acc, s) => {
-    acc[s.category] = acc[s.category] || [];
-    acc[s.category].push(s);
-    return acc;
-  }, {} as Record<string, SchoolSetting[]>);
+  const categorized = (Object.groupBy(settings, s => s.category) as Record<string, SchoolSetting[]>) || {};
 
   return (
     <div className="space-y-5">

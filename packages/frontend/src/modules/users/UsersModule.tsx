@@ -636,6 +636,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                     </div>
                     <Input
                       type="password"
+                      autoComplete="new-password"
                       required
                       value={createForm.login_password}
                       onChange={e => setCreateForm({ ...createForm, login_password: e.target.value })}
@@ -649,6 +650,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                     </label>
                     <Input
                       type="password"
+                      autoComplete="new-password"
                       required
                       value={createForm.login_confirm_password}
                       onChange={e => setCreateForm({ ...createForm, login_confirm_password: e.target.value })}

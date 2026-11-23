@@ -126,11 +126,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
   };
 
   // Group master permissions by module
-  const permsByModule = permissions.reduce((acc, perm) => {
-    acc[perm.module] = acc[perm.module] || [];
-    acc[perm.module].push(perm);
-    return acc;
-  }, {} as Record<string, Permission[]>);
+  const permsByModule = (Object.groupBy(permissions, perm => perm.module) as Record<string, Permission[]>) || {};
 
   return (
     <div className="space-y-5">

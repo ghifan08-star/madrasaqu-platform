@@ -36,10 +36,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Apply class to <html> element whenever theme changes
   useEffect(() => {
     const root = document.documentElement;
+    const meta = document.querySelector('meta[name="color-scheme"]');
     if (theme === 'dark') {
       root.classList.add('dark');
+      if (meta) meta.setAttribute('content', 'dark');
     } else {
       root.classList.remove('dark');
+      if (meta) meta.setAttribute('content', 'light');
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);

@@ -70,9 +70,16 @@ import {
   ChevronRight,
   ChevronLeft,
   School,
+  X,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
+import { useAuth } from '../../context/AuthContext.js';
 import { usePermission } from '../../hooks/usePermission.js';
+
+interface SidebarProps {
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
 
 interface NavItem {
   key: string;
@@ -91,9 +98,10 @@ interface NavCategory {
   items: NavItem[];
 }
 
-export const Sidebar: React.FC = () => {
+export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile }) => {
   const { openTab, activeTabId, tabs } = useWorkspace();
   const { hasPermission, isSuperAdmin } = usePermission();
+  const { userContext, activeBranch } = useAuth();
 
   // Find active module key from current tab
   const activeModuleKey = tabs.find(t => t.id === activeTabId)?.moduleKey;
@@ -145,6 +153,9 @@ export const Sidebar: React.FC = () => {
       setOpenCategoryId(categoryId);
       if (hasSingleItem && singleItem) {
         openTab(singleItem.key, singleItem.label, singleItem.iconName);
+        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+          onCloseMobile?.();
+        }
       }
       return;
     }
@@ -152,6 +163,9 @@ export const Sidebar: React.FC = () => {
     if (hasSingleItem && singleItem) {
       openTab(singleItem.key, singleItem.label, singleItem.iconName);
       setOpenCategoryId(categoryId);
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        onCloseMobile?.();
+      }
       return;
     }
 
@@ -160,6 +174,9 @@ export const Sidebar: React.FC = () => {
 
   const handleItemClick = (item: NavItem) => {
     openTab(item.key, item.label, item.iconName);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      onCloseMobile?.();
+    }
   };
 
   // High-Level Category Hierarchy with Formal Indonesian Education Terminology
@@ -1021,50 +1038,92 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside
-      className={`${
-        isCollapsed ? 'w-[76px]' : 'w-64'
-      } shrink-0 z-50 relative select-none transition-all duration-300 ease-in-out lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] h-screen overflow-visible`}
-      role="navigation"
-      aria-label="Navigasi Utama Madrasaqu"
-    >
-      {/* Modern Circular Floating Toggle Button (Sits on the right edge, never overlapping logo) */}
-      <button
-        type="button"
-        onClick={toggleCollapse}
-        title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-        aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-        className="absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
-      >
-        {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-      </button>
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
 
-      {/* Floating Island Panel Card */}
-      <div className="w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:rounded-2xl overflow-hidden transition-colors">
-        {/* Brand Header */}
-        <div className="h-16 flex items-center px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/60 dark:bg-slate-900/60">
-          {!isCollapsed ? (
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src="/images/icon-madrasaqu.svg"
-                alt="Madrasaqu"
-                className="w-9 h-9 rounded-xl shadow-2xs shrink-0 object-contain"
-              />
-              <div className="flex items-baseline text-xl font-bold tracking-tight leading-none select-none">
-                <span className="text-[#0F2D62] dark:text-white transition-colors">Madrasa</span>
-                <span className="text-[#2563EB]">qu</span>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out ${
+          isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        } lg:static lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] ${
+          isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        } shrink-0 select-none overflow-visible`}
+        role="navigation"
+        aria-label="Navigasi Utama Madrasaqu"
+        onMouseEnter={() => {
+          if (isCollapsed && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+            setIsCollapsed(false);
+            localStorage.setItem('madrasaqu_sidebar_collapsed', 'false');
+          }
+        }}
+      >
+        {/* Modern Circular Floating Toggle Button (Desktop only) */}
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+          aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+          className="hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+        >
+          {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+        </button>
+
+        {/* Floating Island Panel Card */}
+        <div className="w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:rounded-2xl overflow-hidden transition-colors">
+          {/* Brand Header */}
+          <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/60 dark:bg-slate-900/60">
+            {!isCollapsed ? (
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/images/icon-madrasaqu.svg"
+                  alt="Madrasaqu"
+                  className="w-9 h-9 rounded-xl shadow-2xs shrink-0 object-contain"
+                />
+                <div className="flex items-baseline text-xl font-bold tracking-tight leading-none select-none">
+                  <span className="text-[#0F2D62] dark:text-white transition-colors">Madrasa</span>
+                  <span className="text-[#2563EB]">qu</span>
+                </div>
               </div>
+            ) : (
+              <div className="w-full flex items-center justify-center">
+                <img
+                  src="/images/icon-madrasaqu.svg"
+                  alt="Madrasaqu"
+                  className="w-9 h-9 rounded-xl shadow-2xs object-contain"
+                />
+              </div>
+            )}
+
+            {/* Close Button on Mobile Drawer */}
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Tutup navigasi"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Mobile Drawer School / Branch Badge Info */}
+          <div className="lg:hidden px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span className="truncate">{userContext?.school_name || 'Madrasaqu Digital'}</span>
             </div>
-          ) : (
-            <div className="w-full flex items-center justify-center">
-              <img
-                src="/images/icon-madrasaqu.svg"
-                alt="Madrasaqu"
-                className="w-9 h-9 rounded-xl shadow-2xs object-contain"
-              />
-            </div>
-          )}
-        </div>
+            {activeBranch && (
+              <div className="flex items-center gap-1.5 text-[11px] text-teal-600 dark:text-teal-400 mt-1 pl-6 font-medium">
+                <MapPin className="w-3 h-3 shrink-0" />
+                <span className="truncate">{activeBranch.location_name}</span>
+              </div>
+            )}
+          </div>
 
         {/* Accordion Navigation with Ultra-Thin Auto-Hide Scrollbar */}
         <nav
@@ -1258,5 +1317,6 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
     </aside>
+  </>
   );
 };

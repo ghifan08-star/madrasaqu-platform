@@ -684,6 +684,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                     <label className="block font-medium text-slate-700 mb-1">Password *</label>
                     <Input
                       type="password"
+                      autoComplete="new-password"
                       required={parentForm.create_login_access}
                       value={parentForm.login_password}
                       onChange={e => setParentForm({ ...parentForm, login_password: e.target.value })}
@@ -694,6 +695,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                     <label className="block font-medium text-slate-700 mb-1">Confirm Password *</label>
                     <Input
                       type="password"
+                      autoComplete="new-password"
                       required={parentForm.create_login_access}
                       value={parentForm.confirm_password}
                       onChange={e => setParentForm({ ...parentForm, confirm_password: e.target.value })}
