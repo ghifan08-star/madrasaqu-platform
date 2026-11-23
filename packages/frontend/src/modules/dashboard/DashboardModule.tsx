@@ -652,7 +652,7 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Rata-rata Penerimaan: <strong className="text-slate-700 dark:text-slate-200">Rp 132.850.000 / bln</strong></span>
+            <span>Rata-rata Penerimaan: <strong className="text-slate-700 dark:text-slate-200 whitespace-nowrap tabular-nums">Rp&nbsp;132.850.000 / bln</strong></span>
             <span className="text-blue-600 dark:text-blue-400 font-semibold cursor-pointer hover:underline" onClick={() => openTab('fee_reports', 'Laporan Rekonsiliasi SPP', 'FileSpreadsheet')}>
               Buka Laporan SPP Lengkap →
             </span>
@@ -727,20 +727,20 @@ export const DashboardModule: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
             <div className="px-1">
               <span className="text-[11px] text-slate-400 dark:text-slate-500 block truncate">Target Tagihan</span>
-              <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5 tabular-nums">
-                Rp 189 Jt
+              <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5 tabular-nums whitespace-nowrap">
+                Rp&nbsp;189&nbsp;Jt
               </p>
             </div>
             <div className="border-x border-slate-100 dark:border-slate-800 px-1">
               <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block truncate">Terbayar</span>
-              <p className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
-                Rp 148.5 Jt
+              <p className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums whitespace-nowrap">
+                Rp&nbsp;148.5&nbsp;Jt
               </p>
             </div>
             <div className="px-1">
               <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold block truncate">Tunggakan</span>
-              <p className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
-                Rp 40.5 Jt
+              <p className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums whitespace-nowrap">
+                Rp&nbsp;40.5&nbsp;Jt
               </p>
             </div>
           </div>
@@ -1017,14 +1017,14 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs min-w-[620px]">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-2">Siswa & Rombel</th>
-                  <th className="py-3 px-2">Pos Pembayaran</th>
-                  <th className="py-3 px-2">Metode / Waktu</th>
-                  <th className="py-3 px-2">Nominal</th>
-                  <th className="py-3 px-2 text-right">Status</th>
+                  <th className="py-3 px-2 min-w-[170px] whitespace-nowrap">Siswa & Rombel</th>
+                  <th className="py-3 px-2 min-w-[150px] whitespace-nowrap">Pos Pembayaran</th>
+                  <th className="py-3 px-2 min-w-[140px] whitespace-nowrap">Metode / Waktu</th>
+                  <th className="py-3 px-2 whitespace-nowrap">Nominal</th>
+                  <th className="py-3 px-2 text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
@@ -1036,32 +1036,32 @@ export const DashboardModule: React.FC = () => {
                           {tx.studentName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors whitespace-nowrap">
                             {tx.studentName}
                           </p>
-                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium tabular-nums">
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium tabular-nums whitespace-nowrap">
                             {tx.studentNis} • {tx.className}
                           </p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-3 px-2 text-slate-600 dark:text-slate-300 font-medium">
+                    <td className="py-3 px-2 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">
                       {tx.feeTitle}
                     </td>
 
-                    <td className="py-3 px-2">
-                      <div className="text-slate-700 dark:text-slate-300 font-medium">{tx.paymentMethod}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">{tx.paymentDate}</div>
+                    <td className="py-3 px-2 whitespace-nowrap">
+                      <div className="text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">{tx.paymentMethod}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums whitespace-nowrap">{tx.paymentDate}</div>
                     </td>
 
-                    <td className="py-3 px-2 font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                    <td className="py-3 px-2 font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
                       {formatCurrency(tx.amount)}
                     </td>
 
-                    <td className="py-3 px-2 text-right">
+                    <td className="py-3 px-2 text-right whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
                           tx.status === 'LUNAS'
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                             : tx.status === 'CICILAN'

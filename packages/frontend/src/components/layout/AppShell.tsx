@@ -642,9 +642,6 @@ export const AppShell: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F1F5F9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
-      {/* Interactive Demo Mode Banner */}
-      {isDemoMode && <DemoModeBanner />}
-
       <div className="flex flex-1 min-h-0 w-full overflow-x-hidden overflow-y-hidden relative">
         {/* Sidebar Navigation (Responsive Desktop Island / Mobile Drawer) */}
         <Sidebar
@@ -687,6 +684,9 @@ export const AppShell: React.FC = () => {
 
       {/* 10th Module Overflow Modal */}
       <WorkspaceOverflowModal />
+
+      {/* Floating Demo Mode Control Pill (Bottom-Right Glassmorphism) */}
+      {isDemoMode && <DemoModeBanner />}
 
       {/* Floating Toast Notification Container */}
       <ToastContainer />

@@ -54,9 +54,12 @@ export function formatCurrency(
     formattedNumber = safeNum.toFixed(decimalPlaces);
   }
 
+  const trimmedSymbol = symbol.trim();
+  const sep = trimmedSymbol.length > 0 ? '\u00A0' : '';
+
   return position === 'AFTER'
-    ? `${formattedNumber} ${symbol}`
-    : `${symbol}${formattedNumber}`;
+    ? `${formattedNumber}${sep}${trimmedSymbol}`
+    : `${trimmedSymbol}${sep}${formattedNumber}`;
 }
 
 /**
