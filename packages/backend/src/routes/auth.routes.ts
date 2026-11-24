@@ -10,7 +10,7 @@ import { authMiddleware } from '../middleware/auth.middleware.js';
 export const authRouter = Router();
 
 const loginSchema = z.object({
-  schoolId: z.string().min(1, 'School ID is required'),
+  schoolId: z.string().optional().default(''),
   userId: z.string().min(1, 'User ID is required'),
   password: z.string().min(1, 'Password is required'),
 });

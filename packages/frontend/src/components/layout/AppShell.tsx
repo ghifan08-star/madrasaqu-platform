@@ -217,8 +217,9 @@ export const AppShell: React.FC = () => {
       case 'dashboard':
         return <DashboardModule />;
 
-      // School / Tenant
+      // School / Tenant / Platform Owner
       case 'schools':
+      case 'platform_tenants':
         return <SchoolsModule tabId={tabId} />;
       case 'locations':
         return <LocationsModule tabId={tabId} />;

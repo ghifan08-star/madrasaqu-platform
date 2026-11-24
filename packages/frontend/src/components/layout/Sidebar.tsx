@@ -195,6 +195,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
         },
       ],
     },
+    ...(isSuperAdmin ? [
+      {
+        id: 'PLATFORM_OWNER',
+        title: 'Tata Kelola Platform SaaS',
+        shortLabel: 'Platform',
+        icon: <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />,
+        items: [
+          {
+            key: 'schools',
+            label: 'Manajemen Tenant & Klien',
+            iconName: 'Building',
+            icon: <Building className="w-4 h-4" />,
+            superAdminOnly: true,
+          },
+        ],
+      }
+    ] : []),
     {
       id: 'TENANT',
       title: 'Profil Lembaga & Cabang',

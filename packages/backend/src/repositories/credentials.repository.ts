@@ -65,6 +65,42 @@ export class CredentialsRepository {
     return list[0] || null;
   }
 
+  async findSuperAdminByUsername(username: string): Promise<UserCredential | null> {
+    const cleanUsername = username.trim().toLowerCase();
+
+    if (this.pg) {
+      return this.pg.queryOne<UserCredential>(
+        'SELECT * FROM user_credentials WHERE LOWER(username) = LOWER($1) AND is_super_admin = true LIMIT 1',
+        [cleanUsername]
+      );
+    }
+
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      try {
+        const { data, error } = await getSupabaseClient()!
+          .from('user_credentials')
+          .select('*')
+          .ilike('username', cleanUsername)
+          .eq('is_super_admin', true)
+          .limit(1)
+          .maybeSingle();
+        if (error) {
+          markSupabaseUnreachable(error.message);
+        } else if (data) {
+          return data as UserCredential;
+        }
+      } catch (err: any) {
+        markSupabaseUnreachable(err.message);
+      }
+    }
+
+    const mem = getMemoryDbClient();
+    const list = mem.findAll('user_credentials', (c: any) => 
+      c.username?.toLowerCase() === cleanUsername && Boolean(c.is_super_admin)
+    );
+    return list[0] || null;
+  }
+
   async findByUserId(userId: string): Promise<UserCredential[]> {
     if (this.pg) {
       return this.pg.findAll<UserCredential>('user_credentials', 'user_id = $1', [userId]);

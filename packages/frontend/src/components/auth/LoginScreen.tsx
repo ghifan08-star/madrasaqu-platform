@@ -4,7 +4,7 @@
 // ========================================================================
 
 import React, { useState } from 'react';
-import { ArrowRight, Sparkles, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Sparkles, ArrowLeft, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { Button } from '../common/Button.js';
 import { Input } from '../common/Input.js';
@@ -14,6 +14,7 @@ export const LoginScreen: React.FC = () => {
   const [schoolId, setSchoolId] = useState('');
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,14 +99,13 @@ export const LoginScreen: React.FC = () => {
                 KODE SEKOLAH / LEMBAGA
               </label>
               <Input
-                required
                 value={schoolId}
                 onChange={e => setSchoolId(e.target.value)}
                 placeholder="Contoh: KODE-SEKOLAH"
                 className="uppercase tracking-wide font-mono placeholder:normal-case placeholder:font-sans focus:border-blue-500 focus:ring-blue-500/20"
               />
               <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block">
-                Pengenal unik konteks sekolah atau madrasah Anda
+                Pengenal unik sekolah atau madrasah. Kosongkan jika login sebagai Super Admin Global.
               </span>
             </div>
 
@@ -127,15 +127,30 @@ export const LoginScreen: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                 KATA SANDI
               </label>
-              <Input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="focus:border-blue-500 focus:ring-blue-500/20"
-              />
+              <div className="relative">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="pr-10 focus:border-blue-500 focus:ring-blue-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(prev => !prev)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors cursor-pointer"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  title={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <Button

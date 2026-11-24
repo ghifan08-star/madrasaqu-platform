@@ -671,8 +671,9 @@ export function seedInMemoryDatabase() {
   // ----------------------------------------------------------------------
   const defaultPassHash = hashPassword('password123');
   const madrasaquPassHash = hashPassword('Madrasaqu2026!');
+  const superAdminPassHash = hashPassword('SuperAdmin@2026!');
 
-  // Primary Indonesian Personas (Password: Madrasaqu2026!)
+  // Primary Indonesian Personas (Password: SuperAdmin@2026! for SuperAdmin, Madrasaqu2026! for School Staff)
   // 1. Platform Super Admin (ghifan.superadmin)
   mem.insert('user_credentials', {
     id: crypto.randomUUID(),
@@ -681,7 +682,7 @@ export function seedInMemoryDatabase() {
     location_id: locA1.id,
     school_id_code: 'MAK-ALH-001',
     username: 'ghifan.superadmin',
-    password_hash: madrasaquPassHash,
+    password_hash: superAdminPassHash,
     login_status: 'ACTIVE',
     is_super_admin: true,
     failed_login_attempts: 0,
@@ -698,7 +699,7 @@ export function seedInMemoryDatabase() {
     location_id: locA2.id,
     school_id_code: 'MAK-ALH-002',
     username: 'ghifan.superadmin',
-    password_hash: madrasaquPassHash,
+    password_hash: superAdminPassHash,
     login_status: 'ACTIVE',
     is_super_admin: true,
     failed_login_attempts: 0,
