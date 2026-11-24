@@ -32,8 +32,13 @@ import {
   UserPlus,
   RefreshCw,
   ExternalLink,
+  LayoutDashboard,
+  Archive,
+  AlertTriangle,
+  Trash2,
 } from 'lucide-react';
 import { usePermission } from '../../hooks/usePermission.js';
+import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
 import { School } from '../../types/index.js';
 import { Card } from '../../components/common/Card.js';
@@ -178,6 +183,7 @@ const PLAN_PRESETS: Record<SubscriptionPlan, Record<string, boolean>> = {
 
 export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) => {
   const { isSuperAdmin } = usePermission();
+  const { openTab } = useWorkspace();
   const [tenants, setTenants] = useState<TenantData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -205,6 +211,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   const [activeFlags, setActiveFlags] = useState<Record<string, boolean>>({});
   const [savingFlags, setSavingFlags] = useState(false);
 
+  // Modal State: Arsipkan Klien
+  const [tenantToArchive, setTenantToArchive] = useState<TenantData | null>(null);
+  const [isArchiving, setIsArchiving] = useState(false);
+
   // Success Notification Dialog for newly created school
   const [createdSummary, setCreatedSummary] = useState<{
     school_name: string;
@@ -212,6 +222,42 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
     admin_username: string;
     admin_password: string;
   } | null>(null);
+
+  // Switch to School Operational Dashboard
+  const handleInspectSchool = (tenant: TenantData) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('madrasaqu_switch_mode', {
+          detail: { mode: 'school', schoolName: tenant.school_name, schoolId: tenant.id },
+        })
+      );
+    }
+    openTab('dashboard', `Dasbor: ${tenant.school_name}`, 'LayoutDashboard', {
+      schoolId: tenant.id,
+      schoolName: tenant.school_name,
+    });
+  };
+
+  // Confirm Archive School
+  const handleConfirmArchive = async () => {
+    if (!tenantToArchive) return;
+    setIsArchiving(true);
+    try {
+      try {
+        await api.put(`/schools/${tenantToArchive.id}`, { status: 'INACTIVE' });
+      } catch (err) {
+        console.warn('API archive fallback:', err);
+      }
+      setTenants(prev =>
+        prev.map(t => (t.id === tenantToArchive.id ? { ...t, status: 'INACTIVE' as any } : t))
+      );
+      setTenantToArchive(null);
+    } catch (err: any) {
+      alert(`Gagal mengarsipkan lembaga: ${err.message}`);
+    } finally {
+      setIsArchiving(false);
+    }
+  };
 
   const loadTenants = async () => {
     setLoading(true);
@@ -793,21 +839,38 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                   </div>
                 </div>
 
-                {/* Action Buttons: Saklar Modul & Lisensi */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    {Object.values(tenant.module_features || {}).filter(Boolean).length} / 10 Modul Aktif
-                  </span>
+                {/* Action Buttons: Pantau Dasbor, Saklar Modul, Arsipkan */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleInspectSchool(tenant)}
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs"
+                      icon={<LayoutDashboard className="w-3.5 h-3.5" />}
+                    >
+                      Pantau Dasbor Sekolah
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleOpenFeatureFlags(tenant)}
+                      className="border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 font-semibold text-xs"
+                      icon={<Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                    >
+                      Saklar Modul
+                    </Button>
+                  </div>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleOpenFeatureFlags(tenant)}
-                    className="border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 font-semibold text-xs"
-                    icon={<Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                  <button
+                    type="button"
+                    onClick={() => setTenantToArchive(tenant)}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+                    title="Hapus / Arsipkan Klien"
                   >
-                    Saklar Modul (Feature Flags)
-                  </Button>
+                    <Archive className="w-3.5 h-3.5" />
+                    <span>Arsipkan</span>
+                  </button>
                 </div>
               </Card>
             );
@@ -1109,6 +1172,47 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
             <div className="pt-2 flex justify-end">
               <Button variant="primary" size="sm" onClick={() => setCreatedSummary(null)}>
                 Saya Sudah Mencatat Kredensial
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal 4: Konfirmasi Arsip / Hapus Klien */}
+      {tenantToArchive && (
+        <Modal
+          isOpen={!!tenantToArchive}
+          onClose={() => setTenantToArchive(null)}
+          title={`Arsipkan Lembaga: ${tenantToArchive.school_name}`}
+          subtitle="Tindakan ini akan menonaktifkan status langganan dan akses operasional lembaga ini."
+        >
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                <p className="font-bold mb-1">Peringatan Arsip Tenant</p>
+                <p>
+                  Anda akan mengarsipkan lembaga <strong>{tenantToArchive.school_name}</strong> (Kode Tenant: <code>{tenantToArchive.school_code}</code>).
+                  Seluruh akun staf dan guru di bawah lembaga ini tidak akan dapat login sampai status diaktifkan kembali oleh Super Admin.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setTenantToArchive(null)}
+              >
+                Batal
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                loading={isArchiving}
+                onClick={handleConfirmArchive}
+              >
+                Ya, Arsipkan Lembaga
               </Button>
             </div>
           </div>

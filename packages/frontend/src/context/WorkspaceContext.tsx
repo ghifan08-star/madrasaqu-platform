@@ -6,6 +6,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { WorkspaceTab } from '../types/index.js';
+import { useAuth } from './AuthContext.js';
 
 const MAX_WORKSPACE_TABS = 10;
 
@@ -39,6 +40,14 @@ interface WorkspaceContextType {
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
 
+const SUPERADMIN_TAB: WorkspaceTab = {
+  id: 'tab-schools',
+  moduleKey: 'schools',
+  title: 'Tata Kelola Platform',
+  icon: 'Building',
+  state: {},
+};
+
 const DEFAULT_TAB: WorkspaceTab = {
   id: 'tab-dashboard',
   moduleKey: 'dashboard',
@@ -48,10 +57,36 @@ const DEFAULT_TAB: WorkspaceTab = {
 };
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [tabs, setTabs] = useState<WorkspaceTab[]>([DEFAULT_TAB]);
-  const [activeTabId, setActiveTabId] = useState<string>('tab-dashboard');
+  const { userContext } = useAuth();
+  const isSuperAdmin = Boolean(
+    userContext?.is_super_admin ||
+    userContext?.user_type_code === 'SUPER_ADMIN' ||
+    userContext?.username === 'ghifan.superadmin' ||
+    userContext?.roles?.some(r => r.code === 'SUPER_ADMIN')
+  );
+
+  const initialTab = isSuperAdmin ? SUPERADMIN_TAB : DEFAULT_TAB;
+  const [tabs, setTabs] = useState<WorkspaceTab[]>([initialTab]);
+  const [activeTabId, setActiveTabId] = useState<string>(initialTab.id);
   const [isOverflowModalOpen, setIsOverflowModalOpen] = useState<boolean>(false);
   const [pendingTab, setPendingTab] = useState<PendingTabRequest | null>(null);
+
+  useEffect(() => {
+    if (isSuperAdmin) {
+      setTabs(prev => {
+        if (prev.length === 1 && prev[0].moduleKey === 'dashboard') {
+          return [SUPERADMIN_TAB];
+        }
+        return prev;
+      });
+      setActiveTabId(prev => {
+        if (prev === 'tab-dashboard') {
+          return 'tab-schools';
+        }
+        return prev;
+      });
+    }
+  }, [isSuperAdmin]);
 
   const openTab = (
     moduleKey: string,

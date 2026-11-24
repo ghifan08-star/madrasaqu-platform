@@ -114,6 +114,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     return localStorage.getItem('madrasaqu_sidebar_collapsed') === 'true';
   });
 
+  // Super Admin Platform Owner mode toggle
+  const [isPlatformMode, setIsPlatformMode] = useState<boolean>(() => {
+    if (!isSuperAdmin) return false;
+    const saved = localStorage.getItem('madrasaqu_platform_mode');
+    return saved !== null ? saved === 'true' : true;
+  });
+
+  useEffect(() => {
+    const handleModeSwitch = (e: any) => {
+      if (e?.detail?.mode === 'school') {
+        setIsPlatformMode(false);
+        localStorage.setItem('madrasaqu_platform_mode', 'false');
+      } else if (e?.detail?.mode === 'platform') {
+        setIsPlatformMode(true);
+        localStorage.setItem('madrasaqu_platform_mode', 'true');
+      }
+    };
+    window.addEventListener('madrasaqu_switch_mode', handleModeSwitch);
+    return () => window.removeEventListener('madrasaqu_switch_mode', handleModeSwitch);
+  }, []);
+
   // Scroll detection for ultra-thin auto-hiding scrollbar
   const [isScrolling, setIsScrolling] = useState(false);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1047,6 +1068,78 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     },
   ];
 
+  // Dedicated Platform Owner Categories (Streamlined SaaS Governance Mode)
+  const platformCategories: NavCategory[] = [
+    {
+      id: 'PLATFORM_GOVERNANCE',
+      title: 'Tata Kelola Platform SaaS',
+      shortLabel: 'Platform',
+      icon: <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />,
+      items: [
+        {
+          key: 'schools',
+          label: 'Manajemen Tenant & Klien',
+          iconName: 'Building',
+          icon: <Building className="w-4 h-4" />,
+          superAdminOnly: true,
+        },
+        {
+          key: 'locations',
+          label: 'Lokasi & Kampus Cabang Global',
+          iconName: 'MapPin',
+          icon: <MapPin className="w-4 h-4" />,
+          permission: 'locations.view',
+        },
+      ],
+    },
+    {
+      id: 'PLATFORM_USERS',
+      title: 'Manajemen Pengguna Platform',
+      shortLabel: 'Pengguna',
+      icon: <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
+      items: [
+        {
+          key: 'staff',
+          label: 'Pengguna & Administrator',
+          iconName: 'Briefcase',
+          icon: <Briefcase className="w-4 h-4" />,
+          permission: 'users.view',
+        },
+        {
+          key: 'roles_permissions',
+          label: 'Hak Akses & Peran Global',
+          iconName: 'Key',
+          icon: <Key className="w-4 h-4" />,
+          permission: 'roles.view',
+        },
+      ],
+    },
+    {
+      id: 'PLATFORM_SYSTEM',
+      title: 'Pengaturan Sistem Global',
+      shortLabel: 'Sistem',
+      icon: <Sliders className="w-4 h-4 text-slate-600 dark:text-slate-400" />,
+      items: [
+        {
+          key: 'settings_structure',
+          label: 'Konfigurasi Platform SaaS',
+          iconName: 'Sliders',
+          icon: <Sliders className="w-4 h-4" />,
+          permission: 'settings.view',
+        },
+        {
+          key: 'audit',
+          label: 'Buku Audit & Jejak Keamanan',
+          iconName: 'ClipboardList',
+          icon: <ClipboardList className="w-4 h-4" />,
+          permission: 'audit.view',
+        },
+      ],
+    },
+  ];
+
+  const categoriesToRender = (isSuperAdmin && isPlatformMode) ? platformCategories : categories;
+
   // Helper to filter permitted items dynamically
   const filterItem = (item: NavItem) => {
     if (item.superAdminOnly && !isSuperAdmin) return false;
@@ -1142,6 +1235,31 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
             )}
           </div>
 
+          {/* Super Admin Platform Mode Switcher Banner */}
+          {isSuperAdmin && !isCollapsed && (
+            <div className="mx-3 mt-2.5 mb-1 p-2 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${isPlatformMode ? 'bg-blue-600 animate-pulse' : 'bg-emerald-500'}`} />
+                <span className="font-bold text-[11px] text-slate-800 dark:text-slate-200 truncate">
+                  {isPlatformMode ? 'Mode Pemilik Platform' : 'Mode Pantau Sekolah'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPlatformMode(prev => {
+                    const next = !prev;
+                    localStorage.setItem('madrasaqu_platform_mode', String(next));
+                    return next;
+                  });
+                }}
+                className="text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0 cursor-pointer ml-1"
+              >
+                {isPlatformMode ? 'Buka Sekolah →' : '← Tata Kelola'}
+              </button>
+            </div>
+          )}
+
         {/* Accordion Navigation with Ultra-Thin Auto-Hide Scrollbar */}
         <nav
           onScroll={handleScroll}
@@ -1152,14 +1270,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           } [scrollbar-gutter:stable] overflow-x-hidden`}
         >
           {!isCollapsed ? (
-            <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Menu Aplikasi
+            <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <span>{isSuperAdmin && isPlatformMode ? 'Tata Kelola Platform SaaS' : 'Menu Operasional'}</span>
+              {isSuperAdmin && isPlatformMode && (
+                <span className="text-[9px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/60 px-1.5 py-0.2 rounded">
+                  SaaS Mode
+                </span>
+              )}
             </div>
           ) : (
             <div className="h-1" />
           )}
 
-          {categories.map(cat => {
+          {categoriesToRender.map(cat => {
             const visibleItems = cat.items.filter(filterItem);
             if (visibleItems.length === 0) return null;
 
