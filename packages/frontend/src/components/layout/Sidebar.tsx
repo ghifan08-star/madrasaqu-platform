@@ -109,10 +109,43 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   // Single active expanded category accordion state
   const [openCategoryId, setOpenCategoryId] = useState<string | null>('DASHBOARD');
 
-  // Collapsed sidebar state with localStorage persistence
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    return localStorage.getItem('madrasaqu_sidebar_collapsed') === 'true';
-  });
+  // Desktop expansion is temporary: hover/focus or the touch-device toggle opens it.
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [supportsHover, setSupportsHover] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+  const closeSidebarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointerInsideRef = useRef(false);
+  const isCollapsed = !isExpanded && !isMobileOpen;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const updateHoverSupport = () => setSupportsHover(mediaQuery.matches);
+    updateHoverSupport();
+    mediaQuery.addEventListener('change', updateHoverSupport);
+    return () => mediaQuery.removeEventListener('change', updateHoverSupport);
+  }, []);
+
+  useEffect(() => () => {
+    if (closeSidebarTimeoutRef.current) clearTimeout(closeSidebarTimeoutRef.current);
+  }, []);
+
+  const cancelScheduledClose = () => {
+    if (closeSidebarTimeoutRef.current) {
+      clearTimeout(closeSidebarTimeoutRef.current);
+      closeSidebarTimeoutRef.current = null;
+    }
+  };
+
+  const scheduleSidebarClose = () => {
+    cancelScheduledClose();
+    closeSidebarTimeoutRef.current = setTimeout(() => {
+      if (!pointerInsideRef.current && !document.activeElement?.closest('[aria-label="Navigasi Utama Madrasaqu"]')) {
+        setIsExpanded(false);
+      }
+      closeSidebarTimeoutRef.current = null;
+    }, 180);
+  };
 
   // Super Admin Platform Owner mode toggle
   const [isPlatformMode, setIsPlatformMode] = useState<boolean>(() => {
@@ -157,20 +190,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     };
   }, []);
 
-  const toggleCollapse = () => {
-    setIsCollapsed(prev => {
-      const next = !prev;
-      localStorage.setItem('madrasaqu_sidebar_collapsed', String(next));
-      return next;
-    });
-  };
+  const toggleCollapse = () => setIsExpanded(prev => !prev);
 
   // Toggle category with accordion behavior (closing any previously open category)
   const handleCategoryClick = (categoryId: string, hasSingleItem: boolean, singleItem?: NavItem) => {
-    // If clicked while collapsed, automatically open sidebar and expand category
+    // Pointer and keyboard focus normally expand first; retain a temporary fallback for activation.
     if (isCollapsed) {
-      setIsCollapsed(false);
-      localStorage.setItem('madrasaqu_sidebar_collapsed', 'false');
+      setIsExpanded(true);
       setOpenCategoryId(categoryId);
       if (hasSingleItem && singleItem) {
         openTab(singleItem.key, singleItem.label, singleItem.iconName);
@@ -1159,36 +1185,51 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        } lg:static lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] ${
-          isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
-        } shrink-0 select-none overflow-visible`}
+        } lg:relative lg:z-20 lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:w-[76px] lg:flex-none shrink-0 select-none overflow-visible`}
         role="navigation"
         aria-label="Navigasi Utama Madrasaqu"
-        onMouseEnter={() => {
-          if (isCollapsed && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-            setIsCollapsed(false);
-            localStorage.setItem('madrasaqu_sidebar_collapsed', 'false');
+        onPointerEnter={event => {
+          if (supportsHover && event.pointerType === 'mouse') {
+            pointerInsideRef.current = true;
+            cancelScheduledClose();
+            setIsExpanded(true);
           }
+        }}
+        onPointerLeave={event => {
+          if (event.pointerType === 'mouse') {
+            pointerInsideRef.current = false;
+            scheduleSidebarClose();
+          }
+        }}
+        onFocusCapture={() => {
+          if (supportsHover) {
+            cancelScheduledClose();
+            setIsExpanded(true);
+          }
+        }}
+        onBlurCapture={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) scheduleSidebarClose();
         }}
       >
         {/* Modern Circular Floating Toggle Button (Desktop only) */}
-        <button
+        {!supportsHover && <button
           type="button"
           onClick={toggleCollapse}
-          title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-          aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+          title={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
+          aria-label={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
+          aria-expanded={isExpanded}
           className="hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
         >
-          {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-        </button>
+          {isExpanded ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+        </button>}
 
         {/* Floating Island Panel Card */}
-        <div className="w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:rounded-2xl overflow-hidden transition-colors">
+        <div className={`w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:absolute lg:inset-y-0 lg:left-0 ${isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'} lg:transition-[width,box-shadow] lg:duration-200 lg:ease-out motion-reduce:transition-none lg:rounded-2xl overflow-hidden transition-colors`}>
           {/* Brand Header */}
           <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/60 dark:bg-slate-900/60">
-            {!isCollapsed ? (
+            {!isCollapsed && isMobileOpen ? (
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
                   src="/images/icon-madrasaqu.svg"
@@ -1237,7 +1278,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
 
           {/* Super Admin Platform Mode Switcher Banner */}
           {isSuperAdmin && !isCollapsed && (
-            <div className="mx-3 mt-2.5 mb-1 p-2 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between text-xs">
+            <div className="mx-3 mt-2.5 mb-1 p-2 lg:mt-[3.5rem] bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${isPlatformMode ? 'bg-blue-600 animate-pulse' : 'bg-emerald-500'}`} />
                 <span className="font-bold text-[11px] text-slate-800 dark:text-slate-200 truncate">
@@ -1263,7 +1304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
         {/* Accordion Navigation with Ultra-Thin Auto-Hide Scrollbar */}
         <nav
           onScroll={handleScroll}
-          className={`flex-1 py-3 ${
+          className={`flex-1 py-3 ${!isCollapsed && !isSuperAdmin ? 'lg:pt-[3.5rem]' : ''} ${
             isCollapsed ? 'px-2' : 'px-3'
           } space-y-1.5 overflow-y-auto sidebar-scroll-container ${
             isScrolling ? 'is-scrolling' : ''
