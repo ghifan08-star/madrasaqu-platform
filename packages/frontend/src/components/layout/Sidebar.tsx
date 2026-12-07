@@ -109,13 +109,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   // Single active expanded category accordion state
   const [openCategoryId, setOpenCategoryId] = useState<string | null>('DASHBOARD');
 
-  // Desktop expansion is temporary: hover/focus or the touch-device toggle opens it.
+  // Desktop starts collapsed; pointer hover and the arrow control temporarily change width.
   const [isExpanded, setIsExpanded] = useState(false);
   const [supportsHover, setSupportsHover] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
   );
   const closeSidebarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerInsideRef = useRef(false);
+  const pointerActivationRef = useRef(false);
   const isCollapsed = !isExpanded && !isMobileOpen;
 
   useEffect(() => {
@@ -140,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   const scheduleSidebarClose = () => {
     cancelScheduledClose();
     closeSidebarTimeoutRef.current = setTimeout(() => {
-      if (!pointerInsideRef.current && !document.activeElement?.closest('[aria-label="Navigasi Utama Madrasaqu"]')) {
+      if (!pointerInsideRef.current) {
         setIsExpanded(false);
       }
       closeSidebarTimeoutRef.current = null;
@@ -190,7 +191,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     };
   }, []);
 
-  const toggleCollapse = () => setIsExpanded(prev => !prev);
+  const toggleCollapse = () => {
+    cancelScheduledClose();
+    setIsExpanded(prev => !prev);
+  };
 
   // Toggle category with accordion behavior (closing any previously open category)
   const handleCategoryClick = (categoryId: string, hasSingleItem: boolean, singleItem?: NavItem) => {
@@ -1187,11 +1191,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       <aside
         className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        } lg:relative lg:z-20 lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:w-[76px] lg:flex-none shrink-0 select-none overflow-visible`}
+        } lg:relative lg:inset-auto lg:z-20 lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] ${
+          isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        } lg:flex-none lg:transition-[width] lg:duration-300 lg:ease-in-out motion-reduce:lg:transition-none shrink-0 select-none overflow-visible`}
         role="navigation"
         aria-label="Navigasi Utama Madrasaqu"
+        onPointerDown={() => {
+          pointerActivationRef.current = true;
+        }}
+        onPointerUp={() => {
+          pointerActivationRef.current = false;
+        }}
+        onPointerCancel={() => {
+          pointerActivationRef.current = false;
+        }}
         onPointerEnter={event => {
-          if (supportsHover && event.pointerType === 'mouse') {
+          const enteredToggle = event.target instanceof Element && event.target.closest('[data-sidebar-toggle]');
+          if (supportsHover && event.pointerType === 'mouse' && !enteredToggle) {
             pointerInsideRef.current = true;
             cancelScheduledClose();
             setIsExpanded(true);
@@ -1204,7 +1220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           }
         }}
         onFocusCapture={() => {
-          if (supportsHover) {
+          if (supportsHover && !pointerActivationRef.current) {
             cancelScheduledClose();
             setIsExpanded(true);
           }
@@ -1213,9 +1229,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) scheduleSidebarClose();
         }}
       >
-        {/* Modern Circular Floating Toggle Button (Desktop only) */}
-        {!supportsHover && <button
+        {/* Keep the manual desktop toggle available alongside automatic hover behavior. */}
+        <button
           type="button"
+          data-sidebar-toggle
           onClick={toggleCollapse}
           title={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
           aria-label={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
@@ -1223,13 +1240,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           className="hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
         >
           {isExpanded ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-        </button>}
+        </button>
 
         {/* Floating Island Panel Card */}
-        <div className={`w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:absolute lg:inset-y-0 lg:left-0 ${isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'} lg:transition-[width,box-shadow] lg:duration-200 lg:ease-out motion-reduce:transition-none lg:rounded-2xl overflow-hidden transition-colors`}>
+        <div className="w-full h-full flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] lg:rounded-2xl overflow-hidden transition-colors">
           {/* Brand Header */}
           <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/60 dark:bg-slate-900/60">
-            {!isCollapsed && isMobileOpen ? (
+            {!isCollapsed ? (
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
                   src="/images/icon-madrasaqu.svg"

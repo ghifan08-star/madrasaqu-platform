@@ -204,7 +204,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
       {/* Right: Tenant/Branch Badge (Desktop), Notification, Dark Mode Toggle, Profile Dropdown */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0">
         {/* Active School / Branch Pill (Desktop only) */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden xl:flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
             <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <div className="text-left">
@@ -221,12 +221,12 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         </div>
 
         {/* Branch Selector (Desktop only) */}
-        <div className="hidden lg:flex items-center">
+        <div className="hidden xl:flex items-center">
           <BranchSelector />
         </div>
 
         {/* Vertical Divider (Desktop only) */}
-        <div className="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-800" />
+        <div className="hidden xl:block h-6 w-px bg-slate-200 dark:bg-slate-800" />
 
         {/* Clean Theme Toggle Button */}
         <button
