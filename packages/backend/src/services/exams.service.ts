@@ -211,6 +211,7 @@ export class ExamsService {
     // Check if structure already exists for this exam + class + section
     const existing = await this.repo.findStructures(schoolId, {
       examId: dto.exam_id,
+      locationId: dto.location_id,
       classId: dto.class_id,
       sectionId: dto.section_id,
       exactSection: true,
@@ -412,6 +413,7 @@ export class ExamsService {
     // 2. Resolve Maximum & Passing Marks from Exam Structure
     const structures = await this.repo.findStructures(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
     });
@@ -431,6 +433,7 @@ export class ExamsService {
     // 3. Existing Marks
     const existingMarks = await this.repo.findMarks(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
       subjectId: params.subjectId,
@@ -497,9 +500,21 @@ export class ExamsService {
     if (!dto.subject_id) throw new Error('Subject is required.');
     if (!dto.marks || dto.marks.length === 0) throw new Error('No marks submitted to save.');
 
+    const exam = await this.repo.findExamById(schoolId, dto.exam_id);
+    if (!exam) throw new Error('Exam not found in this school.');
+    const enrolled = await academicRepository.findEnrollments(schoolId, {
+      sessionId: dto.academic_session_id, locationId: dto.location_id,
+      classId: dto.class_id, sectionId: dto.section_id, status: 'ENROLLED',
+    });
+    const students = new Set(enrolled.map(e => e.student_user_id));
+    if (dto.marks.some(m => !students.has(m.student_user_id))) {
+      throw new Error('Student is not enrolled in the authorized class and branch.');
+    }
+
     // Resolve Exam Structure for authoritative max/pass marks
     const structures = await this.repo.findStructures(schoolId, {
       examId: dto.exam_id,
+      locationId: dto.location_id,
       classId: dto.class_id,
       sectionId: dto.section_id,
     });
@@ -577,6 +592,7 @@ export class ExamsService {
     // 2. Applicable Exam Structure
     const structures = await this.repo.findStructures(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
     });
@@ -587,6 +603,7 @@ export class ExamsService {
     // 3. Existing Marks
     const marks = await this.repo.findMarks(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
     });
@@ -606,6 +623,7 @@ export class ExamsService {
       if (uniqueSubjMap.size === 0) {
         const schedules = await this.repo.findSchedules(schoolId, {
           examId: params.examId,
+          locationId: params.locationId,
           classId: params.classId,
           sectionId: params.sectionId,
         });
@@ -786,18 +804,19 @@ export class ExamsService {
   // ======================================================================
   // 7. Report Card Data Generation
   // ======================================================================
-  async getReportCard(schoolId: string, examId: string, studentUserId: string) {
+  async getReportCard(schoolId: string, examId: string, studentUserId: string, locationId?: string) {
     const exam = await this.getExamById(schoolId, examId);
     const school = await schoolRepository.findById(schoolId);
 
     // Retrieve results
-    const results = await this.repo.findResults(schoolId, { examId, studentUserId });
+    const results = await this.repo.findResults(schoolId, { examId, studentUserId, locationId });
     let result = results[0];
 
     // If not published yet, calculate dynamically
     if (!result) {
       const enrollments = await academicRepository.findEnrollments(schoolId, {
         studentId: studentUserId,
+        locationId,
         status: 'ENROLLED',
       });
       if (enrollments.length === 0) throw new Error('Student has no active academic enrollment.');
@@ -871,10 +890,11 @@ export class ExamsService {
 
   async getSubjectPerformanceReport(
     schoolId: string,
-    params: { examId: string; classId: string; sectionId?: string }
+    params: { examId: string; classId: string; sectionId?: string; locationId?: string }
   ) {
     const marks = await this.repo.findMarks(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
     });
@@ -919,10 +939,11 @@ export class ExamsService {
 
   async getMarksEntryStatusReport(
     schoolId: string,
-    params: { examId: string; academicSessionId: string; classId: string; sectionId?: string }
+    params: { examId: string; academicSessionId: string; classId: string; sectionId?: string; locationId?: string }
   ) {
     const structures = await this.repo.findStructures(schoolId, {
       examId: params.examId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
     });
@@ -930,6 +951,7 @@ export class ExamsService {
 
     const enrollments = await academicRepository.findEnrollments(schoolId, {
       sessionId: params.academicSessionId,
+      locationId: params.locationId,
       classId: params.classId,
       sectionId: params.sectionId,
       status: 'ENROLLED',
@@ -940,6 +962,7 @@ export class ExamsService {
     for (const sub of structureSubjects) {
       const marks = await this.repo.findMarks(schoolId, {
         examId: params.examId,
+        locationId: params.locationId,
         classId: params.classId,
         sectionId: params.sectionId,
         subjectId: sub.subject_id,

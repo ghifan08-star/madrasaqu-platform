@@ -33,14 +33,11 @@ export function tenantIsolationMiddleware(req: Request, res: Response, next: Nex
   }
 
   // 3. Inspect requested school_id from URL params, query, or body
-  const paramSchoolId = req.params.schoolId || req.params.school_id;
-  const querySchoolId = req.query.schoolId as string | undefined || req.query.school_id as string | undefined;
-  const bodySchoolId = req.body?.school_id || req.body?.schoolId;
-
-  const attemptedSchoolId = paramSchoolId || querySchoolId || bodySchoolId;
-
-  // If a school_id is provided in the request, it MUST match the user's school_id
-  if (attemptedSchoolId && attemptedSchoolId !== userSchoolId) {
+  const targets = [req.params.schoolId, req.params.school_id, req.query.schoolId,
+    req.query.school_id, req.body?.schoolId, req.body?.school_id]
+    .filter(value => value !== undefined && value !== null && value !== '');
+  const attemptedSchoolId = targets.find(value => typeof value !== 'string' || value !== userSchoolId);
+  if (attemptedSchoolId !== undefined) {
     // Record tamper attempt in audit logs
     auditRepository.log({
       school_id: userSchoolId,
@@ -49,9 +46,9 @@ export function tenantIsolationMiddleware(req: Request, res: Response, next: Nex
       action: 'ACCESS_DENIED',
       module: 'SECURITY',
       entity_name: 'tenant_boundary',
-      record_id: attemptedSchoolId,
+      record_id: userSchoolId,
       old_values: { userSchoolId },
-      new_values: { attemptedSchoolId, path: req.originalUrl, method: req.method },
+      new_values: { path: req.path, method: req.method },
       ip_address: req.ip || req.socket.remoteAddress,
       user_agent: req.headers['user-agent'],
     }).catch(() => {});

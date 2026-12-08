@@ -8,12 +8,7 @@ import { useAuth } from '../context/AuthContext.js';
 export function usePermission() {
   const { userContext } = useAuth();
 
-  const isSuperAdmin = Boolean(
-    userContext?.is_super_admin ||
-    userContext?.user_type_code === 'SUPER_ADMIN' ||
-    userContext?.username === 'ghifan.superadmin' ||
-    userContext?.roles?.some(r => r.code === 'SUPER_ADMIN')
-  );
+  const isSuperAdmin = userContext?.is_super_admin === true;
 
   const hasPermission = (code: string): boolean => {
     if (!userContext) return false;

@@ -1,3 +1,4 @@
+import { domainPermissionCodes } from './domain-permissions.js';
 // ========================================================================
 // Seed Engine
 // Loads default data scopes, permissions, system roles, and demo tenants
@@ -155,7 +156,21 @@ export function seedInMemoryDatabase() {
     { id: '30000000-0000-0000-0000-000000000147', module: 'library', action: 'manage', code: 'library.fines.manage', name: 'Manage Fines and Payments', description: 'Collect, adjust, and waive overdue fines', default_scope_id: scopes[1].id, is_system: true },
     { id: '30000000-0000-0000-0000-000000000148', module: 'library', action: 'view', code: 'library.reports.view', name: 'View Library Reports', description: 'View circulation registers, overdue lists, and inventory reports', default_scope_id: scopes[1].id, is_system: true },
     { id: '30000000-0000-0000-0000-000000000149', module: 'library', action: 'manage', code: 'library.settings.manage', name: 'Manage Library Settings', description: 'Configure loan rules, fines, and issue limits', default_scope_id: scopes[1].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'read', code: 'fees.read', name: 'Read', description: 'view fee heads, demands, payments and reports', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.heads.create', name: 'Heads Create', description: 'create fee heads', default_scope_id: scopes[1].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'update', code: 'fees.heads.update', name: 'Heads Update', description: 'update fee heads', default_scope_id: scopes[1].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'delete', code: 'fees.heads.delete', name: 'Heads Delete', description: 'delete fee heads', default_scope_id: scopes[1].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.structures.create', name: 'Structures Create', description: 'create fee structures', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'update', code: 'fees.structures.update', name: 'Structures Update', description: 'update fee structures', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'delete', code: 'fees.structures.delete', name: 'Structures Delete', description: 'delete fee structures', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.demands.create', name: 'Demands Create', description: 'generate fee demands', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'cancel', code: 'fees.demands.cancel', name: 'Demands Cancel', description: 'cancel fee demands', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.adjustments.create', name: 'Adjustments Create', description: 'apply fee adjustments', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.payments.create', name: 'Payments Create', description: 'record fee payments', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'create', code: 'fees.refunds.create', name: 'Refunds Create', description: 'process refunds', default_scope_id: scopes[3].id, is_system: true },
+    { id: crypto.randomUUID(), module: 'fees', action: 'export', code: 'fees.reports.export', name: 'Reports Export', description: 'export financial reports', default_scope_id: scopes[3].id, is_system: true },
   ];
+  for (const code of domainPermissionCodes) permissions.push({id:crypto.randomUUID(),module:code.split('.')[0],action:code.split('.').pop()!,code,name:code,description:code,default_scope_id:(/^(communication\.(templates|gateways)\.|exams\.(create|update|delete|status\.update)$)/.test(code)?scopes[1]:scopes[3]).id,is_system:true});
   for (const p of permissions) mem.insert('permissions', p);
 
   // 4. System Roles
@@ -184,7 +199,7 @@ export function seedInMemoryDatabase() {
 
   // School Director gets all except schools.manage with ALL_LOCATIONS scope
   for (const p of permissions) {
-    if (p.code !== 'schools.manage') {
+    if (p.code !== 'schools.manage' && !['fees','attendance','exams','communication','timetable'].includes(p.module)) {
       mem.insert('role_permissions', {
         role_id: roles[1].id,
         permission_id: p.id,
@@ -268,6 +283,16 @@ export function seedInMemoryDatabase() {
       data_scope_id: scopes[6].id,
       school_id: null,
     });
+  }
+
+  // Demo-only operational templates: read rights preserve existing dashboards.
+  // Sensitive writes remain unassigned until the owner approves explicit roles.
+  const demoRead = ['fees.read','attendance.read','attendance.students.read','attendance.staff.read',
+    'exams.read','exams.marks.read','exams.results.read','communication.read','communication.templates.read','timetable.read'];
+  for (const [roleIndex, scopeIndex] of [[1,1],[2,1],[3,3]] as const) {
+    for (const p of permissions.filter(item => demoRead.includes(item.code))) {
+      mem.insert('role_permissions', {role_id:roles[roleIndex].id,permission_id:p.id,data_scope_id:scopes[scopeIndex].id,school_id:null});
+    }
   }
 
   // 6. Platform Settings & Platform Features

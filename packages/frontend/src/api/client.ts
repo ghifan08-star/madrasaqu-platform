@@ -120,9 +120,10 @@ export const api = {
     return request<T>(url, { method: 'GET' });
   },
 
-  post: <T>(endpoint: string, body?: any) => {
+  post: <T>(endpoint: string, body?: any, options?: { idempotencyKey?: string }) => {
     return request<T>(endpoint, {
       method: 'POST',
+      headers: options?.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
   },

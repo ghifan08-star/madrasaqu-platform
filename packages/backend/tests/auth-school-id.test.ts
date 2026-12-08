@@ -534,7 +534,7 @@ describe('Authentication & School ID Architecture Verification (18 Test Cases)',
 
     // Create a dynamic role using this permission
     const scopes = await accessControlService.listDataScopes();
-    const ownBranchScope = scopes.find(s => s.code === 'OWN_LOCATION') || scopes[0];
+    const ownBranchScope = scopes.find(s => s.code === 'ONE_LOCATION')!;
 
     const newRole = await accessControlService.createRole({
       code: 'DYNAMIC_AUDITOR',

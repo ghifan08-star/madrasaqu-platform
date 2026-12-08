@@ -12,6 +12,8 @@ import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
 
+import { transportScope } from '../middleware/transport-scope.middleware.js';
+
 export const transportRouter = Router();
 
 transportRouter.use(authMiddleware);
@@ -53,6 +55,7 @@ transportRouter.get(
 transportRouter.get(
   '/vehicles',
   requirePermission('transport.vehicle.view'),
+  transportScope('transport.vehicle.view', 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -76,6 +79,7 @@ transportRouter.get(
 transportRouter.get(
   '/vehicles/:id',
   requirePermission('transport.vehicle.view'),
+  transportScope('transport.vehicle.view', 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -90,6 +94,7 @@ transportRouter.get(
 transportRouter.post(
   '/vehicles',
   requirePermission('transport.vehicle.create'),
+  transportScope('transport.vehicle.create', 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -136,6 +141,7 @@ transportRouter.post(
 transportRouter.put(
   '/vehicles/:id',
   requirePermission('transport.vehicle.update'),
+  transportScope('transport.vehicle.update', 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -577,6 +583,7 @@ transportRouter.put(
 transportRouter.get(
   '/trips',
   requirePermission('transport.trip.view'),
+  transportScope('transport.trip.view', 'trip'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -599,6 +606,7 @@ transportRouter.get(
 transportRouter.post(
   '/trips',
   requirePermission('transport.trip.manage'),
+  transportScope('transport.trip.manage', 'trip'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -637,6 +645,7 @@ transportRouter.post(
 transportRouter.put(
   '/trips/:id/start',
   requirePermission('transport.trip.manage'),
+  transportScope('transport.trip.manage', 'trip'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const trip = await transportService.startTrip(req.userContext!.school_id!, getParam(req, 'id'));
@@ -650,6 +659,7 @@ transportRouter.put(
 transportRouter.put(
   '/trips/:id/complete',
   requirePermission('transport.trip.manage'),
+  transportScope('transport.trip.manage', 'trip'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const trip = await transportService.completeTrip(req.userContext!.school_id!, getParam(req, 'id'));
@@ -663,6 +673,7 @@ transportRouter.put(
 transportRouter.put(
   '/trips/:id/cancel',
   requirePermission('transport.trip.manage'),
+  transportScope('transport.trip.manage', 'trip'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const notes = req.body?.notes as string | undefined;

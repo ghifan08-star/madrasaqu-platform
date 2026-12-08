@@ -8,6 +8,7 @@
 // - Immutable append-only audit trail in inventory_stock_ledger
 // ========================================================================
 
+import { getMemoryDbClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 import { inventoryRepository } from '../repositories/inventory.repository.js';
 import {
   InventoryCategory,
@@ -30,6 +31,26 @@ import {
 } from '../types/index.js';
 
 export class InventoryService {
+  private orderResults = new Map<string, { payload: string; result: PurchaseOrder | SalesOrder }>();
+  private demoAtomic<T>(operation: () => Promise<T>): Promise<T> {
+    return !isPostgresDatabaseActive() && !isSupabaseDatabaseActive() ? getMemoryDbClient().withTransaction(operation) : operation();
+  }
+  private demoAtomicOrder<T extends PurchaseOrder | SalesOrder>(schoolId: string, kind: string, key: string | undefined, payload: unknown, operation: () => Promise<T>): Promise<T> {
+    if (!key || isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.demoAtomic(operation);
+    return getMemoryDbClient().withTransaction(async () => {
+      const lookup = `${getMemoryDbClient().generation}:${schoolId}:${kind}:${key}`;
+      const fingerprint = JSON.stringify(payload);
+      const previous = this.orderResults.get(lookup);
+      if (previous) {
+        if (previous.payload !== fingerprint) throw new Error('Idempotency key reused with different request');
+        return previous.result as T;
+      }
+      const result = await operation();
+      this.orderResults.set(lookup, { payload: fingerprint, result });
+      return result;
+    });
+  }
+
   // ======================================================================
   // 1. Taxonomy & Masters
   // ======================================================================
@@ -369,9 +390,12 @@ export class InventoryService {
     skuId: string,
     quantity: number,
     unitCost: number,
-    createdBy: string
+    createdBy: string,
+    insideMemory = false
   ): Promise<InventoryStock> {
-    if (quantity < 0) throw new Error('Opening stock quantity cannot be negative');
+    if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(unitCost) || unitCost < 0) throw new Error('Invalid opening stock quantity or cost');
+    if (isSupabaseDatabaseActive()) return inventoryRepository.setOpeningStockAtomic(schoolId, locationId, skuId, quantity, unitCost, createdBy);
+    if (!insideMemory && !isPostgresDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.setOpeningStock(schoolId, locationId, skuId, quantity, unitCost, createdBy, true));
 
     const sku = await inventoryRepository.getSKUById(skuId, schoolId);
     if (!sku) throw new Error('SKU not found');
@@ -519,9 +543,12 @@ export class InventoryService {
     schoolId: string,
     locationId: string,
     receivedItems: { sku_id: string; quantity_received: number; unit_cost?: number }[],
-    receivedBy: string
+    receivedBy: string,
+    requestKey?: string
   ): Promise<PurchaseOrder> {
-    return inventoryRepository.receivePurchaseOrder(poId, schoolId, locationId, receivedItems, receivedBy);
+    if (!receivedItems.length || receivedItems.some(i => !Number.isFinite(i.quantity_received) || i.quantity_received <= 0 || (i.unit_cost !== undefined && (!Number.isFinite(i.unit_cost) || i.unit_cost < 0)))) throw new Error('Invalid received quantity or cost');
+    return this.demoAtomicOrder(schoolId, 'PO_RECEIVE', requestKey, { poId, locationId, receivedItems },
+      () => inventoryRepository.receivePurchaseOrder(poId, schoolId, locationId, receivedItems, receivedBy, requestKey));
   }
 
   async cancelPurchaseOrder(poId: string, schoolId: string): Promise<PurchaseOrder> {
@@ -635,9 +662,12 @@ export class InventoryService {
     schoolId: string,
     locationId: string,
     fulfilledItems: { sku_id: string; quantity_fulfilled: number }[],
-    fulfilledBy: string
+    fulfilledBy: string,
+    requestKey?: string
   ): Promise<SalesOrder> {
-    return inventoryRepository.fulfillSalesOrder(soId, schoolId, locationId, fulfilledItems, fulfilledBy);
+    if (!fulfilledItems.length || fulfilledItems.some(i => !Number.isFinite(i.quantity_fulfilled) || i.quantity_fulfilled <= 0)) throw new Error('Invalid fulfilled quantity');
+    return this.demoAtomicOrder(schoolId, 'SO_FULFILL', requestKey, { soId, locationId, fulfilledItems },
+      () => inventoryRepository.fulfillSalesOrder(soId, schoolId, locationId, fulfilledItems, fulfilledBy, requestKey));
   }
 
   async cancelSalesOrder(soId: string, schoolId: string): Promise<SalesOrder> {
@@ -666,6 +696,7 @@ export class InventoryService {
     }
   ): Promise<InventoryStockIn> {
     if (!data.items || data.items.length === 0) throw new Error('At least one item is required for Stock In');
+    if (data.items.some(i => !Number.isFinite(i.quantity) || i.quantity <= 0 || (i.unit_cost !== undefined && (!Number.isFinite(i.unit_cost) || i.unit_cost < 0)))) throw new Error('Invalid stock-in quantity or cost');
 
     const year = new Date().getFullYear();
     const randomHex = Math.floor(100000 + Math.random() * 900000);
@@ -686,7 +717,7 @@ export class InventoryService {
       };
     });
 
-    return inventoryRepository.createStockIn(
+    return this.demoAtomic(() => inventoryRepository.createStockIn(
       {
         school_id: schoolId,
         location_id: locationId,
@@ -699,7 +730,7 @@ export class InventoryService {
         created_by: createdBy,
       },
       detailRecords
-    );
+    ));
   }
 
   async getStockIns(schoolId: string, locationId?: string): Promise<InventoryStockIn[]> {
@@ -720,6 +751,7 @@ export class InventoryService {
     }
   ): Promise<InventoryStockOut> {
     if (!data.items || data.items.length === 0) throw new Error('At least one item is required for Stock Out');
+    if (data.items.some(i => !Number.isFinite(i.quantity) || i.quantity <= 0 || (i.unit_price !== undefined && (!Number.isFinite(i.unit_price) || i.unit_price < 0)))) throw new Error('Invalid stock-out quantity or price');
 
     const year = new Date().getFullYear();
     const randomHex = Math.floor(100000 + Math.random() * 900000);
@@ -737,7 +769,7 @@ export class InventoryService {
       };
     });
 
-    return inventoryRepository.createStockOut(
+    return this.demoAtomic(() => inventoryRepository.createStockOut(
       {
         school_id: schoolId,
         location_id: locationId,
@@ -750,7 +782,7 @@ export class InventoryService {
         created_by: createdBy,
       },
       detailRecords
-    );
+    ));
   }
 
   async getStockOuts(schoolId: string, locationId?: string): Promise<InventoryStockOut[]> {
@@ -769,6 +801,7 @@ export class InventoryService {
     }
   ): Promise<InventoryAdjustment> {
     if (!data.items || data.items.length === 0) throw new Error('At least one item is required for Stock Adjustment');
+    if (data.items.some(i => !Number.isFinite(i.quantity) || i.quantity <= 0 || (i.unit_cost !== undefined && (!Number.isFinite(i.unit_cost) || i.unit_cost < 0)))) throw new Error('Invalid adjustment quantity or cost');
 
     const year = new Date().getFullYear();
     const randomHex = Math.floor(100000 + Math.random() * 900000);
@@ -782,7 +815,7 @@ export class InventoryService {
       remarks: it.remarks?.trim() || null,
     }));
 
-    return inventoryRepository.createAdjustment(
+    return this.demoAtomic(() => inventoryRepository.createAdjustment(
       {
         school_id: schoolId,
         location_id: locationId,
@@ -793,7 +826,7 @@ export class InventoryService {
         created_by: createdBy,
       },
       detailRecords
-    );
+    ));
   }
 
   async getAdjustments(schoolId: string, locationId?: string): Promise<InventoryAdjustment[]> {

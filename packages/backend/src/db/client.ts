@@ -33,7 +33,7 @@ export class PostgresDatabaseClient implements ICloudDatabaseClient {
   constructor(connectionString: string) {
     this.pool = new pg.Pool({
       connectionString,
-      ssl: connectionString.includes('localhost') ? false : { rejectUnauthorized: false },
+      ssl: (/localhost|127\.0\.0\.1/.test(new URL(connectionString).hostname)) ? false : { rejectUnauthorized: false },
       max: 20,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
@@ -166,6 +166,19 @@ export class PostgresDatabaseClient implements ICloudDatabaseClient {
 // Compatible with SQL CRUD, zero external dependencies required
 // ------------------------------------------------------------------------
 export class MemoryDatabaseClient implements IDatabaseClient {
+  generation = 0;
+  private transactionQueue: Promise<void> = Promise.resolve();
+
+  async withTransaction<T>(operation: () => Promise<T>): Promise<T> {
+    const previous = this.transactionQueue;
+    let release!: () => void;
+    this.transactionQueue = new Promise<void>(resolve => { release = resolve; });
+    await previous;
+    const snapshot = structuredClone(this.tables);
+    try { return await operation(); }
+    catch (error) { this.tables = snapshot; throw error; }
+    finally { release(); }
+  }
   private tables: Map<string, Map<string, Record<string, any>>> = new Map();
 
   constructor() {
@@ -301,6 +314,7 @@ export class MemoryDatabaseClient implements IDatabaseClient {
   }
 
   clear(): void {
+    this.generation++;
     for (const table of this.tables.values()) {
       table.clear();
     }
@@ -400,7 +414,7 @@ export class MemoryDatabaseClient implements IDatabaseClient {
 
 let supabaseClient: SupabaseClient | null = null;
 
-if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_URL.includes('your-project')) {
+if (env.NODE_ENV !== 'test' && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_URL.includes('your-project')) {
   supabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: {
       autoRefreshToken: false,

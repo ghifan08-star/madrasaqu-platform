@@ -5,9 +5,10 @@
 
 import test, { describe, beforeEach } from 'node:test';
 import assert from 'node:assert';
+import crypto from 'node:crypto';
 import { seedInMemoryDatabase } from '../src/db/seed.js';
 import { getMemoryDbClient } from '../src/db/client.js';
-import { feesService } from '../src/services/fees.service.js';
+import { feesService, feesRepository as serviceFeesRepository } from '../src/services/fees.service.js';
 import { feesRepository } from '../src/repositories/fees.repository.js';
 import {
   School,
@@ -60,6 +61,75 @@ describe('Fees Management Module - Complete Functional Suite', () => {
       return e.student_user_id === uAarav.id && e.academic_session_id === sessA2.id;
     }) as StudentAcademicEnrollment[];
     enrollAarav = enrollments[0];
+  });
+
+  test('Security: duplicate allocations, non-finite money and mismatched branch/session cannot write', async () => {
+    const demand = await feesService.getDemandById(schoolA.id, 'f3000000-0000-0000-0000-000000000003');
+    const payload = {
+      student_user_id: demand.student_user_id,
+      academic_session_id: demand.academic_session_id,
+      location_id: demand.location_id,
+      payment_date: '2026-05-15', payment_mode: 'CASH' as const,
+      allocations: [{ demand_id: demand.id, amount: 100 }],
+    };
+    const before = mem.findAll('fee_payments').length;
+    await assert.rejects(feesService.collectPayment(schoolA.id, { ...payload, allocations: [payload.allocations[0], payload.allocations[0]] }), /Duplicate/);
+    await assert.rejects(feesService.collectPayment(schoolA.id, { ...payload, allocations: [{ demand_id: demand.id, amount: Infinity }] }), /greater than zero/);
+    await assert.rejects(feesService.collectPayment(schoolA.id, { ...payload, location_id: 'other-branch' }), /branch and academic session/);
+    await assert.rejects(feesService.collectPayment(schoolA.id, { ...payload, academic_session_id: 'other-session' }), /branch and academic session/);
+    await assert.rejects(feesService.processRefund(schoolA.id, { payment_id: 'unused', refund_amount: Infinity, refund_mode: 'CASH', reason: 'test' }), /positive refund/);
+    assert.equal(mem.findAll('fee_payments').length, before);
+    assert.equal((await feesService.getDemandById(schoolA.id, demand.id)).paid_amount, demand.paid_amount);
+  });
+
+  test('Memory Demo payment retry and receipt failure roll back all financial rows', async () => {
+    const d = await feesService.getDemandById(schoolA.id, 'f3000000-0000-0000-0000-000000000003');
+    const payload = {student_user_id:d.student_user_id,academic_session_id:d.academic_session_id,location_id:d.location_id,
+      payment_date:'2026-12-08',payment_mode:'CASH' as const,allocations:[{demand_id:d.id,amount:10}]};
+    const before = {paid:d.paid_amount,payments:mem.findAll('fee_payments').length,allocations:mem.findAll('fee_payment_allocations').length};
+    const original = serviceFeesRepository.createReceipt.bind(feesRepository);
+    (serviceFeesRepository as any).createReceipt = async () => {throw new Error('injected receipt failure');};
+    try { await assert.rejects(feesService.collectPayment(schoolA.id,payload,uSuperA.id,'demo-failure-key')); }
+    finally { (serviceFeesRepository as any).createReceipt = original; }
+    assert.equal(mem.findAll('fee_payments').length,before.payments);
+    assert.equal(mem.findAll('fee_payment_allocations').length,before.allocations);
+    assert.equal((await feesService.getDemandById(schoolA.id,d.id)).paid_amount,before.paid);
+    const [first,repeat]=await Promise.all([feesService.collectPayment(schoolA.id,payload,uSuperA.id,'demo-retry-key'),feesService.collectPayment(schoolA.id,payload,uSuperA.id,'demo-retry-key')]);
+    assert.equal(first.payment.id,repeat.payment.id);
+    assert.equal(mem.findAll('fee_payments').length,before.payments+1);
+  });
+
+  test('Memory Demo serializes cancellation against payment and preserves a single outcome', async () => {
+    const source = await feesService.getDemandById(schoolA.id, 'f3000000-0000-0000-0000-000000000003');
+    const demand = { ...source, id: crypto.randomUUID(), demand_number: `TEST-${crypto.randomUUID()}`, paid_amount: 0, status: 'UNPAID', net_amount: 100, original_amount: 100 };
+    mem.insert('student_fee_demands', demand);
+    const payload = { student_user_id: demand.student_user_id, academic_session_id: demand.academic_session_id,
+      location_id: demand.location_id, payment_date: '2026-12-08', payment_mode: 'CASH' as const,
+      allocations: [{ demand_id: demand.id, amount: 10 }] };
+    const outcomes = await Promise.allSettled([
+      feesService.collectPayment(schoolA.id, payload, uSuperA.id, crypto.randomUUID()),
+      feesService.cancelDemand(schoolA.id, demand.id, 'Test concurrent cancel', uSuperA.id),
+    ]);
+    assert.equal(outcomes.filter(o => o.status === 'fulfilled').length, 1);
+    const current = await feesService.getDemandById(schoolA.id, demand.id);
+    assert.ok((current.status === 'CANCELLED' && current.paid_amount === 0) ||
+      (current.status !== 'CANCELLED' && current.paid_amount === 10));
+  });
+
+  test('Memory Demo demand generation and adjustment roll back after injected write failure', async () => {
+    const originalCreate = serviceFeesRepository.createDemand.bind(serviceFeesRepository);
+    (serviceFeesRepository as any).createDemand = async (...args:any[]) => {await originalCreate(...args);throw new Error('injected generation failure');};
+    const before=mem.findAll('student_fee_demands').length;
+    try {await assert.rejects(feesService.generateDemands(schoolA.id,{academic_session_id:sessA2.id,location_id:locA1.id,class_id:cls10.id,section_id:secA.id,student_user_ids:[uAarav.id],billing_period:'TEST-'+Date.now(),issue_date:'2026-12-08',due_date:'2027-01-01'},uSuperA.id));}
+    finally {(serviceFeesRepository as any).createDemand=originalCreate;}
+    assert.equal(mem.findAll('student_fee_demands').length,before);
+    const d=await feesService.getDemandById(schoolA.id,'f3000000-0000-0000-0000-000000000003');
+    const originalUpdate=serviceFeesRepository.updateDemand.bind(serviceFeesRepository);
+    (serviceFeesRepository as any).updateDemand=async()=>{throw new Error('injected adjustment failure');};
+    const count=mem.findAll('fee_demand_adjustments').length;
+    try {await assert.rejects(feesService.applyAdjustment(schoolA.id,{demand_id:d.id,adjustment_type:'DISCOUNT',amount:1,reason:'Test'},uSuperA.id));}
+    finally {(serviceFeesRepository as any).updateDemand=originalUpdate;}
+    assert.equal(mem.findAll('fee_demand_adjustments').length,count);
   });
 
   // ----------------------------------------------------------------------
@@ -202,6 +272,16 @@ describe('Fees Management Module - Complete Functional Suite', () => {
   // ----------------------------------------------------------------------
   // 4. Concessions & Waivers
   // ----------------------------------------------------------------------
+  test('adjustment retry reuses one action while an identical new action is recorded', async () => {
+    const demand = await feesService.getDemandById(schoolA.id, 'f3000000-0000-0000-0000-000000000004');
+    const payload = { demand_id: demand.id, adjustment_type: 'WAIVER' as const, amount: 100, reason: 'Repeatable concession' };
+    const first = await feesService.applyAdjustment(schoolA.id, payload, uSuperA.id, 'adjust-action-one');
+    const retry = await feesService.applyAdjustment(schoolA.id, payload, uSuperA.id, 'adjust-action-one');
+    const second = await feesService.applyAdjustment(schoolA.id, payload, uSuperA.id, 'adjust-action-two');
+    assert.equal(first.adjustment.id, retry.adjustment.id);
+    assert.notEqual(first.adjustment.id, second.adjustment.id);
+    assert.equal(second.updated_demand.waiver_amount, first.updated_demand.waiver_amount + 100);
+  });
   test('4. Adjustments - Apply Waiver and Over-Adjustment Rejection', async () => {
     // Seeded demand 4 is for ₹10,000 unpaid
     const demand4 = await feesService.getDemandById(schoolA.id, 'f3000000-0000-0000-0000-000000000004');

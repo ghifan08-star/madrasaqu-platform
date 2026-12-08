@@ -3,7 +3,7 @@
 // Audit Trail of Processed Fee Refunds & Reversal Engine
 // ========================================================================
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Plus, Search, Calendar, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { api } from '../../api/client.js';
 import { FeeRefund, FeePayment } from '../../types/index.js';
@@ -22,6 +22,8 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
   const { symbol, format } = useCurrency();
   const [refunds, setRefunds] = useState<FeeRefund[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const refundRequestKey = useRef<{ payload: string; key: string } | null>(null);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -83,6 +85,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
   }, [paymentSearch]);
 
   const handleOpenAdd = () => {
+    refundRequestKey.current = null;
     setSelectedPayment(null);
     setPaymentSearch('');
     setFormData({
@@ -119,13 +122,19 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
     try {
       setSubmitting(true);
       setFormError(null);
-      await api.post('/fees/refunds', {
+      const refundPayload = {
         payment_id: selectedPayment.id,
         refund_amount: formData.refund_amount,
         refund_mode: formData.refund_mode,
         reason: formData.reason,
         reference_no: formData.reference_no || undefined,
-      });
+      };
+      const fingerprint = JSON.stringify(refundPayload);
+      if (refundRequestKey.current?.payload !== fingerprint) {
+        refundRequestKey.current = { payload: fingerprint, key: crypto.randomUUID() };
+      }
+      await api.post('/fees/refunds', refundPayload, { idempotencyKey: refundRequestKey.current.key });
+      refundRequestKey.current = null;
 
       setIsModalOpen(false);
       loadRefunds();

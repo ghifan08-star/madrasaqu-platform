@@ -54,7 +54,7 @@ interface AdmissionsModuleProps {
 }
 
 export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
-  const { userContext } = useAuth();
+  const { userContext, isDemoMode } = useAuth();
   const { openTab } = useWorkspace();
 
   // Active Tab
@@ -154,6 +154,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
     roll_number: '',
     section_id: '',
     create_login_access: true,
+    login_password: '',
   });
 
   // Public lead generator tester state
@@ -378,6 +379,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       roll_number: '',
       section_id: app.section_id || '',
       create_login_access: true,
+      login_password: '',
     });
     // Load sections for this class
     api
@@ -390,6 +392,10 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   const handleExecuteConversion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedApplication) return;
+    if (convertForm.create_login_access && !isDemoMode && convertForm.login_password.length < 12) {
+      setError('Masukkan kata sandi siswa minimal 12 karakter untuk membuat akses login.');
+      return;
+    }
     try {
       setLoading(true);
       const res: any = await api.post(
@@ -397,6 +403,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         convertForm
       );
       setShowConvertModal(false);
+      setConvertForm(p => ({ ...p, login_password: '' }));
       setActionSuccess(
         `Student enrolled successfully! Admission No: ${res?.data?.admission_number}`
       );
@@ -1643,12 +1650,29 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
               />
               <label htmlFor="createLogin" className="text-xs text-slate-700 font-medium">
-                Generate student portal login credentials automatically
+                Buat akses login siswa
               </label>
             </div>
+            {convertForm.create_login_access && !isDemoMode && (
+              <div>
+                <label htmlFor="studentLoginPassword" className="block text-xs font-medium text-slate-700 mb-1">
+                  Kata sandi awal siswa (minimal 12 karakter)
+                </label>
+                <input
+                  id="studentLoginPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={12}
+                  required
+                  value={convertForm.login_password}
+                  onChange={e => setConvertForm(p => ({ ...p, login_password: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
+                />
+              </div>
+            )}
 
             <div className="flex justify-end gap-3 pt-3 border-t">
-              <Button type="button" variant="outline" onClick={() => setShowConvertModal(false)}>
+              <Button type="button" variant="outline" onClick={() => { setShowConvertModal(false); setConvertForm(p => ({ ...p, login_password: '' })); }}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>

@@ -3,7 +3,7 @@
 // Student uniforms, books & stationery sales orders, tracking & fulfillment
 // ========================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Receipt,
   Plus,
@@ -55,6 +55,7 @@ interface FulfillLineForm {
 }
 
 export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
+  const fulfillAttempt = useRef<{ payload: string; key: string } | null>(null);
   const { branches } = useAuth();
   const { symbol, formatCurrency } = useCurrency();
   const [sos, setSos] = useState<SalesOrder[]>([]);
@@ -273,6 +274,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
 
   // Open Fulfill Modal
   const openFulfillModal = (so: SalesOrder) => {
+    fulfillAttempt.current = null;
     setFulfillingSO(so);
     setFulfillLocationId(so.location_id);
     const lines: FulfillLineForm[] = (so.items || []).map(it => {
@@ -318,13 +320,17 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
         }
       }
 
-      await api.post(`/inventory/sales-orders/${fulfillingSO.id}/fulfill`, {
+      const requestBody = {
         location_id: fulfillLocationId,
         fulfilled_items: toFulfill.map(l => ({
           sku_id: l.sku_id,
           quantity_fulfilled: l.quantity_fulfilling,
         })),
-      });
+      };
+      const fingerprint = JSON.stringify({ orderId: fulfillingSO.id, requestBody });
+      if (fulfillAttempt.current?.payload !== fingerprint) fulfillAttempt.current = { payload: fingerprint, key: crypto.randomUUID() };
+      await api.post(`/inventory/sales-orders/${fulfillingSO.id}/fulfill`, requestBody, { idempotencyKey: fulfillAttempt.current.key });
+      fulfillAttempt.current = null;
 
       setSuccessMsg(`Sales Order ${fulfillingSO.so_number} fulfilled! Stock balances decremented.`);
       setFulfillingSO(null);

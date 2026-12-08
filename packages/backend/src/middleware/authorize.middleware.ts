@@ -23,6 +23,10 @@ export function requirePermission(permissionCode: string | string[], scopeValida
 
     // Platform Super Admin bypasses individual permission restrictions
     if (userContext.is_super_admin) {
+      await auditRepository.log({school_id:userContext.school_id,location_id:userContext.active_location_id,
+        user_id:userContext.user_id,action:'PLATFORM_ACCESS',module:'RBAC',entity_name:'permission',
+        record_id:Array.isArray(permissionCode)?permissionCode.join(','):permissionCode,
+        new_values:{path:req.path,method:req.method},ip_address:req.ip}).catch(() => {});
       next();
       return;
     }
@@ -40,7 +44,7 @@ export function requirePermission(permissionCode: string | string[], scopeValida
         module: 'RBAC',
         entity_name: 'permission',
         record_id: codes.join(','),
-        new_values: { path: req.originalUrl, requiredPermission: codes },
+        new_values: { path: req.path, requiredPermission: codes },
         ip_address: req.ip || req.socket?.remoteAddress || '127.0.0.1',
         user_agent: req.headers['user-agent'],
       }).catch(() => {});
@@ -59,12 +63,22 @@ export function requirePermission(permissionCode: string | string[], scopeValida
     const scopeCode = matchedPerm.scope_code;
 
     // Check location scopes
-    const targetLocationId = req.params.locationId || req.query.locationId as string || req.body?.location_id;
+    const targets = [req.params.locationId, req.params.location_id, req.query.locationId,
+      req.query.location_id, req.body?.locationId, req.body?.location_id]
+      .filter(value => value !== undefined && value !== null && value !== '');
+    if (targets.some(value => typeof value !== 'string') || new Set(targets).size > 1) {
+      res.status(403).json({ success: false, error: { code: 'DATA_SCOPE_VIOLATION', message: 'Invalid or conflicting branch selectors' } });
+      return;
+    }
+    const targetLocationId = targets[0] as string | undefined;
 
     if (targetLocationId) {
       // If scope is restricted to SELECTED_LOCATIONS or ONE_LOCATION
       if (scopeCode === 'SELECTED_LOCATIONS' || scopeCode === 'ONE_LOCATION') {
-        if (!userContext.permitted_location_ids.includes(targetLocationId)) {
+        const allowed = scopeCode === 'ONE_LOCATION'
+          ? targetLocationId === userContext.active_location_id
+          : userContext.permitted_location_ids.includes(targetLocationId);
+        if (!allowed) {
           res.status(403).json({
             success: false,
             error: {

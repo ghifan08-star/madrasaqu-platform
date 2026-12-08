@@ -3,7 +3,7 @@
 // Universal Users Model Data Access with Taxonomy & Specialized Profile Views
 // ========================================================================
 
-import { getMemoryDbClient, getSupabaseClient, isSupabaseDatabaseActive, markSupabaseUnreachable } from '../db/client.js';
+import { getMemoryDbClient, getDatabaseClient, isPostgresDatabaseActive, PostgresDatabaseClient, getSupabaseClient, isSupabaseDatabaseActive, markSupabaseUnreachable } from '../db/client.js';
 import { User, Location, UserType, Role, StudentProfile, StaffProfile } from '../types/index.js';
 import { accessControlRepository } from './access-control.repository.js';
 import { locationRepository } from './location.repository.js';
@@ -442,6 +442,20 @@ export class UserRepository {
     });
   }
 
+  /** Minimal persisted identity for authentication; no profile hydration or memory fallback. */
+  async findAuthIdentity(id: string): Promise<User | null> {
+    if (isPostgresDatabaseActive()) {
+      return (getDatabaseClient() as PostgresDatabaseClient).queryOne<User>('SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL', [id]);
+    }
+    if (isSupabaseDatabaseActive()) {
+      const { data, error } = await getSupabaseClient()!.from('users').select('*').eq('id', id).is('deleted_at', null).maybeSingle();
+      if (error) throw new Error('Identity storage unavailable');
+      return data as User | null;
+    }
+    const user = this.mem.findById('users', id) as User | null;
+    return user && !user.deleted_at ? user : null;
+  }
+
   async findById(id: string, schoolId?: string | null): Promise<User | null> {
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -461,6 +475,7 @@ export class UserRepository {
       }
     }
 
+    if (isSupabaseDatabaseActive()) return null;
     const u = this.mem.findById('users', id) as User | null;
     if (!u || u.deleted_at) return null;
     

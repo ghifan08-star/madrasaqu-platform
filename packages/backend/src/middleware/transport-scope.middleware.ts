@@ -1,0 +1,35 @@
+import { Request, Response, NextFunction } from 'express';
+import { transportRepository } from '../repositories/transport.repository.js';
+
+/** Object checks accompany the existing capability guard; no role-name grants. */
+export function transportScope(permissionCode: string, kind: 'vehicle' | 'trip') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const context = req.userContext!;
+      if (context.is_super_admin) { next(); return; }
+      const permission = context.permissions.find(p => p.code === permissionCode);
+      if (!permission) { res.status(403).json({ success: false }); return; }
+      if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+      const allowed = context.permitted_location_ids;
+      const id = req.params.id as string | undefined;
+      if (id) {
+        const record = kind === 'vehicle'
+          ? await transportRepository.findVehicleById(context.school_id!, id)
+          : await transportRepository.findTripById(context.school_id!, id);
+        if (!record?.location_id || !allowed.includes(record.location_id)) {
+          res.status(403).json({ success: false, error: { code: 'DATA_SCOPE_VIOLATION', message: 'Object outside permitted branches' } });
+          return;
+        }
+      } else if (req.method === 'GET') {
+        // This list API accepts one branch. Use the validated active branch if omitted.
+        const location = req.query.location_id || req.query.locationId || context.active_location_id;
+        if (typeof location !== 'string' || !allowed.includes(location)) {
+          res.status(403).json({ success: false, error: { code: 'DATA_SCOPE_VIOLATION', message: 'A permitted branch is required' } });
+          return;
+        }
+        req.query.location_id = location;
+      }
+      next();
+    } catch (error) { next(error); }
+  };
+}

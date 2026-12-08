@@ -27,7 +27,7 @@ export async function runMigrations(dbUrl?: string): Promise<MigrationResult> {
 
   const pool = new pg.Pool({
     connectionString,
-    ssl: connectionString.includes('localhost') ? false : { rejectUnauthorized: false },
+    ssl: (/localhost|127\.0\.0\.1/.test(new URL(connectionString).hostname)) ? false : { rejectUnauthorized: false },
     connectionTimeoutMillis: 10000,
   });
 

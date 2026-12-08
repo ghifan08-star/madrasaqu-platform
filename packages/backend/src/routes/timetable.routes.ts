@@ -1,3 +1,4 @@
+import { authorizeDomain } from '../middleware/domain-authorization.middleware.js';
 // ========================================================================
 // Timetable REST API Routes
 // Endpoints for Student Timetable Configuration, Dynamic Periods,
@@ -27,7 +28,7 @@ function param(p: string | string[] | undefined): string {
 // ------------------------------------------------------------------------
 // 1. Dynamic Period Preview (Non-persisted calculation)
 // ------------------------------------------------------------------------
-router.get('/preview-periods', async (req: Request, res: Response) => {
+router.get('/preview-periods', authorizeDomain('timetable.read'), async (req: Request, res: Response) => {
   try {
     const {
       first_period_start_time,
@@ -67,7 +68,7 @@ router.get('/preview-periods', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 2. Timetable Configuration (Save / Create New Version)
 // ------------------------------------------------------------------------
-router.post('/config', async (req: Request, res: Response) => {
+router.post('/config', authorizeDomain('timetable.configure'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const result = await timetableService.saveConfiguration(schoolId, req.body, req.userContext || {});
@@ -80,7 +81,7 @@ router.post('/config', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 3. Active Timetable
 // ------------------------------------------------------------------------
-router.get('/active', async (req: Request, res: Response) => {
+router.get('/active', authorizeDomain('timetable.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const sessionId = (req.query.sessionId || req.query.session_id) as string;
@@ -129,7 +130,7 @@ router.get('/my-schedule', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 4. Version History
 // ------------------------------------------------------------------------
-router.get('/history', async (req: Request, res: Response) => {
+router.get('/history', authorizeDomain('timetable.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const sessionId = (req.query.sessionId || req.query.session_id) as string;
@@ -152,7 +153,7 @@ router.get('/history', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 5. Single Version by ID
 // ------------------------------------------------------------------------
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', authorizeDomain('timetable.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const classId = (req.query.classId || req.query.class_id) as string | undefined;
@@ -171,7 +172,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 6. Assign Cell (Produces New Timetable Version Snapshot)
 // ------------------------------------------------------------------------
-router.post('/:id/assign', async (req: Request, res: Response) => {
+router.post('/:id/assign', authorizeDomain('timetable.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const result = await timetableService.assignCell(
@@ -190,7 +191,7 @@ router.post('/:id/assign', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 7. Remove Cell (Produces New Timetable Version Snapshot)
 // ------------------------------------------------------------------------
-router.post('/:id/remove-cell', async (req: Request, res: Response) => {
+router.post('/:id/remove-cell', authorizeDomain('timetable.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const result = await timetableService.removeCell(
@@ -208,7 +209,7 @@ router.post('/:id/remove-cell', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 8. Activate Version
 // ------------------------------------------------------------------------
-router.post('/:id/activate', async (req: Request, res: Response) => {
+router.post('/:id/activate', authorizeDomain('timetable.publish'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const result = await timetableService.activateVersion(

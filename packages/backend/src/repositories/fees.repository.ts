@@ -25,6 +25,9 @@ import {
   School,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
+  isPostgresDatabaseActive,
+  PostgresDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
   isSupabaseDatabaseActive,
@@ -624,6 +627,54 @@ export class FeesRepository {
     }) as FeeDemandAdjustment[];
   }
 
+  private memoryResults = new Map<string, { hash: string; result: any }>();
+  async withMemoryFinancialOperation<T>(kind: string, schoolId: string, key: string, hash: string, fn: () => Promise<T>): Promise<T> {
+    return this.mem.withTransaction(async () => {
+      const lookup = `${this.mem.generation}:${schoolId}:${kind}:${key}`;
+      const prior = this.memoryResults.get(lookup);
+      if (prior) {
+        if (prior.hash !== hash) throw new Error('Idempotency key reused with different request');
+        return prior.result as T;
+      }
+      const result = await fn();
+      this.memoryResults.set(lookup, { hash, result });
+      return result;
+    });
+  }
+
+  async executeDemandOperation(name: 'fee_adjust_atomic' | 'fee_cancel_demand_atomic' | 'fee_generate_demands_atomic', args: Record<string, unknown>): Promise<any> {
+    if (isPostgresDatabaseActive()) {
+      const db = getDatabaseClient() as PostgresDatabaseClient;
+      const params = Object.values(args);
+      const placeholders = params.map((_, i) => `$${i+1}`).join(',');
+      const row = await db.queryOne<{ result: any }>(`SELECT ${name}(${placeholders}) AS result`, params);
+      if (!row) throw new Error('Demand operation unavailable');
+      return row.result;
+    }
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Demand operation unavailable');
+    const { data, error } = await client.rpc(name, args);
+    if (error) throw new Error('Demand operation rejected');
+    return data;
+  }
+
+  /** One server-side transaction for both PostgreSQL and Supabase PostgREST. */
+  async executeFinancialOperation(kind: 'PAYMENT' | 'REFUND', schoolId: string, actorId: string | undefined, key: string, hash: string, payload: unknown): Promise<any> {
+    const functionName = kind === 'PAYMENT' ? 'fee_collect_atomic' : 'fee_refund_atomic';
+    const args = { p_school: schoolId, p_actor: actorId || null, p_key: key, p_hash: hash, p_payload: payload };
+    if (isPostgresDatabaseActive()) {
+      const db = getDatabaseClient() as PostgresDatabaseClient;
+      const row = await db.queryOne<{ result: any }>(`SELECT ${functionName}($1,$2,$3,$4,$5) AS result`, Object.values(args));
+      if (!row) throw new Error('Financial transaction unavailable');
+      return row.result;
+    }
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Financial transaction unavailable');
+    const { data, error } = await client.rpc(functionName, args);
+    if (error) throw new Error(`Financial transaction rejected: ${error.message}`);
+    return data;
+  }
+
   // ======================================================================
   // 5. Payments & Allocations (Collections)
   // ======================================================================
@@ -930,10 +981,15 @@ export class FeesRepository {
 
   async findRefunds(
     schoolId: string,
-    filters?: { paymentId?: string; studentUserId?: string; startDate?: string; endDate?: string }
+    filters?: { paymentId?: string; studentUserId?: string; startDate?: string; endDate?: string; locationId?: string }
   ): Promise<FeeRefund[]> {
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       let q = getSupabaseClient()!.from('fee_refunds').select('*').eq('school_id', schoolId);
+      if (filters?.locationId) {
+        const payments = await this.findPayments(schoolId, { locationId: filters.locationId });
+        if (!payments.length) return [];
+        q = q.in('payment_id', payments.map(p => p.id));
+      }
       if (filters?.paymentId) q = q.eq('payment_id', filters.paymentId);
       if (filters?.studentUserId) q = q.eq('student_user_id', filters.studentUserId);
       if (filters?.startDate) q = q.gte('refund_date', filters.startDate);
@@ -945,8 +1001,10 @@ export class FeesRepository {
       if (!error && data) return (data as FeeRefund[]).map((rf) => this.enrichRefund(rf));
     }
 
+    const allowedPayments = filters?.locationId ? new Set((await this.findPayments(schoolId, { locationId: filters.locationId })).map(p => p.id)) : null;
     const list = this.mem.findAll('fee_refunds', (row: FeeRefund) => {
       if (row.school_id !== schoolId) return false;
+      if (allowedPayments && !allowedPayments.has(row.payment_id)) return false;
       if (filters?.paymentId && row.payment_id !== filters.paymentId) return false;
       if (filters?.studentUserId && row.student_user_id !== filters.studentUserId) return false;
       if (filters?.startDate && row.refund_date < filters.startDate) return false;
@@ -960,11 +1018,11 @@ export class FeesRepository {
   // ======================================================================
   // 8. Financial Ledger & Analytics
   // ======================================================================
-  async getStudentLedger(schoolId: string, studentUserId: string): Promise<StudentFeeLedgerItem[]> {
-    const demands = await this.findDemands(schoolId, { studentUserId });
-    const payments = await this.findPayments(schoolId, { studentUserId });
-    const refunds = await this.findRefunds(schoolId, { studentUserId });
-    const adjustments = await this.findAdjustments(schoolId, { studentUserId });
+  async getStudentLedger(schoolId: string, studentUserId: string, locationId?: string): Promise<StudentFeeLedgerItem[]> {
+    const demands = await this.findDemands(schoolId, { studentUserId, locationId });
+    const payments = await this.findPayments(schoolId, { studentUserId, locationId });
+    const refunds = await this.findRefunds(schoolId, { studentUserId, locationId });
+    const adjustments = (await this.findAdjustments(schoolId, { studentUserId })).filter(a => !locationId || demands.some(d => d.id === a.student_fee_demand_id));
 
     const rawItems: Array<{
       date: string;

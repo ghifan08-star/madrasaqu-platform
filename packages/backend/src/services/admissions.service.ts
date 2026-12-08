@@ -4,6 +4,8 @@
 // ========================================================================
 
 import crypto from 'crypto';
+import { hashPassword } from '../utils/password.js';
+import { getMemoryDbClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 import { admissionsRepository } from '../repositories/admissions.repository.js';
 import { peopleService } from './people.service.js';
 import { auditRepository } from '../repositories/audit.repository.js';
@@ -255,16 +257,33 @@ export class AdmissionsService {
       section_id?: string;
       create_login_access?: boolean;
       location_id?: string;
+      login_password?: string;
     },
-    userContext: UserContext
-  ) {
+    userContext: UserContext,
+    insideMemory = false
+  ): Promise<any> {
+    if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
+      return getMemoryDbClient().withTransaction(() => this.convertApplicationToStudent(schoolId, applicationId, conversionData, userContext, true));
+    }
     if (!userContext.is_super_admin && userContext.school_id !== schoolId) {
       throw new Error('Unauthorized tenant conversion attempt');
+    }
+    if (isSupabaseDatabaseActive()) {
+      const locationId = conversionData.location_id || userContext.active_location_id;
+      if (!locationId) throw new Error('Branch is required for conversion');
+      const { login_password, ...safeData } = conversionData;
+      if (conversionData.create_login_access && (!login_password || login_password.length < 12)) {
+        throw new Error('A student login password of at least 12 characters is required');
+      }
+      return admissionsRepository.convertApplicationAtomic(schoolId, applicationId, userContext.user_id, {
+        ...safeData, location_id: locationId,
+        ...(conversionData.create_login_access ? { password_hash: hashPassword(login_password!) } : {}),
+      });
     }
 
     const app = await admissionsRepository.getApplicationById(schoolId, applicationId);
     if (!app) throw new Error('Application not found');
-    if (app.status === 'ADMITTED') throw new Error('Application has already been converted to an enrolled student');
+    if (app.status === 'ADMITTED' || app.converted_student_id) throw new Error('Application has already been converted to an enrolled student');
 
     const year = new Date().getFullYear();
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);

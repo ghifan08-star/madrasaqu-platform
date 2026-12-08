@@ -33,7 +33,7 @@ function checkPublicRateLimit(ip: string, maxRequests = 10, windowMs = 60000): b
 // 0. Public Website Enquiry Endpoint (Unauthenticated, Rate-limited)
 // ----------------------------------------------------------------------
 admissionsRouter.post('/public/enquiry', async (req: Request, res: Response): Promise<void> => {
-  const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
   if (!checkPublicRateLimit(clientIp)) {
     res.status(429).json({
       success: false,

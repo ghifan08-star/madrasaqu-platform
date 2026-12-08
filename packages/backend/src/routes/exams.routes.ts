@@ -1,3 +1,4 @@
+import { authorizeDomain } from '../middleware/domain-authorization.middleware.js';
 // ========================================================================
 // Exams & Results REST API Routes
 // Complete Endpoints for Examination Management, Timetable Scheduling,
@@ -27,7 +28,7 @@ function getUserId(req: Request): string {
 // ------------------------------------------------------------------------
 // 1. Exam Master
 // ------------------------------------------------------------------------
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { academicSessionId, status, search } = req.query;
@@ -42,7 +43,7 @@ router.get('/', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', authorizeDomain('exams.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -56,7 +57,7 @@ router.post('/', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 2. Exam Structures
 // ------------------------------------------------------------------------
-router.get('/structures/list', async (req: Request, res: Response) => {
+router.get('/structures/list', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, locationId, classId, sectionId, exactSection, status } = req.query;
@@ -75,7 +76,7 @@ router.get('/structures/list', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/structures', async (req: Request, res: Response) => {
+router.post('/structures', authorizeDomain('exams.structures.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -86,7 +87,7 @@ router.post('/structures', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/structures/:id', async (req: Request, res: Response) => {
+router.put('/structures/:id', authorizeDomain('exams.structures.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -97,7 +98,7 @@ router.put('/structures/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/structures/:id', async (req: Request, res: Response) => {
+router.delete('/structures/:id', authorizeDomain('exams.structures.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await examsService.deleteStructure(schoolId, req.params.id as string);
@@ -110,7 +111,7 @@ router.delete('/structures/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 3. Exam Schedules
 // ------------------------------------------------------------------------
-router.get('/schedules/list', async (req: Request, res: Response) => {
+router.get('/schedules/list', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, locationId, classId, sectionId, subjectId, examDate, status } = req.query;
@@ -130,7 +131,7 @@ router.get('/schedules/list', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/schedules', async (req: Request, res: Response) => {
+router.post('/schedules', authorizeDomain('exams.schedules.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -149,7 +150,7 @@ router.post('/schedules', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/schedules/:id', async (req: Request, res: Response) => {
+router.put('/schedules/:id', authorizeDomain('exams.schedules.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -160,7 +161,7 @@ router.put('/schedules/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/schedules/:id', async (req: Request, res: Response) => {
+router.delete('/schedules/:id', authorizeDomain('exams.schedules.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await examsService.deleteSchedule(schoolId, req.params.id as string);
@@ -173,7 +174,7 @@ router.delete('/schedules/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 4. Grade Rules
 // ------------------------------------------------------------------------
-router.get('/grades', async (req: Request, res: Response) => {
+router.get('/grades', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const grades = await examsRepository.findGradeRules(schoolId);
@@ -186,7 +187,7 @@ router.get('/grades', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 5. Marks Entry & Enrolled Roster
 // ------------------------------------------------------------------------
-router.get('/marks-roster', async (req: Request, res: Response) => {
+router.get('/marks-roster', authorizeDomain('exams.marks.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, locationId, classId, sectionId, subjectId } = req.query;
@@ -214,7 +215,7 @@ router.get('/marks-roster', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/marks/bulk', async (req: Request, res: Response) => {
+router.post('/marks/bulk', authorizeDomain('exams.marks.bulk'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -228,7 +229,7 @@ router.post('/marks/bulk', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 6. Results Calculation & Publication
 // ------------------------------------------------------------------------
-router.get('/results', async (req: Request, res: Response) => {
+router.get('/results', authorizeDomain('exams.results.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, locationId, classId, sectionId, studentUserId } = req.query;
@@ -274,6 +275,7 @@ router.get('/results', async (req: Request, res: Response) => {
 
     // Calculate marks completion & pending counts
     const statusReport = await examsService.getMarksEntryStatusReport(schoolId, {
+      locationId: req.query.locationId ? String(req.query.locationId) : undefined,
       examId: String(examId),
       academicSessionId: String(academicSessionId),
       classId: String(classId),
@@ -306,7 +308,7 @@ router.get('/results', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/results/publish', async (req: Request, res: Response) => {
+router.post('/results/publish', authorizeDomain('exams.results.publish'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -345,7 +347,7 @@ router.post('/results/publish', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 7. Report Card Data
 // ------------------------------------------------------------------------
-router.get('/report-card/:studentUserId', async (req: Request, res: Response) => {
+router.get('/report-card/:studentUserId', authorizeDomain('exams.results.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId } = req.query;
@@ -355,7 +357,7 @@ router.get('/report-card/:studentUserId', async (req: Request, res: Response) =>
       return;
     }
 
-    const card = await examsService.getReportCard(schoolId, String(examId), req.params.studentUserId as string);
+    const card = await examsService.getReportCard(schoolId, String(examId), req.params.studentUserId as string, req.query.locationId ? String(req.query.locationId) : undefined);
     res.json({ success: true, data: card });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
@@ -365,7 +367,7 @@ router.get('/report-card/:studentUserId', async (req: Request, res: Response) =>
 // ------------------------------------------------------------------------
 // 8. Analytics & Reports
 // ------------------------------------------------------------------------
-router.get('/analytics/dashboard', async (req: Request, res: Response) => {
+router.get('/analytics/dashboard', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { academicSessionId, locationId } = req.query;
@@ -379,7 +381,7 @@ router.get('/analytics/dashboard', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/reports/subject-performance', async (req: Request, res: Response) => {
+router.get('/reports/subject-performance', authorizeDomain('exams.reports.export'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, classId, sectionId } = req.query;
@@ -390,6 +392,7 @@ router.get('/reports/subject-performance', async (req: Request, res: Response) =
     }
 
     const report = await examsService.getSubjectPerformanceReport(schoolId, {
+      locationId: req.query.locationId ? String(req.query.locationId) : undefined,
       examId: String(examId),
       classId: String(classId),
       sectionId: sectionId ? String(sectionId) : undefined,
@@ -401,7 +404,7 @@ router.get('/reports/subject-performance', async (req: Request, res: Response) =
   }
 });
 
-router.get('/reports/marks-entry-status', async (req: Request, res: Response) => {
+router.get('/reports/marks-entry-status', authorizeDomain('exams.reports.export'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, classId, sectionId } = req.query;
@@ -415,6 +418,7 @@ router.get('/reports/marks-entry-status', async (req: Request, res: Response) =>
     }
 
     const report = await examsService.getMarksEntryStatusReport(schoolId, {
+      locationId: req.query.locationId ? String(req.query.locationId) : undefined,
       examId: String(examId),
       academicSessionId: String(academicSessionId),
       classId: String(classId),
@@ -430,7 +434,7 @@ router.get('/reports/marks-entry-status', async (req: Request, res: Response) =>
 // ------------------------------------------------------------------------
 // 8. Individual Exam CRUD by Specific UUID (Placed at bottom to prevent route shadowing)
 // ------------------------------------------------------------------------
-router.get('/:id([0-9a-fA-F-]{36})', async (req: Request, res: Response) => {
+router.get('/:id([0-9a-fA-F-]{36})', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const exam = await examsService.getExamById(schoolId, req.params.id as string);
@@ -440,7 +444,7 @@ router.get('/:id([0-9a-fA-F-]{36})', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/:id([0-9a-fA-F-]{36})', async (req: Request, res: Response) => {
+router.put('/:id([0-9a-fA-F-]{36})', authorizeDomain('exams.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -451,7 +455,7 @@ router.put('/:id([0-9a-fA-F-]{36})', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/:id([0-9a-fA-F-]{36})/status', async (req: Request, res: Response) => {
+router.post('/:id([0-9a-fA-F-]{36})/status', authorizeDomain('exams.status.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -467,7 +471,7 @@ router.post('/:id([0-9a-fA-F-]{36})/status', async (req: Request, res: Response)
   }
 });
 
-router.delete('/:id([0-9a-fA-F-]{36})', async (req: Request, res: Response) => {
+router.delete('/:id([0-9a-fA-F-]{36})', authorizeDomain('exams.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await examsService.deleteExam(schoolId, req.params.id as string);

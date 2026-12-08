@@ -31,8 +31,8 @@ export function errorMiddleware(
 ): void {
   const status = err.status || err.statusCode || 500;
   const rawMessage = err.message || 'An unexpected internal error occurred';
-  const message = formatErrorMessage(rawMessage);
-  const code = err.code || 'INTERNAL_SERVER_ERROR';
+  const message = status >= 500 ? 'An unexpected internal error occurred' : formatErrorMessage(rawMessage);
+  const code = status >= 500 ? 'INTERNAL_SERVER_ERROR' : (err.code || 'REQUEST_FAILED');
 
   // Do not expose stack traces or database connection strings to client
   res.status(status).json({

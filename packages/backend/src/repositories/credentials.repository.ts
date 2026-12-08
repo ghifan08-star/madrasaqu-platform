@@ -38,8 +38,8 @@ export class CredentialsRepository {
         if (error) {
           markSupabaseUnreachable(error.message);
           console.warn('[CredentialsRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as UserCredential;
+        } else {
+          return data as UserCredential | null;
         }
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
@@ -47,6 +47,7 @@ export class CredentialsRepository {
       }
     }
 
+    if (isSupabaseDatabaseActive()) throw new Error('Authentication storage unavailable');
     const mem = getMemoryDbClient();
     const isCodeMatch = (code?: string) => {
       if (!code) return false;
@@ -86,14 +87,15 @@ export class CredentialsRepository {
           .maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-        } else if (data) {
-          return data as UserCredential;
+        } else {
+          return data as UserCredential | null;
         }
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
       }
     }
 
+    if (isSupabaseDatabaseActive()) throw new Error('Authentication storage unavailable');
     const mem = getMemoryDbClient();
     const list = mem.findAll('user_credentials', (c: any) => 
       c.username?.toLowerCase() === cleanUsername && Boolean(c.is_super_admin)
@@ -122,6 +124,7 @@ export class CredentialsRepository {
         console.warn('[CredentialsRepository] Supabase connection failed, falling back to in-memory:', err.message);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Authentication storage unavailable');
     const mem = getMemoryDbClient();
     return mem.findAll('user_credentials', (c: any) => c.user_id === userId);
   }
@@ -129,6 +132,11 @@ export class CredentialsRepository {
   async findById(id: string): Promise<UserCredential | null> {
     if (this.pg) {
       return this.pg.findById<UserCredential>('user_credentials', id);
+    }
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { data, error } = await getSupabaseClient()!.from('user_credentials').select('*').eq('id', id).maybeSingle();
+      if (error) throw new Error('Authentication storage unavailable');
+      return data as UserCredential | null;
     }
     const mem = getMemoryDbClient();
     return mem.findById('user_credentials', id) || null;
@@ -176,6 +184,11 @@ export class CredentialsRepository {
       return this.pg.insert<UserCredential>('user_credentials', newCred);
     }
 
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { data, error } = await getSupabaseClient()!.from('user_credentials').insert(newCred).select().single();
+      if (error) throw new Error('Authentication storage unavailable');
+      return data as UserCredential;
+    }
     mem.insert('user_credentials', newCred);
     return newCred;
   }
@@ -183,6 +196,11 @@ export class CredentialsRepository {
   async update(id: string, updates: Partial<UserCredential>): Promise<UserCredential | null> {
     if (this.pg) {
       return this.pg.update<UserCredential>('user_credentials', id, updates);
+    }
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { data, error } = await getSupabaseClient()!.from('user_credentials').update(updates).eq('id', id).select().maybeSingle();
+      if (error) throw new Error('Authentication storage unavailable');
+      return data as UserCredential | null;
     }
     const mem = getMemoryDbClient();
     const updated = mem.update('user_credentials', id, {
@@ -196,6 +214,11 @@ export class CredentialsRepository {
     if (this.pg) {
       const res = await this.pg.execute('DELETE FROM user_credentials WHERE user_id = $1', [userId]);
       return res > 0;
+    }
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { error } = await getSupabaseClient()!.from('user_credentials').delete().eq('user_id', userId);
+      if (error) throw new Error('Authentication storage unavailable');
+      return true;
     }
     const mem = getMemoryDbClient();
     const creds = await this.findByUserId(userId);

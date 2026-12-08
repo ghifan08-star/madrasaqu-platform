@@ -3,7 +3,7 @@
 // Roles, Permissions, User Types, Scopes, Multi-Role, Multi-Branch Access
 // ========================================================================
 
-import { getMemoryDbClient } from '../db/client.js';
+import { getMemoryDbClient, getDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive, PostgresDatabaseClient } from '../db/client.js';
 import {
   UserType,
   UserTypeMaster,
@@ -19,12 +19,102 @@ import {
 
 export class AccessControlRepository {
   private mem = getMemoryDbClient();
+  private get cloud() { return isPostgresDatabaseActive() || isSupabaseDatabaseActive(); }
+  private async rows<T>(table: string, column?: string, value?: unknown): Promise<T[]> {
+    if (isPostgresDatabaseActive()) {
+      const db = getDatabaseClient() as PostgresDatabaseClient;
+      const result = await db.query<T>(`SELECT * FROM ${table}${column ? ` WHERE ${column} = $1` : ''}`, column ? [value] : []);
+      return result.rows;
+    }
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Authorization storage unavailable');
+    const rows: T[] = [];
+    for (let offset = 0; ; offset += 500) {
+      let query = client.from(table).select('*', { count: 'exact' }).order('id').range(offset, offset + 499);
+      if (column) query = query.eq(column, value);
+      const { data, error, count } = await query;
+      if (error || !data || count === null) throw new Error('Authorization storage unavailable');
+      rows.push(...data as T[]);
+      if (rows.length >= count) return rows;
+      if (data.length !== 500) throw new Error('Incomplete authorization response');
+    }
+  }
+  private async insert<T>(table: string, row: Record<string, unknown>): Promise<T> {
+    if (isPostgresDatabaseActive()) return (getDatabaseClient() as PostgresDatabaseClient).insert<T>(table, row);
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Authorization storage unavailable');
+    const { data, error } = await client.from(table).insert(row).select().single();
+    if (error) throw new Error('Authorization storage unavailable');
+    return data as T;
+  }
+  private async update<T>(table: string, id: string, changes: Record<string, unknown>): Promise<T | null> {
+    if (isPostgresDatabaseActive()) {
+      const keys = Object.keys(changes).filter(key => key !== 'id' && key !== 'created_at');
+      if (!keys.every(key => /^[a-z_]+$/.test(key))) throw new Error('Invalid authorization field');
+      if (!keys.length) return (await this.rows<T>(table, 'id', id))[0] || null;
+      const sql = `UPDATE ${table} SET ${keys.map((key, index) => `${key} = $${index + 2}`).join(', ')} WHERE id = $1 RETURNING *`;
+      return (await (getDatabaseClient() as PostgresDatabaseClient).query<T>(sql, [id, ...keys.map(key => changes[key])])).rows[0] || null;
+    }
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Authorization storage unavailable');
+    const { data, error } = await client.from(table).update(changes).eq('id', id).select().maybeSingle();
+    if (error) throw new Error('Authorization storage unavailable');
+    return data as T | null;
+  }
+  private async remove(table: string, id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return (getDatabaseClient() as PostgresDatabaseClient).delete(table, id);
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Authorization storage unavailable');
+    const { data, error } = await client.from(table).delete().eq('id', id).select('id');
+    if (error) throw new Error('Authorization storage unavailable');
+    return Boolean(data?.length);
+  }
+  private async softRemove(table: string, id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return (getDatabaseClient() as PostgresDatabaseClient).softDelete(table, id);
+    return Boolean(await this.update(table, id, { deleted_at: new Date().toISOString() }));
+  }
+  private async all<T>(table: string, filter?: (row: T) => boolean): Promise<T[]> {
+    const rows = this.cloud ? await this.rows<T>(table) : this.mem.findAll(table) as T[];
+    return filter ? rows.filter(filter) : rows;
+  }
+  private async byId<T>(table: string, id: string): Promise<T | null> {
+    if (this.cloud) return (await this.rows<T>(table, 'id', id))[0] || null;
+    return this.mem.findById(table, id) as T | null;
+  }
+  private async put<T>(table: string, row: Record<string, unknown>): Promise<T> {
+    return this.cloud ? this.insert<T>(table, row) : this.mem.insert(table, row) as T;
+  }
+  private async patch<T>(table: string, id: string, changes: Record<string, unknown>): Promise<T | null> {
+    return this.cloud ? this.update<T>(table, id, changes) : this.mem.update(table, id, changes) as T | null;
+  }
+  private async drop(table: string, id: string): Promise<boolean> {
+    return this.cloud ? this.remove(table, id) : this.mem.delete(table, id);
+  }
+
+
+  /** Scope evidence must use the same cloud adapter as authorization, never fixture fallback. */
+  async getScopedRecord(table: 'fee_structures' | 'student_fee_demands' | 'fee_payments' | 'fee_receipts' | 'timetable_master' | 'exam_master' | 'exam_structures' | 'exam_schedules' | 'communications' | 'classes' | 'sections' | 'subjects' | 'academic_sessions' | 'fee_heads' | 'users', id: string, schoolId: string): Promise<any | null> {
+    const row = await this.byId<any>(table, id);
+    return row && row.school_id === schoolId && !row.deleted_at ? row : null;
+  }
+  async getScopeLocations(schoolId: string): Promise<any[]> {
+    return this.all<any>('locations', row => row.school_id === schoolId && !row.deleted_at && row.is_active !== false);
+  }
+  async getAssignedTeachingScope(userId: string, schoolId: string): Promise<any[]> {
+    return this.all<any>('teacher_subject_assignments', row => row.school_id === schoolId && row.teacher_user_id === userId && !row.deleted_at && row.status === 'ACTIVE');
+  }
+  async hasAcceptedStudent(userId: string, schoolId: string): Promise<boolean> {
+    const rows = this.cloud
+      ? await this.rows<any>('admission_applications', 'converted_student_id', userId)
+      : this.mem.findAll('admission_applications', (row: any) => row.converted_student_id === userId);
+    return rows.some((row: any) => row.school_id === schoolId && row.status === 'ADMITTED' && !row.deleted_at);
+  }
 
   // ----------------------------------------------------------------------
   // User Types (Dynamic Categorization, not authorization)
   // ----------------------------------------------------------------------
   async getUserTypes(schoolId?: string | null): Promise<UserType[]> {
-    return this.mem.findAll('user_types', (row: UserType) => {
+    return await this.all('user_types', (row: UserType) => {
       if (!row.is_active) return false;
       // System user types (school_id is null) are visible to all
       if (row.school_id === null) return true;
@@ -34,11 +124,11 @@ export class AccessControlRepository {
   }
 
   async getUserTypeById(id: string): Promise<UserType | null> {
-    return (this.mem.findById('user_types', id) as UserType) || null;
+    return (await this.byId('user_types', id) as UserType) || null;
   }
 
   async getUserTypeByCode(code: string, schoolId?: string | null): Promise<UserType | null> {
-    const list = this.mem.findAll('user_types', (row: UserType) => {
+    const list = await this.all('user_types', (row: UserType) => {
       if (row.code.toUpperCase() !== code.toUpperCase()) return false;
       return row.school_id === null || row.school_id === schoolId;
     });
@@ -46,24 +136,23 @@ export class AccessControlRepository {
   }
 
   async createUserType(data: Omit<UserType, 'id' | 'created_at' | 'updated_at'>): Promise<UserType> {
-    return this.mem.insert('user_types', data) as UserType;
+    return await this.put('user_types', data) as UserType;
   }
 
   // ----------------------------------------------------------------------
   // Numeric User Type Master (Stable Classification for Module Population)
   // ----------------------------------------------------------------------
   async getUserTypeMasterList(): Promise<UserTypeMaster[]> {
-    return this.mem.findAll('user_type_master', (row: UserTypeMaster) => row.is_active);
+    return await this.all('user_type_master', (row: UserTypeMaster) => row.is_active);
   }
 
   async getUserTypeMasterById(id: number): Promise<UserTypeMaster | null> {
-    const found = this.mem.findAll('user_type_master', (row: UserTypeMaster) => row.id === id);
+    const found = await this.all('user_type_master', (row: UserTypeMaster) => row.id === id);
     return found[0] || null;
   }
 
   async getUserTypeMasterByCode(code: string): Promise<UserTypeMaster | null> {
-    const found = this.mem.findAll(
-      'user_type_master',
+    const found = await this.all('user_type_master',
       (row: UserTypeMaster) => row.type_code.toUpperCase() === code.toUpperCase()
     );
     return found[0] || null;
@@ -90,7 +179,7 @@ export class AccessControlRepository {
         .map(ut => ut.id)
     );
 
-    return this.mem.findAll('users', (u: User) => {
+    return await this.all('users', (u: User) => {
       if (u.school_id !== schoolId) return false;
       if (u.status !== 'ACTIVE') return false;
       if (u.deleted_at) return false;
@@ -102,27 +191,27 @@ export class AccessControlRepository {
   // Data Scopes
   // ----------------------------------------------------------------------
   async getDataScopes(): Promise<DataScope[]> {
-    return this.mem.findAll('data_scopes').sort((a: DataScope, b: DataScope) => b.hierarchy_level - a.hierarchy_level);
+    return (await this.all<DataScope>('data_scopes')).sort((a: DataScope, b: DataScope) => b.hierarchy_level - a.hierarchy_level);
   }
 
   async getDataScopeByCode(code: string): Promise<DataScope | null> {
-    const list = this.mem.findAll('data_scopes', (row: DataScope) => row.code === code);
+    const list = await this.all('data_scopes', (row: DataScope) => row.code === code);
     return list[0] || null;
   }
 
   async getDataScopeById(id: string): Promise<DataScope | null> {
-    return (this.mem.findById('data_scopes', id) as DataScope) || null;
+    return (await this.byId('data_scopes', id) as DataScope) || null;
   }
 
   // ----------------------------------------------------------------------
   // Permissions
   // ----------------------------------------------------------------------
   async getPermissions(): Promise<Permission[]> {
-    return this.mem.findAll('permissions');
+    return await this.all('permissions');
   }
 
   async getPermissionByCode(code: string): Promise<Permission | null> {
-    const list = this.mem.findAll('permissions', (row: Permission) => row.code === code);
+    const list = await this.all('permissions', (row: Permission) => row.code === code);
     return list[0] || null;
   }
 
@@ -130,7 +219,7 @@ export class AccessControlRepository {
   // Roles
   // ----------------------------------------------------------------------
   async getRoles(schoolId?: string | null): Promise<Role[]> {
-    return this.mem.findAll('roles', (row: Role) => {
+    return await this.all('roles', (row: Role) => {
       if (row.deleted_at) return false;
       if (row.school_id === null) return true; // System template roles
       return row.school_id === schoolId;
@@ -138,14 +227,14 @@ export class AccessControlRepository {
   }
 
   async getRoleById(id: string, schoolId?: string | null): Promise<Role | null> {
-    const role = this.mem.findById('roles', id) as Role | null;
+    const role = await this.byId('roles', id) as Role | null;
     if (!role || role.deleted_at) return null;
     if (role.school_id !== null && schoolId && role.school_id !== schoolId) return null;
     return role;
   }
 
   async getRoleByCode(code: string, schoolId?: string | null): Promise<Role | null> {
-    const list = this.mem.findAll('roles', (row: Role) => {
+    const list = await this.all('roles', (row: Role) => {
       if (row.deleted_at) return false;
       if (row.code.toUpperCase() !== code.toUpperCase()) return false;
       return row.school_id === null || row.school_id === schoolId;
@@ -154,26 +243,26 @@ export class AccessControlRepository {
   }
 
   async createRole(data: Omit<Role, 'id' | 'created_at' | 'updated_at'>): Promise<Role> {
-    return this.mem.insert('roles', data) as Role;
+    return await this.put('roles', data) as Role;
   }
 
   async updateRole(id: string, updates: Partial<Role>): Promise<Role | null> {
-    return this.mem.update('roles', id, updates) as Role | null;
+    return await this.patch('roles', id, updates) as Role | null;
   }
 
   async deleteRole(id: string): Promise<boolean> {
-    return this.mem.softDelete('roles', id);
+    return this.cloud ? this.softRemove('roles', id) : this.mem.softDelete('roles', id);
   }
 
   // ----------------------------------------------------------------------
   // Role Permissions
   // ----------------------------------------------------------------------
   async getRolePermissions(roleId: string): Promise<Array<RolePermission & { permission: Permission; scope: DataScope }>> {
-    const mappings = this.mem.findAll('role_permissions', (row: RolePermission) => row.role_id === roleId);
+    const mappings = await this.all('role_permissions', (row: RolePermission) => row.role_id === roleId);
     const result: Array<RolePermission & { permission: Permission; scope: DataScope }> = [];
     for (const m of mappings) {
-      const p = this.mem.findById('permissions', m.permission_id) as Permission | null;
-      const s = this.mem.findById('data_scopes', m.data_scope_id) as DataScope | null;
+      const p = await this.byId('permissions', m.permission_id) as Permission | null;
+      const s = await this.byId('data_scopes', m.data_scope_id) as DataScope | null;
       if (p && s) {
         result.push({
           ...m,
@@ -192,17 +281,16 @@ export class AccessControlRepository {
     schoolId?: string | null
   ): Promise<RolePermission> {
     // Check if already mapped
-    const existing = this.mem.findAll(
-      'role_permissions',
+    const existing = await this.all('role_permissions',
       (row: RolePermission) => row.role_id === roleId && row.permission_id === permissionId
     );
     if (existing.length > 0) {
-      return this.mem.update('role_permissions', existing[0].id, {
+      return await this.patch('role_permissions', existing[0].id, {
         data_scope_id: dataScopeId,
         school_id: schoolId,
       }) as RolePermission;
     }
-    return this.mem.insert('role_permissions', {
+    return await this.put('role_permissions', {
       role_id: roleId,
       permission_id: permissionId,
       data_scope_id: dataScopeId,
@@ -211,12 +299,11 @@ export class AccessControlRepository {
   }
 
   async revokePermissionFromRole(roleId: string, permissionId: string): Promise<boolean> {
-    const existing = this.mem.findAll(
-      'role_permissions',
+    const existing = await this.all('role_permissions',
       (row: RolePermission) => row.role_id === roleId && row.permission_id === permissionId
     );
     if (existing.length > 0) {
-      return this.mem.delete('role_permissions', existing[0].id);
+      return await this.drop('role_permissions', existing[0].id);
     }
     return false;
   }
@@ -225,11 +312,13 @@ export class AccessControlRepository {
   // User Roles (Multi-Role Support)
   // ----------------------------------------------------------------------
   async getUserRoles(userId: string): Promise<Role[]> {
-    const userRoleRows = this.mem.findAll('user_roles', (row: UserRole) => row.user_id === userId);
+    const userRoleRows = await this.all('user_roles', (row: UserRole) => row.user_id === userId);
+    const user = await this.byId<User>('users', userId);
+    if (!user) return [];
     const roles: Role[] = [];
     for (const ur of userRoleRows) {
       const r = await this.getRoleById(ur.role_id);
-      if (r && r.is_active && !r.deleted_at) {
+      if (r && r.is_active && !r.deleted_at && (r.school_id === null || r.school_id === user.school_id) && (ur.school_id == null || ur.school_id === user.school_id)) {
         roles.push(r);
       }
     }
@@ -242,12 +331,14 @@ export class AccessControlRepository {
     schoolId?: string | null,
     assignedBy?: string
   ): Promise<UserRole> {
-    const existing = this.mem.findAll(
-      'user_roles',
+    const targetUser = await this.byId<User>('users', userId);
+    const targetRole = await this.byId<Role>('roles', roleId);
+    if (!targetUser || !targetRole || targetUser.school_id !== (schoolId ?? null) || (targetRole.school_id && targetRole.school_id !== schoolId)) throw new Error('Cross-tenant role assignment denied');
+    const existing = await this.all('user_roles',
       (row: UserRole) => row.user_id === userId && row.role_id === roleId
     );
     if (existing.length > 0) return existing[0] as UserRole;
-    return this.mem.insert('user_roles', {
+    return await this.put('user_roles', {
       user_id: userId,
       role_id: roleId,
       school_id: schoolId,
@@ -257,12 +348,11 @@ export class AccessControlRepository {
   }
 
   async removeRoleFromUser(userId: string, roleId: string): Promise<boolean> {
-    const existing = this.mem.findAll(
-      'user_roles',
+    const existing = await this.all('user_roles',
       (row: UserRole) => row.user_id === userId && row.role_id === roleId
     );
     if (existing.length > 0) {
-      return this.mem.delete('user_roles', existing[0].id);
+      return await this.drop('user_roles', existing[0].id);
     }
     return false;
   }
@@ -271,7 +361,10 @@ export class AccessControlRepository {
   // User Location Access (Multi-Branch Support)
   // ----------------------------------------------------------------------
   async getUserLocationAccess(userId: string): Promise<UserLocationAccess[]> {
-    return this.mem.findAll('user_location_access', (row: UserLocationAccess) => row.user_id === userId);
+    const user = await this.byId<User>('users', userId);
+    if (!user) return [];
+    const locations = await this.all<{ id: string; school_id: string }>('locations');
+    return await this.all('user_location_access', (row: UserLocationAccess) => row.user_id === userId && row.school_id === user.school_id && locations.some(location => location.id === row.location_id && location.school_id === user.school_id));
   }
 
   async assignLocationToUser(
@@ -281,16 +374,18 @@ export class AccessControlRepository {
     isPrimary = false,
     assignedBy?: string
   ): Promise<UserLocationAccess> {
-    const existing = this.mem.findAll(
-      'user_location_access',
+    const targetUser = await this.byId<User>('users', userId);
+    const targetLocation = await this.byId<{ school_id: string }>('locations', locationId);
+    if (!targetUser || !targetLocation || targetUser.school_id !== schoolId || targetLocation.school_id !== schoolId) throw new Error('Cross-tenant branch assignment denied');
+    const existing = await this.all('user_location_access',
       (row: UserLocationAccess) => row.user_id === userId && row.location_id === locationId
     );
     if (existing.length > 0) {
-      return this.mem.update('user_location_access', existing[0].id, {
+      return await this.patch('user_location_access', existing[0].id, {
         is_primary: isPrimary,
       }) as UserLocationAccess;
     }
-    return this.mem.insert('user_location_access', {
+    return await this.put('user_location_access', {
       user_id: userId,
       location_id: locationId,
       school_id: schoolId,
@@ -301,38 +396,60 @@ export class AccessControlRepository {
   }
 
   async clearRolePermissions(roleId: string): Promise<void> {
-    const existing = this.mem.findAll(
-      'role_permissions',
+    const existing = await this.all('role_permissions',
       (row: RolePermission) => row.role_id === roleId
     );
     for (const item of existing) {
-      this.mem.delete('role_permissions', item.id);
+      await this.drop('role_permissions', item.id);
     }
   }
 
   async clearUserRoles(userId: string): Promise<void> {
-    const existing = this.mem.findAll('user_roles', (row: UserRole) => row.user_id === userId);
+    const existing = await this.all('user_roles', (row: UserRole) => row.user_id === userId);
     for (const item of existing) {
-      this.mem.delete('user_roles', item.id);
+      await this.drop('user_roles', item.id);
     }
   }
 
   async clearUserLocationAccess(userId: string): Promise<void> {
-    const existing = this.mem.findAll('user_location_access', (row: UserLocationAccess) => row.user_id === userId);
+    const existing = await this.all('user_location_access', (row: UserLocationAccess) => row.user_id === userId);
     for (const item of existing) {
-      this.mem.delete('user_location_access', item.id);
+      await this.drop('user_location_access', item.id);
     }
   }
 
   async removeLocationFromUser(userId: string, locationId: string): Promise<boolean> {
-    const existing = this.mem.findAll(
-      'user_location_access',
+    const existing = await this.all('user_location_access',
       (row: UserLocationAccess) => row.user_id === userId && row.location_id === locationId
     );
     if (existing.length > 0) {
-      return this.mem.delete('user_location_access', existing[0].id);
+      return await this.drop('user_location_access', existing[0].id);
     }
     return false;
+  }
+
+  async getUserClassAccess(userId: string) {
+    const user = await this.byId<User>('users', userId);
+    if (!user) return [];
+    return this.all<{ user_id: string; school_id: string; class_id: string }>('user_class_access', row => row.user_id === userId && row.school_id === user.school_id);
+  }
+
+  async getUserSectionAccess(userId: string) {
+    const user = await this.byId<User>('users', userId);
+    if (!user) return [];
+    return this.all<{ user_id: string; school_id: string; section_id: string }>('user_section_access', row => row.user_id === userId && row.school_id === user.school_id);
+  }
+
+  async assignClassToUser(userId: string, classId: string, schoolId: string) {
+    const user = await this.byId<User>('users', userId);
+    if (!user || user.school_id !== schoolId) throw new Error('Cross-tenant class assignment denied');
+    return this.put('user_class_access', { user_id: userId, class_id: classId, school_id: schoolId });
+  }
+
+  async assignSectionToUser(userId: string, sectionId: string, schoolId: string) {
+    const user = await this.byId<User>('users', userId);
+    if (!user || user.school_id !== schoolId) throw new Error('Cross-tenant section assignment denied');
+    return this.put('user_section_access', { user_id: userId, section_id: sectionId, school_id: schoolId });
   }
 
   // ----------------------------------------------------------------------

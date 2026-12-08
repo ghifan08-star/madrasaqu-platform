@@ -3,7 +3,7 @@
 // Procurement lifecycle: Vendor ordering, cost tracking & warehouse receiving
 // ========================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShoppingBag,
   Plus,
@@ -49,6 +49,7 @@ interface ReceiveLineForm {
 }
 
 export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
+  const receiveAttempt = useRef<{ payload: string; key: string } | null>(null);
   const { branches } = useAuth();
   const { symbol, formatCurrency } = useCurrency();
   const [pos, setPos] = useState<PurchaseOrder[]>([]);
@@ -244,6 +245,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
   // Open Receive Modal
   const openReceiveModal = (po: PurchaseOrder) => {
+    receiveAttempt.current = null;
     setReceivingPO(po);
     setReceiveLocationId(po.location_id);
     const lines: ReceiveLineForm[] = (po.items || []).map(it => {
@@ -281,14 +283,18 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
         }
       }
 
-      await api.post(`/inventory/purchase-orders/${receivingPO.id}/receive`, {
+      const requestBody = {
         location_id: receiveLocationId,
         received_items: toReceive.map(l => ({
           sku_id: l.sku_id,
           quantity_received: l.quantity_receiving,
           unit_cost: l.unit_cost,
         })),
-      });
+      };
+      const fingerprint = JSON.stringify({ orderId: receivingPO.id, requestBody });
+      if (receiveAttempt.current?.payload !== fingerprint) receiveAttempt.current = { payload: fingerprint, key: crypto.randomUUID() };
+      await api.post(`/inventory/purchase-orders/${receivingPO.id}/receive`, requestBody, { idempotencyKey: receiveAttempt.current.key });
+      receiveAttempt.current = null;
 
       setSuccessMsg(`Goods received for ${receivingPO.po_number}! Stock balances and ledger updated.`);
       setReceivingPO(null);

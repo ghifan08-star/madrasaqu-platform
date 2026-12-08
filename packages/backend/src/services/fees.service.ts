@@ -1,8 +1,10 @@
+import { createHash, randomUUID } from 'node:crypto';
 // ========================================================================
 // Fees Management Service
 // Multi-Tenant Core Financial Engine, Relational Invariance & Audit Integrity
 // ========================================================================
 
+import { getMemoryDbClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 import { FeesRepository } from '../repositories/fees.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
 import {
@@ -192,7 +194,8 @@ export class FeesService {
   // ======================================================================
   // 3. Authoritative Demand Generation & Management
   // ======================================================================
-  async generateDemands(schoolId: string, payload: GenerateDemandsPayload, userId?: string) {
+  async generateDemands(schoolId: string, payload: GenerateDemandsPayload, userId?: string, insideMemory = false): Promise<any> {
+    if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.generateDemands(schoolId,payload,userId,true));
     const {
       academic_session_id,
       location_id,
@@ -210,6 +213,8 @@ export class FeesService {
     if (!billing_period || !billing_period.trim()) throw new Error('Billing Period is required');
     if (!issue_date) throw new Error('Issue Date is required');
     if (!due_date) throw new Error('Due Date is required');
+
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeDemandOperation('fee_generate_demands_atomic',{p_school:schoolId,p_actor:userId||null,p_payload:payload});
 
     // 1. Authoritative Student Resolution from student_academic_enrollments
     const enrollmentFilters: any = {
@@ -314,11 +319,15 @@ export class FeesService {
     return demand;
   }
 
-  async cancelDemand(schoolId: string, id: string, reason: string, userId?: string) {
+  async cancelDemand(schoolId: string, id: string, reason: string, userId?: string, insideMemory = false): Promise<any> {
     if (!reason || !reason.trim()) throw new Error('Cancellation reason is required');
+
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeDemandOperation('fee_cancel_demand_atomic', {p_school:schoolId,p_actor:userId||null,p_demand:id,p_reason:reason});
+    if (!insideMemory) return getMemoryDbClient().withTransaction(() => this.cancelDemand(schoolId, id, reason, userId, true));
 
     const demand = await this.repo.findDemandById(schoolId, id);
     if (!demand) throw new Error('Fee Demand not found');
+    if (demand.status === 'CANCELLED') return demand;
 
     if (demand.paid_amount > 0) {
       throw new Error(
@@ -340,12 +349,21 @@ export class FeesService {
   // ======================================================================
   // 4. Concessions, Discounts & Waivers
   // ======================================================================
-  async applyAdjustment(schoolId: string, payload: ApplyAdjustmentPayload, userId?: string) {
+  async applyAdjustment(schoolId: string, payload: ApplyAdjustmentPayload, userId?: string, requestKey?: string, insideMemory = false): Promise<any> {
+    if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
+      const hash=createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      return this.repo.withMemoryFinancialOperation('ADJUSTMENT',schoolId,requestKey || randomUUID(),hash,() => this.applyAdjustment(schoolId,payload,userId,requestKey,true));
+    }
     const { demand_id, adjustment_type, discount_name, amount, reason } = payload;
 
     if (!demand_id) throw new Error('Demand ID is required');
     if (!amount || Number(amount) <= 0) throw new Error('Adjustment amount must be greater than zero');
     if (!reason || !reason.trim()) throw new Error('Reason is required');
+
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) {
+      const hash=createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      return this.repo.executeDemandOperation('fee_adjust_atomic',{p_school:schoolId,p_actor:userId||null,p_key:requestKey || randomUUID(),p_hash:hash,p_payload:payload});
+    }
 
     const demand = await this.repo.findDemandById(schoolId, demand_id);
     if (!demand) throw new Error('Fee Demand not found');
@@ -397,7 +415,11 @@ export class FeesService {
   // ======================================================================
   // 5. Fee Collection & Instant Receipt Generation
   // ======================================================================
-  async collectPayment(schoolId: string, payload: CollectPaymentPayload, userId?: string) {
+  async collectPayment(schoolId: string, payload: CollectPaymentPayload, userId?: string, requestKey?: string, insideMemory = false): Promise<any> {
+    if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
+      const hash = createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      return this.repo.withMemoryFinancialOperation('PAYMENT', schoolId, requestKey || payload.transaction_reference || hash, hash, () => this.collectPayment(schoolId,payload,userId,requestKey,true));
+    }
     const {
       student_user_id,
       academic_session_id,
@@ -416,13 +438,21 @@ export class FeesService {
     if (!payment_mode) throw new Error('Payment Mode is required');
     if (!allocations || allocations.length === 0) throw new Error('At least one fee demand allocation is required');
 
+    if (new Set(allocations.map(a => a.demand_id)).size !== allocations.length) {
+      throw new Error('Duplicate fee demand allocations are not allowed');
+    }
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) {
+      const hash = createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      const key = requestKey?.trim() || transaction_reference?.trim() || hash;
+      return this.repo.executeFinancialOperation('PAYMENT', schoolId, userId, key, hash, payload);
+    }
     let totalAmount = 0;
     const validatedAllocations: Array<{ demand: StudentFeeDemand; amount: number }> = [];
 
     // Pre-validate all line item allocations
     for (const alloc of allocations) {
       const amount = Number(alloc.amount);
-      if (isNaN(amount) || amount <= 0) {
+      if (!Number.isFinite(amount) || amount <= 0) {
         throw new Error('Allocation amount must be greater than zero');
       }
 
@@ -432,6 +462,9 @@ export class FeesService {
       }
       if (demand.student_user_id !== student_user_id) {
         throw new Error(`Fee demand ${demand.demand_number} does not belong to the specified student`);
+      }
+      if (demand.location_id !== location_id || demand.academic_session_id !== academic_session_id) {
+        throw new Error('Fee demand does not belong to the specified branch and academic session');
       }
       if (demand.status === 'CANCELLED') {
         throw new Error(`Fee demand ${demand.demand_number} is cancelled`);
@@ -530,14 +563,23 @@ export class FeesService {
   // ======================================================================
   // 7. Refunds & Adjustments
   // ======================================================================
-  async processRefund(schoolId: string, payload: ProcessRefundPayload, userId?: string) {
+  async processRefund(schoolId: string, payload: ProcessRefundPayload, userId?: string, requestKey?: string, insideMemory = false): Promise<any> {
+    if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
+      const hash = createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      return this.repo.withMemoryFinancialOperation('REFUND', schoolId, requestKey || payload.reference_no || hash, hash, () => this.processRefund(schoolId,payload,userId,requestKey,true));
+    }
     const { payment_id, refund_amount, refund_mode, reason, reference_no } = payload;
 
     if (!payment_id) throw new Error('Payment ID is required');
     const amount = Number(refund_amount);
-    if (isNaN(amount) || amount <= 0) throw new Error('Valid positive refund amount is required');
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Valid positive refund amount is required');
     if (!reason || !reason.trim()) throw new Error('Refund reason is required');
 
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) {
+      const hash = createHash('sha256').update(JSON.stringify({schoolId,payload})).digest('hex');
+      const key = requestKey?.trim() || reference_no?.trim() || hash;
+      return this.repo.executeFinancialOperation('REFUND', schoolId, userId, key, hash, payload);
+    }
     const payment = await this.repo.findPaymentById(schoolId, payment_id);
     if (!payment) throw new Error('Payment record not found');
 
@@ -600,9 +642,9 @@ export class FeesService {
   // ======================================================================
   // 8. Financial Ledger & Executive Reports
   // ======================================================================
-  async getStudentLedger(schoolId: string, studentUserId: string): Promise<StudentFeeLedgerItem[]> {
+  async getStudentLedger(schoolId: string, studentUserId: string, locationId?: string): Promise<StudentFeeLedgerItem[]> {
     if (!studentUserId) throw new Error('Student user ID is required');
-    return this.repo.getStudentLedger(schoolId, studentUserId);
+    return this.repo.getStudentLedger(schoolId, studentUserId, locationId);
   }
 
   async getDashboardMetrics(schoolId: string, academicSessionId?: string, locationId?: string): Promise<FeeDashboardMetrics> {

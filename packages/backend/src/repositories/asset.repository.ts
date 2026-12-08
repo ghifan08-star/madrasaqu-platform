@@ -31,6 +31,21 @@ import {
 export class AssetRepository {
   private mem = getMemoryDbClient();
 
+  async executeLifecycle(action: 'EDIT' | 'DELETE' | 'ASSIGN' | 'RETURN' | 'TRANSFER' | 'MAINTAIN_START' | 'MAINTAIN_COMPLETE' | 'DISPOSE', schoolId: string, id: string, payload: unknown): Promise<any> {
+    const client = getSupabaseClient();
+    if (!isSupabaseDatabaseActive() || !client) throw new Error('Asset database unavailable');
+    const { data, error } = await client.rpc('asset_lifecycle_atomic', {
+      p_action: action, p_school: schoolId, p_id: id, p_payload: payload,
+    });
+    if (error || data === null) throw new Error('Asset transaction rejected');
+    if (action === 'EDIT') return this.hydrateAsset(data);
+    if (action === 'ASSIGN' || action === 'RETURN') return this.hydrateAssignment(data);
+    if (action === 'TRANSFER') return this.hydrateMovement(data);
+    if (action === 'MAINTAIN_START' || action === 'MAINTAIN_COMPLETE') return this.hydrateMaintenance(data);
+    if (action === 'DISPOSE') return this.hydrateDisposal(data);
+    return data;
+  }
+
   // ======================================================================
   // 1. Categories & Subcategories
   // ======================================================================
@@ -422,22 +437,13 @@ export class AssetRepository {
       updated_at: new Date().toISOString(),
     };
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        // Strip joined/hydrated sub-objects before DB insert
-        const { category, subcategory, location, custodian, vendor, active_assignment, assignments, movements, maintenance_records, disposal, documents, ...dbRecord } = record as any;
-        const { data, error } = await getSupabaseClient()!
-          .from('assets')
-          .insert(dbRecord)
-          .select()
-          .single();
-        if (!error && data) {
-          this.mem.insert('assets', data);
-          return this.hydrateAsset(data);
-        }
-      } catch (err) {
-        console.warn('[AssetRepository.createAsset] Supabase fallback:', err);
-      }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Asset database unavailable');
+      const { category, subcategory, location, custodian, vendor, active_assignment, assignments, movements, maintenance_records, disposal, documents, ...dbRecord } = record as any;
+      const { data, error } = await client.rpc('asset_create_atomic', { p_school: record.school_id, p_payload: dbRecord });
+      if (error || !data) throw new Error('Asset creation rejected');
+      return this.hydrateAsset(data);
     }
 
     this.mem.insert('assets', record);

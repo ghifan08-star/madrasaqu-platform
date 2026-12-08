@@ -1,3 +1,4 @@
+import { authorizeDomain } from '../middleware/domain-authorization.middleware.js';
 // ========================================================================
 // Attendance REST API Routes
 // Endpoints for Student Attendance, Staff & Faculty Attendance,
@@ -27,7 +28,7 @@ function getUserId(req: Request): string {
 // ------------------------------------------------------------------------
 // 1. Student Attendance Roster & Save
 // ------------------------------------------------------------------------
-router.get('/students', async (req: Request, res: Response) => {
+router.get('/students', authorizeDomain('attendance.students.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { sessionId, locationId, classId, sectionId, date } = req.query;
@@ -60,7 +61,7 @@ router.get('/students', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/students', async (req: Request, res: Response) => {
+router.post('/students', authorizeDomain('attendance.students.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -82,7 +83,7 @@ router.post('/students', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 2. Staff & Faculty Attendance Roster & Save
 // ------------------------------------------------------------------------
-router.get('/staff', async (req: Request, res: Response) => {
+router.get('/staff', authorizeDomain('attendance.staff.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { locationId, date, department } = req.query;
@@ -113,7 +114,7 @@ router.get('/staff', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/staff', async (req: Request, res: Response) => {
+router.post('/staff', authorizeDomain('attendance.staff.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -135,7 +136,7 @@ router.post('/staff', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 3. Attendance History & Reports
 // ------------------------------------------------------------------------
-router.get('/history', async (req: Request, res: Response) => {
+router.get('/history', authorizeDomain('attendance.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const {
@@ -181,7 +182,7 @@ router.get('/history', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 4. Executive Attendance Dashboard
 // ------------------------------------------------------------------------
-router.get('/dashboard', async (req: Request, res: Response) => {
+router.get('/dashboard', authorizeDomain('attendance.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { locationId, date, sessionId } = req.query;
@@ -215,7 +216,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 5. Configurable Status Master
 // ------------------------------------------------------------------------
-router.get('/statuses', async (req: Request, res: Response) => {
+router.get('/statuses', authorizeDomain('attendance.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { type } = req.query;

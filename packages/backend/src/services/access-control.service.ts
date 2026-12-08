@@ -8,6 +8,23 @@ import { auditRepository } from '../repositories/audit.repository.js';
 import { Role, UserType, DataScope, Permission, UserContext, UserLocationAccess } from '../types/index.js';
 
 export class AccessControlService {
+  private async assertSelfGrant(permissionId: string, scopeId: string, context: UserContext): Promise<void> {
+    const [permissions, scopes] = await Promise.all([accessControlRepository.getPermissions(), accessControlRepository.getDataScopes()]);
+    const permission = permissions.find(item => item.id === permissionId);
+    const scope = scopes.find(item => item.id === scopeId);
+    if (!permission || !scope || !context.permissions.some(held => held.code === permission.code && held.hierarchy_level >= scope.hierarchy_level)) {
+      throw new Error('Security Violation: Cannot elevate your own permission or scope.');
+    }
+  }
+  private async assertGrantWithinAuthority(permissionId: string, scopeId: string, context: UserContext): Promise<void> {
+    if (context.is_super_admin || context.is_school_super_admin) return;
+    const [permissions, scopes] = await Promise.all([accessControlRepository.getPermissions(), accessControlRepository.getDataScopes()]);
+    const permission = permissions.find(item => item.id === permissionId);
+    const scope = scopes.find(item => item.id === scopeId);
+    if (!permission || !scope || scope.code === 'ALL_SCHOOLS' || !context.permissions.some(held =>
+      (held.code === permission.code || held.code === 'roles.manage') && held.hierarchy_level >= scope.hierarchy_level
+    )) throw new Error('Security Violation: Cannot grant a permission or scope beyond your authority.');
+  }
   // ----------------------------------------------------------------------
   // User Types
   // ----------------------------------------------------------------------
@@ -109,6 +126,9 @@ export class AccessControlService {
     if (existing) {
       throw new Error(`Role with code '${data.code}' already exists`);
     }
+    for (const grant of data.permissions || []) {
+      await this.assertGrantWithinAuthority(grant.permissionId, grant.dataScopeId, userContext);
+    }
 
     const role = await accessControlRepository.createRole({
       school_id: targetSchoolId,
@@ -183,6 +203,12 @@ export class AccessControlService {
 
     if (role.is_system && !userContext.is_super_admin) {
       throw new Error('System template role permissions cannot be altered by school administrators');
+    }
+
+    await this.assertGrantWithinAuthority(permissionId, dataScopeId, userContext);
+    if (!userContext.is_super_admin && !userContext.is_school_super_admin &&
+      (await accessControlRepository.getUserRoles(userContext.user_id)).some(item => item.id === roleId)) {
+      await this.assertSelfGrant(permissionId, dataScopeId, userContext);
     }
 
     const mapping = await accessControlRepository.assignPermissionToRole(
@@ -264,6 +290,12 @@ export class AccessControlService {
       throw new Error('System template role permissions cannot be altered by school administrators');
     }
 
+    const scopes = await accessControlRepository.getDataScopes();
+    const defaultScope = scopes.find(s => s.code === 'ALL_ORGS' || s.code === 'TENANT') || scopes[0];
+    for (const p of permissions) {
+      await this.assertGrantWithinAuthority(p.permissionId, p.dataScopeId || defaultScope.id, userContext);
+    }
+
     // Check if role is assigned to the calling user
     const callingUserRoles = await accessControlRepository.getUserRoles(userContext.user_id);
     const isAssignedToSelf = callingUserRoles.some(r => r.id === roleId);
@@ -273,6 +305,7 @@ export class AccessControlService {
       const allPerms = await accessControlRepository.getPermissions();
       for (const p of permissions) {
         const permObj = allPerms.find(x => x.id === p.permissionId);
+        await this.assertSelfGrant(p.permissionId, p.dataScopeId || defaultScope.id, userContext);
         if (permObj) {
           const userHolds = userContext.permissions.some(up => up.code === permObj.code);
           if (!userHolds) {
@@ -290,9 +323,6 @@ export class AccessControlService {
         throw new Error('Security Violation: You cannot remove critical administrative rights from your own role (self-lockout prevention).');
       }
     }
-
-    const scopes = await accessControlRepository.getDataScopes();
-    const defaultScope = scopes.find(s => s.code === 'ALL_ORGS' || s.code === 'TENANT') || scopes[0];
 
     // Clear existing
     await accessControlRepository.clearRolePermissions(roleId);
@@ -388,7 +418,7 @@ export class AccessControlService {
         if (isNewRole) {
           const rolePerms = await accessControlRepository.getRolePermissions(rid);
           for (const rp of rolePerms) {
-            const alreadyHas = userContext.permissions.some(p => p.code === rp.permission.code);
+            const alreadyHas = userContext.permissions.some(p => p.code === rp.permission.code && p.hierarchy_level >= rp.scope.hierarchy_level);
             if (!alreadyHas) {
               throw new Error(`Security Violation: You cannot assign yourself a role granting higher permissions [${rp.permission.code}] (self-privilege escalation prevention).`);
             }

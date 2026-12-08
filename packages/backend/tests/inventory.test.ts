@@ -131,6 +131,29 @@ describe('Inventory & Order Management Module', () => {
     assert.equal(ledger.data[0].movement_type, 'OPENING');
   });
 
+  it('Demo order retries keep one stock movement per client key', async () => {
+    const sku = (await inventoryService.getSKUs(schoolId))[0];
+    const vendor = (await inventoryService.getVendors(schoolId))[0];
+    const po = await inventoryService.createPurchaseOrder(schoolId, locMain, userId, {
+      vendor_id: vendor.id, items: [{ sku_id: sku.id, quantity_ordered: 10, unit_price: 2 }],
+    });
+    const before = Number((await inventoryRepository.getStockBySkuAndLocation(schoolId, locMain, sku.id))?.quantity || 0);
+    const receive = () => inventoryService.receivePurchaseOrder(po.id, schoolId, locMain,
+      [{ sku_id: sku.id, quantity_received: 3 }], userId, 'demo-po-retry-key');
+    const [first, repeat] = await Promise.all([receive(), receive()]);
+    assert.equal(first.id, repeat.id);
+    assert.equal(Number((await inventoryRepository.getStockBySkuAndLocation(schoolId, locMain, sku.id))?.quantity), before + 3);
+    await assert.rejects(inventoryService.receivePurchaseOrder(po.id, schoolId, locMain,
+      [{ sku_id: sku.id, quantity_received: 2 }], userId, 'demo-po-retry-key'), /Idempotency key reused/);
+    const so = await inventoryService.createSalesOrder(schoolId, locMain, userId, {
+      customer_type: 'EXTERNAL', customer_name: 'Fixture', items: [{ sku_id: sku.id, quantity_ordered: 3, unit_price: 2 }],
+    });
+    const fulfill = () => inventoryService.fulfillSalesOrder(so.id, schoolId, locMain,
+      [{ sku_id: sku.id, quantity_fulfilled: 3 }], userId, 'demo-so-retry-key');
+    await Promise.all([fulfill(), fulfill()]);
+    assert.equal(Number((await inventoryRepository.getStockBySkuAndLocation(schoolId, locMain, sku.id))?.quantity), before);
+  });
+
   // --------------------------------------------------------------------
   // 4. Purchase Orders: PO create DOES NOT alter stock; Receive increases stock
   // --------------------------------------------------------------------

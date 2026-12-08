@@ -5,6 +5,7 @@
 
 import express from 'express';
 import cors from 'cors';
+import { isOriginAllowed } from './config/security.js';
 import { env, isDatabaseConfigured } from './config/env.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
 import { seedInMemoryDatabase } from './db/seed.js';
@@ -39,23 +40,8 @@ export function createApp() {
   seedInMemoryDatabase();
 
   // Global Middleware
-  const configuredOrigins = env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',').map((s) => s.trim()) : [];
   app.use(cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (configuredOrigins.includes('*') || configuredOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      if (
-        origin.endsWith('.vercel.app') || 
-        origin.includes('localhost') || 
-        origin.includes('127.0.0.1') || 
-        origin.includes('lulusinkuy.com')
-      ) {
-        return callback(null, true);
-      }
-      return callback(null, true);
-    },
+    origin: (origin, callback) => callback(null, isOriginAllowed(origin, env.CORS_ORIGIN)),
     credentials: true,
   }));
   app.use(express.json());
@@ -79,7 +65,7 @@ export function createApp() {
       database: {
         mode: dbMode,
         status: dbStatus,
-        details: dbDetails,
+        details: env.NODE_ENV === 'production' ? null : dbDetails,
       },
       timestamp: new Date().toISOString(),
     });

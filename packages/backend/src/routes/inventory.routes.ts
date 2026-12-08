@@ -850,7 +850,8 @@ inventoryRouter.post(
         schoolId,
         parsed.location_id,
         parsed.received_items,
-        userId
+        userId,
+        req.get('Idempotency-Key')
       );
       res.json({ success: true, data });
     } catch (err: any) {
@@ -975,7 +976,8 @@ inventoryRouter.post(
         schoolId,
         parsed.location_id,
         parsed.fulfilled_items,
-        userId
+        userId,
+        req.get('Idempotency-Key')
       );
       res.json({ success: true, data });
     } catch (err: any) {

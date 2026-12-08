@@ -3,7 +3,7 @@
 // Management of Student Fee Concessions, Scholarships, and Discretionary Waivers
 // ========================================================================
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Percent, Plus, Search, Filter, CheckCircle2, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import { api } from '../../api/client.js';
 import { FeeDemandAdjustment, StudentFeeDemand } from '../../types/index.js';
@@ -39,6 +39,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const adjustmentRequest = useRef<{ payload: string; key: string } | null>(null);
 
   const loadAdjustments = async () => {
     try {
@@ -134,12 +135,19 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
     try {
       setSubmitting(true);
       setFormError(null);
-      await api.post(`/fees/demands/${selectedDemand.id}/adjustments`, {
+      const payload = {
         adjustment_type: formData.adjustment_type,
         discount_name: formData.discount_name,
         amount: formData.amount,
         reason: formData.reason || 'Scholarship concession',
-      });
+      };
+      const fingerprint = JSON.stringify({ demandId: selectedDemand.id, payload });
+      if (adjustmentRequest.current?.payload !== fingerprint) {
+        adjustmentRequest.current = { payload: fingerprint, key: crypto.randomUUID() };
+      }
+      await api.post(`/fees/demands/${selectedDemand.id}/adjustments`, payload,
+        { idempotencyKey: adjustmentRequest.current.key });
+      adjustmentRequest.current = null;
       setIsModalOpen(false);
       loadAdjustments();
     } catch (err: any) {

@@ -919,6 +919,17 @@ export class InventoryRepository {
    * If isAbsolute is true, sets quantity to delta.
    * If isAbsolute is false, adds delta to current quantity.
    */
+  async setOpeningStockAtomic(schoolId: string, locationId: string, skuId: string, quantity: number, unitCost: number, actorId: string): Promise<InventoryStock> {
+    const client = getSupabaseClient();
+    if (!isSupabaseDatabaseActive() || !client) throw new Error('Inventory database unavailable');
+    const { data, error } = await client.rpc('inventory_opening_stock_atomic', {
+      p_school: schoolId, p_location: locationId, p_sku: skuId,
+      p_quantity: quantity, p_cost: unitCost, p_actor: actorId,
+    });
+    if (error || !data) throw new Error('Opening stock transaction rejected');
+    return data as InventoryStock;
+  }
+
   async upsertStock(
     schoolId: string,
     locationId: string,
@@ -1246,8 +1257,19 @@ export class InventoryRepository {
     schoolId: string,
     locationId: string,
     receivedItems: { sku_id: string; quantity_received: number; unit_cost?: number }[],
-    receivedBy: string
+    receivedBy: string,
+    requestKey?: string
   ): Promise<PurchaseOrder> {
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Inventory database unavailable');
+      const { data, error } = await client.rpc('inventory_receive_purchase_order_atomic', {
+        p_school: schoolId, p_location: locationId, p_order: poId,
+        p_items: receivedItems, p_actor: receivedBy, p_key: requestKey || null,
+      });
+      if (error || !data) throw new Error('Purchase receipt transaction rejected');
+      return data as PurchaseOrder;
+    }
     const po = await this.getPurchaseOrderById(poId, schoolId);
     if (!po) throw new Error('Purchase Order not found');
     if (po.status === 'CANCELLED' || po.status === 'RECEIVED') {
@@ -1495,8 +1517,19 @@ export class InventoryRepository {
     schoolId: string,
     locationId: string,
     fulfilledItems: { sku_id: string; quantity_fulfilled: number }[],
-    fulfilledBy: string
+    fulfilledBy: string,
+    requestKey?: string
   ): Promise<SalesOrder> {
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Inventory database unavailable');
+      const { data, error } = await client.rpc('inventory_fulfill_sales_order_atomic', {
+        p_school: schoolId, p_location: locationId, p_order: soId,
+        p_items: fulfilledItems, p_actor: fulfilledBy, p_key: requestKey || null,
+      });
+      if (error || !data) throw new Error('Sales fulfillment transaction rejected');
+      return data as SalesOrder;
+    }
     const so = await this.getSalesOrderById(soId, schoolId);
     if (!so) throw new Error('Sales Order not found');
     if (so.status === 'CANCELLED' || so.status === 'FULFILLED') {
@@ -1603,14 +1636,15 @@ export class InventoryRepository {
       stock_in_id: id,
     }));
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        await getSupabaseClient()!.from('inventory_stock_in').insert(record);
-        await getSupabaseClient()!.from('inventory_stock_in_details').insert(detailRecords);
-      } catch (err) {
-        console.warn('[InventoryRepository.createStockIn] Supabase fallback:', err);
-      }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Inventory database unavailable');
+      const { error } = await client.rpc('inventory_direct_stock_atomic', { p_kind: 'IN', p_header: record, p_items: detailRecords });
+      if (error) throw new Error('Inventory stock-in transaction rejected');
+      record.items = detailRecords;
+      return record;
     }
+
     this.mem.insert('inventory_stock_in', record);
     for (const d of detailRecords) this.mem.insert('inventory_stock_in_details', d);
 
@@ -1683,7 +1717,7 @@ export class InventoryRepository {
     items: Omit<InventoryStockOutDetail, 'id' | 'stock_out_id'>[]
   ): Promise<InventoryStockOut> {
     // Pre-flight check stock
-    for (const it of items) {
+    for (const it of isSupabaseDatabaseActive() ? [] : items) {
       const current = await this.getStockBySkuAndLocation(header.school_id, header.location_id, it.sku_id);
       const avail = current ? Number(current.quantity || 0) : 0;
       if (avail < it.quantity) {
@@ -1700,14 +1734,15 @@ export class InventoryRepository {
       stock_out_id: id,
     }));
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        await getSupabaseClient()!.from('inventory_stock_out').insert(record);
-        await getSupabaseClient()!.from('inventory_stock_out_details').insert(detailRecords);
-      } catch (err) {
-        console.warn('[InventoryRepository.createStockOut] Supabase fallback:', err);
-      }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Inventory database unavailable');
+      const { error } = await client.rpc('inventory_direct_stock_atomic', { p_kind: 'OUT', p_header: record, p_items: detailRecords });
+      if (error) throw new Error('Inventory stock-out transaction rejected');
+      record.items = detailRecords;
+      return record;
     }
+
     this.mem.insert('inventory_stock_out', record);
     for (const d of detailRecords) this.mem.insert('inventory_stock_out_details', d);
 
@@ -1779,7 +1814,7 @@ export class InventoryRepository {
     items: Omit<InventoryAdjustmentDetail, 'id' | 'adjustment_id'>[]
   ): Promise<InventoryAdjustment> {
     // Check decrease adjustments first
-    for (const it of items) {
+    for (const it of isSupabaseDatabaseActive() ? [] : items) {
       if (it.adjustment_type === 'DECREASE') {
         const cur = await this.getStockBySkuAndLocation(header.school_id, header.location_id, it.sku_id);
         const avail = cur ? Number(cur.quantity || 0) : 0;
@@ -1798,14 +1833,15 @@ export class InventoryRepository {
       adjustment_id: id,
     }));
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        await getSupabaseClient()!.from('inventory_adjustments').insert(record);
-        await getSupabaseClient()!.from('inventory_adjustment_details').insert(detailRecords);
-      } catch (err) {
-        console.warn('[InventoryRepository.createAdjustment] Supabase fallback:', err);
-      }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Inventory database unavailable');
+      const { error } = await client.rpc('inventory_direct_stock_atomic', { p_kind: 'ADJUST', p_header: record, p_items: detailRecords });
+      if (error) throw new Error('Inventory adjustment transaction rejected');
+      record.items = detailRecords;
+      return record;
     }
+
     this.mem.insert('inventory_adjustments', record);
     for (const d of detailRecords) this.mem.insert('inventory_adjustment_details', d);
 

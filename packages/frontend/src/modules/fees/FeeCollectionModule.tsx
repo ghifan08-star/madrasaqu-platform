@@ -3,7 +3,7 @@
 // Real-Time Fee Collection POS, Line-Item Allocation & Instant Voucher Generation
 // ========================================================================
 
-import React, { useEffect, useState, useTransition } from 'react';
+import React, { useEffect, useState, useRef, useTransition } from 'react';
 import {
   CreditCard,
   Search,
@@ -54,6 +54,8 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
   const { symbol, format } = useCurrency();
   const { activeBranch } = useAuth();
   const [, startTransition] = useTransition();
+
+  const paymentRequestKey = useRef<{ payload: string; key: string } | null>(null);
 
   // Search State
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -122,6 +124,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
 
   // Load demands when student is selected
   const handleSelectStudent = async (student: StudentSearchResult) => {
+    paymentRequestKey.current = null;
     setSelectedStudent(student);
     setSearchTerm('');
     setSearchResults([]);
@@ -191,7 +194,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
         amount: Math.round(amount * 100) / 100,
       }));
 
-      const res = await api.post<{ payment: FeePayment; receipt: FeeReceipt }>('/fees/payments', {
+      const paymentPayload = {
         student_user_id: selectedStudent.id,
         academic_session_id: selectedStudent.academic_session_id || studentDemands[0]?.academic_session_id,
         location_id: selectedStudent.location_id || activeBranch?.id,
@@ -200,7 +203,14 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
         transaction_reference: transactionRef || undefined,
         remarks: remarks || undefined,
         allocations: allocationPayload,
-      });
+      };
+      const fingerprint = JSON.stringify(paymentPayload);
+      if (paymentRequestKey.current?.payload !== fingerprint) {
+        paymentRequestKey.current = { payload: fingerprint, key: crypto.randomUUID() };
+      }
+      const res = await api.post<{ payment: FeePayment; receipt: FeeReceipt }>('/fees/payments', paymentPayload,
+        { idempotencyKey: paymentRequestKey.current.key });
+      paymentRequestKey.current = null;
 
       setCompletedReceipt(res.receipt);
       setIsReceiptModalOpen(true);

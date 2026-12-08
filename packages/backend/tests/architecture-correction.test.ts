@@ -159,8 +159,8 @@ describe('Architecture & Navigation Correction Verification', () => {
 
     // 2. Bulk assign rights / permissions to role
     const rightsToAssign = [
-      { permissionId: permissions[0].id, dataScopeId: scopes[0].id },
-      { permissionId: permissions[1].id, dataScopeId: scopes[0].id },
+      { permissionId: permissions[0].id, dataScopeId: scopes.find(s => s.code === 'ALL_LOCATIONS')!.id },
+      { permissionId: permissions[1].id, dataScopeId: scopes.find(s => s.code === 'ALL_LOCATIONS')!.id },
     ];
     const updatedRole = await accessControlService.setRolePermissionsBulk(testRole.id, rightsToAssign, directorAContext);
     assert.ok(updatedRole);

@@ -8,6 +8,7 @@ import { Router, Request, Response } from 'express';
 import { feesService } from '../services/fees.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
+import { authorizeFees } from '../middleware/fees-authorization.middleware.js';
 
 const router = Router();
 
@@ -26,7 +27,7 @@ function getUserId(req: Request): string {
 // ------------------------------------------------------------------------
 // 1. Fee Heads Master
 // ------------------------------------------------------------------------
-router.get('/heads', async (req: Request, res: Response) => {
+router.get('/heads', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { category, status, search } = req.query;
@@ -41,7 +42,7 @@ router.get('/heads', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/heads/:id', async (req: Request, res: Response) => {
+router.get('/heads/:id', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const head = await feesService.getHeadById(schoolId, String(req.params.id));
@@ -51,7 +52,7 @@ router.get('/heads/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/heads', async (req: Request, res: Response) => {
+router.post('/heads', authorizeFees('fees.heads.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -62,7 +63,7 @@ router.post('/heads', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/heads/:id', async (req: Request, res: Response) => {
+router.put('/heads/:id', authorizeFees('fees.heads.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -73,7 +74,7 @@ router.put('/heads/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/heads/:id', async (req: Request, res: Response) => {
+router.delete('/heads/:id', authorizeFees('fees.heads.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await feesService.deleteHead(schoolId, String(req.params.id));
@@ -86,7 +87,7 @@ router.delete('/heads/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 2. Fee Structures Master
 // ------------------------------------------------------------------------
-router.get('/structures', async (req: Request, res: Response) => {
+router.get('/structures', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { academicSessionId, locationId, classId, sectionId, feeHeadId, status, exactSection } = req.query;
@@ -105,7 +106,7 @@ router.get('/structures', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/structures/:id', async (req: Request, res: Response) => {
+router.get('/structures/:id', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const structure = await feesService.getStructureById(schoolId, String(req.params.id));
@@ -115,7 +116,7 @@ router.get('/structures/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/structures', async (req: Request, res: Response) => {
+router.post('/structures', authorizeFees('fees.structures.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -126,7 +127,7 @@ router.post('/structures', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/structures/:id', async (req: Request, res: Response) => {
+router.put('/structures/:id', authorizeFees('fees.structures.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -137,7 +138,7 @@ router.put('/structures/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/structures/:id', async (req: Request, res: Response) => {
+router.delete('/structures/:id', authorizeFees('fees.structures.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await feesService.deleteStructure(schoolId, String(req.params.id));
@@ -150,7 +151,7 @@ router.delete('/structures/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 3. Demands (Receivables)
 // ------------------------------------------------------------------------
-router.get('/demands', async (req: Request, res: Response) => {
+router.get('/demands', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { studentUserId, academicSessionId, locationId, classId, sectionId, feeHeadId, status, startDate, endDate } = req.query;
@@ -171,7 +172,7 @@ router.get('/demands', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/demands/generate', async (req: Request, res: Response) => {
+router.post('/demands/generate', authorizeFees('fees.demands.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -182,7 +183,7 @@ router.post('/demands/generate', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/demands/:id', async (req: Request, res: Response) => {
+router.get('/demands/:id', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const demand = await feesService.getDemandById(schoolId, String(req.params.id));
@@ -192,7 +193,7 @@ router.get('/demands/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/demands/:id/cancel', async (req: Request, res: Response) => {
+router.post('/demands/:id/cancel', authorizeFees('fees.demands.cancel'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
@@ -204,11 +205,12 @@ router.post('/demands/:id/cancel', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/demands/:id/adjustments', async (req: Request, res: Response) => {
+router.post('/demands/:id/adjustments', authorizeFees('fees.adjustments.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
-    const result = await feesService.applyAdjustment(schoolId, { ...req.body, demand_id: String(req.params.id) }, userId);
+    const key = req.get('Idempotency-Key');
+    const result = await feesService.applyAdjustment(schoolId, { ...req.body, demand_id: String(req.params.id) }, userId, key);
     res.json({ success: true, data: result });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message || 'Failed to apply adjustment' } });
@@ -218,7 +220,7 @@ router.post('/demands/:id/adjustments', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 4. Collections & Payments
 // ------------------------------------------------------------------------
-router.get('/payments', async (req: Request, res: Response) => {
+router.get('/payments', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { studentUserId, academicSessionId, locationId, paymentMode, status, startDate, endDate } = req.query;
@@ -237,18 +239,18 @@ router.get('/payments', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/payments', async (req: Request, res: Response) => {
+router.post('/payments', authorizeFees('fees.payments.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
-    const result = await feesService.collectPayment(schoolId, req.body, userId);
+    const result = await feesService.collectPayment(schoolId, req.body, userId, req.get('Idempotency-Key'));
     res.status(201).json({ success: true, data: result });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message || 'Payment collection failed' } });
   }
 });
 
-router.get('/payments/:id', async (req: Request, res: Response) => {
+router.get('/payments/:id', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const payment = await feesService.getPaymentById(schoolId, String(req.params.id));
@@ -261,7 +263,7 @@ router.get('/payments/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 5. Receipts (Vouchers)
 // ------------------------------------------------------------------------
-router.get('/receipts', async (req: Request, res: Response) => {
+router.get('/receipts', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { studentUserId, academicSessionId, locationId, startDate, endDate, search } = req.query;
@@ -279,7 +281,7 @@ router.get('/receipts', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/receipts/:id', async (req: Request, res: Response) => {
+router.get('/receipts/:id', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const receipt = await feesService.getReceiptById(schoolId, String(req.params.id));
@@ -292,12 +294,13 @@ router.get('/receipts/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 6. Refunds
 // ------------------------------------------------------------------------
-router.get('/refunds', async (req: Request, res: Response) => {
+router.get('/refunds', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
-    const { paymentId, studentUserId, startDate, endDate } = req.query;
+    const { paymentId, studentUserId, startDate, endDate, locationId } = req.query;
     const refunds = await feesService.getRefunds(schoolId, {
       paymentId: paymentId ? String(paymentId) : undefined,
+      locationId: locationId ? String(locationId) : undefined,
       studentUserId: studentUserId ? String(studentUserId) : undefined,
       startDate: startDate ? String(startDate) : undefined,
       endDate: endDate ? String(endDate) : undefined,
@@ -308,11 +311,11 @@ router.get('/refunds', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/refunds', async (req: Request, res: Response) => {
+router.post('/refunds', authorizeFees('fees.refunds.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const userId = getUserId(req);
-    const result = await feesService.processRefund(schoolId, req.body, userId);
+    const result = await feesService.processRefund(schoolId, req.body, userId, req.get('Idempotency-Key'));
     res.status(201).json({ success: true, data: result });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message || 'Refund processing failed' } });
@@ -322,10 +325,10 @@ router.post('/refunds', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 7. Student Ledger
 // ------------------------------------------------------------------------
-router.get('/ledger/:studentUserId', async (req: Request, res: Response) => {
+router.get('/ledger/:studentUserId', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
-    const ledger = await feesService.getStudentLedger(schoolId, String(req.params.studentUserId));
+    const ledger = await feesService.getStudentLedger(schoolId, String(req.params.studentUserId), req.query.locationId ? String(req.query.locationId) : undefined);
     res.json({ success: true, data: ledger });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message || 'Failed to fetch student ledger' } });
@@ -335,7 +338,7 @@ router.get('/ledger/:studentUserId', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 8. Executive Dashboard & Reports
 // ------------------------------------------------------------------------
-router.get('/dashboard', async (req: Request, res: Response) => {
+router.get('/dashboard', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { academicSessionId, locationId } = req.query;
@@ -350,7 +353,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/reports/:reportType', async (req: Request, res: Response) => {
+router.get('/reports/:reportType', authorizeFees('fees.read'), authorizeFees('fees.reports.export'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const reportType = String(req.params.reportType);

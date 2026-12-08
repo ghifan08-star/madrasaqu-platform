@@ -20,6 +20,16 @@ import {
 export class AdmissionsRepository {
   private mem = getMemoryDbClient();
 
+  async convertApplicationAtomic(schoolId: string, applicationId: string, actorId: string, payload: Record<string, unknown>): Promise<any> {
+    const client = getSupabaseClient();
+    if (!isSupabaseDatabaseActive() || !client) throw new Error('Admissions database unavailable');
+    const { data, error } = await client.rpc('admissions_convert_atomic', {
+      p_school: schoolId, p_application: applicationId, p_actor: actorId, p_data: payload,
+    });
+    if (error || !data) throw new Error('Application conversion rejected');
+    return data;
+  }
+
   // ======================================================================
   // 1. Admission Lead Sources
   // ======================================================================

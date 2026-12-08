@@ -1,3 +1,4 @@
+import { authorizeDomain } from '../middleware/domain-authorization.middleware.js';
 // ========================================================================
 // Communication REST API Routes
 // Multi-tenant endpoints for Communication Dashboard, Composer,
@@ -31,7 +32,7 @@ function getParam(req: Request, key: string): string {
 // ------------------------------------------------------------------------
 // 1. Dashboard Stats
 // ------------------------------------------------------------------------
-router.get('/dashboard/stats', async (req: Request, res: Response) => {
+router.get('/dashboard/stats', authorizeDomain('communication.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { locationId } = req.query;
@@ -48,7 +49,7 @@ router.get('/dashboard/stats', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 2. Audience Preview
 // ------------------------------------------------------------------------
-router.post('/preview-audience', async (req: Request, res: Response) => {
+router.post('/preview-audience', authorizeDomain('communication.audience.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { audience_type, audience_filters } = req.body;
@@ -62,7 +63,7 @@ router.post('/preview-audience', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 3. Communications Listing & Filter
 // ------------------------------------------------------------------------
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', authorizeDomain('communication.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const {
@@ -110,7 +111,7 @@ router.get('/', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 4. Single Communication
 // ------------------------------------------------------------------------
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', authorizeDomain('communication.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const comm = await communicationService.getCommunicationById(schoolId, getParam(req, 'id'));
@@ -123,7 +124,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 5. Draft Save / Update / Delete
 // ------------------------------------------------------------------------
-router.post('/draft', async (req: Request, res: Response) => {
+router.post('/draft', authorizeDomain('communication.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -134,7 +135,7 @@ router.post('/draft', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/:id/draft', async (req: Request, res: Response) => {
+router.put('/:id/draft', authorizeDomain('communication.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -148,7 +149,7 @@ router.put('/:id/draft', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/:id/draft', async (req: Request, res: Response) => {
+router.delete('/:id/draft', authorizeDomain('communication.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await communicationService.deleteDraft(schoolId, getParam(req, 'id'));
@@ -161,7 +162,7 @@ router.delete('/:id/draft', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 6. Publishing & Scheduling Actions
 // ------------------------------------------------------------------------
-router.post('/publish', async (req: Request, res: Response) => {
+router.post('/publish', authorizeDomain('communication.publish'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -172,7 +173,7 @@ router.post('/publish', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/schedule', async (req: Request, res: Response) => {
+router.post('/schedule', authorizeDomain('communication.schedule'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -183,7 +184,7 @@ router.post('/schedule', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/:id/cancel', async (req: Request, res: Response) => {
+router.post('/:id/cancel', authorizeDomain('communication.cancel'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -194,7 +195,7 @@ router.post('/:id/cancel', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/:id/duplicate', async (req: Request, res: Response) => {
+router.post('/:id/duplicate', authorizeDomain('communication.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -208,7 +209,7 @@ router.post('/:id/duplicate', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 7. Delivery Reports
 // ------------------------------------------------------------------------
-router.get('/:id/delivery-report', async (req: Request, res: Response) => {
+router.get('/:id/delivery-report', authorizeDomain('communication.reports.export'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const report = await communicationService.getDeliveryReport(schoolId, getParam(req, 'id'));
@@ -270,7 +271,7 @@ router.post('/inbox/:recipientId/acknowledge', async (req: Request, res: Respons
 // ------------------------------------------------------------------------
 // 9. Templates CRUD
 // ------------------------------------------------------------------------
-router.get('/templates/list', async (req: Request, res: Response) => {
+router.get('/templates/list', authorizeDomain('communication.templates.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { communicationType, status, search } = req.query;
@@ -285,7 +286,7 @@ router.get('/templates/list', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/templates', async (req: Request, res: Response) => {
+router.post('/templates', authorizeDomain('communication.templates.create'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -296,7 +297,7 @@ router.post('/templates', async (req: Request, res: Response) => {
   }
 });
 
-router.put('/templates/:id', async (req: Request, res: Response) => {
+router.put('/templates/:id', authorizeDomain('communication.templates.update'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const actorId = getUserId(req);
@@ -307,7 +308,7 @@ router.put('/templates/:id', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/templates/:id', async (req: Request, res: Response) => {
+router.delete('/templates/:id', authorizeDomain('communication.templates.delete'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     await communicationService.deleteTemplate(schoolId, getParam(req, 'id'));
@@ -320,7 +321,7 @@ router.delete('/templates/:id', async (req: Request, res: Response) => {
 // ------------------------------------------------------------------------
 // 10. Communication Gateways (SMS & Email Providers)
 // ------------------------------------------------------------------------
-router.get('/gateways/status', async (req: Request, res: Response) => {
+router.get('/gateways/status', authorizeDomain('communication.gateways.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const status = communicationService.getGatewayStatus(schoolId);
@@ -330,7 +331,7 @@ router.get('/gateways/status', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/gateways/config', async (req: Request, res: Response) => {
+router.post('/gateways/config', authorizeDomain('communication.gateways.configure'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const status = communicationService.configureGateway(schoolId, req.body);
@@ -340,7 +341,7 @@ router.post('/gateways/config', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/gateways/test', async (req: Request, res: Response) => {
+router.post('/gateways/test', authorizeDomain('communication.gateways.test'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const result = await communicationService.testGateway(schoolId, req.body);

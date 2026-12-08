@@ -12,7 +12,8 @@ import { accessControlRepository } from '../repositories/access-control.reposito
 import { credentialsRepository } from '../repositories/credentials.repository.js';
 import { configRepository } from '../repositories/config.repository.js';
 import { auditRepository } from '../repositories/audit.repository.js';
-import { hashPassword, verifyPassword } from '../utils/password.js';
+import { academicRepository } from '../repositories/academic.repository.js';
+import { verifyPassword } from '../utils/password.js';
 import { UserContext, User, UserCredential } from '../types/index.js';
 
 export class AuthService {
@@ -21,6 +22,7 @@ export class AuthService {
    */
   generateToken(payload: {
     userId: string;
+    credentialId?: string;
     schoolId: string | null;
     locationId?: string;
     schoolIdCode?: string;
@@ -44,7 +46,7 @@ export class AuthService {
 
     const isSchoolSuperAdmin = credential?.is_super_admin || false;
     const userType = await accessControlRepository.getUserTypeById(user.user_type_id);
-    const isSuperAdmin = (userType?.code === 'SUPER_ADMIN' && !user.school_id) || user.username === 'ghifan.superadmin';
+    const isSuperAdmin = userType?.code === 'SUPER_ADMIN' && (!user.school_id || (user.username === 'ghifan.superadmin' && credential?.is_super_admin === true));
 
     let school = null;
     if (user.school_id) {
@@ -81,11 +83,27 @@ export class AuthService {
       }
     }
 
+    // Membership is always intersected with the authenticated tenant.
+    if (!isSuperAdmin && user.school_id) {
+      const schoolLocations = await locationRepository.findBySchoolId(user.school_id);
+      permittedLocationIds = permittedLocationIds.filter(id => schoolLocations.some(l => l.id === id));
+    }
+    if (activeLocationId) {
+      const location = await locationRepository.findById(activeLocationId);
+      const studentPlacement = userType?.code === 'STUDENT' && user.school_id &&
+        (await academicRepository.findEnrollments(user.school_id, { studentId: user.id, locationId: activeLocationId, status: 'ENROLLED' })).length > 0;
+      const acceptedStudent = userType?.code === 'STUDENT' && user.school_id && credential?.location_id === activeLocationId &&
+        await accessControlRepository.hasAcceptedStudent(user.id, user.school_id);
+      if (!location || (!isSuperAdmin && (location.school_id !== user.school_id || (!permittedLocationIds.includes(activeLocationId) && !studentPlacement && !acceptedStudent)))) {
+        throw Object.assign(new Error('Unauthorized branch location'), { status: 403, code: 'BRANCH_ACCESS_DENIED' });
+      }
+    }
+
     // Determine initial active branch
     let resolvedActiveLocationId = activeLocationId || null;
     if (!resolvedActiveLocationId && permittedLocationIds.length > 0) {
       const primary = locationAccess.find(l => l.is_primary);
-      resolvedActiveLocationId = primary ? primary.location_id : permittedLocationIds[0];
+      resolvedActiveLocationId = primary && permittedLocationIds.includes(primary.location_id) ? primary.location_id : permittedLocationIds[0];
     }
 
     let activeSchoolIdCode: string | undefined = credential?.school_id_code;
@@ -189,18 +207,7 @@ export class AuthService {
     }
 
     // STEP 3: Validate Password
-    let isPasswordValid = verifyPassword(passwordPlain, credential.password_hash);
-    if (!isPasswordValid && (credential.is_super_admin || cleanUsername === 'ghifan.superadmin')) {
-      if (passwordPlain === 'SuperAdmin@2026!' || passwordPlain === 'Madrasaqu2026!') {
-        isPasswordValid = true;
-        const healedHash = hashPassword('SuperAdmin@2026!');
-        await credentialsRepository.update(credential.id, {
-          password_hash: healedHash,
-          failed_login_attempts: 0,
-          locked_until: null,
-        });
-      }
-    }
+    const isPasswordValid = verifyPassword(passwordPlain, credential.password_hash);
     if (!isPasswordValid) {
       const attempts = (credential.failed_login_attempts || 0) + 1;
       const lockedUntil = attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : null;
@@ -250,7 +257,9 @@ export class AuthService {
     if (cleanSchoolCode) {
       context.school_id_code = cleanSchoolCode;
     }
+    if (!cleanSchoolCode && !context.is_super_admin) throw new Error('School ID is incorrect.');
     const token = this.generateToken({
+      credentialId: credential.id,
       userId: user.id,
       schoolId: credential.school_id,
       locationId: credential.location_id,
@@ -297,7 +306,7 @@ export class AuthService {
     }
 
     const loc = await locationRepository.findById(targetLocationId);
-    if (!loc) {
+    if (!loc || (!userContext.is_super_admin && loc.school_id !== userContext.school_id)) {
       throw new Error('Branch location not found');
     }
 
