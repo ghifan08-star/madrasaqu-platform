@@ -583,6 +583,10 @@ export class PeopleService {
   }
 
   async createStudent(schoolId: string, input: CreateStudentInput, actorId: string): Promise<User> {
+    const loginPassword = input.login_password || input.password;
+    if (input.create_login_access && (!loginPassword || loginPassword.length < 6)) {
+      throw new Error('Password must be at least 6 characters when login access is enabled');
+    }
     // 1. Validate student classification type
     const studentUserType = await accessControlRepository.getUserTypeByCode('STUDENT', schoolId);
     if (!studentUserType) throw new Error('STUDENT user type not configured in system');
@@ -648,14 +652,13 @@ export class PeopleService {
     if (input.create_login_access && input.location_id) {
       const loc = await locationRepository.findById(input.location_id);
       const schoolIdCode = loc?.school_id_code || 'DEFAULT';
-      const password = input.login_password || input.password || 'password123';
       await credentialsRepository.create({
         user_id: user.id,
         school_id: schoolId,
         location_id: input.location_id,
         school_id_code: schoolIdCode,
         username: finalUsername,
-        password_hash: hashPassword(password),
+        password_hash: hashPassword(loginPassword!),
         login_status: input.login_status || 'ACTIVE',
         is_super_admin: false,
       });

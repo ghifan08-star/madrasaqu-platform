@@ -262,6 +262,9 @@ export class AdmissionsService {
     userContext: UserContext,
     insideMemory = false
   ): Promise<any> {
+    if (conversionData.create_login_access && (!conversionData.login_password || conversionData.login_password.length < 12)) {
+      throw new Error('A student login password of at least 12 characters is required');
+    }
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
       return getMemoryDbClient().withTransaction(() => this.convertApplicationToStudent(schoolId, applicationId, conversionData, userContext, true));
     }
@@ -333,6 +336,7 @@ export class AdmissionsService {
         religion: app.religion,
         category_name: app.category,
         create_login_access: !!conversionData.create_login_access,
+        login_password: conversionData.create_login_access ? conversionData.login_password : undefined,
         location_id: targetLocationId,
       },
       userContext.user_id
