@@ -29,6 +29,7 @@ import { TagsLabelsModule } from '../../modules/taxonomy/TagsLabelsModule.js';
 import { TaxonomyMasterModule } from '../../modules/taxonomy/TaxonomyMasterModule.js';
 
 // Academic Separated Modules
+import { AcademicSessionsModule } from '../../modules/academics/AcademicSessionsModule.js';
 import { ClassesMasterModule } from '../../modules/academics/ClassesMasterModule.js';
 import { SectionsMasterModule } from '../../modules/academics/SectionsMasterModule.js';
 import { ClassSectionSetupModule } from '../../modules/academics/ClassSectionSetupModule.js';
@@ -245,6 +246,8 @@ export const AppShell: React.FC = () => {
         return <TaxonomyMasterModule tabId={tabId} />;
 
       // Academic
+      case 'academic_sessions':
+        return <AcademicSessionsModule tabId={tabId} />;
       case 'classes_master':
       case 'classes':
         return <ClassesMasterModule tabId={tabId} />;

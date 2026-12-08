@@ -350,6 +350,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       icon: <BookOpen className="w-4 h-4" />,
       items: [
         {
+          key: 'academic_sessions',
+          label: 'Tahun Ajaran & Sesi Akademik',
+          iconName: 'Calendar',
+          icon: <Calendar className="w-4 h-4" />,
+          permission: 'academic_sessions.view',
+        },
+        {
           key: 'classes_master',
           label: 'Tingkat & Jenjang Kelas',
           iconName: 'Layers',
