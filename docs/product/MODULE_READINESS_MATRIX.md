@@ -1,5 +1,9 @@
 # Matriks Kesiapan Modul — Audit Phase 1B
 
+## Delta Program 03B — 9 Desember 2026
+
+PPDB/master siswa: jalur memory konversi dengan login diperbaiki; tes login sebelum/sesudah rombel dan penolakan tanpa password lulus secara lokal. Akademik/setting: konflik aktivasi otomatis saat pembacaan sesi teridentifikasi dan belum diubah. Fees, penugasan guru, presensi dan nilai mempertahankan relasi enrollment/assignment existing; tidak ada kenaikan skor production readiness sampai QA integrasi role, data cloud, dan keputusan sesi selesai. Detail di `../ai-context/16-program-03b-handover.md`.
+
 ## Delta Program 03A — 9 Desember 2026
 
 Akademik: layar Tahun Ajaran & Sesi Akademik kini terjangkau dari sidebar dan AppShell melalui `academic_sessions.view`. Jalur kelas–rombel dan kelompok mata pelajaran tetap menggunakan modul aktif yang sudah ada. Pengaturan sekolah tetap menggunakan `CategorizedSettingsModule`. Build frontend/backend dan tes backend memory lulus; browser QA lokal dicatat di handover Program 03A. Skor production readiness **tidak dinaikkan** karena data/permission production dan keputusan semester belum terverifikasi. Tiga layar paralel yang tidak dipetakan tidak dihitung sebagai fungsi baru.

@@ -1,5 +1,11 @@
 # Backlog Pengembangan Berdasarkan Audit Phase 1B
 
+## Delta Program 03B — 9 Desember 2026
+
+PPDB → login siswa memory: **bug diperbaiki**; konversi kini meneruskan password yang disuplai dan master siswa menolak login provisioning tanpa password. Uji lokal meliputi sebelum/sesudah rombel, School ID, status aktif/nonaktif dan izin siswa. Workflow rombel, guru, tagihan, presensi dan nilai memakai relasi existing; tidak ada otomasi tagihan baru.
+
+Keputusan prioritas sebelum release gabungan: `getCurrentSession` dapat mengubah sesi pada request baca dan `settings.manage` dapat memicu aktivasi melalui pengaturan; tentukan sumber periode aktif serta kewenangan aktivasi. UX Dasbor siswa masih menampilkan shortcut admin/KPI ilustratif meski sidebar/permission backend terbatas. Lihat `../ai-context/16-program-03b-handover.md` untuk bukti dan batas QA.
+
 ## Delta Program 03A — 9 Desember 2026
 
 AUD-014: **sebagian selesai pada source**. `AcademicSessionsModule` kini dibuka dari menu Tahun Ajaran & Sesi Akademik dengan `academic_sessions.view`; route list/create/update/set-current/delete dan permission backend sudah ada. `ClassSectionSetupModule`, `SubjectGroupsModule`, dan `CategorizedSettingsModule` adalah jalur aktif untuk tiga fungsi lain; file `ClassesSectionsModule`, `SubjectsGroupsModule`, `SchoolSettingsModule` merupakan implementasi paralel yang belum dipakai. Keputusan menghapus/menggabungkan file paralel ditunda agar alur yang berjalan tidak berubah tanpa review integrasi. QA browser dan akses role masih menjadi gate.
