@@ -229,3 +229,5 @@ html.dark .sidebar-scroll-container.is-scrolling::-webkit-scrollbar-thumb:hover 
 .accordion-animate-down {
   animation: accordionDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+dialog.workspace-palette:modal { overscroll-behavior: contain; }
+dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: contain; }

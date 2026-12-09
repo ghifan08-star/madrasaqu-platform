@@ -75,6 +75,7 @@ import {
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { usePermission } from '../../hooks/usePermission.js';
+import { WorkspacePalette, WorkspaceModule } from './WorkspacePalette.js';
 
 interface SidebarProps {
   isMobileOpen?: boolean;
@@ -1184,9 +1185,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     if (item.permission && !hasPermission(item.permission)) return false;
     return true;
   };
+  const paletteModules: WorkspaceModule[] = categoriesToRender.flatMap(category => category.items.filter(filterItem).map(item => ({ key: item.key, label: item.label, iconName: item.iconName, category: category.title })));
 
   return (
     <>
+      <WorkspacePalette modules={paletteModules} />
       {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
         <div

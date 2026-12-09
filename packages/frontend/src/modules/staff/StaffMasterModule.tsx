@@ -114,7 +114,7 @@ interface StaffMasterModuleProps {
 
 export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) => {
   const { userContext, activeBranch } = useAuth();
-  const { tabs, updateTabState } = useWorkspace();
+  const { tabs, activeTabId, updateTabState } = useWorkspace();
   const { hasPermission } = usePermission();
 
   const currentTab = tabs.find(t => t.id === tabId);
@@ -139,6 +139,21 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+  useEffect(() => {
+    const onAction = (event: Event) => {
+      const detail = (event as CustomEvent<{ module: string; action: string }>).detail;
+      if (detail.module !== 'staff' || tabId !== activeTabId || !hasPermission('users.create')) return;
+      if (detail.action === 'Tambah guru / pegawai') setIsAddOpen(true);
+      if (detail.action === 'Import guru / pegawai') setImportOpen(true);
+    };
+    window.addEventListener('madrasaqu_workspace_action', onAction);
+    return () => window.removeEventListener('madrasaqu_workspace_action', onAction);
+  }, [tabId, activeTabId]);
+  useEffect(() => {
+    if (!hasPermission('users.create')) return;
+    if (currentTab?.params?.workspaceAction === 'Import guru / pegawai') setImportOpen(true);
+    if (currentTab?.params?.workspaceAction === 'Tambah guru / pegawai') setIsAddOpen(true);
+  }, [tabId]);
   const [activeStaffTab, setActiveStaffTab] = useState<StaffTab>('basic');
   const [addSubmitting, setAddSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

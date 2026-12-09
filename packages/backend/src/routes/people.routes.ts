@@ -16,6 +16,7 @@ import { env } from '../config/env.js';
 import { createTemplate } from '../services/smart-import.service.js';
 import { locationRepository } from '../repositories/location.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
+import { getDatabaseClient, isPostgresDatabaseActive } from '../db/client.js';
 
 export const peopleRouter = Router();
 
@@ -31,6 +32,53 @@ function visiblePeopleInScope(req: Request, people: any[]): any[] {
   if (scope === 'SELECTED_LOCATIONS') return people.filter(person => person.locations?.some((location: any) => context.permitted_location_ids.includes(location.id)));
   return people;
 }
+
+// A bounded, minimal projection for workspace search. Never return a full person record.
+peopleRouter.get('/search', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
+  const parsed = z.object({ q: z.string().trim().min(2).max(80), kind: z.enum(['students', 'staff']), page: z.coerce.number().int().min(1).max(20).default(1) }).strict().safeParse(req.query);
+  if (!parsed.success) { res.status(400).json({ success: false, error: { message: 'Pencarian tidak valid' } }); return; }
+  const context = req.userContext!;
+  if (!context.school_id) { res.status(403).json({ success: false, error: { message: 'Konteks sekolah diperlukan' } }); return; }
+  const { q, kind, page } = parsed.data;
+  const scope = context.permissions.find(permission => permission.code === 'users.view')?.scope_code;
+  if (!context.is_super_admin && !scope) { res.status(403).json({ success: false, error: { message: 'Akses ditolak' } }); return; }
+  const limit = 8;
+  try {
+    if (isPostgresDatabaseActive()) {
+      const result = await getDatabaseClient().query<{ id: string; name: string; code: string | null }>(
+        `SELECT u.id, concat_ws(' ', u.first_name, u.last_name) AS name,
+          ${kind === 'students' ? 'sp.admission_number' : 'sp.employee_code'} AS code
+         FROM users u JOIN user_types ut ON ut.id=u.user_type_id
+         ${kind === 'students' ? 'JOIN student_profiles sp' : 'LEFT JOIN staff_profiles sp'} ON sp.user_id=u.id AND sp.school_id=u.school_id
+         WHERE u.school_id=$1 AND u.deleted_at IS NULL
+           AND ut.code ${kind === 'students' ? "= 'STUDENT'" : "IN ('TEACHER','STAFF','ADMIN','DIRECTOR')"}
+           AND (concat_ws(' ',u.first_name,u.last_name) ILIKE $2 OR ${kind === 'students' ? 'sp.admission_number' : 'sp.employee_code'} ILIKE $2)
+           AND ($3::text='ALL' OR ($3='OWN_RECORD' AND u.id=$4)
+             OR ($3='ONE_LOCATION' AND EXISTS (
+               SELECT 1 FROM ${kind === 'students' ? 'student_academic_enrollments e' : 'user_location_access e'}
+               WHERE ${kind === 'students' ? 'e.student_user_id' : 'e.user_id'}=u.id AND e.school_id=u.school_id AND e.location_id=$5
+               ${kind === 'students' ? 'AND e.deleted_at IS NULL' : ''}))
+             OR ($3='SELECTED_LOCATIONS' AND EXISTS (
+               SELECT 1 FROM ${kind === 'students' ? 'student_academic_enrollments e' : 'user_location_access e'}
+               WHERE ${kind === 'students' ? 'e.student_user_id' : 'e.user_id'}=u.id AND e.school_id=u.school_id AND e.location_id=ANY($6::uuid[])
+               ${kind === 'students' ? 'AND e.deleted_at IS NULL' : ''})))
+         ORDER BY u.first_name, u.last_name, u.id LIMIT $7 OFFSET $8`,
+        [context.school_id, `%${q.replace(/[\\%_]/g, '\\$&')}%`, context.is_super_admin || scope === 'ALL_LOCATIONS' || scope === 'ALL_SCHOOLS' ? 'ALL' : scope,
+          context.user_id, context.active_location_id || null, context.permitted_location_ids, limit, (page - 1) * limit]
+      );
+      res.json({ success: true, data: result.rows }); return;
+    }
+    const list = kind === 'students' ? await peopleService.listStudents(context.school_id, { schoolId: context.school_id, search: q }) : await peopleService.listStaff(context.school_id, { schoolId: context.school_id, search: q });
+    const visible = list.filter(person => {
+      if (context.is_super_admin || scope === 'ALL_SCHOOLS' || scope === 'ALL_LOCATIONS') return true;
+      if (scope === 'OWN_RECORD') return person.id === context.user_id;
+      if (scope === 'ONE_LOCATION') return person.locations?.some(location => location.id === context.active_location_id);
+      if (scope === 'SELECTED_LOCATIONS') return person.locations?.some(location => context.permitted_location_ids.includes(location.id));
+      return false;
+    }).slice((page - 1) * limit, page * limit).map(person => ({ id: person.id, name: [person.first_name, person.last_name].filter(Boolean).join(' '), code: kind === 'students' ? person.student_profile?.admission_number : person.staff_profile?.employee_code }));
+    res.json({ success: true, data: visible });
+  } catch { res.status(500).json({ success: false, error: { message: 'Pencarian data gagal' } }); }
+});
 
 // ----------------------------------------------------------------------
 // File & Document Upload (Real Supabase Storage Integration)
