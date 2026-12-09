@@ -1,8 +1,8 @@
 # Backlog Pengembangan Berdasarkan Audit Phase 1B
 
-## Program 06 — SaaS Control Center (implementasi lokal 9 Desember 2026)
+## Program 06 — SaaS Control Center (selesai & live pada `bcef432`, 9 Desember 2026)
 
-Tahap 06A–06D berada di branch `codex/saas-control-center`, checkpoint `0854ae4` / `e1ce07c` / `ff9cb25` / `b21b52e`; **belum integration review atau release**. Existing Tata Kelola Platform kini mempunyai langganan manual, paket/override fitur terkonfigurasi, direct API entitlement, audit, metrik agregat dan header mobile ringkas. Migrasi `041–044`, 307/307 tes backend, build, PostgreSQL lokal dan browser QA terarah lulus. Lihat [`24-program-06-final-handover.md`](../ai-context/24-program-06-final-handover.md). AUD-006 naik menjadi **implemented locally / staging unverified**; billing otomatis, trial policy, suspension, limit komersial, monitoring provider dan keputusan paket tetap terbuka. Pertahankan risiko Program 04–05: restore penuh Supabase Vault, FK historis, kapasitas Render, kredensial, dan PWA perangkat fisik. Program 07 belum dimulai.
+Tahap 06A–06D telah melalui integration review dan dirilis ke `main` pada `bcef432`. Existing Tata Kelola Platform kini mempunyai langganan manual, paket/override fitur terkonfigurasi, direct API entitlement, audit, metrik agregat dan header mobile ringkas. Migrasi `041–044` diterapkan ke production (`_schema_migrations` = `44`), ACL/RLS terverifikasi, `307/307` tes backend, build, PostgreSQL lokal, dan production smoke test non-Demo 5 akun Keychain lulus. Lihat [`24-program-06-final-handover.md`](../ai-context/24-program-06-final-handover.md). AUD-006 naik menjadi **live / commercial policy pending**; billing otomatis, trial policy, suspension, limit komersial, monitoring provider dan keputusan paket tetap terbuka. Pertahankan risiko Program 04–05: restore penuh Supabase Vault, FK historis, kapasitas Render, kredensial, dan PWA perangkat fisik. Program 07 belum dimulai.
 
 ## Program 05 — Smart & Adaptive Workspace (keputusan owner, 9 Desember 2026)
 

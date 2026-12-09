@@ -1,10 +1,10 @@
 # Master Product Roadmap Madrasaqu
 
-Status: urutan program diperbarui oleh owner, 9 Desember 2026. Program 01–05 selesai dan live pada `c93f6cb`. Madrasaqu melayani sekolah umum, madrasah, pesantren, dan yayasan multi-lembaga. Data saat ini fiktif untuk demo; pertahankan seed, Mode Demo, desain, dan hasil Antigravity. Pengguna selalu dapat bekerja manual tanpa AI.
+Status: urutan program diperbarui oleh owner, 9 Desember 2026. Program 01–06 selesai dan live pada `bcef432`. Madrasaqu melayani sekolah umum, madrasah, pesantren, dan yayasan multi-lembaga. Data saat ini fiktif untuk demo; pertahankan seed, Mode Demo, desain, dan hasil Antigravity. Pengguna selalu dapat bekerja manual tanpa AI.
 
-## Status Program 06 — IMPLEMENTASI LOKAL, BELUM RELEASE (9 Desember 2026)
+## Status Program 06 — SELESAI & LIVE DI PRODUCTION (`bcef432`, 9 Desember 2026)
 
-06A–06D selesai pada branch `codex/saas-control-center` dengan checkpoint `0854ae4`, `e1ce07c`, `ff9cb25`, `b21b52e`. Header mobile, langganan manual, paket/fitur tenant, entitlement direct API dan metrik Super Admin memakai Control Center existing; migrasi baru `041–044`. Build, 307 tes backend, PostgreSQL lokal, login delapan role dan QA browser terarah lulus. Supabase staging, resource production, browser Smart Import/Wizard end-to-end dan PWA perangkat fisik tetap gate Antigravity. Belum ada push/merge/deploy. Rincian dan risiko: [`24-program-06-final-handover.md`](../ai-context/24-program-06-final-handover.md).
+06A–06D dirilis ke `main` pada `bcef432` setelah integration review, backup terenkripsi + uji restore lokal, migrasi production `041–044` (`_schema_migrations` = `44`), verifikasi ACL/RLS, `npm run build`, `307/307` tes backend, `saas-postgres.integration.ts`, deployment Hostinger/Render, dan production smoke test non-Demo 5 akun Keychain (`MAK-ALH-001`). Tenant existing tanpa langganan tetap kompatibel. Keputusan komersial Basic/Pro, limit, kebijakan suspension, restore penuh `supabase_vault`, FK historis, dan pengujian PWA perangkat fisik tetap terbuka sebelum onboarding pelanggan komersial. Rincian: [`24-program-06-final-handover.md`](../ai-context/24-program-06-final-handover.md).
 
 ## Status Program 05 — SELESAI & LIVE (`c93f6cb`), 9 Desember 2026
 
