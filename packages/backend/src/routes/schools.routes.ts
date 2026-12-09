@@ -70,6 +70,10 @@ schoolsRouter.post('/', requirePermission('schools.manage'), async (req: Request
 
 schoolsRouter.put('/:id', requirePermission('schools.manage'), async (req: Request, res: Response): Promise<void> => {
   try {
+    if (Object.hasOwn(req.body || {}, 'status')) {
+      res.status(400).json({ success: false, error: { message: 'Use the reviewed SaaS activation flow; deactivation awaits platform policy' } });
+      return;
+    }
     const school = await tenantService.updateSchool(req.params.id as string, req.body, req.userContext!);
     res.json({ success: true, data: school });
   } catch (err: any) {

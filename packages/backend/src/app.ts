@@ -8,10 +8,13 @@ import cors from 'cors';
 import { isOriginAllowed } from './config/security.js';
 import { env, isDatabaseConfigured } from './config/env.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
+import { authMiddleware } from './middleware/auth.middleware.js';
+import { requireEntitlement } from './middleware/entitlement.middleware.js';
 import { seedInMemoryDatabase } from './db/seed.js';
 
 import { authRouter } from './routes/auth.routes.js';
 import { schoolsRouter } from './routes/schools.routes.js';
+import { saasRouter } from './routes/saas.routes.js';
 import { locationsRouter } from './routes/locations.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { rolesRouter } from './routes/roles.routes.js';
@@ -79,12 +82,24 @@ export function createApp() {
   // REST API v1 Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/schools', schoolsRouter);
+  app.use('/api/v1/saas', saasRouter);
   app.use('/api/v1/locations', locationsRouter);
   app.use('/api/v1/users', usersRouter);
   app.use('/api/v1/roles', rolesRouter);
   app.use('/api/v1/permissions', permissionsRouter);
   app.use('/api/v1/config', configRouter);
   app.use('/api/v1/audit', auditRouter);
+  // Entitlement is evaluated from the authenticated tenant before domain RBAC and scope guards.
+  const gatedDomains: Array<[string, string]> = [
+    ['/api/v1/people/students', 'students'], ['/api/v1/people/staff', 'staff'],
+    ['/api/v1/academics', 'academics'], ['/api/v1/timetables', 'academics'],
+    ['/api/v1/attendance', 'attendance'], ['/api/v1/fees', 'fees'],
+    ['/api/v1/exams', 'academics'], ['/api/v1/communication', 'communication'],
+    ['/api/v1/transport', 'transport'], ['/api/v1/inventory', 'assets'],
+    ['/api/v1/assets', 'assets'], ['/api/v1/library', 'library'],
+    ['/api/v1/admissions', 'admissions'],
+  ];
+  for (const [path, feature] of gatedDomains) app.use(path, authMiddleware, requireEntitlement(feature));
   app.use('/api/v1/smart-import', smartImportRouter);
   app.use('/api/v1/people', peopleRouter);
   app.use('/api/v1/academics', academicRouter);

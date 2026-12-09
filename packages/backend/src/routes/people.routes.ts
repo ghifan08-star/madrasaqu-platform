@@ -13,6 +13,7 @@ import { requirePermission } from '../middleware/authorize.middleware.js';
 import { parseImportFile, validateStudentRows, executeStudentImport, studentFields } from '../services/student-import.service.js';
 import { withImportGuard, ImportBusyError } from '../services/import-guard.js';
 import { env } from '../config/env.js';
+import { requireEntitlement } from '../middleware/entitlement.middleware.js';
 import { createTemplate } from '../services/smart-import.service.js';
 import { locationRepository } from '../repositories/location.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
@@ -34,7 +35,7 @@ function visiblePeopleInScope(req: Request, people: any[]): any[] {
 }
 
 // A bounded, minimal projection for workspace search. Never return a full person record.
-peopleRouter.get('/search', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
+peopleRouter.get('/search', (req, res, next) => requireEntitlement(req.query.kind === 'staff' ? 'staff' : 'students')(req, res, next), requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
   const parsed = z.object({ q: z.string().trim().min(2).max(80), kind: z.enum(['students', 'staff']), page: z.coerce.number().int().min(1).max(20).default(1) }).strict().safeParse(req.query);
   if (!parsed.success) { res.status(400).json({ success: false, error: { message: 'Pencarian tidak valid' } }); return; }
   const context = req.userContext!;
