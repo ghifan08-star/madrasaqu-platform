@@ -84,7 +84,7 @@ interface StudentsMasterModuleProps {
 
 export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabId }) => {
   const { userContext, activeBranch } = useAuth();
-  const { tabs, updateTabState } = useWorkspace();
+  const { tabs, activeTabId, updateTabState } = useWorkspace();
   const { hasPermission } = usePermission();
 
   const currentTab = tabs.find(t => t.id === tabId);
@@ -114,6 +114,9 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
   // Onboard Student Modal state (6 Tabs)
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
+  useEffect(() => {
+    if (currentTab?.params?.workspaceAction === 'Import data siswa' && hasPermission('users.create')) setImportOpen(true);
+  }, [tabId]);
   const [activeEnrollTab, setActiveEnrollTab] = useState<EnrollTab>('basic');
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -325,6 +328,19 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
     setErrorMessage(null);
     setIsEnrollOpen(true);
   };
+  useEffect(() => {
+    const onAction = (event: Event) => {
+      const detail = (event as CustomEvent<{ module: string; action: string }>).detail;
+      if (detail.module !== 'students' || tabId !== activeTabId || !hasPermission('users.create')) return;
+      if (detail.action === 'Tambah siswa') handleOpenEnrollModal();
+      if (detail.action === 'Import data siswa') setImportOpen(true);
+    };
+    window.addEventListener('madrasaqu_workspace_action', onAction);
+    return () => window.removeEventListener('madrasaqu_workspace_action', onAction);
+  }, [tabId, activeTabId, students.length, classesList, sectionsList, currentSession, locations, activeBranch]);
+  useEffect(() => {
+    if (currentTab?.params?.workspaceAction === 'Tambah siswa' && hasPermission('users.create')) handleOpenEnrollModal();
+  }, [tabId]);
 
   const handleEnrollSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -601,7 +617,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
       {/* Students Directory Table */}
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="workspace-table-scroll" role="region" aria-label="Tabel data induk siswa, geser horizontal untuk kolom lain" tabIndex={0}>
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>

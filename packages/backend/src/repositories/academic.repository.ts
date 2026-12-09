@@ -29,6 +29,19 @@ export class AcademicRepository {
     return getCloudDatabaseClient();
   }
 
+  async hasActiveStudentPlacement(schoolId: string, studentId: string, locationId: string): Promise<boolean> {
+    if (isPostgresDatabaseActive() && this.pg) {
+      const result = await this.pg.query<{ id: string }>(
+        `SELECT id FROM student_academic_enrollments
+         WHERE school_id=$1 AND student_user_id=$2 AND location_id=$3
+           AND enrollment_status='ENROLLED' AND deleted_at IS NULL LIMIT 1`,
+        [schoolId, studentId, locationId]
+      );
+      return result.rows.length > 0;
+    }
+    return (await this.findEnrollments(schoolId, { studentId, locationId, status: 'ENROLLED' })).length > 0;
+  }
+
   // ----------------------------------------------------------------------
   // 1. Academic Sessions Master
   // ----------------------------------------------------------------------

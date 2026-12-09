@@ -58,7 +58,7 @@ import { UserRolesModule } from '../../modules/roles/UserRolesModule.js';
 import { AccessScopeModule } from '../../modules/roles/AccessScopeModule.js';
 import { RolesPermissionsModule } from '../../modules/roles/RolesPermissionsModule.js';
 
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, Menu, Search, Star } from 'lucide-react';
 
 // Settings & System Modules
 import { CategorizedSettingsModule } from '../../modules/settings/CategorizedSettingsModule.js';
@@ -209,9 +209,32 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
 }
 
 export const AppShell: React.FC = () => {
-  const { tabs, activeTabId } = useWorkspace();
-  const { isDemoMode } = useAuth();
+  const { tabs, activeTabId, openTab } = useWorkspace();
+  const { isDemoMode, userContext } = useAuth();
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
+  type WorkspaceMode = 'automatic' | 'desktop' | 'mobile';
+  const preferenceKey = `madrasaqu.workspace.mode:${import.meta.env.MODE}:${userContext?.school_id || 'platform'}:${userContext?.user_id || 'anonymous'}`;
+  const [workspaceMode, setWorkspaceMode] = React.useState<WorkspaceMode>('automatic');
+  const [narrowViewport, setNarrowViewport] = React.useState(() => window.matchMedia('(max-width: 1023px)').matches);
+  React.useEffect(() => {
+    const saved = localStorage.getItem(preferenceKey);
+    setWorkspaceMode(saved === 'desktop' || saved === 'mobile' ? saved : 'automatic');
+    setIsMobileNavOpen(false);
+  }, [preferenceKey]);
+  React.useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => setNarrowViewport(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const compact = workspaceMode === 'mobile' || (workspaceMode === 'automatic' && narrowViewport);
+  const activeModuleKey = tabs.find(tab => tab.id === activeTabId)?.moduleKey;
+  const complexModule = activeModuleKey && ['roles', 'role_rights', 'rights', 'timetable_config', 'student_timetable', 'school_setup'].includes(activeModuleKey);
+  const changeWorkspaceMode = (mode: WorkspaceMode) => {
+    setWorkspaceMode(mode);
+    setIsMobileNavOpen(false);
+    localStorage.setItem(preferenceKey, mode);
+  };
 
   const renderModuleContent = (moduleKey: string, tabId: string) => {
     switch (moduleKey) {
@@ -648,23 +671,28 @@ export const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F1F5F9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors">
+    <div data-layout={compact ? 'mobile' : 'desktop'} className={`workspace-shell flex flex-col h-dvh w-full overflow-hidden bg-[#F1F5F9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors ${workspaceMode === 'desktop' && narrowViewport ? 'workspace-desktop-on-phone' : ''}`}>
       <div className="flex flex-1 min-h-0 w-full overflow-x-hidden overflow-y-hidden relative">
         {/* Sidebar Navigation (Responsive Desktop Island / Mobile Drawer) */}
         <Sidebar
           isMobileOpen={isMobileNavOpen}
           onCloseMobile={() => setIsMobileNavOpen(false)}
+          forceCollapsedOnNarrow={workspaceMode === 'desktop' && narrowViewport}
         />
 
         {/* Main Workspace Area */}
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
           {/* Top Header */}
-          <Header onToggleMobileMenu={() => setIsMobileNavOpen(prev => !prev)} />
+          <Header compact={compact} workspaceMode={workspaceMode} onWorkspaceModeChange={changeWorkspaceMode} onToggleMobileMenu={() => setIsMobileNavOpen(prev => !prev)} />
+          {workspaceMode === 'desktop' && narrowViewport && <div className="mx-3 mt-2 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:bg-blue-950 dark:text-blue-100">Mode Desktop aktif pada layar kecil. <button type="button" onClick={() => changeWorkspaceMode('mobile')} className="font-semibold underline focus-visible:outline-blue-600">Kembali ke Mobile</button></div>}
 
           {/* Multitasking Workspace Tabs Bar (up to 10 open tabs) relative z-30 shrink-0 bg-white */}
           <div className="relative z-20 shrink-0 px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1 overflow-x-auto">
             <WorkspaceTabBar />
           </div>
+          {compact && complexModule && <div className="mx-3 mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100">
+            Seluruh fungsi tersedia. Untuk tabel atau pengaturan yang padat, gunakan <button type="button" onClick={() => changeWorkspaceMode('desktop')} className="font-semibold underline focus-visible:outline-blue-600">Mode Desktop</button>.
+          </div>}
 
           {/* Tab Module Screens Container with Full State & DOM Preservation */}
           <main className="flex-1 relative min-h-0 overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
@@ -678,7 +706,7 @@ export const AppShell: React.FC = () => {
                   transform: 'translate(0, 0)',
                 }}
               >
-                <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                <div className={`workspace-module-scroll flex-1 overflow-y-auto ${compact ? 'p-3 pb-24' : 'p-4 md:p-6'}`}>
                   <ModuleErrorBoundary moduleKey={tab.moduleKey} tabId={tab.id}>
                     {renderModuleContent(tab.moduleKey, tab.id)}
                   </ModuleErrorBoundary>
@@ -686,6 +714,12 @@ export const AppShell: React.FC = () => {
               </div>
             ))}
           </main>
+          {compact && <nav aria-label="Navigasi cepat mobile" className="workspace-mobile-bar shrink-0 grid grid-cols-4 gap-1 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1 shadow-lg">
+            <button type="button" onClick={() => userContext?.is_super_admin && !userContext.school_id ? openTab('schools', 'Tata Kelola Platform', 'Building2') : openTab('dashboard', 'Dashboard', 'LayoutDashboard')} className="workspace-mobile-action"><LayoutDashboard aria-hidden="true" className="w-5 h-5" /><span>Beranda</span></button>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Search aria-hidden="true" className="w-5 h-5" /><span>Cari</span></button>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Star aria-hidden="true" className="w-5 h-5" /><span>Favorit</span></button>
+            <button type="button" onClick={() => setIsMobileNavOpen(true)} className="workspace-mobile-action"><Menu aria-hidden="true" className="w-5 h-5" /><span>Menu</span></button>
+          </nav>}
         </div>
       </div>
 

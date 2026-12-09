@@ -42,7 +42,6 @@ import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
 import { School } from '../../types/index.js';
 import { Card } from '../../components/common/Card.js';
-import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
@@ -544,13 +543,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       {/* Platform Owner Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-blue-900 to-indigo-900 dark:from-slate-900 dark:to-blue-950 p-6 rounded-2xl text-white shadow-md relative overflow-hidden">
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-500/30 text-blue-200 border border-blue-400/30 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-300" />
-              SaaS Platform Owner Portal
-            </span>
-            <span className="text-xs text-blue-200/80">• Madrasaqu Central Governance</span>
-          </div>
+          <div className="mb-1.5 text-xs font-semibold tracking-wide text-blue-200">Tata Kelola Platform</div>
           <h1 className="text-2xl font-black tracking-tight flex items-center gap-2.5">
             <span>Manajemen Platform &amp; Tata Kelola Tenant</span>
           </h1>
@@ -637,9 +630,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
               <GraduationCap className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-2.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-            Tercatat di pangkalan data terpusat
-          </div>
+          <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">Siswa aktif pada lembaga terdaftar</div>
         </Card>
 
         <Card className="p-4 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-theme-xs">
@@ -654,9 +645,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
               <Sparkles className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-            Lisensi Multi-Tenant Cloud Ready
-          </div>
+          <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">Paket lembaga terdaftar</div>
         </Card>
       </div>
 
@@ -744,31 +733,16 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                         <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base leading-snug">
                           {tenant.school_name}
                         </h3>
-                        <Badge variant="primary" size="sm" className="font-mono text-[10px]">
-                          {tenant.school_code}
-                        </Badge>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        {tenant.legal_name || 'Yayasan Pengelola Pendidikan'}
+                        {tenant.legal_name || 'Yayasan Pengelola Pendidikan'} <span className="text-slate-300 dark:text-slate-600">·</span> <span className="font-mono">{tenant.school_code}</span>
                       </p>
                     </div>
                   </div>
 
                   {/* Plan Badge & Status Toggle */}
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <Badge
-                      variant={
-                        tenant.package_plan === 'Enterprise'
-                          ? 'indigo'
-                          : tenant.package_plan === 'Pro'
-                          ? 'primary'
-                          : 'slate'
-                      }
-                      size="sm"
-                      className="font-bold tracking-wide"
-                    >
-                      Paket {tenant.package_plan || 'Pro'}
-                    </Badge>
+                    <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Paket {tenant.package_plan || 'Pro'}</span>
 
                     {/* Switch Toggle Status Langganan */}
                     <button
@@ -815,7 +789,6 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                       <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />
                       {tenant.active_students} Siswa Aktif
                     </span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">Database Terisolasi (RLS)</span>
                   </div>
                 </div>
 

@@ -75,10 +75,12 @@ import {
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { usePermission } from '../../hooks/usePermission.js';
+import { WorkspacePalette, WorkspaceModule } from './WorkspacePalette.js';
 
 interface SidebarProps {
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
+  forceCollapsedOnNarrow?: boolean;
 }
 
 interface NavItem {
@@ -98,7 +100,7 @@ interface NavCategory {
   items: NavItem[];
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile, forceCollapsedOnNarrow = false }) => {
   const { openTab, activeTabId, tabs } = useWorkspace();
   const { hasPermission, isSuperAdmin } = usePermission();
   const { userContext, activeBranch } = useAuth();
@@ -118,6 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   const pointerInsideRef = useRef(false);
   const pointerActivationRef = useRef(false);
   const isCollapsed = !isExpanded && !isMobileOpen;
+  useEffect(() => { if (forceCollapsedOnNarrow) setIsExpanded(false); }, [forceCollapsedOnNarrow]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -204,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       setOpenCategoryId(categoryId);
       if (hasSingleItem && singleItem) {
         openTab(singleItem.key, singleItem.label, singleItem.iconName);
-        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        if (isMobileOpen) {
           onCloseMobile?.();
         }
       }
@@ -214,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     if (hasSingleItem && singleItem) {
       openTab(singleItem.key, singleItem.label, singleItem.iconName);
       setOpenCategoryId(categoryId);
-      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      if (isMobileOpen) {
         onCloseMobile?.();
       }
       return;
@@ -225,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
 
   const handleItemClick = (item: NavItem) => {
     openTab(item.key, item.label, item.iconName);
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    if (isMobileOpen) {
       onCloseMobile?.();
     }
   };
@@ -1184,20 +1187,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     if (item.permission && !hasPermission(item.permission)) return false;
     return true;
   };
+  const paletteModules: WorkspaceModule[] = categoriesToRender.flatMap(category => category.items.filter(filterItem).map(item => ({ key: item.key, label: item.label, iconName: item.iconName, category: category.title })));
 
   return (
     <>
+      <WorkspacePalette modules={paletteModules} />
       {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
+          className="workspace-mobile-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+        data-open={isMobileOpen}
+        data-collapsed={isCollapsed}
+        className={`workspace-sidebar fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         } lg:relative lg:inset-auto lg:z-20 lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] ${
           isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
@@ -1215,7 +1222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
         }}
         onPointerEnter={event => {
           const enteredToggle = event.target instanceof Element && event.target.closest('[data-sidebar-toggle]');
-          if (supportsHover && event.pointerType === 'mouse' && !enteredToggle) {
+          if (supportsHover && !forceCollapsedOnNarrow && event.pointerType === 'mouse' && !enteredToggle) {
             pointerInsideRef.current = true;
             cancelScheduledClose();
             setIsExpanded(true);
@@ -1228,7 +1235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           }
         }}
         onFocusCapture={() => {
-          if (supportsHover && !pointerActivationRef.current) {
+          if (supportsHover && !forceCollapsedOnNarrow && !pointerActivationRef.current) {
             cancelScheduledClose();
             setIsExpanded(true);
           }
@@ -1245,7 +1252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           title={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
           aria-label={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
           aria-expanded={isExpanded}
-          className="hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+          className="workspace-sidebar-toggle hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
         >
           {isExpanded ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         </button>
@@ -1280,7 +1287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="workspace-mobile-only lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               aria-label="Tutup navigasi"
             >
               <X className="w-5 h-5" />
@@ -1288,7 +1295,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           </div>
 
           {/* Mobile Drawer School / Branch Badge Info */}
-          <div className="lg:hidden px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+          <div className="workspace-mobile-only lg:hidden px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
               <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span className="truncate">{userContext?.school_name || 'Madrasaqu Digital'}</span>
@@ -1303,10 +1310,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
 
           {/* Super Admin Platform Mode Switcher Banner */}
           {isSuperAdmin && !isCollapsed && (
-            <div className="mx-3 mt-2.5 mb-1 p-2 lg:mt-[3.5rem] bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between text-xs">
+            <div className="mx-3 mt-2.5 mb-1 px-2 py-2 lg:mt-[3.5rem] border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${isPlatformMode ? 'bg-blue-600 animate-pulse' : 'bg-emerald-500'}`} />
-                <span className="font-bold text-[11px] text-slate-800 dark:text-slate-200 truncate">
+                <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 truncate">
                   {isPlatformMode ? 'Mode Pemilik Platform' : 'Mode Pantau Sekolah'}
                 </span>
               </div>
@@ -1338,11 +1344,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           {!isCollapsed ? (
             <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
               <span>{isSuperAdmin && isPlatformMode ? 'Tata Kelola Platform SaaS' : 'Menu Operasional'}</span>
-              {isSuperAdmin && isPlatformMode && (
-                <span className="text-[9px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/60 px-1.5 py-0.2 rounded">
-                  SaaS Mode
-                </span>
-              )}
             </div>
           ) : (
             <div className="h-1" />
@@ -1507,7 +1508,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
             <div>
               <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">Madrasaqu Platform</span>
-                <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold">
+                <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                   v1.0
                 </span>
               </div>
@@ -1516,7 +1517,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
               </p>
             </div>
           ) : (
-            <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
+            <span className="font-mono text-[9px] text-slate-400 dark:text-slate-500" title="Madrasaqu v1.0">
               v1.0
             </span>
           )}

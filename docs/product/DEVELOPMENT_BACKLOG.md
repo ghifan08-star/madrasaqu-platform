@@ -1,10 +1,18 @@
 # Backlog Pengembangan Berdasarkan Audit Phase 1B
 
+## Program 05 — Smart & Adaptive Workspace (keputusan owner, 9 Desember 2026)
+
+Urutan program terbaru ada di [`MASTER_PRODUCT_ROADMAP.md`](MASTER_PRODUCT_ROADMAP.md). Program 01–04 selesai dan live pada `b5cb8ec`. 05A mencakup Global Search, Command Palette, Quick Actions, Favorites, Recently Visited, shortcut dan aksesibilitas. 05B mencakup Desktop/Mobile/Automatic Mode; 05C mencakup PWA, final testing dan handover. 05B/05C belum diimplementasikan. Handover implementasi dan bukti 05A: [`21-program-05a-handover.md`](../ai-context/21-program-05a-handover.md).
+
+Prioritas QA 05A: PostgreSQL lokal non-Demo untuk data aktual dan penolakan scope, browser untuk shortcut/dialog/form/favorit/refresh, regresi login/sidebar/Import/Wizard, serta pengukuran request/query. Mode Demo hanya simulasi. Tanpa biaya provider atau migrasi skema baru.
+
+**Checkpoint 05B (9 Desember 2026):** Automatic Mode menjadi default akun baru; Desktop Mode dan Mobile Mode dapat dipilih manual dan disimpan per environment/tenant/user di browser. Mobile memakai drawer dan navigasi bawah, desktop mempertahankan flex push sidebar. QA 05A yang tertunda ditutup sebagian besar dengan browser non-Demo/PostgreSQL lokal, termasuk Student dan Super Admin; bug pembacaan placement Student pada jalur PostgreSQL diperbaiki tanpa perubahan permission. Bukti screenshot, matriks modul, dan batas QA: [`22-program-05b-handover.md`](../ai-context/22-program-05b-handover.md). 05C/PWA tetap backlog.
+
 ## Penutupan implementasi lokal Program 04 — 9 Desember 2026
 
 04A–04C selesai pada branch pengembangan: Smart Import lima modul, bulk siswa/guru, dan School Setup Wizard. Akun non-Demo + PostgreSQL QA lokal membuktikan persistence, retry, konflik versi, permission, dan tenant isolation. Bukti browser serta celah verifikasi per alur dipisahkan dalam [`20-program-04-final-handover.md`](../ai-context/20-program-04-final-handover.md). Standar QA wajib non-Demo dicatat di `docs/development/TESTING_STANDARD.md`.
 
-**Gate sebelum release gabungan:** review migrasi 036–039 dan grant permission 039, terapkan di staging, ulangi browser E2E semua modul dengan akun operasional dan PostgreSQL/Supabase staging, uji kapasitas serta concurrency pada batas RAM/timeout hosting, lalu review rollback. Program 04 belum live dan tidak boleh dinyatakan lulus production dari Mode Demo atau benchmark lokal.
+**Status release:** gate historis Program 04 telah ditutup oleh release `b5cb8ec` dan smoke production yang dicatat di handover 20. Risiko kapasitas hosting tetap dipantau sebelum beban pelanggan nyata.
 
 ## Delta Program 03 final — 9 Desember 2026
 

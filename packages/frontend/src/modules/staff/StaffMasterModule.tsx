@@ -114,7 +114,7 @@ interface StaffMasterModuleProps {
 
 export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) => {
   const { userContext, activeBranch } = useAuth();
-  const { tabs, updateTabState } = useWorkspace();
+  const { tabs, activeTabId, updateTabState } = useWorkspace();
   const { hasPermission } = usePermission();
 
   const currentTab = tabs.find(t => t.id === tabId);
@@ -139,6 +139,21 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+  useEffect(() => {
+    const onAction = (event: Event) => {
+      const detail = (event as CustomEvent<{ module: string; action: string }>).detail;
+      if (detail.module !== 'staff' || tabId !== activeTabId || !hasPermission('users.create')) return;
+      if (detail.action === 'Tambah guru / pegawai') setIsAddOpen(true);
+      if (detail.action === 'Import guru / pegawai') setImportOpen(true);
+    };
+    window.addEventListener('madrasaqu_workspace_action', onAction);
+    return () => window.removeEventListener('madrasaqu_workspace_action', onAction);
+  }, [tabId, activeTabId]);
+  useEffect(() => {
+    if (!hasPermission('users.create')) return;
+    if (currentTab?.params?.workspaceAction === 'Import guru / pegawai') setImportOpen(true);
+    if (currentTab?.params?.workspaceAction === 'Tambah guru / pegawai') setIsAddOpen(true);
+  }, [tabId]);
   const [activeStaffTab, setActiveStaffTab] = useState<StaffTab>('basic');
   const [addSubmitting, setAddSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -450,12 +465,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
       {/* Header & Title */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Guru & Tenaga Kependidikan</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold border border-blue-200">
-              Direktori Staf Terdaftar
-            </span>
-          </div>
+          <h1 className="text-xl font-bold text-slate-900">Guru & Tenaga Kependidikan</h1>
           <p className="text-xs text-slate-500 mt-1">
             Direktori operasional induk tenaga pendidik (guru/asatidz) dan tenaga kependidikan (staf tata usaha).
           </p>
@@ -571,7 +581,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
       {/* Staff Directory Table */}
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="workspace-table-scroll" role="region" aria-label="Tabel guru dan pegawai, geser horizontal untuk kolom lain" tabIndex={0}>
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>

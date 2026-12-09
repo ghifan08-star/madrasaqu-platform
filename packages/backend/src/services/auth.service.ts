@@ -91,7 +91,7 @@ export class AuthService {
     if (activeLocationId) {
       const location = await locationRepository.findById(activeLocationId);
       const studentPlacement = userType?.code === 'STUDENT' && user.school_id &&
-        (await academicRepository.findEnrollments(user.school_id, { studentId: user.id, locationId: activeLocationId, status: 'ENROLLED' })).length > 0;
+        await academicRepository.hasActiveStudentPlacement(user.school_id, user.id, activeLocationId);
       const acceptedStudent = userType?.code === 'STUDENT' && user.school_id && credential?.location_id === activeLocationId &&
         await accessControlRepository.hasAcceptedStudent(user.id, user.school_id);
       if (!location || (!isSuperAdmin && (location.school_id !== user.school_id || (!permittedLocationIds.includes(activeLocationId) && !studentPlacement && !acceptedStudent)))) {

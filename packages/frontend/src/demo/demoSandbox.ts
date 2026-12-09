@@ -554,6 +554,14 @@ export async function handleDemoRequest<T>(endpoint: string, options: RequestIni
     return data.designations as unknown as T;
   }
 
+  if (url === '/people/search') {
+    const params = new URLSearchParams(endpoint.split('?')[1] || '');
+    const term = (params.get('q') || '').toLocaleLowerCase('id-ID');
+    const source: any[] = params.get('kind') === 'students' ? data.students : data.staff;
+    const page = Math.max(1, Math.min(20, Number(params.get('page')) || 1));
+    return source.filter(person => [person.first_name, person.last_name, params.get('kind') === 'students' ? person.student_profile?.admission_number : person.staff_profile?.employee_code].some(value => String(value || '').toLocaleLowerCase('id-ID').includes(term))).slice((page - 1) * 8, page * 8).map(person => ({ id: person.id, name: [person.first_name, person.last_name].filter(Boolean).join(' '), code: params.get('kind') === 'students' ? person.student_profile?.admission_number : person.staff_profile?.employee_code })) as unknown as T;
+  }
+
   if (url.includes('/roles')) {
     return data.roles as unknown as T;
   }
@@ -575,11 +583,13 @@ export async function handleDemoRequest<T>(endpoint: string, options: RequestIni
   }
 
   if (url.includes('/people/students') || url.includes('/students')) {
-    return data.students as unknown as T;
+    const search = new URLSearchParams(endpoint.split('?')[1] || '').get('search')?.toLocaleLowerCase('id-ID');
+    return (search ? data.students.filter(person => `${person.first_name} ${person.last_name} ${person.student_profile?.admission_number || ''}`.toLocaleLowerCase('id-ID').includes(search)) : data.students) as unknown as T;
   }
 
   if (url.includes('/people/staff') || url.includes('/staff')) {
-    return data.staff as unknown as T;
+    const search = new URLSearchParams(endpoint.split('?')[1] || '').get('search')?.toLocaleLowerCase('id-ID');
+    return (search ? data.staff.filter(person => `${person.first_name} ${person.last_name} ${person.staff_profile?.employee_code || ''}`.toLocaleLowerCase('id-ID').includes(search)) : data.staff) as unknown as T;
   }
 
   if (url.includes('/communication/inbox/me') || url.includes('/inbox')) {
