@@ -8,9 +8,16 @@ import { withImportGuard, ImportBusyError } from '../services/import-guard.js';
 import { env } from '../config/env.js';
 import { previewBulkUpdate, executeBulkUpdate } from '../services/bulk-people.service.js';
 import { locationRepository } from '../repositories/location.repository.js';
+import { requireEntitlement } from '../middleware/entitlement.middleware.js';
 
 export const smartImportRouter = Router();
 smartImportRouter.use(authMiddleware, tenantIsolationMiddleware);
+smartImportRouter.use((req, res, next) => {
+  const segments = req.path.split('/').filter(Boolean);
+  const kind = segments[0] === 'people' ? segments[1] : segments[0];
+  const feature = kind === 'students' ? 'students' : kind === 'staff' ? 'staff' : 'academics';
+  requireEntitlement(feature)(req, res, next);
+});
 smartImportRouter.param('kind', (req, res, next, raw) => { try { if (req.path.startsWith('/people/') && ['students','staff'].includes(raw)) return next(); getSmartKind(raw); next(); } catch { res.status(404).json({ success:false, error:{ message:'Modul import tidak dikenal' } }); } });
 const permitted = (req: any, res: any, next: any) => requirePermission(getSmartKind(req.params.kind).permission)(req,res,next);
 const getBatchLimit = () => Math.max(1, env.IMPORT_MAX_BATCH_ROWS);

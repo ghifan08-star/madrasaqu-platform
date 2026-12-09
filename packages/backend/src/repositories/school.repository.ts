@@ -32,13 +32,13 @@ export class SchoolRepository {
         const { data, error } = await query.order('school_name', { ascending: true });
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[SchoolRepository] Supabase query warning:', error.message);
+          throw new Error(error.message);
         } else if (data) {
           return data as School[];
         }
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[SchoolRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`School lookup failed: ${err.message}`);
       }
     }
 
@@ -65,13 +65,13 @@ export class SchoolRepository {
         const { data, error } = await query.maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[SchoolRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as School;
+          throw new Error(error.message);
+        } else {
+          return data as School | null;
         }
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[SchoolRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`School lookup failed: ${err.message}`);
       }
     }
 
@@ -99,13 +99,13 @@ export class SchoolRepository {
           .maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[SchoolRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as School;
+          throw new Error(error.message);
+        } else {
+          return data as School | null;
         }
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[SchoolRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`School lookup failed: ${err.message}`);
       }
     }
 
@@ -127,9 +127,9 @@ export class SchoolRepository {
           .select()
           .single();
         if (!error && inserted) return inserted as School;
-        if (error) console.warn('[SchoolRepository] Supabase insert warning:', error.message);
+        if (error) throw new Error(error.message);
       } catch (err: any) {
-        console.warn('[SchoolRepository] Supabase insert failed, falling back to in-memory:', err.message);
+        throw new Error(`School insert failed: ${err.message}`);
       }
     }
     return this.mem.insert('schools', data) as School;
@@ -147,10 +147,10 @@ export class SchoolRepository {
           .eq('id', id)
           .select()
           .maybeSingle();
-        if (!error && updated) return updated as School | null;
-        if (error) console.warn('[SchoolRepository] Supabase update warning:', error.message);
+        if (!error) return updated as School | null;
+        if (error) throw new Error(error.message);
       } catch (err: any) {
-        console.warn('[SchoolRepository] Supabase update failed, falling back to in-memory:', err.message);
+        throw new Error(`School update failed: ${err.message}`);
       }
     }
     return this.mem.update('schools', id, updates) as School | null;

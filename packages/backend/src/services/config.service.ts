@@ -8,6 +8,7 @@ import { configRepository } from '../repositories/config.repository.js';
 import { auditRepository } from '../repositories/audit.repository.js';
 import { schoolRepository } from '../repositories/school.repository.js';
 import { UserContext, SchoolFeature, SchoolSetting, School } from '../types/index.js';
+import { getDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive, PostgresDatabaseClient } from '../db/client.js';
 
 export class ConfigService {
   // ----------------------------------------------------------------------
@@ -27,10 +28,21 @@ export class ConfigService {
     configuration: Record<string, any> = {},
     userContext: UserContext
   ): Promise<SchoolFeature> {
-    if (!userContext.is_super_admin && userContext.school_id !== schoolId) {
-      throw new Error('Unauthorized cross-tenant feature configuration update');
+    if (!userContext.is_super_admin) {
+      throw new Error('Only global platform Super Admin can change tenant entitlement');
     }
+    if (!(await schoolRepository.findById(schoolId))) throw new Error('School not found');
 
+    const db = getDatabaseClient();
+    if (isPostgresDatabaseActive() && db instanceof PostgresDatabaseClient) {
+      const row = await db.queryOne<{ data: SchoolFeature }>('SELECT saas_set_feature($1::uuid, $2::uuid, $3::varchar, $4::boolean, $5::jsonb) AS data', [schoolId, userContext.user_id, featureKey, isEnabled, JSON.stringify(configuration)]);
+      return row!.data;
+    }
+    if (isSupabaseDatabaseActive()) {
+      const { data, error } = await getSupabaseClient()!.rpc('saas_set_feature', { p_school_id: schoolId, p_actor_user_id: userContext.user_id, p_feature_key: featureKey, p_enabled: isEnabled, p_configuration: configuration });
+      if (error) throw new Error(error.message);
+      return data as SchoolFeature;
+    }
     const oldFeature = await configRepository.getSchoolFeature(schoolId, featureKey);
     const updated = await configRepository.setSchoolFeature(schoolId, featureKey, isEnabled, configuration);
 

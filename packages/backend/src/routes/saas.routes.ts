@@ -6,7 +6,7 @@ import { saasService } from '../services/saas.service.js';
 export const saasRouter = Router();
 saasRouter.use(authMiddleware);
 saasRouter.use((req, res, next) => {
-  if (!req.userContext?.is_super_admin || req.userContext.school_id !== null) {
+  if (!req.userContext?.is_super_admin) {
     res.status(403).json({ success: false, error: { message: 'Global platform Super Admin required' } });
     return;
   }
@@ -36,6 +36,10 @@ saasRouter.get('/plans', async (req: Request, res: Response) => {
   try { res.json({ success: true, data: await saasService.listPlans(req.userContext!) }); }
   catch (err) { handleError(res, err); }
 });
+saasRouter.get('/overview', async (req: Request, res: Response) => {
+  try { res.json({ success: true, data: await saasService.platformMetrics(req.userContext!) }); }
+  catch (err) { handleError(res, err); }
+});
 saasRouter.put('/plans/:code', async (req: Request, res: Response) => {
   try { res.json({ success: true, data: await saasService.updatePlan(req.params.code as string, planSchema.parse(req.body), req.userContext!) }); }
   catch (err) { handleError(res, err); }
@@ -44,7 +48,9 @@ saasRouter.get('/tenants', async (req: Request, res: Response) => {
   try {
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 100));
     const offset = Math.max(0, Number(req.query.offset) || 0);
-    res.json({ success: true, data: await saasService.listTenants(req.userContext!, limit, offset) });
+    const search = z.string().trim().max(80).parse(req.query.search || '');
+    const status = z.enum(['ALL', 'ACTIVE', 'INACTIVE']).parse(req.query.status || 'ALL');
+    res.json({ success: true, data: await saasService.listTenants(req.userContext!, limit, offset, search, status) });
   } catch (err) { handleError(res, err); }
 });
 saasRouter.get('/tenants/:id/subscription', async (req: Request, res: Response) => {

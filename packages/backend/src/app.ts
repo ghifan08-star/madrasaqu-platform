@@ -8,6 +8,8 @@ import cors from 'cors';
 import { isOriginAllowed } from './config/security.js';
 import { env, isDatabaseConfigured } from './config/env.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
+import { authMiddleware } from './middleware/auth.middleware.js';
+import { requireEntitlement } from './middleware/entitlement.middleware.js';
 import { seedInMemoryDatabase } from './db/seed.js';
 
 import { authRouter } from './routes/auth.routes.js';
@@ -87,6 +89,17 @@ export function createApp() {
   app.use('/api/v1/permissions', permissionsRouter);
   app.use('/api/v1/config', configRouter);
   app.use('/api/v1/audit', auditRouter);
+  // Entitlement is evaluated from the authenticated tenant before domain RBAC and scope guards.
+  const gatedDomains: Array<[string, string]> = [
+    ['/api/v1/people/students', 'students'], ['/api/v1/people/staff', 'staff'],
+    ['/api/v1/academics', 'academics'], ['/api/v1/timetables', 'academics'],
+    ['/api/v1/attendance', 'attendance'], ['/api/v1/fees', 'fees'],
+    ['/api/v1/exams', 'academics'], ['/api/v1/communication', 'communication'],
+    ['/api/v1/transport', 'transport'], ['/api/v1/inventory', 'assets'],
+    ['/api/v1/assets', 'assets'], ['/api/v1/library', 'library'],
+    ['/api/v1/admissions', 'admissions'],
+  ];
+  for (const [path, feature] of gatedDomains) app.use(path, authMiddleware, requireEntitlement(feature));
   app.use('/api/v1/smart-import', smartImportRouter);
   app.use('/api/v1/people', peopleRouter);
   app.use('/api/v1/academics', academicRouter);

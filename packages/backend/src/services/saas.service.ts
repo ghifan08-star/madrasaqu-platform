@@ -14,7 +14,7 @@ type SubscriptionInput = {
 };
 
 function requirePlatformAdmin(context: UserContext): void {
-  if (!context.is_super_admin || context.school_id !== null) {
+  if (!context.is_super_admin) {
     throw new Error('Only global platform Super Admin can manage subscriptions');
   }
 }
@@ -47,36 +47,57 @@ export class SaasService {
     const pg = postgres();
     let updated: any;
     if (pg) {
-      updated = await pg.queryOne('UPDATE subscription_plans SET feature_defaults = $2::jsonb, limits = $3::jsonb, is_active = $4, updated_at = now() WHERE code = $1 RETURNING *', [code, JSON.stringify(data.feature_defaults), JSON.stringify(data.limits), data.is_active]);
+      updated = (await pg.queryOne<{ data: any }>('SELECT saas_set_plan($1::uuid, $2::varchar, $3::jsonb, $4::jsonb, $5::boolean) AS data', [context.user_id, code, JSON.stringify(data.feature_defaults), JSON.stringify(data.limits), data.is_active]))?.data;
     } else if (isSupabaseDatabaseActive()) {
-      const result = await getSupabaseClient()!.from('subscription_plans').update({ ...data, updated_at: new Date().toISOString() }).eq('code', code).select().single();
+      const result = await getSupabaseClient()!.rpc('saas_set_plan', { p_actor_user_id: context.user_id, p_code: code, p_feature_defaults: data.feature_defaults, p_limits: data.limits, p_is_active: data.is_active });
       if (result.error) throw new Error(result.error.message);
       updated = result.data;
     } else {
       const existing = this.mem.findAll('subscription_plans', (row: any) => row.code === code)[0];
       updated = existing ? this.mem.update('subscription_plans', existing.id, { ...data }) : this.mem.insert('subscription_plans', { code, name: code, ...data });
     }
-    await auditRepository.log({ school_id: null, user_id: context.user_id, action: 'UPDATE_PLAN', module: 'SAAS', entity_name: 'subscription_plan', record_id: code, old_values: old, new_values: updated });
+    if (!pg && !isSupabaseDatabaseActive()) await auditRepository.log({ school_id: null, user_id: context.user_id, action: 'UPDATE_PLAN', module: 'SAAS', entity_name: 'subscription_plan', record_id: code, old_values: old, new_values: updated });
     return updated;
   }
 
-  async listTenants(context: UserContext, limit = 100, offset = 0) {
+  async listTenants(context: UserContext, limit = 100, offset = 0, search = '', status = 'ALL') {
     requirePlatformAdmin(context);
     const pg = postgres();
-    if (pg) return (await pg.queryOne<{ data: any[] }>('SELECT saas_tenant_overview($1, $2) AS data', [limit, offset]))?.data || [];
+    if (pg) return (await pg.queryOne<{ data: any[] }>('SELECT saas_tenant_overview($1, $2, $3, $4::varchar) AS data', [limit, offset, search, status]))?.data || [];
     if (isSupabaseDatabaseActive()) {
-      const { data, error } = await getSupabaseClient()!.rpc('saas_tenant_overview', { p_limit: limit, p_offset: offset });
+      const { data, error } = await getSupabaseClient()!.rpc('saas_tenant_overview', { p_limit: limit, p_offset: offset, p_search: search, p_status: status });
       if (error) throw new Error(error.message);
       return data || [];
     }
     const schools = await schoolRepository.findAll();
-    return schools.slice(offset, offset + limit).map(s => {
+    return schools.filter(s => (status === 'ALL' || (status === 'INACTIVE' ? s.status !== 'ACTIVE' : s.status === status)) && [s.school_name, s.school_code, s.legal_name, s.city].some(value => value?.toLowerCase().includes(search.toLowerCase()))).slice(offset, offset + limit).map(s => {
       const sub = this.mem.findAll('school_subscriptions', (r: any) => r.school_id === s.id)[0];
       const branches = this.mem.findAll('locations', (r: any) => r.school_id === s.id && !r.deleted_at);
       const users = this.mem.findAll('users', (r: any) => r.school_id === s.id && !r.deleted_at);
       const students = this.mem.findAll('student_profiles', (r: any) => r.school_id === s.id);
       return { ...s, package_plan: sub?.plan_code || 'UNASSIGNED', subscription_status: sub?.status || 'UNSPECIFIED', starts_on: sub?.starts_on || null, ends_on: sub?.ends_on || null, branch_count: branches.length, user_count: users.length, active_students: students.length, module_features: Object.fromEntries(this.mem.findAll('school_features', (r: any) => r.school_id === s.id).map((r: any) => [r.feature_key, r.is_enabled])) };
     });
+  }
+
+  async platformMetrics(context: UserContext) {
+    requirePlatformAdmin(context);
+    const pg = postgres();
+    if (pg) return (await pg.queryOne<{ data: any }>('SELECT saas_platform_metrics() AS data'))?.data;
+    if (isSupabaseDatabaseActive()) {
+      const { data, error } = await getSupabaseClient()!.rpc('saas_platform_metrics');
+      if (error) throw new Error(error.message);
+      return data;
+    }
+    const schools = await schoolRepository.findAll();
+    const subscriptions = this.mem.findAll('school_subscriptions');
+    const users = this.mem.findAll('users', (r: any) => !!r.school_id && !r.deleted_at);
+    const students = this.mem.findAll('student_profiles');
+    const statuses: Record<string, number> = {};
+    const plans: Record<string, number> = {};
+    for (const sub of subscriptions) { statuses[sub.status] = (statuses[sub.status] || 0) + 1; plans[sub.plan_code] = (plans[sub.plan_code] || 0) + 1; }
+    const today = new Date();
+    const soon = new Date(today.getTime() + 30 * 86400000);
+    return { tenant_count: schools.length, active_schools: schools.filter(s => s.status === 'ACTIVE').length, branch_count: this.mem.findAll('locations', (r: any) => !r.deleted_at).length, user_count: users.length, student_count: students.length, expiring_30d: subscriptions.filter((s: any) => s.status === 'ACTIVE' && s.ends_on && new Date(s.ends_on) >= today && new Date(s.ends_on) <= soon).length, subscription_statuses: statuses, plan_distribution: plans, recent_actions: this.mem.findAll('audit_logs', (r: any) => r.module === 'SAAS').sort((a: any, b: any) => b.created_at.localeCompare(a.created_at)).slice(0, 10) };
   }
 
   async getSubscription(schoolId: string, context: UserContext) {
