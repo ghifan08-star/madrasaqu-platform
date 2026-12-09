@@ -582,7 +582,7 @@ export class PeopleService {
     });
   }
 
-  async createStudent(schoolId: string, input: CreateStudentInput, actorId: string): Promise<User> {
+  async createStudent(schoolId: string, input: CreateStudentInput, actorId: string, options?: { skipAcademicEnrollment?: boolean }): Promise<User> {
     const loginPassword = input.login_password || input.password;
     if (input.create_login_access && (!loginPassword || loginPassword.length < 6)) {
       throw new Error('Password must be at least 6 characters when login access is enabled');
@@ -687,7 +687,7 @@ export class PeopleService {
     });
 
     // 8. Authoritative Academic Enrollment in student_academic_enrollments
-    try {
+    if (!options?.skipAcademicEnrollment) try {
       let session = null;
       if (input.academic_session_id) {
         session = await academicRepository.findSessionById(input.academic_session_id, schoolId);

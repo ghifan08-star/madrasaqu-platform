@@ -44,6 +44,7 @@ export function createApp() {
     origin: (origin, callback) => callback(null, isOriginAllowed(origin, env.CORS_ORIGIN)),
     credentials: true,
   }));
+  app.use('/api/v1/people/students/import', express.json({ limit: '400kb' }));
   app.use(express.json());
 
   // Health check

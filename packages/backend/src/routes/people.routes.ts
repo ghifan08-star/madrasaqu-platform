@@ -10,6 +10,7 @@ import { storageService } from '../services/storage.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
+import { parseImportFile, validateStudentRows, executeStudentImport, studentFields } from '../services/student-import.service.js';
 
 export const peopleRouter = Router();
 
@@ -338,6 +339,40 @@ peopleRouter.delete('/labels/:id', requirePermission('users.delete'), async (req
 // ----------------------------------------------------------------------
 // Specialized Operational Views: Students Master
 // ----------------------------------------------------------------------
+peopleRouter.get('/students/import/template', requirePermission('users.create'), (_req, res) => {
+  const header = studentFields.map(field => field.label).join(',');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="template-import-siswa.csv"');
+  res.send(`\uFEFF${header}\r\n`);
+});
+
+peopleRouter.post('/students/import/parse', requirePermission('users.create'), async (req, res) => {
+  try {
+    const body = z.object({ name: z.string().min(1).max(100), base64: z.string().min(1).max(350000) }).parse(req.body);
+    res.json({ success: true, data: await parseImportFile(body.name, body.base64) });
+  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+});
+
+const importRequest = z.object({
+  rows: z.array(z.record(z.string().max(200))).min(1).max(100),
+  mapping: z.record(z.string().max(80)),
+});
+
+peopleRouter.post('/students/import/preview', requirePermission('users.create'), async (req, res) => {
+  try {
+    const { rows, mapping } = importRequest.parse(req.body);
+    const checks = await validateStudentRows(req.userContext!, rows, mapping);
+    res.json({ success: true, data: { checks, valid: checks.filter(row => !row.errors.length).length, invalid: checks.filter(row => row.errors.length).length } });
+  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+});
+
+peopleRouter.post('/students/import/execute', requirePermission('users.create'), async (req, res) => {
+  try {
+    const { rows, mapping } = importRequest.parse(req.body);
+    res.json({ success: true, data: await executeStudentImport(req.userContext!, rows, mapping) });
+  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+});
+
 peopleRouter.get('/students', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
   try {
     const schoolId = req.userContext!.school_id!;

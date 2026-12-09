@@ -495,7 +495,7 @@ export async function handleDemoRequest<T>(endpoint: string, options: RequestIni
         const newStudent = {
           id: `std-${Date.now()}`,
           first_name: bodyObj.first_name || 'Calon',
-          last_name: bodyObj.last_name || 'Siswa',
+          last_name: bodyObj.last_name ?? 'Siswa',
           username: bodyObj.username || `siswa.${Date.now()}`,
           email: bodyObj.email || 'siswa@alfalah.sch.id',
           phone: bodyObj.phone || '0812000000',
@@ -503,7 +503,7 @@ export async function handleDemoRequest<T>(endpoint: string, options: RequestIni
           status: 'ACTIVE',
           student_profile: {
             admission_number: bodyObj.admission_number || `${Date.now()}`.slice(-8),
-            roll_number: bodyObj.roll_number || '1099',
+            roll_number: bodyObj.roll_number ?? '1099',
             class_name: bodyObj.class_name || 'X RPL',
             section_name: bodyObj.section_name || 'Rombel A',
             parent_name: bodyObj.parent_name || 'Wali Siswa',
