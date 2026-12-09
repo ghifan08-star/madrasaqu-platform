@@ -5,7 +5,7 @@
 // and Teacher Subject Assignments. All entities strictly tenant-scoped.
 // ========================================================================
 
-import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient, getSupabaseClient, isSupabaseDatabaseActive } from '../db/client.js';
+import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 import {
   AcademicSession,
   ClassItem,
@@ -307,6 +307,18 @@ export class AcademicRepository {
     sessionId: string,
     classId?: string
   ): Promise<AcademicClassSection[]> {
+    if (isPostgresDatabaseActive()) {
+      const result = await this.pg!.query<AcademicClassSection>(
+        `SELECT acs.*, c.name AS class_name, sec.name AS section_name
+         FROM academic_class_sections acs
+         JOIN classes c ON c.id = acs.class_id AND c.school_id = acs.school_id
+         JOIN sections sec ON sec.id = acs.section_id AND sec.school_id = acs.school_id
+         WHERE acs.school_id=$1 AND acs.academic_session_id=$2 AND acs.deleted_at IS NULL
+           AND ($3::uuid IS NULL OR acs.class_id=$3::uuid)
+         ORDER BY acs.created_at DESC`, [schoolId, sessionId, classId || null]
+      );
+      return result.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -393,6 +405,7 @@ export class AcademicRepository {
   }
 
   async findClassSectionById(id: string): Promise<AcademicClassSection | null> {
+    if (isPostgresDatabaseActive()) return this.pg!.queryOne<AcademicClassSection>('SELECT * FROM academic_class_sections WHERE id=$1 AND deleted_at IS NULL', [id]);
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -442,6 +455,10 @@ export class AcademicRepository {
     classId: string,
     sectionId: string
   ): Promise<AcademicClassSection | null> {
+    if (isPostgresDatabaseActive()) return this.pg!.queryOne<AcademicClassSection>(
+      'SELECT * FROM academic_class_sections WHERE school_id=$1 AND academic_session_id=$2 AND class_id=$3 AND section_id=$4 AND deleted_at IS NULL',
+      [schoolId, sessionId, classId, sectionId]
+    );
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -472,6 +489,7 @@ export class AcademicRepository {
   }
 
   async createClassSection(data: Omit<AcademicClassSection, 'id' | 'created_at' | 'updated_at'>): Promise<AcademicClassSection> {
+    if (isPostgresDatabaseActive()) return this.pg!.insert<AcademicClassSection>('academic_class_sections', data);
     const memRecord = this.mem.insert('academic_class_sections', data) as AcademicClassSection;
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -491,6 +509,7 @@ export class AcademicRepository {
   }
 
   async deleteClassSection(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return this.pg!.softDelete('academic_class_sections', id);
     const memDeleted = this.mem.softDelete('academic_class_sections', id);
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -509,6 +528,12 @@ export class AcademicRepository {
   // 5. Subject Master
   // ----------------------------------------------------------------------
   async findSubjects(schoolId: string, options?: { includeInactive?: boolean }): Promise<SubjectItem[]> {
+    if (isPostgresDatabaseActive()) {
+      const result = await this.pg!.query<SubjectItem>(
+        `SELECT * FROM subjects WHERE school_id=$1 AND deleted_at IS NULL ${options?.includeInactive ? '' : "AND status='ACTIVE'"} ORDER BY created_at DESC`, [schoolId]
+      );
+      return result.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -537,6 +562,9 @@ export class AcademicRepository {
   }
 
   async findSubjectById(id: string, schoolId?: string): Promise<SubjectItem | null> {
+    if (isPostgresDatabaseActive()) return this.pg!.queryOne<SubjectItem>(
+      'SELECT * FROM subjects WHERE id=$1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR school_id=$2::uuid)', [id, schoolId || null]
+    );
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -559,6 +587,9 @@ export class AcademicRepository {
   }
 
   async findSubjectByCode(schoolId: string, code: string): Promise<SubjectItem | null> {
+    if (isPostgresDatabaseActive()) return this.pg!.queryOne<SubjectItem>(
+      'SELECT * FROM subjects WHERE school_id=$1 AND upper(code)=upper($2) AND deleted_at IS NULL', [schoolId, code]
+    );
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -583,6 +614,7 @@ export class AcademicRepository {
   }
 
   async createSubject(data: Omit<SubjectItem, 'id' | 'created_at' | 'updated_at'>): Promise<SubjectItem> {
+    if (isPostgresDatabaseActive()) return this.pg!.insert<SubjectItem>('subjects', { ...data, code: data.code.toUpperCase() });
     const id = (data as any).id || crypto.randomUUID();
     const now = new Date().toISOString();
     const record = {
@@ -620,10 +652,12 @@ export class AcademicRepository {
   }
 
   async updateSubject(id: string, updates: Partial<SubjectItem>): Promise<SubjectItem | null> {
+    if (isPostgresDatabaseActive()) return this.pg!.update<SubjectItem>('subjects', id, updates);
     return this.mem.update('subjects', id, updates) as SubjectItem | null;
   }
 
   async deleteSubject(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return this.pg!.softDelete('subjects', id);
     return this.mem.softDelete('subjects', id);
   }
 

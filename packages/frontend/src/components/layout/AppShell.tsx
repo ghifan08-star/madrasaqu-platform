@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext.js';
 
 // Module Components
 import { DashboardModule } from '../../modules/dashboard/DashboardModule.js';
+import { SchoolSetupWizard } from '../../modules/setup/SchoolSetupWizard.js';
 import { SchoolsModule } from '../../modules/schools/SchoolsModule.js';
 import { LocationsModule } from '../../modules/locations/LocationsModule.js';
 import { UsersModule } from '../../modules/users/UsersModule.js';
@@ -215,6 +216,8 @@ export const AppShell: React.FC = () => {
   const renderModuleContent = (moduleKey: string, tabId: string) => {
     switch (moduleKey) {
       // Dashboard
+      case 'school_setup':
+        return <SchoolSetupWizard />;
       case 'dashboard':
         return <DashboardModule />;
 

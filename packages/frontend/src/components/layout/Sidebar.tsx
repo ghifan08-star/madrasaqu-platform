@@ -238,6 +238,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       shortLabel: 'Dasbor',
       icon: <LayoutDashboard className="w-4 h-4" />,
       items: [
+        { key: 'school_setup', label: 'Panduan Persiapan Sekolah', iconName: 'ClipboardList', icon: <FileSpreadsheet className="w-4 h-4" />, permission: 'locations.view' },
         {
           key: 'dashboard',
           label: 'Ringkasan Dasbor',

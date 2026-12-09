@@ -20,6 +20,16 @@ export const peopleRouter = Router();
 peopleRouter.use(authMiddleware);
 peopleRouter.use(tenantIsolationMiddleware);
 
+function visiblePeopleInScope(req: Request, people: any[]): any[] {
+  const context = req.userContext!;
+  if (context.is_super_admin) return people;
+  const scope = context.permissions.find(permission => permission.code === 'users.view')?.scope_code;
+  if (scope === 'OWN_RECORD') return people.filter(person => person.id === context.user_id);
+  if (scope === 'ONE_LOCATION') return people.filter(person => person.locations?.some((location: any) => location.id === context.active_location_id));
+  if (scope === 'SELECTED_LOCATIONS') return people.filter(person => person.locations?.some((location: any) => context.permitted_location_ids.includes(location.id)));
+  return people;
+}
+
 // ----------------------------------------------------------------------
 // File & Document Upload (Real Supabase Storage Integration)
 // ----------------------------------------------------------------------
@@ -416,7 +426,7 @@ peopleRouter.get('/students', requirePermission('users.view'), async (req: Reque
       labelId: req.query.label_id as string | undefined,
     };
     const students = await peopleService.listStudents(schoolId, filters);
-    res.json({ success: true, data: students });
+    res.json({ success: true, data: visiblePeopleInScope(req, students) });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
   }
@@ -556,7 +566,7 @@ peopleRouter.get('/staff', requirePermission('users.view'), async (req: Request,
       labelId: req.query.label_id as string | undefined,
     };
     const staff = await peopleService.listStaff(schoolId, filters);
-    res.json({ success: true, data: staff });
+    res.json({ success: true, data: visiblePeopleInScope(req, staff) });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
   }

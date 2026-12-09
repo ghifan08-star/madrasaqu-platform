@@ -351,6 +351,32 @@ export class UserRepository {
    * Queries universal users table filtered by student classification & academic dimensions
    */
   async findStudents(filters: StudentFilters): Promise<User[]> {
+    if (isPostgresDatabaseActive()) {
+      if (!filters.schoolId) return [];
+      const result = await getDatabaseClient().query<User>(
+        `SELECT u.*, to_jsonb(ut) AS user_type, to_jsonb(sp) AS student_profile,
+          COALESCE((SELECT jsonb_agg(DISTINCT to_jsonb(l)) FROM student_academic_enrollments e
+            JOIN locations l ON l.id=e.location_id AND l.school_id=u.school_id
+            WHERE e.student_user_id=u.id AND e.school_id=u.school_id AND e.deleted_at IS NULL), '[]'::jsonb) AS locations,
+          COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+            WHERE ur.user_id=u.id AND ur.school_id=u.school_id), '[]'::jsonb) AS roles,
+          EXISTS(SELECT 1 FROM user_credentials cr WHERE cr.user_id=u.id AND cr.school_id=u.school_id) AS has_login
+         FROM users u JOIN user_types ut ON ut.id=u.user_type_id AND ut.code='STUDENT'
+         JOIN student_profiles sp ON sp.user_id=u.id AND sp.school_id=u.school_id
+         WHERE u.school_id=$1 AND u.deleted_at IS NULL
+           AND ($2::text IS NULL OR u.status=$2)
+           AND ($3::text IS NULL OR lower(concat_ws(' ',u.first_name,u.last_name)) LIKE '%'||lower($3)||'%' OR lower(sp.admission_number) LIKE '%'||lower($3)||'%')
+           AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM student_academic_enrollments e WHERE e.student_user_id=u.id AND e.school_id=u.school_id AND e.location_id=$4 AND e.deleted_at IS NULL))
+           AND ($5::text IS NULL OR sp.academic_session=$5)
+           AND ($6::text IS NULL OR lower(sp.class_name)=lower($6))
+           AND ($7::text IS NULL OR lower(sp.section_name)=lower($7))
+           AND ($8::text IS NULL OR lower(sp.admission_number) LIKE '%'||lower($8)||'%')
+         ORDER BY u.created_at DESC LIMIT 2000`,
+        [filters.schoolId, filters.status || null, filters.search || null, filters.locationId || null,
+          filters.academicSession || null, filters.className || null, filters.sectionName || null, filters.admissionNumber || null]
+      );
+      return result.rows.map(row => { const { has_login, password_hash, ...user } = row as User & { has_login: boolean; password_hash?: string }; return { ...user, login_access: { user_id: row.id, has_login, status: has_login ? 'ENABLED' as const : 'NOT_CREATED' as const } }; });
+    }
     // Find STUDENT user_type
     const studentUserType = await accessControlRepository.getUserTypeByCode('STUDENT', filters.schoolId);
     if (!studentUserType) return [];
@@ -403,6 +429,30 @@ export class UserRepository {
    * Queries universal users table filtered by staff/teacher classification & employment dimensions
    */
   async findStaff(filters: StaffFilters): Promise<User[]> {
+    if (isPostgresDatabaseActive()) {
+      if (!filters.schoolId) return [];
+      const result = await getDatabaseClient().query<User>(
+        `SELECT u.*, to_jsonb(ut) AS user_type, to_jsonb(sp) AS staff_profile,
+          COALESCE((SELECT jsonb_agg(DISTINCT to_jsonb(l)) FROM user_location_access ula
+            JOIN locations l ON l.id=ula.location_id AND l.school_id=u.school_id
+            WHERE ula.user_id=u.id AND ula.school_id=u.school_id), '[]'::jsonb) AS locations,
+          COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+            WHERE ur.user_id=u.id AND ur.school_id=u.school_id), '[]'::jsonb) AS roles,
+          EXISTS(SELECT 1 FROM user_credentials cr WHERE cr.user_id=u.id AND cr.school_id=u.school_id) AS has_login
+         FROM users u JOIN user_types ut ON ut.id=u.user_type_id AND ut.code IN ('TEACHER','STAFF','ADMIN','DIRECTOR')
+         LEFT JOIN staff_profiles sp ON sp.user_id=u.id AND sp.school_id=u.school_id
+         WHERE u.school_id=$1 AND u.deleted_at IS NULL
+           AND ($2::text IS NULL OR u.status=$2)
+           AND ($3::text IS NULL OR lower(concat_ws(' ',u.first_name,u.last_name)) LIKE '%'||lower($3)||'%' OR lower(coalesce(sp.employee_code,'')) LIKE '%'||lower($3)||'%')
+           AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM user_location_access ula WHERE ula.user_id=u.id AND ula.school_id=u.school_id AND ula.location_id=$4))
+           AND ($5::text IS NULL OR lower(sp.employee_code) LIKE '%'||lower($5)||'%')
+           AND ($6::text IS NULL OR lower(sp.department)=lower($6))
+         ORDER BY u.created_at DESC LIMIT 2000`,
+        [filters.schoolId, filters.status || null, filters.search || null, filters.locationId || null,
+          filters.employeeCode || null, filters.department || null]
+      );
+      return result.rows.map(row => { const { has_login, password_hash, ...user } = row as User & { has_login: boolean; password_hash?: string }; return { ...user, login_access: { user_id: row.id, has_login, status: has_login ? 'ENABLED' as const : 'NOT_CREATED' as const } }; });
+    }
     // Staff includes TEACHER, STAFF, ADMIN, DIRECTOR user types
     const staffTypeCodes = ['TEACHER', 'STAFF', 'ADMIN', 'DIRECTOR'];
     const allUsers = await this.findUsers(filters);

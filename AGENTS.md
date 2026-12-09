@@ -33,6 +33,8 @@ Pilih kedalaman kerja menurut risiko: **FAST MODE** untuk revisi visual sederhan
 
 Verifikasi yang ditetapkan repository: `npm run build` dan `npm run test:backend`; pilih tes terarah ketika sesuai, lalu jalankan pemeriksaan relevan yang lebih luas. Jangan mengklaim test/build lulus jika tidak dijalankan. Sebelum perubahan yang akan digabung atau dirilis, review diff serta dampak database, API, aksesibilitas, dan tenant.
 
+**Standar wajib pengujian pengelolaan data (Program 04):** Uji alur simpan memakai akun operasional non-Demo, backend lokal, dan PostgreSQL lokal terisolasi. Mode Demo hanya bukti simulasi UI/UX, bukan bukti persistence. Gunakan fixture fiktif, pertahankan data existing, larang akses/tulis database production. Pisahkan bukti browser, HTTP/API, PostgreSQL, dan Demo; verifikasi refresh serta login ulang sebelum mengklaim data tersimpan.
+
 ## Kolaborasi dan dokumentasi
 
 - Hindari konflik dengan Antigravity; gunakan koordinasi atau branch/worktree terpisah bila dua agent mengubah area yang sama.

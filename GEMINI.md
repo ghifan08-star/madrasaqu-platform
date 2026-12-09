@@ -42,3 +42,7 @@
 7. **Standar Desain & Aturan UI-UX Pro Max (Wajib)**
    - Sebelum membuat atau mengedit komponen UI apa pun di Madrasaqu, wajib membaca dan menerapkan aturan dari `.agent/skills/ui-ux-pro-max/SKILL.md`, `references/pro-rules.md`, `data/stacks/react.csv`, `data/stacks/html-tailwind.csv`, dan `.agent/skills/ui-styling/references/tailwind-responsive.md`.
 
+8. **Standar Uji Data Operasional (Program 04)**
+   - Fitur input, import, edit, dan penyimpanan wajib diuji dengan akun non-Demo melalui backend dan PostgreSQL lokal terisolasi memakai fixture fiktif. Mode Demo hanya membuktikan simulasi UI/UX.
+   - Pisahkan laporan bukti browser, API, PostgreSQL, dan Demo. Verifikasi persistence setelah refresh dan login ulang. Jangan mengakses atau mengubah database production.
+

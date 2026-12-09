@@ -1,5 +1,11 @@
 # Backlog Pengembangan Berdasarkan Audit Phase 1B
 
+## Penutupan implementasi lokal Program 04 — 9 Desember 2026
+
+04A–04C selesai pada branch pengembangan: Smart Import lima modul, bulk siswa/guru, dan School Setup Wizard. Akun non-Demo + PostgreSQL QA lokal membuktikan persistence, retry, konflik versi, permission, dan tenant isolation. Bukti browser serta celah verifikasi per alur dipisahkan dalam [`20-program-04-final-handover.md`](../ai-context/20-program-04-final-handover.md). Standar QA wajib non-Demo dicatat di `docs/development/TESTING_STANDARD.md`.
+
+**Gate sebelum release gabungan:** review migrasi 036–039 dan grant permission 039, terapkan di staging, ulangi browser E2E semua modul dengan akun operasional dan PostgreSQL/Supabase staging, uji kapasitas serta concurrency pada batas RAM/timeout hosting, lalu review rollback. Program 04 belum live dan tidak boleh dinyatakan lulus production dari Mode Demo atau benchmark lokal.
+
 ## Delta Program 03 final — 9 Desember 2026
 
 Konflik periode ditutup: `GET /academics/sessions/current` hanya membaca sesi tersimpan berstatus `ACTIVE` dan `is_current`; konfigurasi periode tidak mengaktifkannya. Aktivasi tetap melalui `academic_sessions.manage`, histori dipertahankan, dan tidak ada perpindahan enrollment/tagihan/status otomatis. Tes menutup pembacaan idempotent dan sekolah tanpa sesi aktif.

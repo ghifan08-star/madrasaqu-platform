@@ -2,6 +2,10 @@
 
 Status: keputusan arah produk pemilik, 8 Desember 2026. Implementasi lokal Program 02 telah disetujui; program lain tetap mengikuti gate dan persetujuan masing-masing. Madrasaqu melayani sekolah umum, madrasah, pesantren, dan yayasan multi-lembaga. Data saat ini fiktif untuk demo; pertahankan seed, Mode Demo, desain, dan hasil Antigravity. Pengguna selalu dapat bekerja manual tanpa AI.
 
+## Status Program 04 — checkpoint lokal 04A–04C, 9 Desember 2026
+
+Smart Import siswa, guru/pegawai, kelas, rombel, mapel; template XLSX; bulk siswa/guru; dan School Setup Wizard telah dibuat pada branch Program 04. Alur non-Demo dibuktikan pada backend dan PostgreSQL QA lokal; laporan serta batas QA browser ada di [`20-program-04-final-handover.md`](../ai-context/20-program-04-final-handover.md). Migrasi 036–039 belum diterapkan di production. Integration review Antigravity, staging, resource hosting, dan deployment gabungan masih menjadi gate; Program 04 belum live.
+
 ## Status Program 03 — checkpoint lokal final, 9 Desember 2026
 
 Program 03A–03D selesai untuk satu integration review gabungan: navigasi sesi akademik dan hasil 03B dipertahankan; sesi aktif menjadi data tersimpan dan pembacaan/configuration tidak mengaktifkannya; dashboard siswa tidak menampilkan ringkasan administratif; dashboard operasional tidak menampilkan grafik/transaksi simulasi; Mode Demo tetap menggunakan ilustrasi. Handover dan risiko tersisa: [`17-program-03-final-handover.md`](../ai-context/17-program-03-final-handover.md). Status production readiness tidak dinaikkan dan belum ada push/merge/deploy.
