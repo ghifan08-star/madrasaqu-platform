@@ -1,5 +1,7 @@
 # Handover Program 05A — Smart Workspace
 
+> Pembaruan QA sesudah checkpoint ini dicatat di [`22-program-05b-handover.md`](22-program-05b-handover.md). Bagian batas di bawah merekam keadaan saat commit 05A dibuat.
+
 Tanggal 9 Desember 2026. Branch `codex/smart-adaptive-workspace` dibuat dari `main`/`origin/main` commit `b5cb8ec`. Program 01–04 sudah live menurut handover 20. Tidak ada push, merge, deploy, akses/mutasi database production, migrasi baru, provider berbayar, atau perubahan 05B/05C. Perubahan dokumentasi dan file untracked owner yang sudah ada sebelum 05A dipertahankan.
 
 ## Fitur dan keputusan teknis

@@ -617,7 +617,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
       {/* Students Directory Table */}
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="workspace-table-scroll" role="region" aria-label="Tabel data induk siswa, geser horizontal untuk kolom lain" tabIndex={0}>
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>

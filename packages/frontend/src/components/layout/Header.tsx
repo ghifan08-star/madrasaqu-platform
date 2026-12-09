@@ -22,9 +22,12 @@ import { Badge } from '../common/Badge.js';
 
 interface HeaderProps {
   onToggleMobileMenu?: () => void;
+  compact?: boolean;
+  workspaceMode: 'automatic' | 'desktop' | 'mobile';
+  onWorkspaceModeChange: (mode: 'automatic' | 'desktop' | 'mobile') => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
+export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = false, workspaceMode, onWorkspaceModeChange }) => {
   const { userContext } = useAuth();
   const { openTab } = useWorkspace();
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -55,14 +58,14 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         <button
           type="button"
           onClick={onToggleMobileMenu}
-          className="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none transition-colors shrink-0"
+          className={`${compact ? 'flex' : 'hidden'} items-center justify-center min-w-11 min-h-11 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-blue-600 transition-colors shrink-0`}
           aria-label="Buka navigasi menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Mobile Brand Logo */}
-        <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+        <div className={`${compact ? 'flex' : 'hidden'} items-center gap-1.5 shrink-0`}>
           <img
             src="/images/icon-madrasaqu.svg"
             alt="Madrasaqu"
@@ -82,6 +85,11 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
 
       {/* Right: Tenant/Branch Badge (Desktop), Notification, Dark Mode Toggle, Profile Dropdown */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0">
+        <select aria-label="Mode tampilan workspace" value={workspaceMode} onChange={event => onWorkspaceModeChange(event.target.value as HeaderProps['workspaceMode'])} className="min-h-11 max-w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-100 focus-visible:outline-blue-600">
+          <option value="automatic">Otomatis</option>
+          <option value="desktop">Desktop</option>
+          <option value="mobile">Mobile</option>
+        </select>
         {/* Active School / Branch Pill (Desktop only) */}
         <div className="hidden xl:flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">

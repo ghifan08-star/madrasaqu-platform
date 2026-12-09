@@ -80,6 +80,7 @@ import { WorkspacePalette, WorkspaceModule } from './WorkspacePalette.js';
 interface SidebarProps {
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
+  forceCollapsedOnNarrow?: boolean;
 }
 
 interface NavItem {
@@ -99,7 +100,7 @@ interface NavCategory {
   items: NavItem[];
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile, forceCollapsedOnNarrow = false }) => {
   const { openTab, activeTabId, tabs } = useWorkspace();
   const { hasPermission, isSuperAdmin } = usePermission();
   const { userContext, activeBranch } = useAuth();
@@ -119,6 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   const pointerInsideRef = useRef(false);
   const pointerActivationRef = useRef(false);
   const isCollapsed = !isExpanded && !isMobileOpen;
+  useEffect(() => { if (forceCollapsedOnNarrow) setIsExpanded(false); }, [forceCollapsedOnNarrow]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -205,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       setOpenCategoryId(categoryId);
       if (hasSingleItem && singleItem) {
         openTab(singleItem.key, singleItem.label, singleItem.iconName);
-        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        if (isMobileOpen) {
           onCloseMobile?.();
         }
       }
@@ -215,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     if (hasSingleItem && singleItem) {
       openTab(singleItem.key, singleItem.label, singleItem.iconName);
       setOpenCategoryId(categoryId);
-      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      if (isMobileOpen) {
         onCloseMobile?.();
       }
       return;
@@ -226,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
 
   const handleItemClick = (item: NavItem) => {
     openTab(item.key, item.label, item.iconName);
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    if (isMobileOpen) {
       onCloseMobile?.();
     }
   };
@@ -1193,14 +1195,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
       {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
+          className="workspace-mobile-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+        data-open={isMobileOpen}
+        data-collapsed={isCollapsed}
+        className={`workspace-sidebar fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         } lg:relative lg:inset-auto lg:z-20 lg:translate-x-0 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] ${
           isCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
@@ -1218,7 +1222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
         }}
         onPointerEnter={event => {
           const enteredToggle = event.target instanceof Element && event.target.closest('[data-sidebar-toggle]');
-          if (supportsHover && event.pointerType === 'mouse' && !enteredToggle) {
+          if (supportsHover && !forceCollapsedOnNarrow && event.pointerType === 'mouse' && !enteredToggle) {
             pointerInsideRef.current = true;
             cancelScheduledClose();
             setIsExpanded(true);
@@ -1231,7 +1235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           }
         }}
         onFocusCapture={() => {
-          if (supportsHover && !pointerActivationRef.current) {
+          if (supportsHover && !forceCollapsedOnNarrow && !pointerActivationRef.current) {
             cancelScheduledClose();
             setIsExpanded(true);
           }
@@ -1248,7 +1252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           title={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
           aria-label={isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar'}
           aria-expanded={isExpanded}
-          className="hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+          className="workspace-sidebar-toggle hidden lg:flex absolute -right-3.5 top-5 z-50 w-7 h-7 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
         >
           {isExpanded ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         </button>
@@ -1283,7 +1287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="workspace-mobile-only lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               aria-label="Tutup navigasi"
             >
               <X className="w-5 h-5" />
@@ -1291,7 +1295,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           </div>
 
           {/* Mobile Drawer School / Branch Badge Info */}
-          <div className="lg:hidden px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+          <div className="workspace-mobile-only lg:hidden px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
               <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span className="truncate">{userContext?.school_name || 'Madrasaqu Digital'}</span>

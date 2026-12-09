@@ -94,7 +94,7 @@ export function WorkspacePalette({ modules }: { modules: WorkspaceModule[] }) {
   }, [query, page, version, userContext?.school_id, userContext?.user_id, canSearchPeople, canSearchStudents, canSearchStaff]);
 
   const term = query.trim().toLocaleLowerCase('id-ID');
-  const availableActions = actions.filter(action => modules.some(module => module.key === action.module) && hasPermission(action.permission));
+  const availableActions = userContext?.school_id ? actions.filter(action => modules.some(module => module.key === action.module) && hasPermission(action.permission)) : [];
   const matchedModules = term ? modules.filter(module => `${module.label} ${module.category}`.toLocaleLowerCase('id-ID').includes(term)).slice(0, 12) : [
     ...preferences.favorites.map(key => modules.find(module => module.key === key)).filter((item): item is WorkspaceModule => Boolean(item)),
     ...preferences.recent.map(key => modules.find(module => module.key === key)).filter((item): item is WorkspaceModule => Boolean(item)),
