@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
         </select>
         {/* Active School / Branch Pill (Desktop only) */}
         <div className="hidden xl:flex items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
+          <div className="flex items-center gap-2 px-2 py-1.5 text-slate-700 dark:text-slate-200">
             <School className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <div className="text-left">
               <span className="font-semibold text-xs text-slate-800 dark:text-slate-200 leading-tight block truncate max-w-[160px]">
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
               </span>
             </div>
             {userContext?.school_code && (
-              <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500" aria-label={`Kode lembaga ${userContext.school_code}`}>
                 {userContext.school_code}
               </span>
             )}

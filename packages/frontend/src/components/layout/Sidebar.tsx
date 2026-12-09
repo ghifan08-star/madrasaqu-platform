@@ -1310,10 +1310,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
 
           {/* Super Admin Platform Mode Switcher Banner */}
           {isSuperAdmin && !isCollapsed && (
-            <div className="mx-3 mt-2.5 mb-1 p-2 lg:mt-[3.5rem] bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between text-xs">
+            <div className="mx-3 mt-2.5 mb-1 px-2 py-2 lg:mt-[3.5rem] border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${isPlatformMode ? 'bg-blue-600 animate-pulse' : 'bg-emerald-500'}`} />
-                <span className="font-bold text-[11px] text-slate-800 dark:text-slate-200 truncate">
+                <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 truncate">
                   {isPlatformMode ? 'Mode Pemilik Platform' : 'Mode Pantau Sekolah'}
                 </span>
               </div>
@@ -1345,11 +1344,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           {!isCollapsed ? (
             <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
               <span>{isSuperAdmin && isPlatformMode ? 'Tata Kelola Platform SaaS' : 'Menu Operasional'}</span>
-              {isSuperAdmin && isPlatformMode && (
-                <span className="text-[9px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/60 px-1.5 py-0.2 rounded">
-                  SaaS Mode
-                </span>
-              )}
             </div>
           ) : (
             <div className="h-1" />
@@ -1514,7 +1508,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
             <div>
               <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">Madrasaqu Platform</span>
-                <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[10px] font-bold">
+                <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                   v1.0
                 </span>
               </div>
@@ -1523,7 +1517,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
               </p>
             </div>
           ) : (
-            <span className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono text-[9px] font-bold" title="Madrasaqu v1.0">
+            <span className="font-mono text-[9px] text-slate-400 dark:text-slate-500" title="Madrasaqu v1.0">
               v1.0
             </span>
           )}

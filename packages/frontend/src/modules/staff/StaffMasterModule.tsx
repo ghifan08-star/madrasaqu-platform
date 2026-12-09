@@ -465,12 +465,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
       {/* Header & Title */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Guru & Tenaga Kependidikan</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold border border-blue-200">
-              Direktori Staf Terdaftar
-            </span>
-          </div>
+          <h1 className="text-xl font-bold text-slate-900">Guru & Tenaga Kependidikan</h1>
           <p className="text-xs text-slate-500 mt-1">
             Direktori operasional induk tenaga pendidik (guru/asatidz) dan tenaga kependidikan (staf tata usaha).
           </p>

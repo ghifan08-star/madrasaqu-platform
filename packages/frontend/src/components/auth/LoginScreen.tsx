@@ -75,7 +75,7 @@ export const LoginScreen: React.FC = () => {
 
         {/* Kartu Login Utama: Form Resmi Akun Lembaga */}
         <div className="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md py-6 px-6 sm:px-8 shadow-[0_8px_30px_rgb(15,45,98,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)] rounded-2xl border border-slate-200/80 dark:border-slate-800 transition-colors">
-          <div className="mb-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400 stroke-[2.2]" />
@@ -85,9 +85,6 @@ export const LoginScreen: React.FC = () => {
                 Masukkan kredensial resmi sekolah atau madrasah Anda
               </p>
             </div>
-            <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-800 shrink-0">
-              Akses Resmi
-            </span>
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -175,8 +172,8 @@ export const LoginScreen: React.FC = () => {
 
         {/* Kartu Mode Demo Frosted Glass Terpisah */}
         <div className="mt-4 rounded-2xl bg-white/65 dark:bg-slate-900/60 backdrop-blur-xl border border-white/80 dark:border-slate-700/60 shadow-lg shadow-slate-900/5 p-5 transition-all">
-          {/* Baris Atas: Ikon kilau + judul di kiri, badge Tanpa Login di kanan */}
-          <div className="flex items-center justify-between gap-2 mb-2">
+          {/* Ikon dan judul memberi identitas pada Mode Demo. */}
+          <div className="flex items-center gap-2 mb-2">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -185,9 +182,6 @@ export const LoginScreen: React.FC = () => {
                 Mode Demo Interaktif
               </span>
             </div>
-            <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-800/60 whitespace-nowrap shrink-0">
-              Tanpa Login
-            </span>
           </div>
 
           {/* Baris Tengah: Deskripsi singkat utuh terbaca */}
