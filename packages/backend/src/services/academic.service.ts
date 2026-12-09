@@ -125,37 +125,12 @@ export class AcademicService {
       new_values: { startMonth, endMonth },
     });
 
-    // Automatically reconcile current session for school
-    await this.getCurrentSession(schoolId);
-
     return this.getAcademicSessionSettings(schoolId);
   }
 
-  async getCurrentSession(schoolId: string, refDate?: Date): Promise<AcademicSession> {
-    const settings = await this.getAcademicSessionSettings(schoolId);
-    const win = this.calculateSessionWindow(settings.start_month, settings.end_month, refDate || new Date());
-
-    let session = await academicRepository.findSessionByCode(schoolId, win.code);
-
-    if (!session) {
-      // Auto-generate session representation automatically in DB for current cycle
-      session = await academicRepository.createSession({
-        school_id: schoolId,
-        name: win.name,
-        code: win.code,
-        start_date: win.startDate,
-        end_date: win.endDate,
-        status: 'ACTIVE',
-        is_current: true,
-      });
-
-      await academicRepository.setCurrentSession(schoolId, session.id);
-    } else if (!session.is_current) {
-      await academicRepository.setCurrentSession(schoolId, session.id);
-      session = (await academicRepository.findSessionById(session.id, schoolId))!;
-    }
-
-    return session;
+  async getCurrentSession(schoolId: string): Promise<AcademicSession | null> {
+    const sessions = await academicRepository.findSessions(schoolId, { includeInactive: true });
+    return sessions.find(session => session.is_current && session.status === 'ACTIVE') || null;
   }
 
   async listSessions(schoolId: string, options?: { includeInactive?: boolean }): Promise<AcademicSession[]> {

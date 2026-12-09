@@ -41,6 +41,7 @@ import { api } from '../../api/client.js';
 import { formatCurrency } from '../../utils/currency.js';
 import { Badge } from '../../components/common/Badge.js';
 import { useTheme } from '../../context/ThemeContext.js';
+import { usePermission } from '../../hooks/usePermission.js';
 
 // ------------------------------------------------------------------------
 // Custom Count-Up Animation Hook
@@ -103,13 +104,15 @@ interface MonthlyRevenueItem {
 }
 
 export const DashboardModule: React.FC = () => {
-  const { userContext, activeBranch } = useAuth();
+  const { userContext, activeBranch, isDemoMode } = useAuth();
   const { openTab } = useWorkspace();
   const { isDark } = useTheme();
+  const { hasPermission } = usePermission();
 
   // Loading & Refresh State
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+  const isStudent = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'STUDENT');
 
   // Active Tab for Attendance Area Chart: 'semua' | 'siswa' | 'guru'
   const [attendanceTab, setAttendanceTab] = useState<'semua' | 'siswa' | 'guru'>('semua');
@@ -121,16 +124,19 @@ export const DashboardModule: React.FC = () => {
   const [hoveredAreaPoint, setHoveredAreaPoint] = useState<{ x: number; y: number; label: string; rate: number } | null>(null);
 
   // Dashboard Data State
-  const [kpiData, setKpiData] = useState({
+  const [kpiData, setKpiData] = useState(() => isDemoMode ? {
     activeStudents: 1280,
     monthCollection: 148500000,
     attendanceRate: 96.8,
     ppdbApplicants: 342,
     targetAmount: 189000000,
     overdueAmount: 40500000,
-  });
+  } : { activeStudents: 0, monthCollection: 0, attendanceRate: 0, ppdbApplicants: 0, targetAmount: 0, overdueAmount: 0 });
+  const [userDataAvailable, setUserDataAvailable] = useState(isDemoMode);
+  const [financialDataAvailable, setFinancialDataAvailable] = useState(isDemoMode);
+  const [paymentsDataAvailable, setPaymentsDataAvailable] = useState(isDemoMode);
 
-  const [monthlyRevenues, setMonthlyRevenues] = useState<MonthlyRevenueItem[]>([
+  const [monthlyRevenues, setMonthlyRevenues] = useState<MonthlyRevenueItem[]>(isDemoMode ? [
     { month: 'Jan', amount: 112000000, target: 120000000, percentage: 93 },
     { month: 'Feb', amount: 124500000, target: 125000000, percentage: 99 },
     { month: 'Mar', amount: 118000000, target: 125000000, percentage: 94 },
@@ -143,9 +149,9 @@ export const DashboardModule: React.FC = () => {
     { month: 'Okt', amount: 145000000, target: 145000000, percentage: 100 },
     { month: 'Nov', amount: 148500000, target: 150000000, percentage: 99 },
     { month: 'Des', amount: 135000000, target: 140000000, percentage: 96 },
-  ]);
+  ] : []);
 
-  const [recentTransactions, setRecentTransactions] = useState<TransactionItem[]>([
+  const [recentTransactions, setRecentTransactions] = useState<TransactionItem[]>(isDemoMode ? [
     {
       id: 'tx-1',
       studentName: 'Muhammad Farhan Al-Ghifari',
@@ -201,38 +207,56 @@ export const DashboardModule: React.FC = () => {
       amount: 1200000,
       status: 'LUNAS',
     },
-  ]);
+  ] : []);
+  const [totalTeachers, setTotalTeachers] = useState(0);
 
   // Fetch real data from backend endpoints when available
   useEffect(() => {
     async function loadData() {
+      if (isStudent) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const [usersRes, feesRes, paymentsRes] = await Promise.all([
-          api.get<any[]>('/users').catch(() => []),
+          api.get<any[]>('/users').catch(() => null),
           api.get<any>('/fees/dashboard').catch(() => null),
-          api.get<any[]>('/fees/payments').catch(() => []),
+          api.get<any[]>('/fees/payments').catch(() => null),
         ]);
+        setUserDataAvailable(isDemoMode || Array.isArray(usersRes));
+        setFinancialDataAvailable(isDemoMode || feesRes !== null);
+        setPaymentsDataAvailable(isDemoMode || Array.isArray(paymentsRes));
 
-        const totalStudents = Array.isArray(usersRes) && usersRes.length > 50
-          ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length || 1280
-          : 1280;
+        const totalStudents = isDemoMode
+          ? (Array.isArray(usersRes) && usersRes.length > 50
+            ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length || 1280
+            : 1280)
+          : Array.isArray(usersRes)
+            ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length
+            : 0;
+        setTotalTeachers(Array.isArray(usersRes)
+          ? usersRes.filter((u: any) => u.user_type_code === 'TEACHER' || u.user_type?.code === 'TEACHER').length
+          : 0);
 
-        let collectionMonth = 148500000;
-        let targetTotal = 189000000;
-        let overdueTotal = 40500000;
+        let collectionMonth = isDemoMode ? 148500000 : 0;
+        let targetTotal = isDemoMode ? 189000000 : 0;
+        let overdueTotal = isDemoMode ? 40500000 : 0;
 
         if (feesRes) {
-          if (feesRes.monthCollection && feesRes.monthCollection > 0) collectionMonth = feesRes.monthCollection;
-          if (feesRes.totalDemand && feesRes.totalDemand > 0) targetTotal = feesRes.totalDemand;
-          if (feesRes.totalOverdue && feesRes.totalOverdue > 0) overdueTotal = feesRes.totalOverdue;
+          const monthValue = Number(feesRes.month_collection ?? feesRes.monthCollection ?? 0);
+          const targetValue = Number(feesRes.total_demand ?? feesRes.totalDemand ?? 0);
+          const overdueValue = Number(feesRes.total_overdue ?? feesRes.totalOverdue ?? 0);
+          if (!isDemoMode || monthValue > 0) collectionMonth = monthValue;
+          if (!isDemoMode || targetValue > 0) targetTotal = targetValue;
+          if (!isDemoMode || overdueValue > 0) overdueTotal = overdueValue;
         }
 
         setKpiData({
           activeStudents: totalStudents,
           monthCollection: collectionMonth,
-          attendanceRate: 96.8,
-          ppdbApplicants: 342,
+          attendanceRate: isDemoMode ? 96.8 : 0,
+          ppdbApplicants: isDemoMode ? 342 : 0,
           targetAmount: targetTotal,
           overdueAmount: overdueTotal,
         });
@@ -240,16 +264,18 @@ export const DashboardModule: React.FC = () => {
         if (Array.isArray(paymentsRes) && paymentsRes.length > 0) {
           const mappedTx: TransactionItem[] = paymentsRes.slice(0, 5).map((p: any, idx: number) => ({
             id: p.id || `tx-${idx}`,
-            studentName: p.student_name || `Siswa Terdaftar #${idx + 1}`,
-            studentNis: p.student_id ? p.student_id.slice(0, 8).toUpperCase() : `2024${1000 + idx}`,
-            className: p.class_name || 'X-IPA 1',
-            feeTitle: p.fee_head_name || 'Pembayaran SPP',
-            paymentDate: p.payment_date || 'Hari ini',
-            paymentMethod: p.payment_mode || 'Virtual Account',
-            amount: p.total_amount || 450000,
+            studentName: p.student_name || (isDemoMode ? `Siswa Terdaftar #${idx + 1}` : 'Siswa'),
+            studentNis: p.admission_number || (p.student_id ? p.student_id.slice(0, 8).toUpperCase() : (isDemoMode ? `2024${1000 + idx}` : '—')),
+            className: p.class_name || (isDemoMode ? 'X-IPA 1' : '—'),
+            feeTitle: p.fee_head_name || (isDemoMode ? 'Pembayaran SPP' : '—'),
+            paymentDate: p.payment_date || (isDemoMode ? 'Hari ini' : '—'),
+            paymentMethod: p.payment_mode || (isDemoMode ? 'Virtual Account' : '—'),
+            amount: Number(p.total_amount || (isDemoMode ? 450000 : 0)),
             status: p.status === 'SUCCESS' ? 'LUNAS' : p.status === 'PARTIAL' ? 'CICILAN' : 'MENUNGGU',
           }));
           setRecentTransactions(mappedTx);
+        } else if (!isDemoMode) {
+          setRecentTransactions([]);
         }
       } catch (err) {
         console.warn('[Dashboard] Fallback data active:', err);
@@ -258,11 +284,11 @@ export const DashboardModule: React.FC = () => {
       }
     }
     loadData();
-  }, [userContext?.school_id, activeBranch?.id, refreshKey]);
+  }, [userContext?.school_id, activeBranch?.id, refreshKey, isStudent]);
 
   // Target Gauge Completion Ratio
   const targetPercentage = useMemo(() => {
-    if (kpiData.targetAmount <= 0) return 78.5;
+    if (kpiData.targetAmount <= 0) return 0;
     const pct = Math.round((kpiData.monthCollection / kpiData.targetAmount) * 1000) / 10;
     return Math.min(Math.max(pct, 10), 100);
   }, [kpiData.monthCollection, kpiData.targetAmount]);
@@ -273,6 +299,15 @@ export const DashboardModule: React.FC = () => {
   const animatedAttendance = useCountUp(kpiData.attendanceRate, 1000);
   const animatedPpdb = useCountUp(kpiData.ppdbApplicants, 1100);
   const animatedGaugePct = useCountUp(targetPercentage, 1300);
+
+  if (isStudent) {
+    return (
+      <div className="max-w-3xl mx-auto mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Selamat datang, {userContext?.username || 'Siswa'}</h1>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Informasi akademik pribadi akan tampil di sini setelah sekolah menyiapkan data periode dan penempatan Anda.</p>
+      </div>
+    );
+  }
 
   // SVG Gauge Arc Calculation
   // Arc of 180 degrees from (25, 100) to (175, 100) with radius 75
@@ -416,14 +451,14 @@ export const DashboardModule: React.FC = () => {
             <span>Segarkan</span>
           </button>
 
-          <button
+          {(isDemoMode || hasPermission('classes.view')) && <button
             type="button"
             onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-sm shadow-blue-500/20"
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span>Input SPP</span>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -446,7 +481,7 @@ export const DashboardModule: React.FC = () => {
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
-              {animatedStudents.toLocaleString('id-ID')}
+              {userDataAvailable ? animatedStudents.toLocaleString('id-ID') : 'Belum tersedia'}
             </h2>
           </div>
 
@@ -454,14 +489,14 @@ export const DashboardModule: React.FC = () => {
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
               <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span>+8.4%</span>
+              <span>{isDemoMode ? '+8.4%' : 'Data saat ini'}</span>
             </div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Siswa terdaftar aktif</span>
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Rombel Belajar: <strong className="text-slate-700 dark:text-slate-200">32 Rombel</strong></span>
-            <span className="text-blue-600 dark:text-blue-400 font-medium tabular-nums">99.2% Terverifikasi</span>
+            <span>{isDemoMode ? <>Rombel Belajar: <strong className="text-slate-700 dark:text-slate-200">32 Rombel</strong></> : <>Jumlah Guru: <strong className="text-slate-700 dark:text-slate-200">{userDataAvailable ? totalTeachers.toLocaleString('id-ID') : 'Belum tersedia'}</strong></>}</span>
+            <span className="text-blue-600 dark:text-blue-400 font-medium tabular-nums">{isDemoMode ? '99.2% Terverifikasi' : 'Data master'}</span>
           </div>
         </div>
 
@@ -480,7 +515,7 @@ export const DashboardModule: React.FC = () => {
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
-              {formatCurrency(animatedRevenue)}
+              {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : formatCurrency(animatedRevenue)}
             </h2>
           </div>
 
@@ -488,13 +523,13 @@ export const DashboardModule: React.FC = () => {
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
               <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span>+12.1%</span>
+              <span>{isDemoMode ? '+12.1%' : 'Realisasi tersedia'}</span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target: {formatCurrency(kpiData.targetAmount)}</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target: {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : formatCurrency(kpiData.targetAmount)}</span>
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Kasir Masuk: <strong className="text-slate-700 dark:text-slate-200">894 Kuitansi</strong></span>
+            <span>{isDemoMode ? <>Kasir Masuk: <strong className="text-slate-700 dark:text-slate-200">894 Kuitansi</strong></> : <>Tunggakan: <strong>{financialDataAvailable ? formatCurrency(kpiData.overdueAmount) : 'Belum tersedia'}</strong></>}</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">{targetPercentage}% Capaian</span>
           </div>
         </div>
@@ -514,7 +549,7 @@ export const DashboardModule: React.FC = () => {
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
-              {animatedAttendance.toFixed(1)}%
+              {isDemoMode ? `${animatedAttendance.toFixed(1)}%` : 'Belum tersedia'}
             </h2>
           </div>
 
@@ -522,14 +557,14 @@ export const DashboardModule: React.FC = () => {
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
               <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span>+2.3%</span>
+              <span>{isDemoMode ? '+2.3%' : 'Presensi aktual belum tertaut'}</span>
             </div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Presensi harian madrasah</span>
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Siswa Hadir: <strong className="text-slate-700 dark:text-slate-200">1.239 Siswa</strong></span>
-            <span className="text-sky-600 dark:text-sky-400 font-medium tabular-nums">Guru: 100%</span>
+            <span>{isDemoMode ? <>Siswa Hadir: <strong className="text-slate-700 dark:text-slate-200">1.239 Siswa</strong></> : 'Data presensi belum tersedia'}</span>
+            <span className="text-sky-600 dark:text-sky-400 font-medium tabular-nums">{isDemoMode ? 'Guru: 100%' : '—'}</span>
           </div>
         </div>
 
@@ -548,7 +583,7 @@ export const DashboardModule: React.FC = () => {
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
-              {animatedPpdb.toLocaleString('id-ID')}
+              {isDemoMode ? animatedPpdb.toLocaleString('id-ID') : 'Belum tersedia'}
             </h2>
           </div>
 
@@ -556,18 +591,19 @@ export const DashboardModule: React.FC = () => {
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <div className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-800 shrink-0">
               <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span>+15.7%</span>
+              <span>{isDemoMode ? '+15.7%' : 'PPDB aktual belum tertaut'}</span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target kuota: 400 calon siswa</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">{isDemoMode ? 'Target kuota: 400 calon siswa' : 'Sumber PPDB belum tersedia'}</span>
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Lulus Berkas: <strong className="text-slate-700 dark:text-slate-200">286 Siswa</strong></span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-medium tabular-nums">85.5% Terisi</span>
+            <span>{isDemoMode ? <>Lulus Berkas: <strong className="text-slate-700 dark:text-slate-200">286 Siswa</strong></> : '—'}</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-medium tabular-nums">{isDemoMode ? '85.5% Terisi' : '—'}</span>
           </div>
         </div>
       </div>
 
+      {isDemoMode && <>
       {/* -------------------------------------------------------------------- */}
       {/* 3. Baris Utama: Diagram Batang SPP (Kiri) + Semi-Circle Gauge (Kanan) */}
       {/* -------------------------------------------------------------------- */}
@@ -991,6 +1027,7 @@ export const DashboardModule: React.FC = () => {
         </div>
       </div>
 
+      </>}
       {/* -------------------------------------------------------------------- */}
       {/* 5. Baris Bawah: Transaksi SPP Terbaru (Kiri) + Akses Cepat Ringkas (Kanan) */}
       {/* -------------------------------------------------------------------- */}
@@ -1028,7 +1065,7 @@ export const DashboardModule: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
-                {recentTransactions.map(tx => (
+                {recentTransactions.length === 0 ? <tr><td colSpan={5} className="py-8 text-center text-slate-500">{paymentsDataAvailable ? 'Belum ada transaksi pembayaran untuk ditampilkan.' : 'Data transaksi belum tersedia untuk hak akses ini.'}</td></tr> : recentTransactions.map(tx => (
                   <tr key={tx.id} className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors group">
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2.5">
@@ -1080,8 +1117,8 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-            <span>Sistem Kasir Terintegrasi Real-Time</span>
-            <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">Tercatat di Buku Kasir Harian</span>
+            <span>{isDemoMode ? 'Sistem Kasir Terintegrasi Real-Time' : 'Ringkasan pembayaran operasional'}</span>
+            <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{isDemoMode ? 'Tercatat di Buku Kasir Harian' : ''}</span>
           </div>
         </div>
 
@@ -1097,7 +1134,7 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 py-3">
-            <button
+            {(isDemoMode || hasPermission('classes.view')) && <button
               type="button"
               onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1109,9 +1146,9 @@ export const DashboardModule: React.FC = () => {
                 Input SPP
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Loket kasir siswa</div>
-            </button>
+            </button>}
 
-            <button
+            {(isDemoMode || hasPermission('users.view')) && <button
               type="button"
               onClick={() => openTab('students', 'Data Induk Siswa', 'GraduationCap')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1123,9 +1160,9 @@ export const DashboardModule: React.FC = () => {
                 Data Siswa
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Biodata & rombel</div>
-            </button>
+            </button>}
 
-            <button
+            {(isDemoMode || hasPermission('classes.view')) && <button
               type="button"
               onClick={() => openTab('student_attendance', 'Presensi Harian Siswa', 'UserCheck')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1137,9 +1174,9 @@ export const DashboardModule: React.FC = () => {
                 Presensi
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Absensi harian</div>
-            </button>
+            </button>}
 
-            <button
+            {(isDemoMode || hasPermission('classes.view')) && <button
               type="button"
               onClick={() => openTab('marks_entry', 'Input Nilai & Asesmen Guru', 'Edit3')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1151,9 +1188,9 @@ export const DashboardModule: React.FC = () => {
                 Buku Nilai
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Asesmen & rapor</div>
-            </button>
+            </button>}
 
-            <button
+            {(isDemoMode || hasPermission('users.view')) && <button
               type="button"
               onClick={() => openTab('admissions', 'PPDB & Calon Siswa', 'UserPlus')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1165,9 +1202,9 @@ export const DashboardModule: React.FC = () => {
                 Pendaftar PPDB
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Siswa baru</div>
-            </button>
+            </button>}
 
-            <button
+            {(isDemoMode || hasPermission('classes.view')) && <button
               type="button"
               onClick={() => openTab('student_timetable', 'Jadwal Pelajaran Siswa', 'CalendarRange')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1179,7 +1216,7 @@ export const DashboardModule: React.FC = () => {
                 Jadwal Belajar
               </div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Roster kelas</div>
-            </button>
+            </button>}
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">

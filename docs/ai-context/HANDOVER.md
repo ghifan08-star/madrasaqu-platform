@@ -1,5 +1,13 @@
 # Panduan Onboarding OpenAI Codex (`HANDOVER.md`)
 
+## Checkpoint Program 03B — 9 Desember 2026
+
+Lanjutkan dari [handover 03B](./16-program-03b-handover.md) pada branch `codex/core-module-improvement`. Konversi PPDB memory kini memakai kata sandi yang benar-benar diberikan untuk login siswa; fallback credential di master siswa dihapus. QA lokal dan konflik aktivasi sesi yang ditemukan dicatat di sana. Rilis gabungan 03A/03B menunggu integration review Antigravity dan keputusan sesi; tidak ada push/merge/deploy.
+
+## Checkpoint Program 03A — 9 Desember 2026
+
+Branch `codex/core-module-improvement` dibuat dari `30cc604` setelah `main`, `origin/main`, dan `FETCH_HEAD` cocok. Navigasi Tahun Ajaran kini mengarah ke modul/API existing; tiga prioritas lain memakai jalur aktif existing. Standar portabilitas vendor dicatat di `AGENTS.md`, `GEMINI.md`, dan dokumen arsitektur 02. Bukti, batas QA, investigasi akun fiktif, dan pekerjaan lanjutan ada di `15-program-03a-handover.md`. Perubahan/dokumen lokal lama tetap dipertahankan. Jangan push/merge/deploy; Antigravity menangani review integrasi.
+
 Selamat bergabung sebagai partner pengembangan proyek **Madrasaqu**! Dokumen ini dirancang agar **OpenAI Codex** dapat langsung memahami konteks, batasan, dan cara kerja proyek `madrasaqu-platform` tanpa mengulang kesalahan masa lalu atau menimpa keputusan arsitektur yang sudah mapan.
 
 > **Catatan Kolaborasi:** Antigravity tetap aktif digunakan berdampingan dengan Codex. Selalu jaga konsistensi dengan aturan di `GEMINI.md` dan dokumentasi di folder `docs/ai-context/`.

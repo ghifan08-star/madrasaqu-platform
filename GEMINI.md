@@ -4,6 +4,8 @@
 
 ## ATURAN WAJIB SISTEM
 
+**Vendor Independence / Avoid Vendor Lock-in:** Kembangkan fitur dengan prinsip Preserve, Improve, Extend. Pilih PostgreSQL standar, konfigurasi lewat environment variables, kontrak API independen, dan adapter bila integrasi eksternal diperlukan. Dokumentasikan dependensi Supabase dan Render yang sudah ada; jangan menambah ketergantungan vendor tanpa alasan bisnis. Pemindahan hosting/infrastruktur adalah pekerjaan terpisah.
+
 1. **Struktur Monorepo Terjaga**
    - Pertahankan struktur monorepo (`packages/frontend` dan `packages/backend`).
    - Jangan memecah atau memindahkan folder kerja tanpa izin eksplisit.
