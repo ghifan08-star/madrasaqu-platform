@@ -38,6 +38,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { usePermission } from '../../hooks/usePermission.js';
+import { useAuth } from '../../context/AuthContext.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
 import { School } from '../../types/index.js';
@@ -50,7 +51,7 @@ interface SchoolsModuleProps {
   tabId: string;
 }
 
-export type SubscriptionPlan = 'Basic' | 'Pro' | 'Enterprise';
+export type SubscriptionPlan = 'Basic' | 'Pro' | 'Enterprise' | 'UNASSIGNED';
 
 export interface TenantData extends School {
   branch_count: number;
@@ -58,6 +59,10 @@ export interface TenantData extends School {
   active_students: number;
   package_plan: SubscriptionPlan;
   module_features: Record<string, boolean>;
+  subscription_status?: string;
+  starts_on?: string | null;
+  ends_on?: string | null;
+  user_count?: number;
 }
 
 interface ModuleDefinition {
@@ -141,7 +146,7 @@ const SYSTEM_MODULES: ModuleDefinition[] = [
   },
 ];
 
-const PLAN_PRESETS: Record<SubscriptionPlan, Record<string, boolean>> = {
+const PLAN_PRESETS: Record<Exclude<SubscriptionPlan, 'UNASSIGNED'>, Record<string, boolean>> = {
   Basic: {
     admissions: true,
     students: true,
@@ -182,9 +187,13 @@ const PLAN_PRESETS: Record<SubscriptionPlan, Record<string, boolean>> = {
 
 export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) => {
   const { isSuperAdmin } = usePermission();
+  const { isDemoMode } = useAuth();
   const { openTab } = useWorkspace();
   const [tenants, setTenants] = useState<TenantData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [selectedSubscription, setSelectedSubscription] = useState<TenantData | null>(null);
+  const [selectedActivation, setSelectedActivation] = useState<TenantData | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
 
@@ -195,7 +204,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
     school_code: '',
     school_name: '',
     legal_name: '',
-    package_plan: 'Enterprise' as SubscriptionPlan,
+    package_plan: 'Enterprise' as Exclude<SubscriptionPlan, 'UNASSIGNED'>,
     email: '',
     phone: '',
     city: '',
@@ -240,6 +249,11 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   // Confirm Archive School
   const handleConfirmArchive = async () => {
     if (!tenantToArchive) return;
+    if (!isDemoMode) {
+      alert('Penonaktifan tenant menunggu kebijakan akses yang disetujui owner.');
+      setTenantToArchive(null);
+      return;
+    }
     setIsArchiving(true);
     try {
       try {
@@ -260,7 +274,13 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
 
   const loadTenants = async () => {
     setLoading(true);
+    setLoadError('');
     try {
+      if (!isDemoMode) {
+        const rows = await api.get<TenantData[]>('/saas/tenants');
+        setTenants(rows.map(row => ({ ...row, branch_names: row.branch_names || [], module_features: row.module_features || {} })));
+        return;
+      }
       let rawSchools: School[] = [];
       try {
         rawSchools = await api.get<School[]>('/schools');
@@ -353,8 +373,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       } else {
         setTenants(baseTenants);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load tenants', err);
+      setTenants([]);
+      setLoadError(err.message || 'Data tenant tidak dapat dimuat');
     } finally {
       setLoading(false);
     }
@@ -366,6 +388,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
 
   // Handle Toggle Subscription Status (Aktif / Nonaktif)
   const handleToggleStatus = async (tenantId: string, currentStatus: string) => {
+    if (!isDemoMode) {
+      alert('Perubahan status sekolah memerlukan kebijakan akses dan prosedur pemulihan owner.');
+      return;
+    }
     const nextStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
       try {
@@ -384,12 +410,12 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   // Open Feature Flags Modal for a Tenant
   const handleOpenFeatureFlags = (tenant: TenantData) => {
     setSelectedTenantForFlags(tenant);
-    setActiveFlags({ ...tenant.module_features });
+    setActiveFlags(Object.fromEntries(SYSTEM_MODULES.map(mod => [mod.key, tenant.module_features[mod.key] ?? true])));
   };
 
   // Apply Preset Template (Basic / Pro / Enterprise)
   const handleApplyPreset = (plan: SubscriptionPlan) => {
-    setActiveFlags({ ...PLAN_PRESETS[plan] });
+    if (plan !== 'UNASSIGNED') setActiveFlags({ ...PLAN_PRESETS[plan] });
   };
 
   // Toggle single module flag
@@ -406,14 +432,8 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
     setSavingFlags(true);
     try {
       // Sync with backend API
-      try {
-        for (const [key, isEnabled] of Object.entries(activeFlags)) {
-          await api.put(`/config/features/${key}?school_id=${selectedTenantForFlags.id}`, {
-            isEnabled,
-          });
-        }
-      } catch (err) {
-        console.warn('Backend feature update notice:', err);
+      for (const [key, isEnabled] of Object.entries(activeFlags)) {
+        await api.put(`/config/features/${key}?school_id=${selectedTenantForFlags.id}`, { isEnabled });
       }
 
       setTenants(prev =>
@@ -448,13 +468,8 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
         status: 'ACTIVE',
       };
 
-      let newSchoolId: any = crypto.randomUUID();
-      try {
-        const created = await api.post<School>('/schools', payload);
-        if (created?.id) newSchoolId = created.id;
-      } catch (err) {
-        console.warn('API school creation fallback:', err);
-      }
+      const created = await api.post<School>('/schools', payload);
+      const newSchoolId = created.id;
 
       const newTenant: TenantData = {
         id: newSchoolId,
@@ -484,11 +499,12 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
         module_features: { ...PLAN_PRESETS[createForm.package_plan] },
       };
 
-      setTenants(prev => [newTenant, ...prev]);
+      if (isDemoMode) setTenants(prev => [newTenant, ...prev]);
+      else { await loadTenants(); alert('Sekolah terdaftar. Atur langganan dan buat akun administrator melalui pengelolaan pengguna.'); }
       setIsCreateOpen(false);
 
       // Show credential summary for the admin to save
-      setCreatedSummary({
+      if (isDemoMode) setCreatedSummary({
         school_name: createForm.school_name,
         school_code: cleanSchoolCode,
         admin_username: createForm.admin_username || `admin.${cleanSchoolCode.toLowerCase()}`,
@@ -537,6 +553,8 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   const activeTenants = tenants.filter(t => t.status === 'ACTIVE').length;
   const totalBranches = tenants.reduce((acc, t) => acc + (t.branch_count || 1), 0);
   const totalStudents = tenants.reduce((acc, t) => acc + (t.active_students || 0), 0);
+  const expiringSoon = tenants.filter(t => t.ends_on && t.subscription_status === 'ACTIVE' && new Date(t.ends_on).getTime() >= Date.now() && new Date(t.ends_on).getTime() <= Date.now() + 30 * 86400000).length;
+  const planDistribution = Object.entries(tenants.reduce<Record<string, number>>((acc, t) => { acc[t.package_plan] = (acc[t.package_plan] || 0) + 1; return acc; }, {})).map(([plan, count]) => `${plan} ${count}`).join(' · ');
 
   return (
     <div className="space-y-6">
@@ -638,14 +656,14 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Paket Langganan</p>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-1">
-                Enterprise &amp; Pro
+                {planDistribution || 'Belum ada'}
               </h3>
             </div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">Paket lembaga terdaftar</div>
+          <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">{expiringSoon} langganan berakhir ≤30 hari</div>
         </Card>
       </div>
 
@@ -700,6 +718,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       </div>
 
       {/* Tenant Client Cards Grid */}
+      {loadError && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{loadError}</p>}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {loading ? (
           <div className="col-span-2 text-center py-16 text-slate-400 text-xs">
@@ -742,10 +761,11 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
 
                   {/* Plan Badge & Status Toggle */}
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Paket {tenant.package_plan || 'Pro'}</span>
+                    <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Paket {tenant.package_plan === 'UNASSIGNED' ? 'belum dicatat' : tenant.package_plan}</span>
+                    {!isDemoMode && <span className="text-[11px] text-slate-500 dark:text-slate-400">Langganan: {tenant.subscription_status || 'UNSPECIFIED'}</span>}
 
                     {/* Switch Toggle Status Langganan */}
-                    <button
+                    {isDemoMode ? <button
                       type="button"
                       onClick={() => handleToggleStatus(tenant.id, tenant.status)}
                       className="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer group"
@@ -766,7 +786,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                           </span>
                         </>
                       )}
-                    </button>
+                    </button> : isTenantActive ? <span className="text-[11px] text-slate-500">Sekolah aktif</span> : <button type="button" className="text-[11px] font-semibold text-blue-700 dark:text-blue-300 underline min-h-11" onClick={() => setSelectedActivation(tenant)}>Aktifkan sekolah</button>}
                   </div>
                 </div>
 
@@ -779,7 +799,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                       {tenant.branch_count} Kampus
                     </span>
                     <span className="text-[10px] text-slate-400 truncate block mt-0.5">
-                      {tenant.branch_names?.join(', ') || 'Kampus Utama'}
+                      {tenant.branch_names?.join(', ') || 'Lihat detail cabang'}
                     </span>
                   </div>
 
@@ -787,7 +807,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                     <span className="text-[11px] text-slate-400 block mb-0.5">Total Siswa Terdaftar:</span>
                     <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
                       <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />
-                      {tenant.active_students} Siswa Aktif
+                      {tenant.active_students} Siswa Terdaftar
                     </span>
                   </div>
                 </div>
@@ -833,9 +853,10 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                     >
                       Saklar Modul
                     </Button>
+                    {!isDemoMode && <Button variant="outline" size="sm" onClick={() => setSelectedSubscription(tenant)}>Langganan</Button>}
                   </div>
 
-                  <button
+                  {isDemoMode && <button
                     type="button"
                     onClick={() => setTenantToArchive(tenant)}
                     className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
@@ -843,7 +864,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                   >
                     <Archive className="w-3.5 h-3.5" />
                     <span>Arsipkan</span>
-                  </button>
+                  </button>}
                 </div>
               </Card>
             );
@@ -890,20 +911,20 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
               value={createForm.legal_name}
               onChange={e => setCreateForm({ ...createForm, legal_name: e.target.value })}
             />
-            <div>
+            {isDemoMode ? <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Paket Langganan
               </label>
               <select
                 value={createForm.package_plan}
-                onChange={e => setCreateForm({ ...createForm, package_plan: e.target.value as SubscriptionPlan })}
+                onChange={e => setCreateForm({ ...createForm, package_plan: e.target.value as Exclude<SubscriptionPlan, 'UNASSIGNED'> })}
                 className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 px-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
               >
                 <option value="Basic">Paket Basic (Kesiswaan, Akademik &amp; Presensi)</option>
                 <option value="Pro">Paket Pro (Basic + SPP Keuangan &amp; Perpustakaan)</option>
                 <option value="Enterprise">Paket Enterprise (Akses Penuh Seluruh Modul SaaS)</option>
               </select>
-            </div>
+            </div> : <p className="text-xs text-slate-500">Paket dan masa langganan diatur setelah sekolah dibuat.</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -939,7 +960,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
           </div>
 
           {/* Akun Kepala / Admin Sekolah Baru */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+          {isDemoMode && <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>Akun Administrator Lembaga Baru</span>
@@ -966,14 +987,14 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                 onChange={e => setCreateForm({ ...createForm, admin_password: e.target.value })}
               />
             </div>
-          </div>
+          </div>}
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
               Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={submitting}>
-              Daftarkan Tenant &amp; Buat Akun
+              {isDemoMode ? 'Daftarkan Tenant & Buat Akun' : 'Daftarkan Sekolah'}
             </Button>
           </div>
         </form>
@@ -988,7 +1009,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       >
         <div className="space-y-4">
           {/* Preset Buttons */}
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+          {isDemoMode && <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
             <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
               Terapkan Template Lisensi Cepat:
             </span>
@@ -1015,7 +1036,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                 Enterprise (Semua ON)
               </button>
             </div>
-          </div>
+          </div>}
 
           {/* Module Switches List */}
           <div className="max-h-[380px] overflow-y-auto pr-1 space-y-2">
@@ -1100,6 +1121,9 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
           </div>
         </div>
       </Modal>
+
+      {selectedSubscription && <SubscriptionEditor tenant={selectedSubscription} onClose={() => setSelectedSubscription(null)} onSaved={async () => { setSelectedSubscription(null); await loadTenants(); }} />}
+      {selectedActivation && <ActivationEditor tenant={selectedActivation} onClose={() => setSelectedActivation(null)} onSaved={async () => { setSelectedActivation(null); await loadTenants(); }} />}
 
       {/* Modal 3: Success Created Summary Dialog */}
       {createdSummary && (
@@ -1193,4 +1217,83 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       )}
     </div>
   );
+};
+
+interface SubscriptionRecord {
+  plan_code: Exclude<SubscriptionPlan, 'UNASSIGNED'>;
+  status: 'UNSPECIFIED' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+  starts_on: string | null;
+  ends_on: string | null;
+}
+
+const SubscriptionEditor: React.FC<{ tenant: TenantData; onClose: () => void; onSaved: () => void }> = ({ tenant, onClose, onSaved }) => {
+  const [form, setForm] = useState<SubscriptionRecord>({
+    plan_code: tenant.package_plan === 'UNASSIGNED' ? 'Basic' : tenant.package_plan,
+    status: (tenant.subscription_status || 'UNSPECIFIED') as SubscriptionRecord['status'],
+    starts_on: tenant.starts_on?.slice(0, 10) || null,
+    ends_on: tenant.ends_on?.slice(0, 10) || null,
+  });
+  const [reason, setReason] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [preview, setPreview] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api.get<{ history: any[] }>(`/saas/tenants/${tenant.id}/subscription`).then(data => setHistory(data.history)).catch(err => setError(err.message));
+  }, [tenant.id]);
+  const payload = { ...form, expected_status: tenant.subscription_status || 'UNSPECIFIED', confirm_school_code: confirmation.trim(), reason: reason.trim() };
+  const handlePreview = async () => {
+    setError('');
+    try { setPreview(await api.post(`/saas/tenants/${tenant.id}/subscription/preview`, payload)); }
+    catch (err: any) { setError(err.message); }
+  };
+  const handleSave = async () => {
+    if (!preview) return;
+    setSaving(true); setError('');
+    try { await api.put(`/saas/tenants/${tenant.id}/subscription`, payload); onSaved(); }
+    catch (err: any) { setError(err.message); setPreview(null); }
+    finally { setSaving(false); }
+  };
+  return <Modal isOpen onClose={onClose} title={`Langganan: ${tenant.school_name}`} subtitle={`Kode sekolah ${tenant.school_code} · perubahan manual oleh Super Admin`}>
+    <div className="space-y-4 text-sm text-slate-700 dark:text-slate-200">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="space-y-1">Paket<select className="w-full min-h-11 rounded-lg border px-2 bg-white dark:bg-slate-800" value={form.plan_code} onChange={e => { setForm({ ...form, plan_code: e.target.value as SubscriptionRecord['plan_code'] }); setPreview(null); }}><option>Basic</option><option>Pro</option><option>Enterprise</option></select></label>
+        <label className="space-y-1">Status<select className="w-full min-h-11 rounded-lg border px-2 bg-white dark:bg-slate-800" value={form.status} onChange={e => { setForm({ ...form, status: e.target.value as SubscriptionRecord['status'] }); setPreview(null); }}><option value="UNSPECIFIED">Belum ditentukan</option><option value="ACTIVE">Aktif</option><option value="EXPIRED">Berakhir</option><option value="CANCELLED">Dibatalkan</option></select></label>
+        <label className="space-y-1">Mulai<input type="date" className="w-full min-h-11 rounded-lg border px-2 bg-white dark:bg-slate-800" value={form.starts_on || ''} onChange={e => { setForm({ ...form, starts_on: e.target.value || null }); setPreview(null); }} /></label>
+        <label className="space-y-1">Berakhir<input type="date" className="w-full min-h-11 rounded-lg border px-2 bg-white dark:bg-slate-800" value={form.ends_on || ''} onChange={e => { setForm({ ...form, ends_on: e.target.value || null }); setPreview(null); }} /></label>
+      </div>
+      <label className="block space-y-1">Alasan perubahan<input className="w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={reason} onChange={e => { setReason(e.target.value); setPreview(null); }} /></label>
+      <label className="block space-y-1">Ketik kode sekolah untuk konfirmasi<input className="w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={confirmation} onChange={e => { setConfirmation(e.target.value); setPreview(null); }} /></label>
+      <p className="text-xs text-slate-500">Status langganan dicatat untuk tata kelola; perubahan ini belum menonaktifkan akses sekolah.</p>
+      {error && <p role="alert" className="text-rose-600">{error}</p>}
+      {preview && <div className="rounded-xl border border-blue-200 bg-blue-50 dark:bg-blue-950/30 p-3 text-xs"><strong>Preview:</strong> {preview.before?.plan_code || 'Belum ada'} / {preview.before?.status || 'UNSPECIFIED'} → {preview.after.plan_code} / {preview.after.status}. {preview.access_effect}</div>}
+      <div className="flex justify-end gap-2"><Button variant="outline" size="sm" onClick={onClose}>Batal</Button><Button variant="outline" size="sm" onClick={handlePreview}>Preview</Button><Button variant="primary" size="sm" disabled={!preview || confirmation.trim() !== tenant.school_code} loading={saving} onClick={handleSave}>Konfirmasi & Simpan</Button></div>
+      <div className="border-t pt-3"><h3 className="font-semibold mb-2">Riwayat perubahan</h3>{history.length === 0 ? <p className="text-xs text-slate-500">Belum ada riwayat.</p> : <ul className="space-y-2 max-h-40 overflow-auto">{history.map(event => <li key={event.id} className="text-xs rounded-lg bg-slate-50 dark:bg-slate-800 p-2">{new Date(event.created_at).toLocaleString('id-ID')} · {event.new_values?.plan_code} / {event.new_values?.status} · {event.reason}</li>)}</ul>}</div>
+    </div>
+  </Modal>;
+};
+
+const ActivationEditor: React.FC<{ tenant: TenantData; onClose: () => void; onSaved: () => void }> = ({ tenant, onClose, onSaved }) => {
+  const [preview, setPreview] = useState<any>(null);
+  const [reason, setReason] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { api.get(`/saas/tenants/${tenant.id}/activation-preview`).then(setPreview).catch(err => setError(err.message)); }, [tenant.id]);
+  const save = async () => {
+    setSaving(true); setError('');
+    try { await api.put(`/saas/tenants/${tenant.id}/activate`, { expected_status: tenant.status, confirm_school_code: confirmation.trim(), reason: reason.trim() }); onSaved(); }
+    catch (err: any) { setError(err.message); }
+    finally { setSaving(false); }
+  };
+  return <Modal isOpen onClose={onClose} title={`Aktifkan ${tenant.school_name}`} subtitle="Preview perubahan status sekolah">
+    <div className="space-y-3 text-sm text-slate-700 dark:text-slate-200">
+      <p>Status: <strong>{preview?.before || tenant.status}</strong> → <strong>ACTIVE</strong>. Aktivasi memulihkan status sekolah; riwayatnya dicatat untuk pemulihan.</p>
+      <label className="block">Alasan aktivasi<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={reason} onChange={e => setReason(e.target.value)} /></label>
+      <label className="block">Ketik kode sekolah {tenant.school_code}<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></label>
+      {error && <p role="alert" className="text-rose-600">{error}</p>}
+      <div className="flex justify-end gap-2"><Button variant="outline" size="sm" onClick={onClose}>Batal</Button><Button variant="primary" size="sm" disabled={!preview || confirmation.trim() !== tenant.school_code || reason.trim().length < 5} loading={saving} onClick={save}>Konfirmasi Aktivasi</Button></div>
+    </div>
+  </Modal>;
 };

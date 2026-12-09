@@ -189,6 +189,9 @@ export class MemoryDatabaseClient implements IDatabaseClient {
     const tableNames = [
       'platform_settings',
       'platform_features',
+      'subscription_plans',
+      'school_subscriptions',
+      'subscription_history',
       'schools',
       'locations',
       'user_types',

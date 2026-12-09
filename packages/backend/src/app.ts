@@ -12,6 +12,7 @@ import { seedInMemoryDatabase } from './db/seed.js';
 
 import { authRouter } from './routes/auth.routes.js';
 import { schoolsRouter } from './routes/schools.routes.js';
+import { saasRouter } from './routes/saas.routes.js';
 import { locationsRouter } from './routes/locations.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { rolesRouter } from './routes/roles.routes.js';
@@ -79,6 +80,7 @@ export function createApp() {
   // REST API v1 Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/schools', schoolsRouter);
+  app.use('/api/v1/saas', saasRouter);
   app.use('/api/v1/locations', locationsRouter);
   app.use('/api/v1/users', usersRouter);
   app.use('/api/v1/roles', rolesRouter);
