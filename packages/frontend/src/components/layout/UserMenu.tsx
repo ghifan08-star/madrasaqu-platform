@@ -10,7 +10,7 @@ import { usePwa } from '../../context/PwaContext.js';
 import { Badge } from '../common/Badge.js';
 import { FloatingPortal } from '../common/FloatingPortal.js';
 
-export const UserMenu: React.FC = () => {
+export const UserMenu: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { userContext, logout } = useAuth();
   const { installAvailable, isIos, isStandalone, install } = usePwa();
   const [isOpen, setIsOpen] = useState(false);
@@ -25,12 +25,14 @@ export const UserMenu: React.FC = () => {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-all shadow-theme-xs hover:shadow-theme-sm group"
+        aria-label="Buka menu profil"
+        aria-expanded={isOpen}
+        className={`flex items-center gap-2.5 p-1.5 pr-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-all shadow-theme-xs hover:shadow-theme-sm group ${compact ? 'min-h-11' : ''}`}
       >
         <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
           {userContext.username.slice(0, 2).toUpperCase()}
         </div>
-        <div className="hidden md:block text-left">
+        <div className={`${compact ? 'hidden' : 'hidden md:block'} text-left`}>
           <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
             {userContext.username}
           </div>

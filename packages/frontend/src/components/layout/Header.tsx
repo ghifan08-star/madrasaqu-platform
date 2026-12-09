@@ -11,6 +11,10 @@ import {
   Sun,
   Moon,
   Menu,
+  Monitor,
+  Smartphone,
+  Laptop,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
@@ -51,9 +55,20 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
   }, []);
 
   return (
-    <header className="h-16 mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_rgb(15,45,98,0.04)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.35)] px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-30 transition-colors">
+    <header className={`${compact ? 'min-h-[104px] py-2 grid grid-cols-[minmax(0,1fr)_auto] gap-y-1' : 'h-16 flex items-center justify-between'} mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_rgb(15,45,98,0.04)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.35)] px-3 sm:px-4 md:px-6 gap-x-2 sm:gap-x-4 shrink-0 z-30 transition-colors`}>
+      {compact && (
+        <div className="flex items-center gap-2 min-w-0 flex-1 h-11">
+          <img src="/images/icon-madrasaqu.svg" alt="" className="w-8 h-8 rounded-lg object-contain" />
+          <div className="min-w-0 leading-tight">
+            <span className="block font-bold text-sm text-[#0F2D62] dark:text-white">Madrasa<span className="text-[#2563EB]">qu</span></span>
+            <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[145px]">
+              {userContext?.is_super_admin && !userContext.school_id ? 'Platform Madrasaqu' : userContext?.school_name || 'Platform Madrasaqu'}
+            </span>
+          </div>
+        </div>
+      )}
       {/* Left: Mobile Hamburger & Logo + Quick Search Bar ala _ui_ref */}
-      <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md">
+      <div className={`flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md ${compact ? 'col-span-2 row-start-2' : ''}`}>
         {/* Mobile Hamburger Toggle Button */}
         <button
           type="button"
@@ -65,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
         </button>
 
         {/* Mobile Brand Logo */}
-        <div className={`${compact ? 'flex' : 'hidden'} items-center gap-1.5 shrink-0`}>
+        <div className="hidden items-center gap-1.5 shrink-0">
           <img
             src="/images/icon-madrasaqu.svg"
             alt="Madrasaqu"
@@ -81,15 +96,20 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
           <span className="truncate flex-1">Cari modul, tindakan, siswa...</span>
           <kbd className="hidden sm:inline">⌘K</kbd>
         </button>
+        {compact && <UserMenu compact />}
       </div>
 
       {/* Right: Tenant/Branch Badge (Desktop), Notification, Dark Mode Toggle, Profile Dropdown */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0">
-        <select aria-label="Mode tampilan workspace" value={workspaceMode} onChange={event => onWorkspaceModeChange(event.target.value as HeaderProps['workspaceMode'])} className="min-h-11 max-w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-100 focus-visible:outline-blue-600">
+      <div className={`flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0 ${compact ? 'col-start-2 row-start-1' : ''}`}>
+        <div className="relative flex items-center justify-center w-11 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 focus-within:outline focus-within:outline-2 focus-within:outline-blue-600" title={`Mode tampilan: ${workspaceMode === 'automatic' ? 'Otomatis' : workspaceMode === 'desktop' ? 'Desktop' : 'Mobile'}`}>
+          {workspaceMode === 'automatic' ? <Monitor className="w-4 h-4" aria-hidden="true" /> : workspaceMode === 'desktop' ? <Laptop className="w-4 h-4" aria-hidden="true" /> : <Smartphone className="w-4 h-4" aria-hidden="true" />}
+          <ChevronDown className="w-3 h-3 ml-0.5" aria-hidden="true" />
+          <select aria-label="Mode tampilan workspace" value={workspaceMode} onChange={event => onWorkspaceModeChange(event.target.value as HeaderProps['workspaceMode'])} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
           <option value="automatic">Otomatis</option>
           <option value="desktop">Desktop</option>
           <option value="mobile">Mobile</option>
-        </select>
+          </select>
+        </div>
         {/* Active School / Branch Pill (Desktop only) */}
         <div className="hidden xl:flex items-center gap-2">
           <div className="flex items-center gap-2 px-2 py-1.5 text-slate-700 dark:text-slate-200">
@@ -120,7 +140,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
           type="button"
           onClick={toggleTheme}
           aria-label="Alihkan tema gelap/terang"
-          className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
+          className="relative w-11 h-11 lg:w-9 lg:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
           title={isDark ? 'Mode Terang' : 'Mode Gelap'}
         >
           {isDark ? (
@@ -134,7 +154,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
         <button
           type="button"
           onClick={() => openTab('communication_inbox', 'Pesan & Kotak Masuk', 'Inbox')}
-          className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
+          aria-label="Kotak masuk notifikasi"
+          className="relative w-11 h-11 lg:w-9 lg:h-9 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-all shadow-theme-xs hover:shadow-theme-sm"
           title="Kotak Masuk Notifikasi"
         >
           <Bell className="w-4 h-4" />
@@ -147,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
         </button>
 
         {/* User Profile Dropdown Menu */}
-        <UserMenu />
+        {!compact && <UserMenu />}
       </div>
     </header>
   );
