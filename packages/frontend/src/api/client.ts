@@ -108,6 +108,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 }
 
 export const api = {
+  download: async (endpoint: string): Promise<Blob> => {
+    const headers = new Headers();
+    if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
+    if (activeBranchId) headers.set('x-branch-id', activeBranchId);
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers });
+    if (!response.ok) throw new ApiError('Template tidak dapat diunduh', 'DOWNLOAD_ERROR', response.status);
+    return response.blob();
+  },
   get: <T>(endpoint: string, params?: Record<string, any>) => {
     let url = endpoint;
     if (params) {

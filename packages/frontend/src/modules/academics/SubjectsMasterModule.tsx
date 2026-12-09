@@ -22,6 +22,7 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
+import { SmartImportWizard } from '../import/SmartImportWizard.js';
 
 interface SubjectsMasterModuleProps {
   tabId: string;
@@ -36,6 +37,7 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
   const [search, setSearch] = useState('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -135,7 +137,7 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
             Katalog mata pelajaran madrasah & kurikulum. Urutan berdasarkan data terbaru.
           </p>
         </div>
-        {hasPermission('subjects.manage') && (
+        {hasPermission('subjects.manage') && <div className="flex flex-wrap gap-2">
           <Button
             onClick={handleOpenCreate}
             variant="primary"
@@ -144,9 +146,11 @@ export const SubjectsMasterModule: React.FC<SubjectsMasterModuleProps> = () => {
             <Plus className="w-4 h-4" />
             Tambah Mata Pelajaran
           </Button>
-        )}
+          <Button type="button" variant="outline" onClick={()=>setImportOpen(true)}>Import Mata Pelajaran</Button>
+        </div>}
       </div>
 
+      <SmartImportWizard kind="subjects" open={importOpen} onClose={()=>setImportOpen(false)} onImported={loadData} />
       {/* Filter / Search Bar */}
       <Card>
         <div className="flex items-center gap-3">

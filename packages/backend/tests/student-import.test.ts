@@ -79,3 +79,12 @@ test('endpoint menolak tanpa permission dan file berlebih', async () => {
   assert.equal(denied.status, 403);
   await assert.rejects(() => parseImportFile('big.csv', Buffer.alloc(IMPORT_MAX_BYTES + 1).toString('base64')));
 });
+test('template siswa XLSX memisahkan data kosong dan contoh pada petunjuk', async () => {
+  const response = await fetch(`${base}/template.xlsx`, { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(response.status, 200);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const parsed = await (await import('read-excel-file/universal-single-thread')).default(bytes);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].data.length, 1);
+  assert.ok(parsed[1].data.length > 2);
+});

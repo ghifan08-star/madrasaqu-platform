@@ -7,10 +7,10 @@ import { peopleService } from './people.service.js';
 import type { UserContext } from '../types/index.js';
 import { getDatabaseClient, getMemoryDbClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 
-export const IMPORT_MAX_BYTES = 256 * 1024;
-export const IMPORT_MAX_ROWS = 100;
-const MAX_COLUMNS = 30;
-const MAX_CELL = 200;
+export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+export const IMPORT_MAX_ROWS = 2000;
+export const MAX_COLUMNS = 60;
+export const MAX_CELL = 2000;
 export const studentFields = [
   { key: 'admission_number', label: 'Nomor Induk', aliases: ['nis', 'nisn', 'nomor induk', 'no induk'], required: true },
   { key: 'first_name', label: 'Nama Depan', aliases: ['nama', 'nama siswa', 'nama depan'], required: true },
@@ -28,12 +28,13 @@ export type ImportRow = Record<string, string>;
 export type ColumnMapping = Partial<Record<Field, string>>;
 export interface RowCheck { row: number; values: Partial<Record<Field, string>>; errors: string[] }
 const norm = (value: string) => value.trim().toLocaleLowerCase('id-ID').replace(/[\s_\-]+/g, ' ');
+const studentMaxLengths: Partial<Record<Field, number>> = { last_name: 100, email: 255, phone: 50, location_id: 100, academic_session: 50, class_name: 50, section_name: 50 };
 
-export function autoMap(headers: string[]): ColumnMapping {
+export function autoMap(headers: string[], fields: readonly { key: string; label: string; aliases: readonly string[] }[] = studentFields): ColumnMapping {
   const mapping: ColumnMapping = {};
-  for (const field of studentFields) {
+  for (const field of fields) {
     const match = headers.find(header => [field.key, field.label, ...field.aliases].some(alias => norm(alias) === norm(header)));
-    if (match) mapping[field.key] = match;
+    if (match) (mapping as Record<string, string>)[field.key] = match;
   }
   return mapping;
 }
@@ -66,42 +67,54 @@ function checkXlsxArchive(bytes: Buffer): void {
   const entries = bytes.readUInt16LE(end + 10);
   const directorySize = bytes.readUInt32LE(end + 12);
   let offset = bytes.readUInt32LE(end + 16);
-  if (!entries || entries > 100 || directorySize > bytes.length || offset + directorySize > bytes.length) throw new Error('Arsip XLSX terlalu kompleks');
+  if (!entries || entries > 150 || directorySize > bytes.length || offset + directorySize > bytes.length) throw new Error('Arsip XLSX terlalu kompleks');
   let total = 0;
   for (let index = 0; index < entries; index++) {
     if (offset + 46 > bytes.length || bytes.readUInt32LE(offset) !== 0x02014b50) throw new Error('Arsip XLSX tidak valid');
+    const flags = bytes.readUInt16LE(offset + 8);
+    const method = bytes.readUInt16LE(offset + 10);
+    const packed = bytes.readUInt32LE(offset + 20);
     const unpacked = bytes.readUInt32LE(offset + 24);
+    const nameLength = bytes.readUInt16LE(offset + 28);
+    const name = bytes.subarray(offset + 46, offset + 46 + nameLength).toString('utf8');
+    if ((flags & 1) || ![0, 8].includes(method) || packed === 0xffffffff || unpacked === 0xffffffff || nameLength > 200 || !name || name.startsWith('/') || name.includes('..') || name.includes('\\')) throw new Error('Arsip XLSX tidak aman');
+    if (unpacked > 1024 * 1024 && packed < unpacked / 300) throw new Error('Kompresi XLSX tidak wajar');
     total += unpacked;
-    if (unpacked > 1024 * 1024 || total > 2 * 1024 * 1024) throw new Error('Isi XLSX melebihi batas 2 MB');
+    if (unpacked > 10 * 1024 * 1024 || total > 16 * 1024 * 1024) throw new Error('Isi XLSX melebihi batas 16 MB');
     offset += 46 + bytes.readUInt16LE(offset + 28) + bytes.readUInt16LE(offset + 30) + bytes.readUInt16LE(offset + 32);
   }
   if (offset !== bytes.readUInt32LE(end + 16) + directorySize) throw new Error('Arsip XLSX tidak valid');
 }
 
-export async function parseImportFile(name: string, base64: string): Promise<{ headers: string[]; rows: ImportRow[]; mapping: ColumnMapping }> {
-  if (!/\.(csv|xlsx)$/i.test(name) || name.includes('/') || name.includes('\\')) throw new Error('Gunakan file CSV atau XLSX');
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length > Math.ceil(IMPORT_MAX_BYTES * 4 / 3) + 4) throw new Error('File tidak valid atau melebihi batas');
-  const bytes = Buffer.from(base64, 'base64');
-  if (!bytes.length || bytes.length > IMPORT_MAX_BYTES) throw new Error('File kosong atau melebihi batas 256 KB');
-  let matrix: string[][];
-  if (/\.csv$/i.test(name)) {
-    const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
-    if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(source)) throw new Error('CSV mengandung karakter kontrol');
-    matrix = parseCsv(source);
-  } else {
-    if (bytes.subarray(0, 4).toString('hex') !== '504b0304') throw new Error('Format XLSX tidak valid');
-    checkXlsxArchive(bytes);
-    const sheets = await readXlsxFile(bytes);
-    if (sheets.length !== 1) throw new Error('XLSX harus berisi satu sheet');
-    matrix = sheets[0].data.map(row => row.map(cell => String(cell ?? '')));
-    if (matrix.length > IMPORT_MAX_ROWS + 1 || matrix.some(row => row.length > MAX_COLUMNS)) throw new Error('File melebihi batas baris atau kolom');
-  }
-  if (matrix.length < 2 || matrix.length > IMPORT_MAX_ROWS + 1) throw new Error(`File harus berisi 1–${IMPORT_MAX_ROWS} baris data`);
-  const headers = matrix[0].map(value => value.trim());
-  if (headers.length > MAX_COLUMNS || headers.some(h => !h || h.length > 80) || new Set(headers.map(norm)).size !== headers.length) throw new Error('Header kosong, ganda, atau terlalu panjang');
-  const rows = matrix.slice(1).map(cells => Object.fromEntries(headers.map((header, index) => [header, (cells[index] || '').trim()])));
-  if (rows.some(row => Object.values(row).some(value => value.length > MAX_CELL))) throw new Error('Isi sel terlalu panjang');
-  return { headers, rows, mapping: autoMap(headers) };
+let parseInFlight = false;
+export async function parseImportFile(name: string, base64: string, fields: readonly { key: string; label: string; aliases: readonly string[] }[] = studentFields): Promise<{ headers: string[]; rows: ImportRow[]; mapping: ColumnMapping }> {
+  if (parseInFlight) throw new Error('Parser sedang digunakan; coba lagi sesaat');
+  parseInFlight = true;
+  try {
+    if (!/\.(csv|xlsx)$/i.test(name) || name.includes('/') || name.includes('\\')) throw new Error('Gunakan file CSV atau XLSX');
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length > Math.ceil(IMPORT_MAX_BYTES * 4 / 3) + 4) throw new Error('File tidak valid atau melebihi batas');
+    const bytes = Buffer.from(base64, 'base64');
+    if (!bytes.length || bytes.length > IMPORT_MAX_BYTES) throw new Error('File kosong atau melebihi batas 5 MB');
+    let matrix: string[][];
+    if (/\.csv$/i.test(name)) {
+      const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
+      if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(source)) throw new Error('CSV mengandung karakter kontrol');
+      matrix = parseCsv(source);
+    } else {
+      if (bytes.subarray(0, 4).toString('hex') !== '504b0304') throw new Error('Format XLSX tidak valid');
+      checkXlsxArchive(bytes);
+      const sheets = await readXlsxFile(bytes);
+      if (!sheets.length || sheets.length > 4) throw new Error('XLSX harus berisi 1–4 sheet');
+      matrix = sheets[0].data.map(row => row.map(cell => String(cell ?? '')));
+      if (matrix.length > IMPORT_MAX_ROWS + 1 || matrix.some(row => row.length > MAX_COLUMNS)) throw new Error('File melebihi batas baris atau kolom');
+    }
+    if (matrix.length < 2 || matrix.length > IMPORT_MAX_ROWS + 1) throw new Error(`File harus berisi 1–${IMPORT_MAX_ROWS} baris data`);
+    const headers = matrix[0].map(value => value.trim());
+    if (headers.length > MAX_COLUMNS || headers.some(h => !h || h.length > 80) || new Set(headers.map(norm)).size !== headers.length) throw new Error('Header kosong, ganda, atau terlalu panjang');
+    const rows = matrix.slice(1).map(cells => Object.fromEntries(headers.map((header, index) => [header, (cells[index] || '').trim()])));
+    if (rows.some(row => Object.values(row).some(value => value.length > MAX_CELL))) throw new Error('Isi sel terlalu panjang');
+    return { headers, rows, mapping: autoMap(headers, fields) };
+  } finally { parseInFlight = false; }
 }
 
 export async function validateStudentRows(context: UserContext, rows: ImportRow[], mapping: ColumnMapping): Promise<RowCheck[]> {
@@ -120,6 +133,7 @@ export async function validateStudentRows(context: UserContext, rows: ImportRow[
     const values = Object.fromEntries(studentFields.map(field => [field.key, mapping[field.key] ? row[mapping[field.key]!] || '' : ''])) as Partial<Record<Field, string>>;
     const errors: string[] = [];
     for (const field of studentFields) if (field.required && !values[field.key]?.trim()) errors.push(`${field.label} wajib diisi`);
+    for (const [key, max] of Object.entries(studentMaxLengths)) if ((values[key as Field] || '').length > max) errors.push(`${studentFields.find(field => field.key === key)?.label} maksimal ${max} karakter`);
     const admission = values.admission_number?.trim() || '';
     if (admission.length > 50) errors.push('Nomor Induk maksimal 50 karakter');
     if (admission) {

@@ -11,6 +11,9 @@ import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
 import { parseImportFile, validateStudentRows, executeStudentImport, studentFields } from '../services/student-import.service.js';
+import { createTemplate } from '../services/smart-import.service.js';
+import { locationRepository } from '../repositories/location.repository.js';
+import { academicRepository } from '../repositories/academic.repository.js';
 
 export const peopleRouter = Router();
 
@@ -346,15 +349,35 @@ peopleRouter.get('/students/import/template', requirePermission('users.create'),
   res.send(`\uFEFF${header}\r\n`);
 });
 
+peopleRouter.get('/students/import/template.xlsx', requirePermission('users.create'), async (req, res) => {
+  try {
+    const school = req.userContext!.school_id!;
+    const [locations,sessions,classes,sections] = await Promise.all([locationRepository.findBySchoolId(school),academicRepository.findSessions(school),academicRepository.findClasses(school),academicRepository.findSections(school)]);
+    const scope = req.userContext!.permissions.find(permission => permission.code === 'users.create')?.scope_code;
+    const visible = (id:string) => req.userContext!.is_super_admin || (scope !== 'OWN_RECORD' && (scope !== 'ONE_LOCATION' || id === req.userContext!.active_location_id) && (scope !== 'SELECTED_LOCATIONS' || req.userContext!.permitted_location_ids.includes(id)));
+    const references = [
+      ['Pilihan Aktif','Kode','Nama'],
+      ...locations.filter(item => item.status === 'ACTIVE' && visible(item.id)).map(item => ['Cabang',item.location_code,item.location_name]),
+      ...sessions.filter(item => item.status === 'ACTIVE').map(item => ['Tahun Ajaran',item.code,item.name]),
+      ...classes.filter(item => item.status === 'ACTIVE').map(item => ['Kelas',item.code,item.name]),
+      ...sections.filter(item => item.status === 'ACTIVE').map(item => ['Rombel',item.code,item.name]),
+    ];
+    const fields = studentFields.map(field => ({ ...field, max: 100, example: field.key === 'admission_number' ? 'NIS-001' : field.key === 'first_name' ? 'Aminah' : '', hint: field.key === 'location_id' ? 'Kode atau nama cabang aktif' : '' }));
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="template-import-siswa.xlsx"');
+    res.send(createTemplate(fields,references));
+  } catch (error:any) { res.status(400).json({success:false,error:{message:error.message}}); }
+});
+
 peopleRouter.post('/students/import/parse', requirePermission('users.create'), async (req, res) => {
   try {
-    const body = z.object({ name: z.string().min(1).max(100), base64: z.string().min(1).max(350000) }).parse(req.body);
+    const body = z.object({ name: z.string().min(1).max(100), base64: z.string().min(1).max(7000000) }).parse(req.body);
     res.json({ success: true, data: await parseImportFile(body.name, body.base64) });
   } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
 });
 
 const importRequest = z.object({
-  rows: z.array(z.record(z.string().max(200))).min(1).max(100),
+  rows: z.array(z.record(z.string().max(2000))).min(1).max(2000),
   mapping: z.record(z.string().max(80)),
 });
 

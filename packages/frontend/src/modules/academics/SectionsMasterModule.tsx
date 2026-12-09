@@ -23,6 +23,7 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
+import { SmartImportWizard } from '../import/SmartImportWizard.js';
 
 interface SectionsMasterModuleProps {
   tabId: string;
@@ -37,6 +38,7 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
   const [search, setSearch] = useState('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -129,7 +131,7 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
             Konfigurasi nama rombel (A, B, C atau Reguler, Tahfidz). Urutan berdasarkan data terbaru.
           </p>
         </div>
-        {hasPermission('sections.manage') && (
+        {hasPermission('sections.manage') && <div className="flex flex-wrap gap-2">
           <Button
             onClick={handleOpenCreate}
             variant="primary"
@@ -138,9 +140,11 @@ export const SectionsMasterModule: React.FC<SectionsMasterModuleProps> = () => {
             <Plus className="w-4 h-4" />
             Tambah Rombel
           </Button>
-        )}
+          <Button type="button" variant="outline" onClick={()=>setImportOpen(true)}>Import Rombel</Button>
+        </div>}
       </div>
 
+      <SmartImportWizard kind="sections" open={importOpen} onClose={()=>setImportOpen(false)} onImported={loadData} />
       {/* Filter / Search Bar */}
       <Card>
         <div className="flex items-center gap-3">

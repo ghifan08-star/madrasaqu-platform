@@ -3,6 +3,8 @@ import { api } from '../../api/client.js';
 import { isDemoModeActive, getDemoData, DEMO_BRANCHES } from '../../demo/demoSandbox.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Button } from '../../components/common/Button.js';
+import { demoTemplate } from '../import/demoTemplate.js';
+import { previewImport, executeImport } from '../import/chunkedImport.js';
 
 type Mapping = Record<string, string>;
 type Row = Record<string, string>;
@@ -32,24 +34,30 @@ function checkDemoArchive(bytes: ArrayBuffer) {
   if (end < 0) throw new Error('Arsip XLSX tidak valid');
   const count = view.getUint16(end + 10, true);
   let offset = view.getUint32(end + 16, true), total = 0;
-  if (!count || count > 100) throw new Error('XLSX terlalu kompleks');
+  if (!count || count > 150 || offset + view.getUint32(end + 12, true) > bytes.byteLength) throw new Error('XLSX terlalu kompleks');
   for (let i = 0; i < count; i++) {
     if (offset + 46 > bytes.byteLength || view.getUint32(offset, true) !== 0x02014b50) throw new Error('Arsip XLSX tidak valid');
-    const size = view.getUint32(offset + 24, true); total += size;
-    if (size > 1024 * 1024 || total > 2 * 1024 * 1024) throw new Error('Isi XLSX melebihi batas 2 MB');
+    const flags = view.getUint16(offset + 8, true), method = view.getUint16(offset + 10, true);
+    const packed = view.getUint32(offset + 20, true), size = view.getUint32(offset + 24, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const name = new TextDecoder().decode(bytes.slice(offset + 46, offset + 46 + nameLength));
+    if ((flags & 1) || ![0, 8].includes(method) || packed === 0xffffffff || size === 0xffffffff || nameLength > 200 || name.startsWith('/') || name.includes('..') || name.includes('\\')) throw new Error('Arsip XLSX tidak aman');
+    if (size > 1024 * 1024 && packed < size / 300) throw new Error('Kompresi XLSX tidak wajar');
+    total += size;
+    if (size > 10 * 1024 * 1024 || total > 16 * 1024 * 1024) throw new Error('Isi XLSX melebihi batas 16 MB');
     offset += 46 + view.getUint16(offset + 28, true) + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
   }
 }
 
-async function demoParse(file: File): Promise<{ headers: string[]; rows: Row[]; mapping: Mapping }> {
+export async function demoParse(file: File, fieldOptions: string[][] = fields): Promise<{ headers: string[]; rows: Row[]; mapping: Mapping }> {
   let matrix: string[][] = [];
   if (file.name.toLowerCase().endsWith('.xlsx')) {
     checkDemoArchive(await file.arrayBuffer());
     const readXlsxFile = (await import('read-excel-file/universal-single-thread')).default;
     const sheets = await readXlsxFile(file);
-    if (sheets.length !== 1) throw new Error('XLSX harus berisi satu sheet');
+    if (!sheets.length || sheets.length > 4) throw new Error('XLSX harus berisi 1–4 sheet');
     matrix = sheets[0].data.map(row => row.map(cell => String(cell ?? '')));
-    if (matrix.length > 101 || matrix.some(row => row.length > 30)) throw new Error('XLSX maksimal 100 baris dan 30 kolom');
+    if (matrix.length > 2001 || matrix.some(row => row.length > 60)) throw new Error('XLSX maksimal 2.000 baris dan 60 kolom');
   } else {
     const source = await file.text();
     let row: string[] = [], cell = '', quoted = false;
@@ -59,21 +67,21 @@ async function demoParse(file: File): Promise<{ headers: string[]; rows: Row[]; 
       else if (c === ',' && !quoted) { row.push(cell); cell = ''; }
       else if ((c === '\r' || c === '\n') && !quoted) { if (c === '\r' && source[i + 1] === '\n') i++; row.push(cell); matrix.push(row); row = []; cell = ''; }
       else cell += c;
-      if (matrix.length > 101) throw new Error('Maksimal 100 baris');
+      if (matrix.length > 2001) throw new Error('Maksimal 2.000 baris');
     }
     if (quoted) throw new Error('CSV tidak valid');
     if (cell || row.length) { row.push(cell); matrix.push(row); }
   }
-  if (matrix.length < 2 || matrix.length > 101) throw new Error('File harus berisi 1–100 baris data');
-  if (matrix.some(row => row.length > 30 || row.some(cell => cell.length > 200))) throw new Error('Kolom atau isi sel melebihi batas');
+  if (matrix.length < 2 || matrix.length > 2001) throw new Error('File harus berisi 1–2.000 baris data');
+  if (matrix.some(row => row.length > 60 || row.some(cell => cell.length > 2000))) throw new Error('Kolom atau isi sel melebihi batas');
   const headers = matrix[0].map(value => value.trim().replace(/^\uFEFF/, ''));
-  if (headers.length > 30 || headers.some(value => !value) || new Set(headers.map(normalize)).size !== headers.length) throw new Error('Header kosong atau ganda');
+  if (headers.length > 60 || headers.some(value => !value) || new Set(headers.map(normalize)).size !== headers.length) throw new Error('Header kosong atau ganda');
   const rows = matrix.slice(1).map(cells => Object.fromEntries(headers.map((header, index) => [header, (cells[index] || '').trim()])));
-  const mapping = Object.fromEntries(fields.map(([key, ...names]) => [key, headers.find(header => [key, ...names].some(name => normalize(name) === normalize(header))) || '']));
+  const mapping = Object.fromEntries(fieldOptions.map(([key, ...names]) => [key, headers.find(header => [key, ...names].some(name => normalize(name) === normalize(header))) || '']));
   return { headers, rows, mapping };
 }
 
-async function base64(file: File): Promise<string> {
+export async function base64(file: File): Promise<string> {
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -96,16 +104,17 @@ export function StudentImportWizard({ open, onClose, onImported }: { open: boole
   const demo = isDemoModeActive();
   const move = (next: number) => { setStep(next); requestAnimationFrame(() => headingRef.current?.focus()); };
   const close = () => { if (!busy) { setStep(0); setRows([]); setError(''); onClose(); } };
-  const downloadTemplate = () => {
-    const csv = `\uFEFF${fields.map(field => field[1]).join(',')}\r\n`;
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    link.download = 'template-import-siswa.csv'; link.click(); URL.revokeObjectURL(link.href);
+  const downloadTemplate = async () => {
+    try {
+      const blob = demo ? demoTemplate(fields, [...required], [['Pilihan Cabang Aktif','Kode','Nama'],...DEMO_BRANCHES.map(b=>['Cabang',b.location_code,b.location_name])]) : await api.download('/people/students/import/template.xlsx');
+      const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
+      link.download = 'template-import-siswa.xlsx'; link.click(); URL.revokeObjectURL(link.href);
+    } catch (cause: any) { setError(cause.message || 'Template tidak dapat diunduh'); }
   };
   const upload = async (file?: File) => {
     if (!file) return;
     setError('');
-    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 256 * 1024 || !file.size) { setError('Pilih CSV/XLSX maksimal 256 KB'); return; }
+    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 5 * 1024 * 1024 || !file.size) { setError('Pilih CSV/XLSX maksimal 5 MB'); return; }
     setBusy(true);
     try {
       const parsed = demo ? await demoParse(file) : await api.post<{ headers: string[]; rows: Row[]; mapping: Mapping }>('/people/students/import/parse', { name: file.name, base64: await base64(file) });
@@ -139,8 +148,8 @@ export function StudentImportWizard({ open, onClose, onImported }: { open: boole
         });
         setChecks(data);
       } else {
-        const data = await api.post<{ checks: Check[] }>('/people/students/import/preview', { rows, mapping });
-        setChecks(data.checks);
+        const data = await previewImport('/people/students/import/preview', rows, mapping, 'admission_number');
+        setChecks(data);
       }
       move(2);
     } catch (cause: any) { setError(cause.message || 'Validasi gagal'); }
@@ -160,8 +169,8 @@ export function StudentImportWizard({ open, onClose, onImported }: { open: boole
         }
         setResult(outcome);
       } else {
-        const data = await api.post<{ result: typeof result }>('/people/students/import/execute', { rows, mapping });
-        setResult(data.result);
+        const data = await executeImport('/people/students/import/execute', rows, mapping);
+        setResult(data);
       }
       onImported(); move(4);
     } catch (cause: any) { setError(cause.message || 'Import gagal'); }
@@ -173,7 +182,7 @@ export function StudentImportWizard({ open, onClose, onImported }: { open: boole
     <h4 ref={headingRef} tabIndex={-1} className="font-semibold text-slate-900 dark:text-slate-100 mb-3 outline-none">{steps[step]}</h4>
     {demo && <p className="mb-3 rounded-lg bg-amber-50 dark:bg-amber-950 p-3 text-sm">Mode Demo: import hanya mengubah data simulasi di browser.</p>}
     {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 dark:bg-red-950 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
-    {step === 0 && <div className="space-y-4"><p className="text-sm">Unduh template, isi maksimal 100 siswa, lalu pilih file maksimal 256 KB. Nomor Induk, nama, cabang, tahun ajaran, kelas, dan rombel wajib diisi.</p><Button type="button" variant="outline" onClick={downloadTemplate}>Unduh template CSV</Button><label htmlFor="student-import-file" className="block text-sm font-medium">Pilih file CSV atau XLSX</label><input id="student-import-file" name="student-import-file" type="file" accept=".csv,.xlsx" disabled={busy} onChange={event => upload(event.target.files?.[0])} className="block w-full rounded-lg border p-3 text-sm" /></div>}
+    {step === 0 && <div className="space-y-4"><p className="text-sm">Unduh template, isi maksimal 2.000 siswa, lalu pilih file maksimal 5 MB. Nomor Induk, nama, cabang, tahun ajaran, kelas, dan rombel wajib diisi.</p><Button type="button" variant="outline" onClick={downloadTemplate}>Unduh template XLSX</Button><label htmlFor="student-import-file" className="block text-sm font-medium">Pilih file CSV atau XLSX</label><input id="student-import-file" name="student-import-file" type="file" accept=".csv,.xlsx" disabled={busy} onChange={event => upload(event.target.files?.[0])} className="block w-full rounded-lg border p-3 text-sm" /></div>}
     {step === 1 && <div className="space-y-3"><p className="text-sm">Periksa pemetaan otomatis. Pilih kolom secara manual bila perlu.</p><div className="grid gap-3 sm:grid-cols-2">{fields.map(([key, label]) => <label key={key} className="block text-sm font-medium">{label}{required.has(key) ? ' *' : ''}<select value={mapping[key] || ''} onChange={event => setMapping({ ...mapping, [key]: event.target.value })} className="mt-1 block w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 p-2.5"><option value="">Tidak dipetakan</option>{headers.map(header => <option key={header} value={header}>{header}</option>)}</select></label>)}</div><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => move(0)}>Kembali</Button><Button type="button" loading={busy} onClick={preview}>Validasi data</Button></div></div>}
     {step === 2 && <div className="space-y-3">
       <p role="status" className="text-sm font-medium">{valid} valid · {checks.length - valid} tidak valid</p>

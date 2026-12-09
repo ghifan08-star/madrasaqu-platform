@@ -18,6 +18,7 @@ import { rolesRouter } from './routes/roles.routes.js';
 import { permissionsRouter } from './routes/permissions.routes.js';
 import { configRouter } from './routes/config.routes.js';
 import { auditRouter } from './routes/audit.routes.js';
+import { smartImportRouter } from './routes/smart-import.routes.js';
 import { peopleRouter } from './routes/people.routes.js';
 import academicRouter from './routes/academic.routes.js';
 import timetableRouter from './routes/timetable.routes.js';
@@ -44,7 +45,8 @@ export function createApp() {
     origin: (origin, callback) => callback(null, isOriginAllowed(origin, env.CORS_ORIGIN)),
     credentials: true,
   }));
-  app.use('/api/v1/people/students/import', express.json({ limit: '400kb' }));
+  app.use('/api/v1/people/students/import', express.json({ limit: '7mb' }));
+  app.use('/api/v1/smart-import', express.json({ limit: '7mb' }));
   app.use(express.json());
 
   // Health check
@@ -81,6 +83,7 @@ export function createApp() {
   app.use('/api/v1/permissions', permissionsRouter);
   app.use('/api/v1/config', configRouter);
   app.use('/api/v1/audit', auditRouter);
+  app.use('/api/v1/smart-import', smartImportRouter);
   app.use('/api/v1/people', peopleRouter);
   app.use('/api/v1/academics', academicRouter);
   app.use('/api/v1/timetables', timetableRouter);

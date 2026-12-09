@@ -42,6 +42,7 @@ import { Input } from '../../components/common/Input.js';
 import { UserProfileDrawer } from '../../components/profile/UserProfileDrawer.js';
 import { tableStyles } from '../../utils/themeStyles.js';
 import { StudentImportWizard } from './StudentImportWizard.js';
+import { BulkPeopleWizard } from '../import/BulkPeopleWizard.js';
 
 interface PreviousSchoolRecord {
   previous_school_name: string;
@@ -106,6 +107,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
   const [currentSession, setCurrentSession] = useState<AcademicSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [importOpen, setImportOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   // Selected student for slide-over drawer
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -459,18 +461,20 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
           </p>
         </div>
 
-        {hasPermission('users.create') && <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setImportOpen(true)}>
+        {(hasPermission('users.create') || hasPermission('users.update')) && <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setBulkOpen(true)}>Input / Edit Massal</Button>
+          {hasPermission('users.create') && <Button variant="outline" onClick={() => setImportOpen(true)}>
             <Upload className="w-4 h-4 mr-1.5" /> Import Siswa
-          </Button>
-          <Button variant="primary" onClick={handleOpenEnrollModal}>
+          </Button>}
+          {hasPermission('users.create') && <Button variant="primary" onClick={handleOpenEnrollModal}>
             <Plus className="w-4 h-4 mr-1.5" />
             Daftarkan Siswa Baru
-          </Button>
+          </Button>}
         </div>}
       </div>
 
       {/* Metric KPI Cards */}
+      <BulkPeopleWizard kind="students" open={bulkOpen} onClose={() => setBulkOpen(false)} onSaved={loadData} />
       <StudentImportWizard open={importOpen} onClose={() => setImportOpen(false)} onImported={loadData} />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 border-l-4 border-l-blue-600">

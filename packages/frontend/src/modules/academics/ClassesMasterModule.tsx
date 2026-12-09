@@ -24,6 +24,7 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
+import { SmartImportWizard } from '../import/SmartImportWizard.js';
 
 interface ClassesMasterModuleProps {
   tabId: string;
@@ -38,6 +39,7 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
   const [search, setSearch] = useState('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -137,7 +139,7 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
             Konfigurasi tingkat kelas dan jenjang akademik madrasah. Urutan berdasarkan data terbaru.
           </p>
         </div>
-        {hasPermission('classes.manage') && (
+        {hasPermission('classes.manage') && <div className="flex flex-wrap gap-2">
           <Button
             onClick={handleOpenCreate}
             variant="primary"
@@ -146,9 +148,11 @@ export const ClassesMasterModule: React.FC<ClassesMasterModuleProps> = () => {
             <Plus className="w-4 h-4" />
             Tambah Tingkat Kelas
           </Button>
-        )}
+          <Button type="button" variant="outline" onClick={()=>setImportOpen(true)}>Import Kelas</Button>
+        </div>}
       </div>
 
+      <SmartImportWizard kind="classes" open={importOpen} onClose={()=>setImportOpen(false)} onImported={loadData} />
       {/* Filter / Search Bar */}
       <Card>
         <div className="flex items-center gap-3">

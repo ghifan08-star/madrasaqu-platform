@@ -41,6 +41,8 @@ import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
 import { UserProfileDrawer } from '../../components/profile/UserProfileDrawer.js';
+import { SmartImportWizard } from '../import/SmartImportWizard.js';
+import { BulkPeopleWizard } from '../import/BulkPeopleWizard.js';
 
 interface QualificationRecord {
   education_level: string;
@@ -135,6 +137,8 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
   // Add Staff Modal state (8 Tabs)
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [activeStaffTab, setActiveStaffTab] = useState<StaffTab>('basic');
   const [addSubmitting, setAddSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -457,6 +461,8 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
           </p>
         </div>
 
+        {(hasPermission('users.create') || hasPermission('users.update')) && <Button type="button" variant="outline" onClick={() => setBulkOpen(true)}>Input / Edit Massal</Button>}
+        {hasPermission('users.create') && <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>Import Guru / Pegawai</Button>}
         {hasPermission('users.create') && (
           <Button variant="primary" onClick={() => setIsAddOpen(true)}>
             <Plus className="w-4 h-4 mr-1.5" />
@@ -465,6 +471,8 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
         )}
       </div>
 
+      <BulkPeopleWizard kind="staff" open={bulkOpen} onClose={() => setBulkOpen(false)} onSaved={loadData} />
+      <SmartImportWizard kind="staff" open={importOpen} onClose={() => setImportOpen(false)} onImported={loadData} />
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 border-l-4 border-l-blue-600">
