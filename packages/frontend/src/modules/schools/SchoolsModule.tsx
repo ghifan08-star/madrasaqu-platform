@@ -581,6 +581,18 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   const expiringSoon = isDemoMode ? 0 : metrics?.expiring_30d ?? 0;
   const planDistribution = Object.entries(isDemoMode ? tenants.reduce<Record<string, number>>((acc, t) => { acc[t.package_plan] = (acc[t.package_plan] || 0) + 1; return acc; }, {}) : metrics?.plan_distribution || {}).map(([plan, count]) => `${plan} ${count}`).join(' · ');
 
+  if (isDemoMode || !isSuperAdmin) {
+    return (
+      <Card className="p-6 text-center space-y-2">
+        <ShieldCheck className="w-8 h-8 mx-auto text-slate-400" />
+        <h2 className="text-lg font-bold text-slate-800 dark:text-white">Akses Khusus Pemilik Platform</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Tata Kelola Platform hanya tersedia untuk akun Super Admin platform yang terotorisasi.
+        </p>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Platform Owner Header */}

@@ -247,7 +247,7 @@ export const AppShell: React.FC = () => {
       // School / Tenant / Platform Owner
       case 'schools':
       case 'platform_tenants':
-        return <SchoolsModule tabId={tabId} />;
+        return (!isDemoMode && userContext?.is_super_admin) ? <SchoolsModule tabId={tabId} /> : <DashboardModule />;
       case 'locations':
         return <LocationsModule tabId={tabId} />;
 
@@ -715,7 +715,7 @@ export const AppShell: React.FC = () => {
             ))}
           </main>
           {compact && <nav aria-label="Navigasi cepat mobile" className="workspace-mobile-bar shrink-0 grid grid-cols-4 gap-1 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1 shadow-lg">
-            <button type="button" onClick={() => userContext?.is_super_admin && !userContext.school_id ? openTab('schools', 'Tata Kelola Platform', 'Building2') : openTab('dashboard', 'Dashboard', 'LayoutDashboard')} className="workspace-mobile-action"><LayoutDashboard aria-hidden="true" className="w-5 h-5" /><span>Beranda</span></button>
+            <button type="button" onClick={() => !isDemoMode && userContext?.is_super_admin && !userContext.school_id ? openTab('schools', 'Tata Kelola Platform', 'Building2') : openTab('dashboard', 'Dashboard', 'LayoutDashboard')} className="workspace-mobile-action"><LayoutDashboard aria-hidden="true" className="w-5 h-5" /><span>Beranda</span></button>
             <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Search aria-hidden="true" className="w-5 h-5" /><span>Cari</span></button>
             <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Star aria-hidden="true" className="w-5 h-5" /><span>Favorit</span></button>
             <button type="button" onClick={() => setIsMobileNavOpen(true)} className="workspace-mobile-action"><Menu aria-hidden="true" className="w-5 h-5" /><span>Menu</span></button>

@@ -77,6 +77,9 @@ export class UserService {
     if (!userType) {
       throw new Error('Invalid user type specified');
     }
+    if (userType.code === 'SUPER_ADMIN' && !userContext.is_super_admin) {
+      throw new Error('Only global platform Super Admin can create Super Admin users');
+    }
 
     const cleanFirst = input.first_name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const cleanLast = (input.last_name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');

@@ -57,8 +57,8 @@ const DEFAULT_TAB: WorkspaceTab = {
 };
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { userContext } = useAuth();
-  const isSuperAdmin = userContext?.is_super_admin === true;
+  const { userContext, isDemoMode } = useAuth();
+  const isSuperAdmin = !isDemoMode && userContext?.is_super_admin === true;
 
   const initialTab = isSuperAdmin ? SUPERADMIN_TAB : DEFAULT_TAB;
   const [tabs, setTabs] = useState<WorkspaceTab[]>([initialTab]);
@@ -80,6 +80,12 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
         return prev;
       });
+    } else {
+      setTabs(prev => {
+        const filtered = prev.filter(t => t.moduleKey !== 'schools' && t.moduleKey !== 'platform_tenants');
+        return filtered.length > 0 ? filtered : [DEFAULT_TAB];
+      });
+      setActiveTabId(prev => (prev === 'tab-schools' ? 'tab-dashboard' : prev));
     }
   }, [isSuperAdmin]);
 
@@ -90,6 +96,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     params?: Record<string, any>,
     initialState?: Partial<WorkspaceTab['state']>
   ) => {
+    if ((moduleKey === 'schools' || moduleKey === 'platform_tenants') && !isSuperAdmin) {
+      return;
+    }
     // Check if matching tab already exists
     const existingIndex = tabs.findIndex(
       t => t.moduleKey === moduleKey && JSON.stringify(t.params || {}) === JSON.stringify(params || {})

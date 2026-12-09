@@ -46,7 +46,7 @@ export class AuthService {
 
     const isSchoolSuperAdmin = credential?.is_super_admin || false;
     const userType = await accessControlRepository.getUserTypeById(user.user_type_id);
-    const isSuperAdmin = userType?.code === 'SUPER_ADMIN' && (!user.school_id || (user.username === 'ghifan.superadmin' && credential?.is_super_admin === true));
+    const isSuperAdmin = userType?.code === 'SUPER_ADMIN' && credential?.is_super_admin === true && (!user.school_id || (user as any).is_platform_owner === true);
 
     let school = null;
     if (user.school_id) {

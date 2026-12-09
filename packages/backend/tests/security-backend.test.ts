@@ -177,6 +177,8 @@ test('legitimate platform admin survives and a tenant username alone never grant
   assert.equal(result.context.is_super_admin, true);
   assert.equal((await request('/auth/me', { headers: { Authorization: `Bearer ${result.token}` } })).status, 200);
   assert.equal((await authService.buildUserContext({ ...user, username: admin.username })).is_super_admin, false);
+  const legacySuper = mem.findAll('users', u => u.username === 'superadmin' && u.school_id === user.school_id)[0];
+  assert.equal((await authService.buildUserContext(legacySuper)).is_super_admin, false);
 });
 test('CORS preflight grants only configured origins', async () => {
   const allowed = await request('/auth/login', { method: 'OPTIONS', headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'POST' } });

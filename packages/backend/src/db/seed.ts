@@ -426,6 +426,7 @@ export function seedInMemoryDatabase() {
     first_name: 'Ghifan Adi Salas',
     last_name: 'Anhar',
     status: 'ACTIVE',
+    is_platform_owner: true,
   };
   mem.insert('users', uGhifan);
   mem.insert('user_roles', { id: crypto.randomUUID(), user_id: uGhifan.id, role_id: roles[0].id, school_id: schoolA.id });
