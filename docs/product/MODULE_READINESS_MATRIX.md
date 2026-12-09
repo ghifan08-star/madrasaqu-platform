@@ -1,5 +1,11 @@
 # Matriks Kesiapan Modul — Audit Phase 1B
 
+## Delta Program 03 final — 9 Desember 2026
+
+Dashboard: Mode Demo tetap mempertahankan chart/transaksi fiktif; mode operasional membatasi konten ke data dari endpoint yang ada, memperbaiki mapping `month_collection`/`total_demand`/`total_overdue`, menghitung jumlah siswa/guru dari daftar users berizin, dan memberi status belum tersedia untuk presensi/PPDB. Siswa mendapat dashboard ringkas tanpa KPI atau shortcut administratif; backend sumber users/fees sudah tetap memakai guard Program 02. Status tetap **partially implemented / not production-ready** karena dashboard belum memiliki data-lineage/filter periode yang disepakati untuk semua KPI, dan QA role-cloud belum dilakukan.
+
+Periode akademik: `getCurrentSession` kini read-only, tidak membuat/mengganti periode; pengaturan sekolah tidak mengaktifkan; aktivasi eksplisit tetap terjaga oleh `academic_sessions.manage`. Tidak ada migrasi/schema berubah. History sesi dan relasi akademik tidak diubah. Tes fixture lokal menutup sesi aktif yang dipertahankan dan sekolah tanpa sesi. Kesiapan produksi tetap tidak dinaikkan.
+
 ## Delta Program 03B — 9 Desember 2026
 
 PPDB/master siswa: jalur memory konversi dengan login diperbaiki; tes login sebelum/sesudah rombel dan penolakan tanpa password lulus secara lokal. Akademik/setting: konflik aktivasi otomatis saat pembacaan sesi teridentifikasi dan belum diubah. Fees, penugasan guru, presensi dan nilai mempertahankan relasi enrollment/assignment existing; tidak ada kenaikan skor production readiness sampai QA integrasi role, data cloud, dan keputusan sesi selesai. Detail di `../ai-context/16-program-03b-handover.md`.

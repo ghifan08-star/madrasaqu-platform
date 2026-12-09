@@ -4,6 +4,7 @@
 
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert';
+import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
 import { authService } from '../src/services/auth.service.js';
 import { academicService } from '../src/services/academic.service.js';
@@ -51,28 +52,22 @@ describe('Architecture & Navigation Correction Verification', () => {
   });
 
   // ----------------------------------------------------------------------
-  // 2. Dynamic Automatic Academic Session Record Creation in Database
+  // 2. Reading the current session never creates or activates a period
   // ----------------------------------------------------------------------
-  test('System automatically creates database session record when cycle rolls over to future date', async () => {
-    // Reference date in future cycle: 2029-05-10
-    const futureDate = new Date('2029-05-10');
-    const futureSession = await academicService.getCurrentSession(schoolAId, futureDate);
-
-    assert.ok(futureSession);
-    assert.strictEqual(futureSession.name, '2029-30');
-    assert.strictEqual(futureSession.is_current, true);
-
-    // Verify session was persisted in database
+  test('Current session read preserves the authorized period and does not create a future period', async () => {
+    const currentBefore = await academicService.getCurrentSession(schoolAId);
+    const currentAfter = await academicService.getCurrentSession(schoolAId);
     const allSessions = await academicService.listSessions(schoolAId, { includeInactive: true });
-    const match = allSessions.find(s => s.name === '2029-30');
-    assert.ok(match, 'Auto-generated session 2029-30 must be saved in database');
-    assert.strictEqual(match?.id, futureSession.id);
 
-    // Revert current session back to 2026-27 for test isolation
-    const sess2026 = allSessions.find(s => s.name === '2026-27');
-    if (sess2026) {
-      await academicService.setCurrentSession(schoolAId, sess2026.id, directorAContext);
-    }
+    assert.ok(currentBefore);
+    assert.strictEqual(currentAfter?.id, currentBefore.id);
+    assert.strictEqual(allSessions.some(s => s.name === '2029-30'), false);
+  });
+
+  test('Current session read returns empty for a school without periods', async () => {
+    const schoolWithoutSessions = randomUUID();
+    assert.strictEqual(await academicService.getCurrentSession(schoolWithoutSessions), null);
+    assert.deepStrictEqual(await academicService.listSessions(schoolWithoutSessions, { includeInactive: true }), []);
   });
 
   // ----------------------------------------------------------------------

@@ -666,7 +666,7 @@ export class PeopleService {
 
     // 7. Automatically resolve current academic session if not provided
     const currentSession = await academicService.getCurrentSession(schoolId);
-    const resolvedSessionName = input.academic_session || currentSession.name;
+    const resolvedSessionName = input.academic_session || currentSession?.name || '';
 
     // Create Student Profile record
     await profileRepository.createStudentProfile({

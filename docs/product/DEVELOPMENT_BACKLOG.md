@@ -1,5 +1,11 @@
 # Backlog Pengembangan Berdasarkan Audit Phase 1B
 
+## Delta Program 03 final — 9 Desember 2026
+
+Konflik periode ditutup: `GET /academics/sessions/current` hanya membaca sesi tersimpan berstatus `ACTIVE` dan `is_current`; konfigurasi periode tidak mengaktifkannya. Aktivasi tetap melalui `academic_sessions.manage`, histori dipertahankan, dan tidak ada perpindahan enrollment/tagihan/status otomatis. Tes menutup pembacaan idempotent dan sekolah tanpa sesi aktif.
+
+Dashboard operasional kini membaca field fee snake_case/camelCase, menghitung siswa/guru dari master users yang terjangkau, memakai nilai nol/empty state tanpa data, serta tidak menampilkan grafik/transaksi simulasi pada tenant operasional. Mode Demo mempertahankan fixture ilustratif. Siswa tidak meminta API agregat admin dan hanya melihat sapaan/empty state personal; shortcut dibatasi menurut permission. Presensi dan PPDB belum memiliki KPI terpaut yang terjamin scope cabang/periode dari kontrak endpoint yang aman untuk dasbor ini; jangan mengarang formula/agregat, lanjutkan setelah review data-lineage/scope. Lihat `../ai-context/17-program-03-final-handover.md`.
+
 ## Delta Program 03B — 9 Desember 2026
 
 PPDB → login siswa memory: **bug diperbaiki**; konversi kini meneruskan password yang disuplai dan master siswa menolak login provisioning tanpa password. Uji lokal meliputi sebelum/sesudah rombel, School ID, status aktif/nonaktif dan izin siswa. Workflow rombel, guru, tagihan, presensi dan nilai memakai relasi existing; tidak ada otomasi tagihan baru.
