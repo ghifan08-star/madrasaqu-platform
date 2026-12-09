@@ -68,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
         </div>
       )}
       {/* Left: Mobile Hamburger & Logo + Quick Search Bar ala _ui_ref */}
-      <div className={`flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md ${compact ? 'col-span-2 row-start-2' : ''}`}>
+      <div className={`flex items-center gap-2 sm:gap-3 flex-1 min-w-0 ${compact ? 'col-span-2 row-start-2 max-w-none' : 'max-w-md'}`}>
         {/* Mobile Hamburger Toggle Button */}
         <button
           type="button"

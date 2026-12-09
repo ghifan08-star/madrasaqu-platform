@@ -266,9 +266,6 @@ dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: cont
 .workspace-table-scroll { max-inline-size: 100%; overflow-x: auto; }
 .workspace-table-scroll > table { min-inline-size: 44rem; }
 .workspace-desktop-on-phone header { height: auto; min-height: 4rem; flex-wrap: wrap; padding-block: .5rem; }
-.workspace-shell[data-layout="mobile"] header { height: auto; min-height: 4rem; flex-wrap: wrap; padding-block: .5rem; }
-.workspace-shell[data-layout="mobile"] header > div:first-child { order: 2; flex-basis: 100%; max-width: none; }
-.workspace-shell[data-layout="mobile"] header > div:nth-child(2) { order: 1; width: 100%; justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell[data-layout="desktop"] .workspace-sidebar { transition: none; }
 }
