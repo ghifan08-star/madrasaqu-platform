@@ -32,7 +32,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = false, workspaceMode, onWorkspaceModeChange }) => {
-  const { userContext } = useAuth();
+  const { userContext, isDemoMode } = useAuth();
   const { openTab } = useWorkspace();
   const [unreadCount, setUnreadCount] = useState<number>(0);
 
@@ -62,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
           <div className="min-w-0 leading-tight">
             <span className="block font-bold text-sm text-[#0F2D62] dark:text-white">Madrasa<span className="text-[#2563EB]">qu</span></span>
             <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[145px]">
-              {userContext?.is_super_admin ? 'Platform Madrasaqu' : userContext?.school_name || 'Platform Madrasaqu'}
+              {userContext?.is_super_admin && !isDemoMode ? 'Platform Madrasaqu' : userContext?.school_name || 'Platform Madrasaqu'}
             </span>
           </div>
         </div>

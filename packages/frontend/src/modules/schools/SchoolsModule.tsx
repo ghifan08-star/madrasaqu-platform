@@ -41,7 +41,7 @@ import { usePermission } from '../../hooks/usePermission.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
-import { School } from '../../types/index.js';
+import { School, Location } from '../../types/index.js';
 import { Card } from '../../components/common/Card.js';
 import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
@@ -207,6 +207,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   const [selectedSubscription, setSelectedSubscription] = useState<TenantData | null>(null);
   const [selectedActivation, setSelectedActivation] = useState<TenantData | null>(null);
   const [showPlans, setShowPlans] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<TenantData | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [page, setPage] = useState(0);
@@ -232,6 +233,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   const [selectedTenantForFlags, setSelectedTenantForFlags] = useState<TenantData | null>(null);
   const [activeFlags, setActiveFlags] = useState<Record<string, boolean>>({});
   const [savingFlags, setSavingFlags] = useState(false);
+  const [featureConfirmation, setFeatureConfirmation] = useState('');
 
   // Modal State: Arsipkan Klien
   const [tenantToArchive, setTenantToArchive] = useState<TenantData | null>(null);
@@ -432,6 +434,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
   // Open Feature Flags Modal for a Tenant
   const handleOpenFeatureFlags = (tenant: TenantData) => {
     setSelectedTenantForFlags(tenant);
+    setFeatureConfirmation('');
     setActiveFlags(Object.fromEntries(SYSTEM_MODULES.map(mod => [mod.key, tenant.module_features[mod.key] ?? true])));
   };
 
@@ -881,6 +884,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                     >
                       Pantau Dasbor Sekolah
                     </Button>
+                    {!isDemoMode && <Button variant="outline" size="sm" onClick={() => setSelectedDetail(tenant)}>Detail Sekolah</Button>}
                     <Button
                       variant="outline"
                       size="sm"
@@ -1082,8 +1086,13 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
               return (
                 <div
                   key={mod.key}
+                  role="switch"
+                  tabIndex={0}
+                  aria-label={`Fitur ${mod.name}`}
+                  aria-checked={isEnabled}
                   onClick={() => handleToggleModule(mod.key)}
-                  className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                  onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleToggleModule(mod.key); } }}
+                  className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${
                     isEnabled
                       ? 'bg-blue-50/30 dark:bg-blue-950/20 border-blue-200/80 dark:border-blue-900/60'
                       : 'bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 opacity-60'
@@ -1134,6 +1143,12 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
             })}
           </div>
 
+          {!isDemoMode && selectedTenantForFlags && SYSTEM_MODULES.some(mod => selectedTenantForFlags.module_features[mod.key] !== false && activeFlags[mod.key] === false) && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs space-y-2">
+              <p><strong>Preview dampak:</strong> fitur yang dinonaktifkan akan menolak akses API bagi pengguna sekolah ini setelah disimpan: {SYSTEM_MODULES.filter(mod => selectedTenantForFlags.module_features[mod.key] !== false && activeFlags[mod.key] === false).map(mod => mod.name).join(', ')}. Aktifkan kembali saklar untuk memulihkan akses.</p>
+              <label className="block">Ketik kode sekolah {selectedTenantForFlags.school_code} untuk konfirmasi<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={featureConfirmation} onChange={event => setFeatureConfirmation(event.target.value)} /></label>
+            </div>
+          )}
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <span className="text-xs text-slate-400">
               {Object.values(activeFlags).filter(Boolean).length} dari {SYSTEM_MODULES.length} modul aktif
@@ -1150,6 +1165,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
                 variant="primary"
                 size="sm"
                 loading={savingFlags}
+                disabled={!isDemoMode && !!selectedTenantForFlags && SYSTEM_MODULES.some(mod => selectedTenantForFlags.module_features[mod.key] !== false && activeFlags[mod.key] === false) && featureConfirmation.trim() !== selectedTenantForFlags.school_code}
                 onClick={handleSaveFeatureFlags}
               >
                 Simpan Perubahan Modul
@@ -1162,6 +1178,7 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
       {selectedSubscription && <SubscriptionEditor tenant={selectedSubscription} onClose={() => setSelectedSubscription(null)} onSaved={async () => { setSelectedSubscription(null); await loadTenants(); }} />}
       {selectedActivation && <ActivationEditor tenant={selectedActivation} onClose={() => setSelectedActivation(null)} onSaved={async () => { setSelectedActivation(null); await loadTenants(); }} />}
       {showPlans && <PlanEditor onClose={() => setShowPlans(false)} />}
+      {selectedDetail && <TenantDetail tenant={selectedDetail} onClose={() => setSelectedDetail(null)} />}
 
       {/* Modal 3: Success Created Summary Dialog */}
       {createdSummary && (
@@ -1341,8 +1358,11 @@ const LIMIT_FIELDS: Array<[string, string]> = [['branches', 'Jumlah cabang'], ['
 const PlanEditor: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [plans, setPlans] = useState<PlanRecord[]>([]);
   const [selected, setSelected] = useState<PlanRecord | null>(null);
+  const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const original = plans.find(plan => plan.code === selected?.code);
+  const disabledFeatures = selected && original ? SYSTEM_MODULES.filter(mod => original.feature_defaults[mod.key] !== false && selected.feature_defaults[mod.key] === false) : [];
   useEffect(() => { api.get<PlanRecord[]>('/saas/plans').then(data => { setPlans(data); setSelected(data[0] || null); }).catch(err => setError(err.message)); }, []);
   const save = async () => {
     if (!selected) return;
@@ -1355,15 +1375,31 @@ const PlanEditor: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
   return <Modal isOpen onClose={onClose} title="Konfigurasi Paket" subtitle="Perubahan fitur dan limit hanya oleh Super Admin global; nilai kosong berarti tanpa batas komersial.">
     <div className="space-y-4 text-sm text-slate-700 dark:text-slate-200">
-      <div className="flex gap-2 flex-wrap">{plans.map(plan => <button key={plan.code} type="button" aria-pressed={selected?.code === plan.code} onClick={() => setSelected(plan)} className={`min-h-11 px-3 rounded-lg border ${selected?.code === plan.code ? 'border-blue-500 text-blue-700 dark:text-blue-300' : 'border-slate-200 dark:border-slate-700'}`}>{plan.name}</button>)}</div>
+      <div className="flex gap-2 flex-wrap">{plans.map(plan => <button key={plan.code} type="button" aria-pressed={selected?.code === plan.code} onClick={() => { setSelected(plan); setConfirmation(''); }} className={`min-h-11 px-3 rounded-lg border ${selected?.code === plan.code ? 'border-blue-500 text-blue-700 dark:text-blue-300' : 'border-slate-200 dark:border-slate-700'}`}>{plan.name}</button>)}</div>
       {selected && <>
         <p className="text-xs text-slate-500">Semua fitur tetap tersedia bila belum dikonfigurasi. Mengubah paket tidak otomatis mengubah permission pengguna.</p>
         <div className="grid grid-cols-2 gap-2 max-h-48 overflow-auto">{SYSTEM_MODULES.map(mod => <label key={mod.key} className="flex items-center gap-2 min-h-11 text-xs"><input type="checkbox" checked={selected.feature_defaults[mod.key] !== false} onChange={e => setSelected({ ...selected, feature_defaults: { ...selected.feature_defaults, [mod.key]: e.target.checked } })} />{mod.name}</label>)}</div>
         <div className="grid grid-cols-2 gap-3">{LIMIT_FIELDS.map(([key, label]) => <label key={key} className="text-xs space-y-1">{label}<input type="number" min="0" className="block w-full min-h-11 rounded-lg border px-2 bg-white dark:bg-slate-800" value={selected.limits[key] ?? ''} onChange={e => setSelected({ ...selected, limits: { ...selected.limits, [key]: e.target.value === '' ? null : Number(e.target.value) } })} placeholder="Tanpa batas" /></label>)}</div>
         <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={selected.is_active} onChange={e => setSelected({ ...selected, is_active: e.target.checked })} />Paket tersedia untuk penetapan baru</label>
       </>}
+      {selected && disabledFeatures.length > 0 && <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs space-y-2"><p><strong>Preview dampak:</strong> {disabledFeatures.map(mod => mod.name).join(', ')} akan tidak tersedia bagi sekolah paket {selected.name}, kecuali sekolah tersebut memiliki override aktif. Aktifkan kembali pada paket untuk memulihkan akses.</p><label className="block">Ketik kode paket {selected.code} untuk konfirmasi<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label></div>}
       {error && <p role="alert" className="text-rose-600">{error}</p>}
-      <div className="flex justify-end gap-2"><Button variant="outline" size="sm" onClick={onClose}>Tutup</Button><Button variant="primary" size="sm" disabled={!selected} loading={saving} onClick={save}>Simpan Konfigurasi</Button></div>
+      <div className="flex justify-end gap-2"><Button variant="outline" size="sm" onClick={onClose}>Tutup</Button><Button variant="primary" size="sm" disabled={!selected || (disabledFeatures.length > 0 && confirmation.trim() !== selected.code)} loading={saving} onClick={save}>Simpan Konfigurasi</Button></div>
+    </div>
+  </Modal>;
+};
+
+const TenantDetail: React.FC<{ tenant: TenantData; onClose: () => void }> = ({ tenant, onClose }) => {
+  const [branches, setBranches] = useState<Location[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => { api.get<Location[]>(`/locations?school_id=${encodeURIComponent(tenant.id)}`).then(setBranches).catch(err => setError(err.message)); }, [tenant.id]);
+  const activeFeatures = SYSTEM_MODULES.filter(mod => tenant.module_features[mod.key] !== false).map(mod => mod.name);
+  return <Modal isOpen onClose={onClose} title={tenant.school_name} subtitle={`Kode ${tenant.school_code} · ${tenant.legal_name || 'Lembaga pendidikan'}`}>
+    <div className="space-y-4 text-sm text-slate-700 dark:text-slate-200">
+      <dl className="grid grid-cols-2 gap-3 text-xs"><div><dt className="text-slate-500">Status sekolah</dt><dd className="font-semibold">{tenant.status}</dd></div><div><dt className="text-slate-500">Langganan</dt><dd className="font-semibold">{tenant.subscription_status || 'UNSPECIFIED'}</dd></div><div><dt className="text-slate-500">Paket</dt><dd className="font-semibold">{tenant.package_plan}</dd></div><div><dt className="text-slate-500">Masa berlaku</dt><dd>{tenant.starts_on?.slice(0, 10) || '—'} – {tenant.ends_on?.slice(0, 10) || '—'}</dd></div><div><dt className="text-slate-500">Pengguna</dt><dd>{tenant.user_count ?? '—'}</dd></div><div><dt className="text-slate-500">Siswa terdaftar</dt><dd>{tenant.active_students}</dd></div></dl>
+      <div><h3 className="font-semibold mb-1">Cabang ({tenant.branch_count})</h3>{error ? <p role="alert" className="text-rose-600 text-xs">{error}</p> : branches.length ? <ul className="space-y-1 text-xs">{branches.map(branch => <li key={branch.id} className="rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-2">{branch.location_name} · {branch.location_code} · {branch.status}</li>)}</ul> : <p className="text-xs text-slate-500">Tidak ada cabang tercatat.</p>}</div>
+      <div><h3 className="font-semibold mb-1">Fitur tersedia ({activeFeatures.length})</h3><p className="text-xs text-slate-500">{activeFeatures.join(' · ') || 'Tidak ada fitur aktif'}</p></div>
+      <div className="flex justify-end"><Button variant="outline" size="sm" onClick={onClose}>Tutup</Button></div>
     </div>
   </Modal>;
 };
