@@ -1,6 +1,10 @@
 # Master Product Roadmap Madrasaqu
 
-Status: urutan program diperbarui oleh owner, 9 Desember 2026. Program 01–04 selesai dan live pada baseline `b5cb8ec`; Program 05A–05B memiliki checkpoint lokal di branch development. Madrasaqu melayani sekolah umum, madrasah, pesantren, dan yayasan multi-lembaga. Data saat ini fiktif untuk demo; pertahankan seed, Mode Demo, desain, dan hasil Antigravity. Pengguna selalu dapat bekerja manual tanpa AI.
+Status: urutan program diperbarui oleh owner, 9 Desember 2026. Program 01–05 selesai dan live pada `c93f6cb`. Madrasaqu melayani sekolah umum, madrasah, pesantren, dan yayasan multi-lembaga. Data saat ini fiktif untuk demo; pertahankan seed, Mode Demo, desain, dan hasil Antigravity. Pengguna selalu dapat bekerja manual tanpa AI.
+
+## Status Program 05 — SELESAI & LIVE (`c93f6cb`), 9 Desember 2026
+
+Program 05A–05D (Smart Workspace, Adaptive Workspace, PWA, dan Selective Visual Cleanup) telah direview, diuji (`306/306` backend tests & `npm run build` lulus), di-merge ke `main` pada commit `c93f6cb`, dan dirilis ke production (Hostinger Actions `48277560651` & Render live). Tidak ada migrasi database baru (tetap `001`–`040`). Header PWA (`no-store` pada `index.html`, `sw.js`, `manifest.webmanifest`), smoke test API 5 peran non-Demo (`MAK-ALH-001`), dan verifikasi browser live lulus; lihat [`23-program-05-final-handover.md`](../ai-context/23-program-05-final-handover.md). Risiko residual Program 04 (restore penuh `supabase_vault`, FK historis, kapasitas Render Free, rotasi kredensial pra-komersial) dan uji perangkat fisik Android/iOS tetap dicatat sebelum pelanggan nyata.
 
 ## Status Program 04 — SELESAI & LIVE (`b5cb8ec`), 9 Desember 2026
 
@@ -22,7 +26,7 @@ Empat phase manajemen tetap menjadi pengelompokan historis. Urutan keputusan own
 | 02 | Security & Backend Improvement | 2 | **SELESAI & LIVE (`30cc604`, 9 Des 2026)**; migrasi `025`–`035`, hardening ACL `035`, & RBAC/transaksi aktif. Risiko residual pra-pelanggan nyata tercatat. | Akses dan transaksi teruji sebelum data pelanggan nyata. |
 | 03 | Core Module Improvement | 2 | **SELESAI & LIVE (`2718cc3`, 9 Des 2026)**; sesi akademik read-only, PPDB password fix, dashboard role-aware & non-simulasi. | Workflow inti lengkap, laporan valid, demo tetap baik. |
 | 04 | Smart Onboarding & Data Management | 2 | **SELESAI & LIVE (`b5cb8ec`, 9 Des 2026)**; migrasi 036–040. | Smart Import, bulk, School Setup Wizard dan proteksi resource. |
-| 05 | Smart & Adaptive Workspace | 2 | 05A–05B checkpoint lokal; sidebar push layout dipertahankan. 05C belum dimulai. | 05A Smart Workspace: search, command palette, quick actions, favorites, recent. 05B Desktop/Mobile/Automatic Mode. 05C PWA, final testing dan handover. |
+| 05 | Smart & Adaptive Workspace | 2 | **SELESAI & LIVE (`c93f6cb`, 9 Des 2026)**; tanpa migrasi baru. | 05A Smart Workspace, 05B Desktop/Mobile/Automatic Mode, 05C PWA, 05D Selective Visual Cleanup. |
 | 06 | SaaS Control Center | 2–4 | Tenant/feature flags ada; billing dan entitlement server perlu audit/desain. | Paket, trial, usage, add-on, health dan support. |
 | 07 | Commercial Readiness Essential | 4 | Setelah kontrol P0 dan P1 pilot relevan. | Keamanan, privasi, backup/restore, support, monitoring dan kesiapan pilot. |
 | 08 | AI Assistant & Agent | 3 | Gate data, permission, privacy dan biaya provider. | Assistant read-only lalu tindakan dengan approval; abstraksi provider, kuota dan audit. |

@@ -6,7 +6,7 @@ Urutan program terbaru ada di [`MASTER_PRODUCT_ROADMAP.md`](MASTER_PRODUCT_ROADM
 
 Prioritas QA 05A: PostgreSQL lokal non-Demo untuk data aktual dan penolakan scope, browser untuk shortcut/dialog/form/favorit/refresh, regresi login/sidebar/Import/Wizard, serta pengukuran request/query. Mode Demo hanya simulasi. Tanpa biaya provider atau migrasi skema baru.
 
-**Checkpoint 05B (9 Desember 2026):** Automatic Mode menjadi default akun baru; Desktop Mode dan Mobile Mode dapat dipilih manual dan disimpan per environment/tenant/user di browser. Mobile memakai drawer dan navigasi bawah, desktop mempertahankan flex push sidebar. QA 05A yang tertunda ditutup sebagian besar dengan browser non-Demo/PostgreSQL lokal, termasuk Student dan Super Admin; bug pembacaan placement Student pada jalur PostgreSQL diperbaiki tanpa perubahan permission. Bukti screenshot, matriks modul, dan batas QA: [`22-program-05b-handover.md`](../ai-context/22-program-05b-handover.md). 05C/PWA tetap backlog.
+**Status release Program 05 (9 Desember 2026):** Program 05A–05D telah direview, diuji (`306/306` backend tests, `npm run build` lulus), di-merge ke `main`, dan live di production pada commit `c93f6cb` (Hostinger & Render). Tidak ada migrasi database baru. Detail bukti, header PWA, smoke test 5 peran non-Demo, dan panduan uji perangkat fisik dicatat di [`23-program-05-final-handover.md`](../ai-context/23-program-05-final-handover.md). Risiko residual Program 04 tetap dipantau sebelum pelanggan komersial.
 
 ## Penutupan implementasi lokal Program 04 — 9 Desember 2026
 

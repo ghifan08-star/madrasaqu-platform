@@ -37,7 +37,21 @@ SW tidak mem-cache respons API, HTML, aset, token, data siswa, atau keuangan. Lo
 3. Setelah persetujuan integration review, deploy sekali melalui pipeline existing. Verifikasi `index.html`/`sw.js`/manifest header cache, MIME, ikon, deep-link SPA, HTTPS, API base, Render Deploys, dan tidak adanya API pada Cache Storage. Deploy frontend-only tidak semestinya memicu Render karena root backend `packages/backend`.
 4. Jika perlu rollback, revert commit frontend 05C melalui alur release yang disetujui lalu deploy ulang; versi SW baru akan menggantikan worker sebelumnya. Jika instalasi lama masih aktif, verifikasi SW/HTML tidak tertahan CDN dan lakukan purge cache sesuai akses owner. Tidak ada migrasi database 05C yang perlu dibalik. Rollback keseluruhan 05A/05B harus mempertimbangkan endpoint backend dan perbaikan Student sesuai runbook deployment.
 
-Program 05 selesai sebagai checkpoint development lokal untuk integration review. Program 06 belum dimulai.
+Program 05 selesai dan **LIVE di production pada commit `c93f6cb` (9 Desember 2026)**. Program 06 belum dimulai.
+
+## Integration Review & Combined Release (`c93f6cb`, 9 Desember 2026)
+
+- **Scope & Migrasi:** Merge `--no-ff` dari `codex/smart-adaptive-workspace` (`7e4af19`) ke `main` (`c93f6cb`) dan push ke `origin/main`. Tidak ada migrasi database baru (tetap `001`–`040`), tidak ada dependency baru, dan tidak ada layanan berbayar/Redis/VPS/worker baru. Seluruh file lokal dan untracked milik owner dipertahankan.
+- **Build & Regresi:** `npm run build` lulus penuh (backend `tsc`, frontend `tsc && vite build && stamp-service-worker.mjs`), `git diff --check` bersih, dan `npm run test:backend` lulus **306/306** (28 suite, 0 gagal, 0 skipped).
+- **Deployment Hostinger & Render:**
+  - GitHub Actions `Deploy Frontend to Hostinger` run `48277560651` selesai `success` (1m4s).
+  - Header live Hostinger terverifikasi: `https://madrasaquu.lulusinkuy.com/` (`HTTP/2 200`, `text/html`, `cache-control: no-store, max-age=0`), `/manifest.webmanifest` (`HTTP/2 200`, `application/manifest+json`, `no-store, max-age=0`), `/sw.js` (`HTTP/2 200`, `BUILD_ID = 3f97b821-be90-4464-9a90-7d0ec468c789`, `no-store, max-age=0`, tanpa fetch/cache handler), `/icons/madrasaqu-192.png` & `512.png` (`HTTP/2 200`, `image/png`), dan deep-link SPA `/students` (`HTTP/2 200`, `text/html`).
+  - Render backend (`api-madrasaquu.lulusinkuy.com`) auto-deploy aktif: `GET /health` `HTTP 200` (`postgresql: connected`).
+- **Production Smoke Test:**
+  - API non-Demo (`MAK-ALH-001`, 5 akun Keychain): `SUPER_ADMIN` (`200`, search students `8`, staff `1`, 1-char `400`), `SCHOOL_DIRECTOR` (`200`, search students `8`, staff `1`, 1-char `400`), `BRANCH_ADMIN` (`200`, search students `7` ter-scope cabang, staff `1`, 1-char `400`), `TEACHER` (`200`, search students `0`, staff `0`, 1-char `400`), `STUDENT` (`200`, search `403 Forbidden: users.view`).
+  - Browser (`https://madrasaquu.lulusinkuy.com/?v=p05` dengan bypass cache): halaman login bersih tanpa badge redundan, tombol `Pasang aplikasi Madrasaqu` dan `<link rel="manifest">` tampil; dalam Mode Demo: Command Palette (`Cmd/Ctrl+K`, pencarian modul, Quick Actions, favorit, `Esc`), mode `Otomatis`/`Mobile`/`Desktop`, viewport `390x844` (drawer & bottom nav tanpa overflow), dark mode toggle, `Tata Kelola Platform`, `Panduan Persiapan Sekolah`, dan modal `Import Siswa` terverifikasi berjalan normal.
+- **Catatan Cache Browser Lama & Perangkat Fisik:** Profil browser yang pernah mengakses situs sebelum header `no-store` terpasang dapat memegang `index.html` lama hingga hard reload atau cache kedaluwarsa; rilis berikutnya terlindungi oleh `no-store, max-age=0`. Pengujian instalasi Android/iOS fisik, mode standalone, putus/sambung jaringan nyata, dan pembaca layar masih membutuhkan verifikasi perangkat fisik oleh owner.
+- **Risiko Residual Program 04 (Tetap Berlaku):** Restore penuh `supabase_vault`, FK historis, kapasitas Render Free, dan rotasi kredensial/mitigasi pra-pelanggan komersial wajib diselesaikan sebelum onboarding pelanggan nyata.
 
 ## Selective Visual Cleanup sebelum integration review
 
