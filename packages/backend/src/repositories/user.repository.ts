@@ -507,6 +507,15 @@ export class UserRepository {
   }
 
   async findById(id: string, schoolId?: string | null): Promise<User | null> {
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const row = await pg.queryOne<User>(
+        `SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL AND ($2::uuid IS NULL OR school_id = $2::uuid)`,
+        [id, schoolId ?? null]
+      );
+      return row ? this.hydrateUser(row) : null;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!.from('users').select('*').eq('id', id).is('deleted_at', null);
@@ -540,6 +549,16 @@ export class UserRepository {
   async findByUsername(username: string, schoolId?: string | null): Promise<User | null> {
     if (!username) return null;
     const clean = username.trim().toLowerCase();
+
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const row = schoolId === undefined
+        ? await pg.queryOne<User>('SELECT * FROM users WHERE lower(username) = $1 AND deleted_at IS NULL LIMIT 1', [clean])
+        : schoolId === null
+          ? await pg.queryOne<User>('SELECT * FROM users WHERE lower(username) = $1 AND school_id IS NULL AND deleted_at IS NULL LIMIT 1', [clean])
+          : await pg.queryOne<User>('SELECT * FROM users WHERE lower(username) = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1', [clean, schoolId]);
+      return row ? this.findById(row.id, schoolId) : null;
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
