@@ -4,14 +4,17 @@
 // ========================================================================
 
 import React, { useState, useRef } from 'react';
-import { LogOut, ChevronDown, User, Shield, Building, Key } from 'lucide-react';
+import { LogOut, ChevronDown, Building, Key, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
+import { usePwa } from '../../context/PwaContext.js';
 import { Badge } from '../common/Badge.js';
 import { FloatingPortal } from '../common/FloatingPortal.js';
 
 export const UserMenu: React.FC = () => {
   const { userContext, logout } = useAuth();
+  const { installAvailable, isIos, isStandalone, install } = usePwa();
   const [isOpen, setIsOpen] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   if (!userContext) return null;
@@ -87,6 +90,12 @@ export const UserMenu: React.FC = () => {
           </div>
         </div>
 
+        {!isStandalone && <div className="p-1.5 border-b border-slate-100 dark:border-slate-800">
+          <button type="button" onClick={() => installAvailable ? void install() : setShowInstallGuide(value => !value)} className="w-full min-h-11 px-3 py-2 text-left text-xs text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-blue-600">
+            <Download aria-hidden="true" className="w-4 h-4" /> Pasang Madrasaqu
+          </button>
+          {showInstallGuide && !installAvailable && <p className="px-3 pb-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{isIos ? 'Di Safari, ketuk Bagikan lalu Tambah ke Layar Utama.' : 'Buka menu browser, lalu pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.'}</p>}
+        </div>}
         <div className="p-1.5">
           <button
             type="button"

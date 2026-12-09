@@ -4,13 +4,16 @@
 // ========================================================================
 
 import React, { useState } from 'react';
-import { ArrowRight, Sparkles, ArrowLeft, ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Sparkles, ArrowLeft, ShieldCheck, Eye, EyeOff, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
+import { usePwa } from '../../context/PwaContext.js';
 import { Button } from '../common/Button.js';
 import { Input } from '../common/Input.js';
 
 export const LoginScreen: React.FC = () => {
   const { login, enterDemoMode } = useAuth();
+  const { installAvailable, isIos, isStandalone, install } = usePwa();
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [schoolId, setSchoolId] = useState('');
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
@@ -164,6 +167,11 @@ export const LoginScreen: React.FC = () => {
             </Button>
           </form>
         </div>
+
+        {!isStandalone && <div className="mt-3 text-center">
+          <button type="button" onClick={() => installAvailable ? void install() : setShowInstallGuide(value => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:bg-blue-950/40"><Download aria-hidden="true" className="h-4 w-4" />Pasang aplikasi Madrasaqu</button>
+          {showInstallGuide && !installAvailable && <p className="mx-auto max-w-sm px-3 text-xs leading-5 text-slate-600 dark:text-slate-300">{isIos ? 'Di Safari, ketuk Bagikan lalu Tambah ke Layar Utama.' : 'Buka menu browser, lalu pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.'}</p>}
+        </div>}
 
         {/* Kartu Mode Demo Frosted Glass Terpisah */}
         <div className="mt-4 rounded-2xl bg-white/65 dark:bg-slate-900/60 backdrop-blur-xl border border-white/80 dark:border-slate-700/60 shadow-lg shadow-slate-900/5 p-5 transition-all">
