@@ -11,6 +11,8 @@ import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
 import { parseImportFile, validateStudentRows, executeStudentImport, studentFields } from '../services/student-import.service.js';
+import { withImportGuard, ImportBusyError } from '../services/import-guard.js';
+import { env } from '../config/env.js';
 import { createTemplate } from '../services/smart-import.service.js';
 import { locationRepository } from '../repositories/location.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
@@ -382,28 +384,37 @@ peopleRouter.get('/students/import/template.xlsx', requirePermission('users.crea
 peopleRouter.post('/students/import/parse', requirePermission('users.create'), async (req, res) => {
   try {
     const body = z.object({ name: z.string().min(1).max(100), base64: z.string().min(1).max(7000000) }).parse(req.body);
-    res.json({ success: true, data: await parseImportFile(body.name, body.base64) });
-  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+    res.json({ success: true, data: await withImportGuard(() => parseImportFile(body.name, body.base64)) });
+  } catch (error: any) {
+    const status = error instanceof ImportBusyError ? error.status : 400;
+    res.status(status).json({ success: false, error: { ...(error instanceof ImportBusyError ? { code: error.code } : {}), message: error.message } });
+  }
 });
 
-const importRequest = z.object({
-  rows: z.array(z.record(z.string().max(2000))).min(1).max(2000),
+const getImportRequestSchema = () => z.object({
+  rows: z.array(z.record(z.string().max(env.IMPORT_MAX_CELL))).min(1).max(Math.max(1, env.IMPORT_MAX_BATCH_ROWS)),
   mapping: z.record(z.string().max(80)),
 });
 
 peopleRouter.post('/students/import/preview', requirePermission('users.create'), async (req, res) => {
   try {
-    const { rows, mapping } = importRequest.parse(req.body);
-    const checks = await validateStudentRows(req.userContext!, rows, mapping);
+    const { rows, mapping } = getImportRequestSchema().parse(req.body);
+    const checks = await withImportGuard(() => validateStudentRows(req.userContext!, rows, mapping));
     res.json({ success: true, data: { checks, valid: checks.filter(row => !row.errors.length).length, invalid: checks.filter(row => row.errors.length).length } });
-  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+  } catch (error: any) {
+    const status = error instanceof ImportBusyError ? error.status : 400;
+    res.status(status).json({ success: false, error: { ...(error instanceof ImportBusyError ? { code: error.code } : {}), message: error.message } });
+  }
 });
 
 peopleRouter.post('/students/import/execute', requirePermission('users.create'), async (req, res) => {
   try {
-    const { rows, mapping } = importRequest.parse(req.body);
-    res.json({ success: true, data: await executeStudentImport(req.userContext!, rows, mapping) });
-  } catch (error: any) { res.status(400).json({ success: false, error: { message: error.message } }); }
+    const { rows, mapping } = getImportRequestSchema().parse(req.body);
+    res.json({ success: true, data: await withImportGuard(() => executeStudentImport(req.userContext!, rows, mapping)) });
+  } catch (error: any) {
+    const status = error instanceof ImportBusyError ? error.status : 400;
+    res.status(status).json({ success: false, error: { ...(error instanceof ImportBusyError ? { code: error.code } : {}), message: error.message } });
+  }
 });
 
 peopleRouter.get('/students', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {

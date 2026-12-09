@@ -86,11 +86,8 @@ function checkXlsxArchive(bytes: Buffer): void {
   if (offset !== bytes.readUInt32LE(end + 16) + directorySize) throw new Error('Arsip XLSX tidak valid');
 }
 
-let parseInFlight = false;
 export async function parseImportFile(name: string, base64: string, fields: readonly { key: string; label: string; aliases: readonly string[] }[] = studentFields): Promise<{ headers: string[]; rows: ImportRow[]; mapping: ColumnMapping }> {
-  if (parseInFlight) throw new Error('Parser sedang digunakan; coba lagi sesaat');
-  parseInFlight = true;
-  try {
+  {
     if (!/\.(csv|xlsx)$/i.test(name) || name.includes('/') || name.includes('\\')) throw new Error('Gunakan file CSV atau XLSX');
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length > Math.ceil(IMPORT_MAX_BYTES * 4 / 3) + 4) throw new Error('File tidak valid atau melebihi batas');
     const bytes = Buffer.from(base64, 'base64');
@@ -114,7 +111,7 @@ export async function parseImportFile(name: string, base64: string, fields: read
     const rows = matrix.slice(1).map(cells => Object.fromEntries(headers.map((header, index) => [header, (cells[index] || '').trim()])));
     if (rows.some(row => Object.values(row).some(value => value.length > MAX_CELL))) throw new Error('Isi sel terlalu panjang');
     return { headers, rows, mapping: autoMap(headers, fields) };
-  } finally { parseInFlight = false; }
+  }
 }
 
 export async function validateStudentRows(context: UserContext, rows: ImportRow[], mapping: ColumnMapping): Promise<RowCheck[]> {

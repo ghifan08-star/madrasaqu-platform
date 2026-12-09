@@ -45,8 +45,10 @@ export function createApp() {
     origin: (origin, callback) => callback(null, isOriginAllowed(origin, env.CORS_ORIGIN)),
     credentials: true,
   }));
-  app.use('/api/v1/people/students/import', express.json({ limit: '7mb' }));
-  app.use('/api/v1/smart-import', express.json({ limit: '7mb' }));
+  app.use('/api/v1/people/students/import/parse', express.json({ limit: '7mb' }));
+  app.use('/api/v1/smart-import/:kind/parse', express.json({ limit: '7mb' }));
+  app.use('/api/v1/people/students/import', express.json({ limit: '1mb' }));
+  app.use('/api/v1/smart-import', express.json({ limit: '1mb' }));
   app.use(express.json());
 
   // Health check

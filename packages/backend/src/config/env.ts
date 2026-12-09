@@ -35,6 +35,16 @@ export const env = {
 
   // CORS
   CORS_ORIGIN: process.env.CORS_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'),
+
+  // Smart Import Resource Limits (configurable for Render Free vs VPS)
+  IMPORT_MAX_BYTES: parseInt(process.env.IMPORT_MAX_BYTES || String(5 * 1024 * 1024), 10),
+  IMPORT_MAX_ROWS: parseInt(process.env.IMPORT_MAX_ROWS || '2000', 10),
+  IMPORT_MAX_COLUMNS: parseInt(process.env.IMPORT_MAX_COLUMNS || '60', 10),
+  IMPORT_MAX_CELL: parseInt(process.env.IMPORT_MAX_CELL || '2000', 10),
+  IMPORT_MAX_BATCH_ROWS: parseInt(process.env.IMPORT_MAX_BATCH_ROWS || '100', 10),
+  IMPORT_MAX_CONCURRENT_OPS: parseInt(process.env.IMPORT_MAX_CONCURRENT_OPS || '1', 10),
+  IMPORT_QUEUE_MAX: parseInt(process.env.IMPORT_QUEUE_MAX || '4', 10),
+  IMPORT_QUEUE_TIMEOUT_MS: parseInt(process.env.IMPORT_QUEUE_TIMEOUT_MS || '10000', 10),
 };
 
 export const isDatabaseConfigured = (): boolean => {
