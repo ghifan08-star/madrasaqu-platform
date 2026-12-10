@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Stock Adjustment Module
 // Cycle counting, physical inventory discrepancies, write-offs & corrections
@@ -295,7 +296,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                       {adj.adjustment_number}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {new Date(adj.adjustment_date).toLocaleDateString()}
+                      {formatIndonesianDate(adj.adjustment_date)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <span className="inline-flex items-center gap-1">
@@ -530,7 +531,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div>
                 <span className="text-slate-400 block">Tanggal:</span>
-                <span className="font-semibold text-slate-900">{new Date(viewingAdj.adjustment_date).toLocaleDateString()}</span>
+                <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingAdj.adjustment_date)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Catatan:</span>

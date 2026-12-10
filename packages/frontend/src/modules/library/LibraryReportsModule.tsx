@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Library Reports & Audit Module
 // Comprehensive Compliance Registers, Physical Holdings Audit, Circulation
@@ -391,10 +392,10 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                         <div className="font-medium text-slate-800">{i.book_copy?.book?.title}</div>
                         <div className="text-xs text-slate-500">Acc: {i.book_copy?.accession_number}</div>
                       </td>
-                      <td className="py-3 px-4 text-slate-600">{new Date(i.issue_date).toLocaleDateString()}</td>
-                      <td className="py-3 px-4 text-slate-600">{new Date(i.due_date).toLocaleDateString()}</td>
+                      <td className="py-3 px-4 text-slate-600">{formatIndonesianDate(i.issue_date)}</td>
+                      <td className="py-3 px-4 text-slate-600">{formatIndonesianDate(i.due_date)}</td>
                       <td className="py-3 px-4 text-slate-600">
-                        {i.return_date ? new Date(i.return_date).toLocaleDateString() : <span className="text-amber-600">Pending Return</span>}
+                        {i.return_date ? formatIndonesianDate(i.return_date) : <span className="text-amber-600">Pending Return</span>}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <Badge variant={i.status === 'RETURNED' ? 'emerald' : i.status === 'OVERDUE' ? 'rose' : 'indigo'}>
@@ -432,7 +433,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-slate-800">{f.reason}</div>
-                        <div className="text-xs text-slate-500">{new Date(f.fine_date).toLocaleDateString()}</div>
+                        <div className="text-xs text-slate-500">{formatIndonesianDate(f.fine_date)}</div>
                       </td>
                       <td className="py-3 px-4 text-right font-medium text-slate-900">{format(f.amount)}</td>
                       <td className="py-3 px-4 text-right text-emerald-600">{format(f.paid_amount)}</td>
@@ -474,7 +475,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                           {r.record_type}
                         </Badge>
                       </td>
-                      <td className="py-3 px-4 text-slate-600">{new Date(r.record_date).toLocaleDateString()}</td>
+                      <td className="py-3 px-4 text-slate-600">{formatIndonesianDate(r.record_date)}</td>
                       <td className="py-3 px-4 text-slate-700">
                         {r.responsible_member ? `${r.responsible_member.first_name} ${r.responsible_member.last_name}` : 'N/A'}
                       </td>

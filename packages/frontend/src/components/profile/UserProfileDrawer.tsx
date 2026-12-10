@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // UserProfileDrawer Component
 // Comprehensive slide-over profile drawer for the UNIVERSAL users model
@@ -349,7 +350,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       <span className="text-slate-400 font-medium block">Account Created</span>
                       <span className="text-slate-800 font-medium flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        {new Date(user.created_at).toLocaleDateString()}
+                        {formatIndonesianDate(user.created_at)}
                       </span>
                     </div>
                     <div>
@@ -376,11 +377,11 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                         {loginAccess?.status === 'ENABLED' ? (
                           <Badge variant="emerald" size="sm">
                             <CheckCircle className="w-3 h-3 mr-1" />
-                            Enabled
+                            Aktif
                           </Badge>
                         ) : loginAccess?.status === 'DISABLED' ? (
                           <Badge variant="rose" size="sm">
-                            Disabled
+                            Dinonaktifkan
                           </Badge>
                         ) : (
                           <Badge variant="slate" size="sm">
@@ -404,21 +405,21 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-lg text-xs">
                       <div>
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">School ID</span>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">Kode Sekolah</span>
                         <span className="font-mono font-bold text-slate-800">
                           {loginAccess?.school_id_code || (user.locations?.[0]?.school_id_code) || '—'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">User ID</span>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">ID Pengguna</span>
                         <span className="font-medium text-slate-800 font-mono">
                           {loginAccess?.username || user.username}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">Last Login</span>
+                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">Login Terakhir</span>
                         <span className="text-slate-600">
-                          {loginAccess?.last_login_at ? new Date(loginAccess.last_login_at).toLocaleString() : 'Never'}
+                          {loginAccess?.last_login_at ? new Date(loginAccess.last_login_at).toLocaleString('id-ID') : 'Belum pernah'}
                         </span>
                       </div>
                     </div>
@@ -432,7 +433,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                           loading={actionLoading}
                           onClick={() => setShowCreateModal(true)}
                         >
-                          Create Login Access
+                          Buat Akses Login
                         </Button>
                       ) : (
                         <>
@@ -444,7 +445,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               loading={actionLoading}
                               onClick={() => handleToggleLoginStatus('DISABLED')}
                             >
-                              Disable Login
+                              Nonaktifkan Login
                             </Button>
                           ) : (
                             <Button
@@ -995,7 +996,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               {log.action} • {log.module}
                             </span>
                             <span className="text-slate-400 text-[11px]">
-                              {new Date(log.created_at).toLocaleString()}
+                              {new Date(log.created_at).toLocaleString('id-ID')}
                             </span>
                           </div>
                           <div className="text-slate-500 text-[11px]">
@@ -1075,13 +1076,13 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
           setShowCreateModal(false);
           setCreatePassword('');
         }}
-        title="Create Login Access"
-        subtitle={user ? `Generate login credentials for ${user.username}` : 'Generate credentials'}
+        title="Buat Akses Login"
+        subtitle={user ? `Buat kredensial login untuk ${user.username}` : 'Buat kredensial login'}
         maxWidth="sm"
       >
         <form onSubmit={handleCreateLoginAccess} className="space-y-4">
           <Input
-            label="Password"
+            label="Kata Sandi"
             type="password"
             autoComplete="new-password"
             placeholder="Masukkan minimal 6 karakter"
@@ -1109,7 +1110,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
               loading={actionLoading}
               disabled={!createPassword || createPassword.length < 6}
             >
-              Create Access
+              Buat Akses
             </Button>
           </div>
         </form>

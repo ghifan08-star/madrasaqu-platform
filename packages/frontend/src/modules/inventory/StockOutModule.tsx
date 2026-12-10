@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Stock Out Module (Goods Issues)
 // Issue inventory goods to students, departments, or staff & record physical decrement
@@ -308,7 +309,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
                       {iss.issue_number}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {new Date(iss.issue_date).toLocaleDateString()}
+                      {formatIndonesianDate(iss.issue_date)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <span className="inline-flex items-center gap-1">
@@ -553,7 +554,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div>
                 <span className="text-slate-400 block">Issue Date:</span>
-                <span className="font-semibold text-slate-900">{new Date(viewingIssue.issue_date).toLocaleDateString()}</span>
+                <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingIssue.issue_date)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Catatan:</span>

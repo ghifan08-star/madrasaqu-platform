@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // ReportCardsModule
 // Professional School Report Card Generation & Print-Ready Layout
@@ -579,7 +580,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
           {/* Footer stamp */}
           <div className="mt-8 pt-4 border-t border-slate-200 text-center text-[10px] text-slate-400">
-            Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: {new Date().toLocaleDateString('id-ID')}
+            Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: {formatIndonesianDate(new Date())}
           </div>
         </div>
       )}

@@ -303,11 +303,11 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
                       {t.actual_start_at ? (
                         <div className="text-2xs space-y-0.5">
                           <div className="text-emerald-700">
-                            Start: {new Date(t.actual_start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            Start: {new Date(t.actual_start_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                           </div>
                           {t.actual_end_at && (
                             <div className="text-purple-700">
-                              End: {new Date(t.actual_end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              End: {new Date(t.actual_end_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                             </div>
                           )}
                         </div>

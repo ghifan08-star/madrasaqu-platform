@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // ExamMasterModule
 // Examination & Assessment Definitions Master
@@ -341,7 +342,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                       {EXAM_TYPES.find((t) => t.value === ex.exam_type)?.label || ex.exam_type}
                     </td>
                     <td className="py-3.5 px-4 text-slate-500">
-                      {new Date(ex.start_date).toLocaleDateString()} — {new Date(ex.end_date).toLocaleDateString()}
+                      {formatIndonesianDate(ex.start_date)} — {formatIndonesianDate(ex.end_date)}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5">
@@ -623,7 +624,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
               Batal
             </Button>
             <Button type="submit" variant="primary" loading={saving}>
-              {editingExam ? 'Update Exam' : 'Create Exam'}
+              {editingExam ? 'Perbarui Ujian' : 'Buat Ujian'}
             </Button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Admissions & Enquiry CRM Module
 // Full pipeline: Lead capture, follow-up tracking, applications,
@@ -159,12 +160,12 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
   // Public lead generator tester state
   const [publicTesterForm, setPublicTesterForm] = useState({
-    student_first_name: 'Ananya',
-    student_last_name: 'Sharma',
-    parent_name: 'Vikram Sharma',
-    primary_phone: '+91 98765 43210',
-    email: 'vikram.sharma@example.com',
-    notes: 'Interested in Grade 6 admission for the upcoming academic session.',
+    student_first_name: 'Siti',
+    student_last_name: 'Nur Aisyah',
+    parent_name: 'Abdul Rahman',
+    primary_phone: '081234567890',
+    email: 'abdul.rahman@example.com',
+    notes: 'Berminat mendaftar kelas VII pada tahun ajaran mendatang.',
   });
   const [publicSubmitResult, setPublicSubmitResult] = useState<any>(null);
 
@@ -815,7 +816,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                       </td>
                       <td className="py-3 px-4">{getStatusBadge(enquiry.status)}</td>
                       <td className="py-3 px-4 text-xs text-slate-500">
-                        {new Date(enquiry.created_at).toLocaleDateString()}
+                        {formatIndonesianDate(enquiry.created_at)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">

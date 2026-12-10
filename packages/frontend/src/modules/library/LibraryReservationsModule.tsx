@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Library Reservations Module
 // Manage Book Hold Queues, Reservation Requests, Expiry, and Cancellations
@@ -311,10 +312,10 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                       )}
                     </td>
                     <td className="py-3 px-4 text-slate-600">
-                      {new Date(resv.reservation_date).toLocaleDateString()}
+                      {formatIndonesianDate(resv.reservation_date)}
                     </td>
                     <td className="py-3 px-4 text-slate-600">
-                      {new Date(resv.expiry_date).toLocaleDateString()}
+                      {formatIndonesianDate(resv.expiry_date)}
                     </td>
                     <td className="py-3 px-4">{getStatusBadge(resv.status)}</td>
                     <td className="py-3 px-4 text-right">

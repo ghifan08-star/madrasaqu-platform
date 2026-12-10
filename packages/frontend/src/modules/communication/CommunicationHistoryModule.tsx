@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 import React, { useEffect, useState } from 'react';
 import {
   Clock,
@@ -322,8 +323,8 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                     </td>
                     <td className="px-4 py-3 text-slate-500">
                       {comm.published_at
-                        ? new Date(comm.published_at).toLocaleDateString()
-                        : new Date(comm.created_at).toLocaleDateString()}
+                        ? formatIndonesianDate(comm.published_at)
+                        : formatIndonesianDate(comm.created_at)}
                     </td>
                     <td className="px-4 py-3 text-center">{getStatusBadge(comm.status)}</td>
                     <td className="px-4 py-3 text-center font-bold text-slate-900">
@@ -438,7 +439,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                 {getStatusBadge(viewingComm.status)}
               </div>
               <div className="text-xs text-slate-400">
-                Created: {new Date(viewingComm.created_at).toLocaleString()}
+                Created: {new Date(viewingComm.created_at).toLocaleString('id-ID')}
               </div>
             </div>
 

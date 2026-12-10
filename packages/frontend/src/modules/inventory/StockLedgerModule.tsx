@@ -122,7 +122,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
     ];
 
     const rows = entries.map(e => [
-      `"${new Date(e.created_at).toLocaleString()}"`,
+      `"${new Date(e.created_at).toLocaleString('id-ID')}"`,
       `"${e.movement_type}"`,
       `"${e.reference_type}"`,
       `"${e.sku?.sku_code || ''}"`,
@@ -331,10 +331,10 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right font-mono text-slate-500">
-                        {entry.previous_balance.toLocaleString()}
+                        {entry.previous_balance.toLocaleString('id-ID')}
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-bold text-slate-900">
-                        {entry.new_balance.toLocaleString()}
+                        {entry.new_balance.toLocaleString('id-ID')}
                       </td>
                       <td className="px-4 py-3 text-right font-mono text-slate-600">
                         {format(entry.unit_cost || 0)}

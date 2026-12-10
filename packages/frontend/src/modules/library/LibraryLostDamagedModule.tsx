@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Library Lost / Damaged / Disposed Module
 // Incident Logging, De-accessioning, Scrapping, and Cost Recovery
@@ -342,7 +343,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                     </td>
                     <td className="py-3 px-4">{getTypeBadge(record.record_type)}</td>
                     <td className="py-3 px-4 text-slate-600">
-                      {new Date(record.record_date).toLocaleDateString()}
+                      {formatIndonesianDate(record.record_date)}
                     </td>
                     <td className="py-3 px-4">
                       {record.responsible_member ? (

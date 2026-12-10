@@ -260,7 +260,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="p-4 border-slate-200">
               <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Stok</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">{totalValuationUnits.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-slate-900 mt-1">{totalValuationUnits.toLocaleString('id-ID')}</div>
               <div className="text-[11px] text-slate-400 mt-1">Across {filteredValuation.length} line items</div>
             </Card>
             <Card className="p-4 border-slate-200">
@@ -346,7 +346,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right font-bold text-slate-900">
-                          {row.quantity.toLocaleString()}
+                          {row.quantity.toLocaleString('id-ID')}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-slate-600">
                           {format(row.cost_price)}
@@ -391,7 +391,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
             </Card>
             <Card className="p-4 border-slate-200">
               <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Suggested Order Units</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">{totalSuggestedUnits.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-slate-900 mt-1">{totalSuggestedUnits.toLocaleString('id-ID')}</div>
               <div className="text-[11px] text-slate-400 mt-1">Recommended replenishment quantities</div>
             </Card>
             <Card className="p-4 border-slate-200">
@@ -454,7 +454,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right font-mono font-bold text-rose-600">
-                            {row.current_quantity.toLocaleString()}
+                            {row.current_quantity.toLocaleString('id-ID')}
                           </td>
                           <td className="px-4 py-3 text-right font-mono text-slate-500">
                             {row.reorder_level}

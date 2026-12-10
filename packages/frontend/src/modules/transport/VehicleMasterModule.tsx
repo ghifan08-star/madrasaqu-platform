@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Vehicle Master Module
 // CRUD for Fleet Vehicles, Maintenance, Document Tracking & Expiries
@@ -397,12 +398,12 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                       <div className="space-y-0.5 text-2xs">
                         {v.insurance_expiry && (
                           <div className="text-slate-500">
-                            Ins: <span className="font-mono">{new Date(v.insurance_expiry).toLocaleDateString()}</span>
+                            Ins: <span className="font-mono">{formatIndonesianDate(v.insurance_expiry)}</span>
                           </div>
                         )}
                         {v.fitness_expiry && (
                           <div className="text-slate-500">
-                            Fit: <span className="font-mono">{new Date(v.fitness_expiry).toLocaleDateString()}</span>
+                            Fit: <span className="font-mono">{formatIndonesianDate(v.fitness_expiry)}</span>
                           </div>
                         )}
                         {!v.insurance_expiry && !v.fitness_expiry && (
@@ -703,19 +704,19 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <div>
                   Insurance Expiry:{' '}
                   <span className="font-mono font-semibold">
-                    {viewingVehicle.insurance_expiry ? new Date(viewingVehicle.insurance_expiry).toLocaleDateString() : 'N/A'}
+                    {viewingVehicle.insurance_expiry ? formatIndonesianDate(viewingVehicle.insurance_expiry) : 'N/A'}
                   </span>
                 </div>
                 <div>
                   Fitness Expiry:{' '}
                   <span className="font-mono font-semibold">
-                    {viewingVehicle.fitness_expiry ? new Date(viewingVehicle.fitness_expiry).toLocaleDateString() : 'N/A'}
+                    {viewingVehicle.fitness_expiry ? formatIndonesianDate(viewingVehicle.fitness_expiry) : 'N/A'}
                   </span>
                 </div>
                 <div>
                   Next Service Due:{' '}
                   <span className="font-mono font-semibold">
-                    {viewingVehicle.next_service_due ? new Date(viewingVehicle.next_service_due).toLocaleDateString() : 'N/A'}
+                    {viewingVehicle.next_service_due ? formatIndonesianDate(viewingVehicle.next_service_due) : 'N/A'}
                   </span>
                 </div>
                 <div>

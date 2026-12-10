@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Driver / Transport Staff Module
 // Assign Staff / Faculty Users to Fleet Vehicles with License Validation
@@ -277,7 +278,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                     <td className="p-3">
                       {v.current_driver_assignment?.license_expiry ? (
                         <span className="font-mono text-xs">
-                          {new Date(v.current_driver_assignment.license_expiry).toLocaleDateString()}
+                          {formatIndonesianDate(v.current_driver_assignment.license_expiry)}
                         </span>
                       ) : (
                         <span className="text-slate-400 italic text-2xs">N/A</span>
@@ -285,7 +286,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                     </td>
                     <td className="p-3 text-slate-500">
                       {v.current_driver_assignment?.start_date
-                        ? new Date(v.current_driver_assignment.start_date).toLocaleDateString()
+                        ? formatIndonesianDate(v.current_driver_assignment.start_date)
                         : '—'}
                     </td>
                     <td className="p-3 text-right">
@@ -472,7 +473,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
               {availableStaff.length === 0 && (
                 <div className="mt-1.5 flex items-center justify-between gap-2 text-2xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
                   <span>
-                    No eligible transport drivers found. Drivers must have a certified transport driver profile.
+                    Belum ada pengemudi yang memenuhi syarat. Pegawai harus memiliki sertifikasi pengemudi transportasi yang aktif.
                   </span>
                   {canAssignDriver && (
                     <button
@@ -568,8 +569,8 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                         License: {h.license_number || 'N/A'} (Exp: {h.license_expiry || 'N/A'})
                       </div>
                       <div className="text-2xs text-slate-400">
-                        Duration: {new Date(h.start_date).toLocaleDateString()} —{' '}
-                        {h.end_date ? new Date(h.end_date).toLocaleDateString() : 'Present'}
+                        Duration: {formatIndonesianDate(h.start_date)} —{' '}
+                        {h.end_date ? formatIndonesianDate(h.end_date) : 'Present'}
                       </div>
                     </div>
                     <Badge variant={h.status === 'ACTIVE' ? 'emerald' : 'slate'}>{h.status}</Badge>

@@ -665,7 +665,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                           {r.marked_by || 'System'}
                         </td>
                         <td className="py-2.5 px-4 text-right text-slate-400 font-mono text-[11px]">
-                          {r.marked_at ? new Date(r.marked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}
+                          {r.marked_at ? new Date(r.marked_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-'}
                         </td>
                       </tr>
                     ))}

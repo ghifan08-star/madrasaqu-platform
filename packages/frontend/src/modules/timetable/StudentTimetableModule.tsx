@@ -1065,7 +1065,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                     </div>
 
                     <div className="text-[11px] text-slate-500 mt-2 space-y-0.5">
-                      <div>Created: {new Date(ver.created_at).toLocaleString()}</div>
+                      <div>Created: {new Date(ver.created_at).toLocaleString('id-ID')}</div>
                       {ver.created_by_name && <div>By: {ver.created_by_name}</div>}
                     </div>
 

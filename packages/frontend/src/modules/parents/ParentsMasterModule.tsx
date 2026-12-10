@@ -544,7 +544,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
       <Modal
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
-        title="Register Parent / Guardian"
+        title="Daftarkan Orang Tua / Wali"
       >
         <form onSubmit={handleAddParent} className="space-y-4 text-xs">
           {errorMessage && (
@@ -739,7 +739,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" disabled={addSubmitting}>
-              {addSubmitting ? 'Saving...' : 'Register Parent'}
+              {addSubmitting ? 'Menyimpan...' : 'Daftarkan Orang Tua / Wali'}
             </Button>
           </div>
         </form>

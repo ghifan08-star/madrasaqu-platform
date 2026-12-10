@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Inventory Dashboard Module
 // High-Level KPIs, Stock Valuation, Low Stock & Out of Stock Alerts,
@@ -291,7 +292,7 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
                       return (
                         <tr key={act.id} className="hover:bg-slate-50/60">
                           <td className="py-2 text-[11px] text-slate-500 whitespace-nowrap">
-                            {new Date(act.created_at).toLocaleDateString()} {new Date(act.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {formatIndonesianDate(act.created_at)} {new Date(act.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                           </td>
                           <td className="py-2">
                             <span className="font-semibold text-slate-800">{act.sku?.sku_code || 'SKU'}</span>

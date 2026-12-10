@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Stock In Module (Goods Receipt Notes)
 // Receive direct deliveries into warehouse/branches & record physical stock in
@@ -299,7 +300,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
                       {rec.receipt_number}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {new Date(rec.receipt_date).toLocaleDateString()}
+                      {formatIndonesianDate(rec.receipt_date)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <span className="inline-flex items-center gap-1">
@@ -539,7 +540,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div>
                 <span className="text-slate-400 block">Receipt Date:</span>
-                <span className="font-semibold text-slate-900">{new Date(viewingReceipt.receipt_date).toLocaleDateString()}</span>
+                <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingReceipt.receipt_date)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Total Cost:</span>

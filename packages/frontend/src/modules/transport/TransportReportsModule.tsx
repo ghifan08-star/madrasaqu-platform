@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Transport Reports Module
 // Fleet Capacity Utilization, Student Manifests, Expiry Audits, and Trips Ledger
@@ -344,19 +345,19 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
                     <td className="p-3 font-bold text-slate-900">{v.vehicle_number}</td>
                     <td className="p-3 font-mono text-slate-800">{v.registration_number}</td>
                     <td className="p-3 font-mono">
-                      {v.insurance_expiry ? new Date(v.insurance_expiry).toLocaleDateString() : 'N/A'}
+                      {v.insurance_expiry ? formatIndonesianDate(v.insurance_expiry) : 'N/A'}
                     </td>
                     <td className="p-3 font-mono">
-                      {v.fitness_expiry ? new Date(v.fitness_expiry).toLocaleDateString() : 'N/A'}
+                      {v.fitness_expiry ? formatIndonesianDate(v.fitness_expiry) : 'N/A'}
                     </td>
                     <td className="p-3 font-mono">
-                      {v.permit_expiry ? new Date(v.permit_expiry).toLocaleDateString() : 'N/A'}
+                      {v.permit_expiry ? formatIndonesianDate(v.permit_expiry) : 'N/A'}
                     </td>
                     <td className="p-3 font-mono">
-                      {v.puc_expiry ? new Date(v.puc_expiry).toLocaleDateString() : 'N/A'}
+                      {v.puc_expiry ? formatIndonesianDate(v.puc_expiry) : 'N/A'}
                     </td>
                     <td className="p-3 font-mono font-medium text-amber-700">
-                      {v.next_service_due ? new Date(v.next_service_due).toLocaleDateString() : 'N/A'}
+                      {v.next_service_due ? formatIndonesianDate(v.next_service_due) : 'N/A'}
                     </td>
                   </tr>
                 ))}

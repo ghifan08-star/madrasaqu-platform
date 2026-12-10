@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Purchase Orders Module
 // Procurement lifecycle: Vendor ordering, cost tracking & warehouse receiving
@@ -386,7 +387,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 { value: '', label: 'All Statuses' },
                 { value: 'ORDERED', label: 'Ordered' },
                 { value: 'PARTIALLY_RECEIVED', label: 'Partially Received' },
-                { value: 'RECEIVED', label: 'Fully Received' },
+                { value: 'RECEIVED', label: 'Diterima Sepenuhnya' },
                 { value: 'CANCELLED', label: 'Cancelled' },
               ]}
             />
@@ -435,7 +436,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                         {po.po_number}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {new Date(po.order_date).toLocaleDateString()}
+                        {formatIndonesianDate(po.order_date)}
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1 font-medium text-slate-900">
@@ -839,7 +840,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div>
                 <span className="text-slate-400 block">Tanggal Pesanan:</span>
-                <span className="font-semibold text-slate-900">{new Date(viewingPO.order_date).toLocaleDateString()}</span>
+                <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingPO.order_date)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Status:</span>

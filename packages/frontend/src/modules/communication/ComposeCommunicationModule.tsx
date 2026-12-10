@@ -314,7 +314,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             title={!canCreateNotice ? 'Memerlukan izin communication.create' : undefined}
             icon={<Save className="w-4 h-4" />}
           >
-            {saving ? 'Saving...' : 'Save Draft'}
+            {saving ? 'Menyimpan...' : 'Simpan Draf'}
           </Button>
 
           <Button

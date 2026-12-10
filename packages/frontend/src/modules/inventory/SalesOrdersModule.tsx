@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Sales Orders Module
 // Student uniforms, books & stationery sales orders, tracking & fulfillment
@@ -472,7 +473,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                         {so.so_number}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {new Date(so.order_date).toLocaleDateString()}
+                        {formatIndonesianDate(so.order_date)}
                       </td>
                       <td className="px-4 py-3">
                         <span className="font-semibold text-slate-900 block">{so.customer_name}</span>
@@ -890,7 +891,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
               </div>
               <div>
                 <span className="text-slate-400 block">Tanggal Pesanan:</span>
-                <span className="font-semibold text-slate-900">{new Date(viewingSO.order_date).toLocaleDateString()}</span>
+                <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingSO.order_date)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block">Status / Payment:</span>

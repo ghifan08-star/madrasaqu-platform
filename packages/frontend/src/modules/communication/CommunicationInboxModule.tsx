@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 import React, { useEffect, useState } from 'react';
 import {
   Inbox,
@@ -244,7 +245,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
                     </p>
 
                     <div className="flex items-center gap-4 text-2xs text-slate-400 pt-1">
-                      <span>Received: {new Date(item.sent_at).toLocaleDateString()}</span>
+                      <span>Received: {formatIndonesianDate(item.sent_at)}</span>
                       {comm?.location?.location_name && (
                         <span>Campus: {comm.location.location_name}</span>
                       )}
@@ -271,7 +272,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
                     )}
 
                     <span className="text-2xs text-slate-400">
-                      {new Date(item.sent_at).toLocaleTimeString([], {
+                      {new Date(item.sent_at).toLocaleTimeString('id-ID', {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
@@ -300,7 +301,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
                 )}
               </div>
               <div className="text-xs text-slate-400">
-                {new Date(selectedNotice.sent_at).toLocaleString()}
+                {new Date(selectedNotice.sent_at).toLocaleString('id-ID')}
               </div>
             </div>
 
@@ -318,7 +319,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
                   </div>
                   <div className="text-2xs text-purple-700">
                     {selectedNotice.acknowledgement_status === 'ACKNOWLEDGED'
-                      ? `Acknowledged by you on ${selectedNotice.acknowledged_at ? new Date(selectedNotice.acknowledged_at).toLocaleString() : 'Record'}`
+                      ? `Acknowledged by you on ${selectedNotice.acknowledged_at ? new Date(selectedNotice.acknowledged_at).toLocaleString('id-ID') : 'Record'}`
                       : 'Please acknowledge that you have read and understood this notice.'}
                   </div>
                 </div>

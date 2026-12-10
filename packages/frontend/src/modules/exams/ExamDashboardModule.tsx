@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 import React, { useEffect, useState } from 'react';
 import {
   Award,
@@ -352,7 +353,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
                     <td className="py-3 px-3 font-mono text-slate-600">{ex.exam_code}</td>
                     <td className="py-3 px-3 text-slate-600">{ex.exam_type}</td>
                     <td className="py-3 px-3 text-slate-500">
-                      {new Date(ex.start_date).toLocaleDateString()} — {new Date(ex.end_date).toLocaleDateString()}
+                      {formatIndonesianDate(ex.start_date)} — {formatIndonesianDate(ex.end_date)}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <Badge

@@ -144,7 +144,7 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
                 logs.map(log => (
                   <tr key={log.id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="py-3 px-4 text-slate-500 whitespace-nowrap font-sans text-[11px]">
-                      {new Date(log.created_at).toLocaleString()}
+                      {new Date(log.created_at).toLocaleString('id-ID')}
                     </td>
 
                     <td className="py-3 px-4 font-sans">
@@ -207,7 +207,7 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
               </div>
               <div>
                 <span className="text-slate-400 text-[10px] uppercase font-semibold">Timestamp:</span>
-                <div className="font-semibold text-slate-900 mt-0.5">{new Date(viewingLog.created_at).toLocaleString()}</div>
+                <div className="font-semibold text-slate-900 mt-0.5">{new Date(viewingLog.created_at).toLocaleString('id-ID')}</div>
               </div>
             </div>
 

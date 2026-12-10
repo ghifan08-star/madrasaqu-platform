@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 import React, { useEffect, useState } from 'react';
 import {
   Bell,
@@ -219,7 +220,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                       {comm.location?.location_name || 'All Branches'}
                     </td>
                     <td className="px-4 py-3 text-slate-500">
-                      {comm.published_at ? new Date(comm.published_at).toLocaleDateString() : '—'}
+                      {comm.published_at ? formatIndonesianDate(comm.published_at) : '—'}
                     </td>
                     <td className="px-4 py-3 text-center font-bold text-slate-900">
                       {comm.recipient_count ?? 0}
@@ -282,8 +283,8 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
               </div>
               <div className="text-xs text-slate-400">
                 {viewingComm.published_at
-                  ? new Date(viewingComm.published_at).toLocaleString()
-                  : new Date(viewingComm.created_at).toLocaleString()}
+                  ? new Date(viewingComm.published_at).toLocaleString('id-ID')
+                  : new Date(viewingComm.created_at).toLocaleString('id-ID')}
               </div>
             </div>
 

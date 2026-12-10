@@ -122,7 +122,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Barang / Aset</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
-                {loading ? '...' : (metrics?.total_assets ?? 0).toLocaleString()}
+                {loading ? '...' : (metrics?.total_assets ?? 0).toLocaleString('id-ID')}
               </h3>
               <p className="text-xs text-gray-500 mt-1">Aset terdata aktif di master</p>
             </div>
@@ -138,7 +138,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Dalam Penggunaan / Kustodi</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
-                {loading ? '...' : (metrics?.assigned_assets ?? 0).toLocaleString()}
+                {loading ? '...' : (metrics?.assigned_assets ?? 0).toLocaleString('id-ID')}
               </h3>
               <p className="text-xs text-indigo-600 font-medium mt-1">
                 {metrics && metrics.total_assets > 0
@@ -158,7 +158,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Sedang Diservis</p>
               <h3 className="text-2xl font-bold text-gray-900 mt-1">
-                {loading ? '...' : (metrics?.under_maintenance ?? 0).toLocaleString()}
+                {loading ? '...' : (metrics?.under_maintenance ?? 0).toLocaleString('id-ID')}
               </h3>
               <p className="text-xs text-amber-600 font-medium mt-1">
                 {(metrics?.maintenance_due ?? 0)} jadwal perbaikan

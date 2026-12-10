@@ -226,7 +226,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
                       {format(d.disposal_value || 0)}
                     </td>
                     <td className="py-3 px-4 text-xs text-right text-gray-600 font-medium">
-                      {d.approved_by_user ? `${d.approved_by_user.first_name} ${d.approved_by_user.last_name}` : 'School Director'}
+                      {d.approved_by_user ? `${d.approved_by_user.first_name} ${d.approved_by_user.last_name}` : 'Penyetuju belum tercatat'}
                     </td>
                   </tr>
                 ))

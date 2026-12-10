@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 import React, { useEffect, useState } from 'react';
 import {
   TrendingUp,
@@ -160,7 +161,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
           >
             {communications.map((c) => (
               <option key={c.id} value={c.id}>
-                [{c.communication_type}] {c.title} ({new Date(c.created_at).toLocaleDateString()})
+                [{c.communication_type}] {c.title} ({formatIndonesianDate(c.created_at)})
               </option>
             ))}
           </select>
@@ -311,7 +312,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-slate-500">
-                      {rec.read_at ? new Date(rec.read_at).toLocaleString() : '—'}
+                      {rec.read_at ? new Date(rec.read_at).toLocaleString('id-ID') : '—'}
                     </td>
                     <td className="px-4 py-3">
                       {rec.acknowledgement_status === 'ACKNOWLEDGED' ? (
@@ -323,7 +324,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-500">
-                      {rec.acknowledged_at ? new Date(rec.acknowledged_at).toLocaleString() : '—'}
+                      {rec.acknowledged_at ? new Date(rec.acknowledged_at).toLocaleString('id-ID') : '—'}
                     </td>
                   </tr>
                 ))

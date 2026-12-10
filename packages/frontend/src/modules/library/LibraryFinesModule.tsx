@@ -1,3 +1,4 @@
+import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // Library Fines Module
 // Manage Overdue & Damage Penalties, Collections, Receipts, and Waivers
@@ -325,7 +326,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                         {fine.reason}
                       </div>
                       <div className="text-xs text-slate-500">
-                        Assessed on {new Date(fine.fine_date).toLocaleDateString()}
+                        Assessed on {formatIndonesianDate(fine.fine_date)}
                         {fine.waiver_reason && ` • Waived: ${fine.waiver_reason}`}
                       </div>
                     </td>

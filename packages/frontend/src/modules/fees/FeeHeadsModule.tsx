@@ -427,7 +427,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
               Batal
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Saving...' : editingHead ? 'Save Changes' : 'Create Fee Head'}
+              {saving ? 'Menyimpan...' : editingHead ? 'Simpan Perubahan' : 'Buat Jenis Biaya'}
             </Button>
           </div>
         </form>

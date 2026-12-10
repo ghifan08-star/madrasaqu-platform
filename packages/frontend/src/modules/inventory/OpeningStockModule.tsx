@@ -186,7 +186,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 border-slate-200">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Stok</div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">{totalUnits.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">{totalUnits.toLocaleString('id-ID')}</div>
           <div className="text-[11px] text-slate-400 mt-1">Across all matching balances</div>
         </Card>
         <Card className="p-4 border-slate-200">
@@ -292,13 +292,13 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-slate-900">
-                        {stock.quantity.toLocaleString()}
+                        {stock.quantity.toLocaleString('id-ID')}
                       </td>
                       <td className="px-4 py-3 text-right text-slate-400 font-medium">
-                        {stock.reserved_quantity?.toLocaleString() || 0}
+                        {stock.reserved_quantity?.toLocaleString('id-ID') || 0}
                       </td>
                       <td className="px-4 py-3 text-right font-semibold text-brand-700">
-                        {available.toLocaleString()}
+                        {available.toLocaleString('id-ID')}
                       </td>
                       <td className="px-4 py-3 text-right text-slate-600 font-mono">
                         {format(cost)}
