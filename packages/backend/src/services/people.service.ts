@@ -697,6 +697,7 @@ export class PeopleService {
       section_name: input.section_name,
       stream: input.stream,
       medium: input.medium,
+      nationality: input.nationality?.trim() || 'Indonesia',
       house: input.house,
       blood_group: input.blood_group,
       admission_date: input.admission_date && input.admission_date.trim() ? input.admission_date : new Date().toISOString().split('T')[0],
@@ -867,6 +868,7 @@ export class PeopleService {
     if (input.section_name !== undefined) profileUpdates.section_name = input.section_name;
     if (input.stream !== undefined) profileUpdates.stream = input.stream;
     if (input.medium !== undefined) profileUpdates.medium = input.medium;
+    if (input.nationality !== undefined) profileUpdates.nationality = input.nationality.trim();
     if (input.house !== undefined) profileUpdates.house = input.house;
     if (input.gender !== undefined) profileUpdates.gender = input.gender;
     if (input.date_of_birth !== undefined) profileUpdates.date_of_birth = input.date_of_birth;

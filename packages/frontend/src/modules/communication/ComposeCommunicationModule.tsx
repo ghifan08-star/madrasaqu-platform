@@ -808,17 +808,19 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
             {deliveryMode === 'SCHEDULE' && (
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
-                <label className="block text-xs font-semibold text-blue-900">
-                  Select Delivery Date & Time (Asia/Kolkata IST) *
+                <label htmlFor="communication-scheduled-at" className="block text-xs font-semibold text-blue-900">
+                  Tanggal dan waktu pengiriman *
                 </label>
                 <input
+                  id="communication-scheduled-at"
                   type="datetime-local"
                   value={scheduledDateTime}
                   onChange={(e) => setScheduledDateTime(e.target.value)}
+                  aria-describedby="communication-scheduled-timezone"
                   className="px-3 py-2 border border-blue-300 rounded-md text-xs bg-white text-slate-800"
                 />
-                <p className="text-2xs text-blue-700">
-                  Scheduling is persisted in Supabase with standard timestamp conversion.
+                <p id="communication-scheduled-timezone" className="text-2xs text-blue-700">
+                  Waktu mengikuti zona waktu perangkat Anda.
                 </p>
               </div>
             )}

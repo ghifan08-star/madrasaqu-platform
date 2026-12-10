@@ -103,6 +103,7 @@ export class ProfileRepository {
       house: data.house || null,
       stream: data.stream || null,
       medium: data.medium || null,
+      nationality: data.nationality || 'Indonesia',
       blood_group: data.blood_group || null,
       emergency_contact_name: data.emergency_contact_name || null,
       emergency_contact_phone: data.emergency_contact_phone || null,
@@ -132,7 +133,7 @@ export class ProfileRepository {
     const cleanUpdates: Record<string, any> = {};
     const allowedCols = [
       'admission_number', 'admission_date', 'roll_number', 'academic_session',
-      'class_name', 'section_name', 'house', 'stream', 'medium', 'blood_group',
+      'class_name', 'section_name', 'house', 'stream', 'medium', 'nationality', 'blood_group',
       'emergency_contact_name', 'emergency_contact_phone',
     ] as const;
     for (const key of allowedCols) {

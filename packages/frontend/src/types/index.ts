@@ -336,6 +336,7 @@ export interface StudentProfile {
   house?: string;
   stream?: string;
   medium?: string;
+  nationality?: string;
   gender?: string;
   date_of_birth?: string;
   blood_group?: string;

@@ -677,8 +677,8 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
                             onChange={(e) => handleSubjectFieldChange(idx, 'grade_applicable', e.target.value === 'YES')}
                             className="px-2 py-1 text-xs rounded border border-slate-200 bg-white"
                           >
-                            <option value="YES">CBSE (A+ to F)</option>
-                            <option value="NO">Marks Only</option>
+                            <option value="YES">Nilai huruf (aturan sekolah)</option>
+                            <option value="NO">Nilai angka saja</option>
                           </select>
                         </td>
                       </tr>

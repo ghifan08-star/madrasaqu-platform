@@ -24,17 +24,24 @@ const createSchoolSchema = z.object({
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
-  country: z.string().default('India'),
-  timezone: z.string().default('Asia/Kolkata'),
+  country: z.string().default('Indonesia'),
+  timezone: z.string().default('Asia/Jakarta'),
   currency: z.string().default('IDR'),
   currency_symbol: z.string().optional(),
   currency_position: z.enum(['BEFORE', 'AFTER']).default('BEFORE'),
-  decimal_places: z.number().int().min(0).max(4).default(2),
+  decimal_places: z.number().int().min(0).max(4).optional(),
   date_format: z.string().default('DD/MM/YYYY'),
-  time_format: z.string().default('12h'),
-  locale: z.string().default('en-IN'),
+  time_format: z.string().default('24h'),
+  locale: z.string().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'SUSPENDED']).default('ACTIVE'),
 });
+
+const currencyDefaults: Record<string, { symbol: string; locale: string; decimals: number }> = {
+  IDR: { symbol: 'Rp ', locale: 'id-ID', decimals: 0 },
+  INR: { symbol: '₹', locale: 'en-IN', decimals: 2 },
+  USD: { symbol: '$', locale: 'en-US', decimals: 2 },
+  EUR: { symbol: '€', locale: 'de-DE', decimals: 2 },
+};
 
 schoolsRouter.get('/', requirePermission('schools.view'), async (req: Request, res: Response): Promise<void> => {
   try {
@@ -61,7 +68,13 @@ schoolsRouter.get('/:id', requirePermission('schools.view'), async (req: Request
 schoolsRouter.post('/', requirePermission('schools.manage'), async (req: Request, res: Response): Promise<void> => {
   try {
     const validated = createSchoolSchema.parse(req.body);
-    const school = await tenantService.createSchool(validated, req.userContext!);
+    const presentation = currencyDefaults[validated.currency] || { symbol: validated.currency, locale: 'id-ID', decimals: 2 };
+    const school = await tenantService.createSchool({
+      ...validated,
+      currency_symbol: validated.currency_symbol ?? presentation.symbol,
+      decimal_places: validated.decimal_places ?? presentation.decimals,
+      locale: validated.locale ?? presentation.locale,
+    }, req.userContext!);
     res.status(201).json({ success: true, data: school });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });

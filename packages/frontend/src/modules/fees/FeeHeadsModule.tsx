@@ -266,9 +266,9 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
                     </td>
                     <td className="px-4 py-3">
                       {head.is_taxable ? (
-                        <span className="text-amber-700 font-semibold">{head.tax_rate}% GST</span>
+                        <span className="text-amber-700 font-semibold">Pajak {head.tax_rate}%</span>
                       ) : (
-                        <span className="text-slate-400">Exempt</span>
+                        <span className="text-slate-400">Tanpa pajak</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-500 max-w-xs truncate">{head.description || '—'}</td>
@@ -371,7 +371,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Taxable?</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Status pajak</label>
               <div className="flex items-center gap-2 mt-2">
                 <input
                   type="checkbox"
@@ -381,13 +381,13 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
                   className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <label htmlFor="is_taxable" className="text-xs text-slate-700 cursor-pointer">
-                  Yes, GST applies
+                  Pos biaya ini dikenai pajak
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tax Rate (%)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Tarif pajak (%)</label>
               <Input
                 type="number"
                 min="0"

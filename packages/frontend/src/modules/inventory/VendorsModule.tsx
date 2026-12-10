@@ -215,7 +215,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Nama Pemasok</th>
                 <th className="py-3 px-4">Contact Info</th>
-                <th className="py-3 px-4">GSTIN / Tax ID</th>
+                <th className="py-3 px-4">Nomor Identitas Pajak</th>
                 <th className="py-3 px-4">Ketentuan Pembayaran</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -384,7 +384,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">GSTIN / Tax ID</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor Identitas Pajak</label>
               <input
                 type="text"
                 placeholder="contoh: NPWP sesuai dokumen"
