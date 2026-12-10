@@ -65,7 +65,7 @@ test('UI/UX + Existing Module Correction Acceptance Tests', async (t) => {
     // Check overflow modal handles 11th tab cleanly
     const overflowPath = path.join(frontendSrcDir, 'components/workspace/WorkspaceOverflowModal.tsx');
     const overflowContent = fs.readFileSync(overflowPath, 'utf8');
-    assert.match(overflowContent, /Maximum limit of 10 open tabs reached/);
+    assert.match(overflowContent, /Batas 10 tab terbuka tercapai/);
 
     // Dashboard card references 10 tabs
     const dashboardPath = path.join(frontendSrcDir, 'modules/dashboard/DashboardModule.tsx');

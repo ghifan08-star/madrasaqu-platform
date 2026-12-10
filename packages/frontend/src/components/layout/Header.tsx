@@ -57,10 +57,10 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, compact = fa
   return (
     <header className={`${compact ? 'min-h-[104px] py-2 grid grid-cols-[minmax(0,1fr)_auto] gap-y-1' : 'h-16 flex items-center justify-between'} mt-3 mx-3 lg:ml-3 lg:mr-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_rgb(15,45,98,0.04)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.35)] px-3 sm:px-4 md:px-6 gap-x-2 sm:gap-x-4 shrink-0 z-30 transition-colors`}>
       {compact && (
-        <div className="flex items-center gap-2 min-w-0 flex-1 h-11">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 h-11">
           <img src="/images/icon-madrasaqu.svg" alt="" className="w-8 h-8 rounded-lg object-contain" />
           <div className="min-w-0 leading-tight">
-            <span className="block font-bold text-sm text-[#0F2D62] dark:text-white">Madrasa<span className="text-[#2563EB]">qu</span></span>
+            <span className="block whitespace-nowrap font-bold text-sm max-[359px]:text-xs text-[#0F2D62] dark:text-white">Madrasa<span className="text-[#2563EB]">qu</span></span>
             <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[145px]">
               {userContext?.is_super_admin && !isDemoMode ? 'Platform Madrasaqu' : userContext?.school_name || 'Platform Madrasaqu'}
             </span>
