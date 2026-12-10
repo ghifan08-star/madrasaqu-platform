@@ -123,7 +123,7 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
             <Badge variant="indigo">Master Register</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Maintain author profiles, co-authors, and biographical details
+            Kelola profil penulis, penulis bersama, dan biografi
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenAdd}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Author
+            Tambah Penulis
           </Button>
         </div>
       </div>
@@ -160,8 +160,8 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Author Name</th>
-                <th className="py-3 px-4">Biography / Notes</th>
+                <th className="py-3 px-4">Nama Penulis</th>
+                <th className="py-3 px-4">Biografi / Catatan</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -171,14 +171,14 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={4} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading author records...
+                    Memuat data penulis...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="py-12 text-center text-gray-500">
                     <Users className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No authors recorded.
+                    Belum ada penulis.
                   </td>
                 </tr>
               ) : (
@@ -186,7 +186,7 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
                   <tr key={a.id} className="hover:bg-gray-50/70 transition-colors">
                     <td className="py-3 px-4 font-semibold text-gray-900">{a.name}</td>
                     <td className="py-3 px-4 text-xs text-gray-600 max-w-md">
-                      {a.biography || <span className="text-gray-400 italic">No biographical details</span>}
+                      {a.biography || <span className="text-gray-400 italic">Belum ada biografi.</span>}
                     </td>
                     <td className="py-3 px-4">
                       <Badge variant={a.status === 'ACTIVE' ? 'success' : 'slate'}>{a.status}</Badge>
@@ -217,7 +217,7 @@ export const AuthorsModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Author Full Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Lengkap Penulis *</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}

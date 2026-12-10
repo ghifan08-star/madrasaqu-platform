@@ -209,7 +209,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
             <div className="text-sm font-semibold text-rose-900">
               {(metrics?.damaged_assets ?? 0) + (metrics?.lost_assets ?? 0)} Problem Assets
             </div>
-            <div className="text-xs text-rose-700">Damaged, missing, or critical condition</div>
+            <div className="text-xs text-rose-700">Kondisi rusak, hilang, atau kritis</div>
           </div>
         </div>
 
@@ -219,9 +219,9 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
           </div>
           <div>
             <div className="text-sm font-semibold text-blue-900">
-              {metrics?.available_assets ?? 0} Available in Pool
+              {metrics?.available_assets ?? 0} Tersedia untuk Ditugaskan
             </div>
-            <div className="text-xs text-blue-700">Ready for instant assignment/deployment</div>
+            <div className="text-xs text-blue-700">Siap untuk ditugaskan</div>
           </div>
         </div>
       </div>
@@ -232,15 +232,15 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 col-span-1 lg:col-span-2">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
             <div>
-              <h3 className="font-semibold text-gray-900">Asset Categories & Capital Distribution</h3>
-              <p className="text-xs text-gray-500">Distribution across major school asset classifications</p>
+              <h3 className="font-semibold text-gray-900">Kategori Aset dan Sebaran Nilai Perolehan</h3>
+              <p className="text-xs text-gray-500">Sebaran menurut klasifikasi aset utama sekolah</p>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => openTab('assets_categories', 'Categories & Taxonomy', 'FolderTree')}
             >
-              Manage Categories <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              Kelola Kategori <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Button>
           </div>
 
@@ -269,7 +269,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
                 );
               })
             ) : (
-              <p className="text-sm text-gray-500 text-center py-8">No asset category data recorded.</p>
+              <p className="text-sm text-gray-500 text-center py-8">Belum ada data kategori aset.</p>
             )}
           </div>
         </Card>
@@ -278,7 +278,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 flex flex-col justify-between">
           <div>
             <h3 className="font-semibold text-gray-900 mb-1">Operational Launchpad</h3>
-            <p className="text-xs text-gray-500 mb-4">Direct shortcuts to daily asset workflows</p>
+            <p className="text-xs text-gray-500 mb-4">Akses cepat untuk kegiatan pengelolaan aset harian</p>
 
             <div className="space-y-2.5">
               <button
@@ -291,7 +291,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
                   </div>
                   <div>
                     <div className="text-sm font-medium text-gray-900">Custody & Assignment</div>
-                    <div className="text-xs text-gray-500">Issue or return staff & lab assets</div>
+                    <div className="text-xs text-gray-500">Serahkan atau terima kembali aset pegawai dan laboratorium</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-gray-400" />
@@ -306,8 +306,8 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
                     <ArrowLeftRight className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-900">Inter-Branch Movement</div>
-                    <div className="text-xs text-gray-500">Relocate between campuses or rooms</div>
+                    <div className="text-sm font-medium text-gray-900">Perpindahan Antar Cabang</div>
+                    <div className="text-xs text-gray-500">Pindahkan antar kampus atau ruangan</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-gray-400" />
@@ -338,8 +338,8 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
                     <FileSpreadsheet className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-900">Asset Audit Registers</div>
-                    <div className="text-xs text-gray-500">Export master asset register to CSV</div>
+                    <div className="text-sm font-medium text-gray-900">Daftar Audit Aset</div>
+                    <div className="text-xs text-gray-500">Ekspor data induk aset ke CSV</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-gray-400" />
@@ -348,14 +348,14 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div className="mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500 text-center">
-            Multi-tenant data isolated for School Tenant
+            Data lembaga dipisahkan menurut tenant sekolah
           </div>
         </Card>
       </div>
 
       {/* Location Distribution */}
       <Card className="p-5">
-        <h3 className="font-semibold text-gray-900 mb-3">Campus & Location Distribution</h3>
+        <h3 className="font-semibold text-gray-900 mb-3">Sebaran Kampus dan Lokasi</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {metrics?.by_location && metrics.by_location.length > 0 ? (
             metrics.by_location.map((loc) => (
@@ -377,7 +377,7 @@ export const AssetDashboardModule: React.FC<{ tabId?: string }> = () => {
               </div>
             ))
           ) : (
-            <p className="text-sm text-gray-500 col-span-3 text-center py-4">No campus placement data found.</p>
+            <p className="text-sm text-gray-500 col-span-3 text-center py-4">Belum ada data penempatan kampus.</p>
           )}
         </div>
       </Card>

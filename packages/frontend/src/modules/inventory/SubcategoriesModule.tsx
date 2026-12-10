@@ -144,9 +144,9 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <FolderTree className="w-5 h-5 text-brand-600" />
-            Inventory Subcategories
+            Subkategori Persediaan
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Granular sub-classifications mapped to parent categories.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Subkategori terperinci yang terhubung dengan kategori induk.</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={loadData} className="gap-1.5 text-xs">
@@ -179,7 +179,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="">All Parent Categories</option>
+              <option value="">Semua Kategori Induk</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
@@ -197,7 +197,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
               <tr>
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Nama Subkategori</th>
-                <th className="py-3 px-4">Parent Category</th>
+                <th className="py-3 px-4">Kategori Induk</th>
                 <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -207,13 +207,13 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading subcategories...
+                    Memuat subkategori...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No subcategories found.
+                    Belum ada subkategori.
                   </td>
                 </tr>
               ) : (
@@ -278,7 +278,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setFormCategoryId(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white disabled:bg-slate-50 disabled:text-slate-400"
             >
-              <option value="">Select Category</option>
+              <option value="">Pilih Kategori</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})

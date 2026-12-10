@@ -184,7 +184,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
             Lost, Damaged & Weeded Books
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Track de-accessioning, patron damage assessments, loss billing, and obsolete book disposals
+            Pantau penghapusan koleksi, penilaian kerusakan, tagihan kehilangan, dan buku usang
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -198,7 +198,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
             onClick={() => openModal('DAMAGED')}
           >
             <FileWarning className="w-4 h-4 mr-1.5" />
-            Report Damaged
+            Laporkan Kerusakan
           </Button>
           <Button
             variant="outline"
@@ -206,7 +206,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
             onClick={() => openModal('LOST')}
           >
             <AlertTriangle className="w-4 h-4 mr-1.5" />
-            Report Lost
+            Laporkan Kehilangan
           </Button>
           <Button
             variant="primary"
@@ -256,7 +256,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs uppercase font-medium text-slate-500">Total Billed / Assessed</p>
+              <p className="text-xs uppercase font-medium text-slate-500">Total Denda Ditetapkan</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">
                 {format(totalCostAssessed)}
               </h3>
@@ -302,11 +302,11 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                <th className="py-3 px-4">Book & Copy</th>
+                <th className="py-3 px-4">Buku dan Eksemplar</th>
                 <th className="py-3 px-4">Event Type</th>
                 <th className="py-3 px-4">Tanggal Kejadian</th>
                 <th className="py-3 px-4">Responsible Borrower</th>
-                <th className="py-3 px-4">Description / Findings</th>
+                <th className="py-3 px-4">Deskripsi / Temuan</th>
                 <th className="py-3 px-4 text-right">Cost Charged</th>
               </tr>
             </thead>
@@ -315,13 +315,13 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-600" />
-                    Loading records...
+                    Memuat data...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
-                    No lost or damaged records found.
+                    Belum ada data buku hilang atau rusak.
                   </td>
                 </tr>
               ) : (
@@ -354,7 +354,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                           </span>
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic">None / General</span>
+                        <span className="text-slate-400 italic">Tidak Ada / Umum</span>
                       )}
                     </td>
                     <td className="py-3 px-4 max-w-xs truncate text-slate-700">
@@ -398,7 +398,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Select Book Copy <span className="text-rose-500">*</span>
+              Pilih Eksemplar Buku <span className="text-rose-500">*</span>
             </label>
             <Select
               value={selectedCopyId}
@@ -479,7 +479,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
                     className="w-4 h-4 text-indigo-600 rounded border-slate-300"
                   />
                   <label htmlFor="chargeFine" className="text-sm font-medium text-slate-700">
-                    Automatically create pending fine entry in Borrower's account
+                    Buat denda tertunda pada akun peminjam secara otomatis
                   </label>
                 </div>
               )}

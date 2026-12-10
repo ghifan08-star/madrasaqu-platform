@@ -200,11 +200,11 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Issue & Return Circulation Desk</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Layanan Peminjaman dan Pengembalian</h1>
             <Badge variant="indigo">Daily Counter</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Check-out books, process returns, renew active loans, and calculate overdue fines automatically
+            Catat peminjaman, pengembalian, perpanjangan, dan denda keterlambatan
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenIssueModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Check-Out / Issue Book
+            Pinjamkan Buku
           </Button>
         </div>
       </div>
@@ -257,7 +257,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Book Title & Copy</th>
+                <th className="py-3 px-4">Judul dan Eksemplar Buku</th>
                 <th className="py-3 px-4">Borrower / Member</th>
                 <th className="py-3 px-4">Tanggal Pengeluaran</th>
                 <th className="py-3 px-4">Tanggal Jatuh Tempo</th>
@@ -271,14 +271,14 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading circulation ledger...
+                    Memuat riwayat peminjaman...
                   </td>
                 </tr>
               ) : filteredIssues.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <BookOpen className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No circulation records found.
+                    Belum ada data peminjaman.
                   </td>
                 </tr>
               ) : (
@@ -377,7 +377,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-              Select Available Copy *
+              Pilih Eksemplar Tersedia *
             </label>
             <Select
               options={
@@ -416,7 +416,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-              Scheduled Due Date *
+              Tanggal Jatuh Tempo *
             </label>
             <Input
               type="date"
@@ -425,12 +425,12 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
               required
             />
             <p className="text-[11px] text-gray-400 mt-1">
-              Default loan period is {settings?.loan_period_days || 14} days from today.
+              Default loan period is {settings?.loan_period_days || 14} hari dari hari ini.
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Issue Remarks</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan Peminjaman</label>
             <Input
               value={issueRemarks}
               onChange={(e) => setIssueRemarks(e.target.value)}
@@ -471,7 +471,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Return Date *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Pengembalian *</label>
             <Input
               type="date"
               value={returnDate}
@@ -482,7 +482,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-              Inspected Book Condition *
+              Kondisi Buku Setelah Diperiksa *
             </label>
             <Select
               options={[
@@ -498,7 +498,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Return Remarks</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan Pengembalian</label>
             <Input
               value={returnRemarks}
               onChange={(e) => setReturnRemarks(e.target.value)}

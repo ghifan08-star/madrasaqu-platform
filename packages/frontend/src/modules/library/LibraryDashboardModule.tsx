@@ -177,7 +177,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs text-gray-500 font-medium">Active Members</div>
+              <div className="text-xs text-gray-500 font-medium">Anggota Aktif</div>
               <div className="text-lg font-bold text-gray-900 mt-0.5">
                 {loading ? '...' : metrics?.active_members ?? 0}
               </div>
@@ -192,7 +192,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
               <BookmarkCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs text-gray-500 font-medium">Pending Reservations</div>
+              <div className="text-xs text-gray-500 font-medium">Reservasi Menunggu</div>
               <div className="text-lg font-bold text-gray-900 mt-0.5">
                 {loading ? '...' : metrics?.reserved_books ?? 0}
               </div>
@@ -237,8 +237,8 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Books by Category</h2>
-              <p className="text-xs text-gray-500">Catalog distribution across academic and literary disciplines</p>
+              <h2 className="text-base font-bold text-gray-900">Buku menurut Kategori</h2>
+              <p className="text-xs text-gray-500">Sebaran katalog menurut bidang ilmu dan sastra</p>
             </div>
             <Button
               variant="outline"
@@ -251,7 +251,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(metrics?.by_category || []).length === 0 ? (
-              <p className="text-xs text-gray-400 col-span-2 text-center py-6">No categories configured</p>
+              <p className="text-xs text-gray-400 col-span-2 text-center py-6">Belum ada kategori yang diatur</p>
             ) : (
               (metrics?.by_category || []).map((cat) => (
                 <div
@@ -275,15 +275,15 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Physical Copy Status</h2>
-              <p className="text-xs text-gray-500">Holdings condition and availability</p>
+              <h2 className="text-base font-bold text-gray-900">Status Eksemplar Fisik</h2>
+              <p className="text-xs text-gray-500">Kondisi dan ketersediaan koleksi</p>
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={() => openTab('library_copies', 'Book Copies', 'Copy')}
             >
-              All Copies
+              Semua Eksemplar
             </Button>
           </div>
 
@@ -317,15 +317,15 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Most Issued Books</h2>
-              <p className="text-xs text-gray-500">High circulation curriculum and literary materials</p>
+              <h2 className="text-base font-bold text-gray-900">Buku Paling Sering Dipinjam</h2>
+              <p className="text-xs text-gray-500">Bahan ajar dan bacaan yang sering dipinjam</p>
             </div>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
 
           <div className="divide-y divide-gray-100">
             {(metrics?.most_issued_books || []).length === 0 ? (
-              <p className="text-xs text-gray-400 py-6 text-center">No circulation history recorded</p>
+              <p className="text-xs text-gray-400 py-6 text-center">Belum ada riwayat peminjaman</p>
             ) : (
               (metrics?.most_issued_books || []).map((b, idx) => (
                 <div key={b.book_id} className="py-2.5 flex items-center justify-between text-xs">
@@ -348,15 +348,15 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Recent Circulation Activity</h2>
-              <p className="text-xs text-gray-500">Latest issues and check-in transactions</p>
+              <h2 className="text-base font-bold text-gray-900">Aktivitas Peminjaman Terbaru</h2>
+              <p className="text-xs text-gray-500">Peminjaman dan pengembalian terbaru</p>
             </div>
             <RotateCcw className="w-4 h-4 text-blue-600" />
           </div>
 
           <div className="divide-y divide-gray-100">
             {(metrics?.recent_issues || []).length === 0 ? (
-              <p className="text-xs text-gray-400 py-6 text-center">No recent issues</p>
+              <p className="text-xs text-gray-400 py-6 text-center">Belum ada peminjaman terbaru</p>
             ) : (
               (metrics?.recent_issues || []).map((i) => (
                 <div key={i.id} className="py-2.5 flex items-center justify-between text-xs">
@@ -381,9 +381,9 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
 
       {/* Quick Launchpad Navigation */}
       <Card className="p-5 bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-white border-blue-100">
-        <h3 className="text-sm font-bold text-gray-900 mb-2">Library Workspace Modules</h3>
+        <h3 className="text-sm font-bold text-gray-900 mb-2">Modul Perpustakaan</h3>
         <p className="text-xs text-gray-600 mb-4">
-          Open dedicated operational modules in multi-tab workspace:
+          Buka modul operasional melalui tab kerja:
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
@@ -392,7 +392,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
             className="p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-500 hover:shadow-xs transition-all text-left flex flex-col items-center justify-center gap-1.5 text-center"
           >
             <BookOpen className="w-5 h-5 text-blue-600" />
-            <span className="text-xs font-semibold text-gray-800">Book Master</span>
+            <span className="text-xs font-semibold text-gray-800">Data Induk Buku</span>
           </button>
 
           <button
@@ -400,7 +400,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
             className="p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-500 hover:shadow-xs transition-all text-left flex flex-col items-center justify-center gap-1.5 text-center"
           >
             <Copy className="w-5 h-5 text-indigo-600" />
-            <span className="text-xs font-semibold text-gray-800">Book Copies</span>
+            <span className="text-xs font-semibold text-gray-800">Eksemplar Buku</span>
           </button>
 
           <button
@@ -416,7 +416,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
             className="p-3 bg-white rounded-lg border border-blue-300 bg-blue-50/50 hover:border-blue-500 hover:shadow-xs transition-all text-left flex flex-col items-center justify-center gap-1.5 text-center"
           >
             <RotateCcw className="w-5 h-5 text-blue-700" />
-            <span className="text-xs font-bold text-blue-900">Issue / Return</span>
+            <span className="text-xs font-bold text-blue-900">Peminjaman / Pengembalian</span>
           </button>
 
           <button

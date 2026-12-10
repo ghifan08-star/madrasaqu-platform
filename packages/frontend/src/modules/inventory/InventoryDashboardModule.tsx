@@ -81,7 +81,7 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
       <div className="p-8 flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <RefreshCw className="w-8 h-8 text-brand-600 animate-spin" />
-          <span className="text-xs text-slate-500 font-medium">Loading Inventory Intelligence...</span>
+          <span className="text-xs text-slate-500 font-medium">Memuat ringkasan persediaan...</span>
         </div>
       </div>
     );
@@ -210,12 +210,12 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
                 onClick={() => openTab('inventory_reports', 'Inventory Reports', 'FileSpreadsheet')}
                 className="text-[11px] text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1"
               >
-                View All <ArrowRight className="w-3 h-3" />
+                Lihat Semua <ArrowRight className="w-3 h-3" />
               </button>
             </div>
             <div className="mt-3 divide-y divide-slate-100">
               {lowStockAlerts.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400">All SKUs healthy above reorder point</div>
+                <div className="py-6 text-center text-xs text-slate-400">Semua barang memiliki stok di atas batas pemesanan ulang</div>
               ) : (
                 lowStockAlerts.map((alert) => (
                   <div key={alert.sku_id + alert.location_id} className="py-3 flex items-center justify-between">
@@ -256,8 +256,8 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
           <Card className="p-5 bg-white border border-slate-200/80 rounded-xl shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Recent Stock Movements</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Immutable audit trail of physical changes</p>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Pergerakan Stok Terbaru</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">Jejak audit perubahan fisik barang</p>
               </div>
               <button
                 onClick={() => openTab('inventory_stock_ledger', 'Stock Ledger', 'ClipboardList')}
@@ -271,9 +271,9 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-100 text-slate-400 text-[10px] uppercase font-semibold">
-                    <th className="py-2.5">Date & Time</th>
+                    <th className="py-2.5">Tanggal dan Waktu</th>
                     <th className="py-2.5">SKU / Item</th>
-                    <th className="py-2.5">Type</th>
+                    <th className="py-2.5">Jenis</th>
                     <th className="py-2.5 text-right">Jumlah</th>
                     <th className="py-2.5 text-right">Saldo Baru</th>
                     <th className="py-2.5">Catatan</th>
@@ -283,7 +283,7 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
                   {stats?.recent_activities?.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-6 text-center text-slate-400">
-                        No recent movements logged today
+                        Belum ada perpindahan yang tercatat hari ini
                       </td>
                     </tr>
                   ) : (

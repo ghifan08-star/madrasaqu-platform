@@ -182,10 +182,10 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <FileBarChart className="w-6 h-6 text-brand-600" />
-            Inventory & Order Reports
+            Laporan Persediaan dan Pesanan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time stock valuation, inventory balance sheets, margin analysis, and automated replenishment alerts.
+            Nilai persediaan, saldo stok, analisis margin, dan pengingat pemesanan ulang.
           </p>
         </div>
 
@@ -217,7 +217,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          Stock Valuation & Margin Report
+          Laporan Nilai Persediaan dan Margin
         </button>
         <button
           onClick={() => setActiveTab('low_stock')}
@@ -264,11 +264,11 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
               <div className="text-[11px] text-slate-400 mt-1">Across {filteredValuation.length} line items</div>
             </Card>
             <Card className="p-4 border-slate-200">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Asset Valuation (Cost)</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nilai Perolehan Aset</div>
               <div className="text-2xl font-bold text-brand-700 mt-1">
                 {format(totalCostValuation)}
               </div>
-              <div className="text-[11px] text-slate-400 mt-1">Total investment on-hand</div>
+              <div className="text-[11px] text-slate-400 mt-1">Total nilai persediaan saat ini</div>
             </Card>
             <Card className="p-4 border-slate-200">
               <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Retail Valuation (Selling)</div>
@@ -303,8 +303,8 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                     <th className="px-4 py-3 text-right">On Hand Qty</th>
                     <th className="px-4 py-3 text-right">Harga Pokok</th>
                     <th className="px-4 py-3 text-right">Harga Jual</th>
-                    <th className="px-4 py-3 text-right">Total Cost Value</th>
-                    <th className="px-4 py-3 text-right">Total Retail Value</th>
+                    <th className="px-4 py-3 text-right">Total Nilai Pokok</th>
+                    <th className="px-4 py-3 text-right">Total Nilai Jual</th>
                     <th className="px-4 py-3 text-center">Status</th>
                   </tr>
                 </thead>
@@ -313,13 +313,13 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
                         <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                        Generating stock valuation ledger report...
+                        Menyusun laporan nilai persediaan...
                       </td>
                     </tr>
                   ) : filteredValuation.length === 0 ? (
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
-                        No valuation records match your filters.
+                        Tidak ada catatan nilai persediaan yang sesuai dengan filter.
                       </td>
                     </tr>
                   ) : (
@@ -362,7 +362,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                         </td>
                         <td className="px-4 py-3 text-center">
                           {row.stock_status === 'OUT_OF_STOCK' ? (
-                            <Badge variant="danger">Out of Stock</Badge>
+                            <Badge variant="danger">Stok Habis</Badge>
                           ) : row.stock_status === 'LOW_STOCK' ? (
                             <Badge variant="warning">Low Stock</Badge>
                           ) : (
@@ -426,13 +426,13 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
                         <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-600" />
-                        Scanning inventory stock thresholds...
+                        Memeriksa batas stok persediaan...
                       </td>
                     </tr>
                   ) : filteredLowStock.length === 0 ? (
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
-                        Great job! No items are currently below their reorder threshold.
+                        Tidak ada barang dengan stok di bawah batas pemesanan ulang.
                       </td>
                     </tr>
                   ) : (

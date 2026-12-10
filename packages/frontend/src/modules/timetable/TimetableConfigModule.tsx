@@ -279,7 +279,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin" />
-        <span className="ml-3 text-sm font-medium text-slate-600">Loading timetable configuration...</span>
+        <span className="ml-3 text-sm font-medium text-slate-600">Memuat pengaturan jadwal...</span>
       </div>
     );
   }
@@ -299,7 +299,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
             </span>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Configure dynamic period durations, lunch windows, and 7-day working schedules. Every change generates an immutable versioned snapshot.
+            Atur durasi jam pelajaran, waktu istirahat, dan hari aktif. Setiap perubahan membuat versi jadwal baru.
           </p>
         </div>
 
@@ -314,7 +314,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
             className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 text-brand-foreground text-sm font-semibold rounded-lg hover:bg-brand-700 shadow-sm transition-colors"
           >
             <CalendarRange className="w-4 h-4" />
-            Open Student Timetable
+            Buka Jadwal Siswa
             <ArrowRight className="w-4 h-4" />
           </button>
         )}
@@ -341,7 +341,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
 
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-            Branch / Campus Location
+            Lokasi Cabang / Kampus
           </label>
           <select
             value={selectedLocationId}
@@ -372,7 +372,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
                 </span>
               </div>
               <p className="text-xs text-emerald-700 mt-0.5">
-                Active schedule: {activeMaster.working_days.length} days/week • {activeMaster.period_duration_minutes}m periods • Lunch: {activeMaster.lunch_start_time} - {activeMaster.lunch_end_time}
+                Jadwal aktif: {activeMaster.working_days.length} days/week • {activeMaster.period_duration_minutes}m periods • Lunch: {activeMaster.lunch_start_time} - {activeMaster.lunch_end_time}
               </p>
             </div>
           </div>
@@ -406,7 +406,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
               <h2 className="text-sm font-bold text-slate-900">Working Days Selection</h2>
             </div>
             <span className="text-xs text-slate-500">
-              Select all 7 calendar days as active or rest days
+              Pilih hari belajar dan hari libur dalam satu minggu
             </span>
           </div>
 
@@ -479,7 +479,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
                 className="w-full text-sm rounded-lg border border-slate-300 px-3 py-2 font-mono text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 required
               />
-              <span className="text-[11px] text-slate-400">15 to 180 minutes</span>
+              <span className="text-[11px] text-slate-400">15 sampai 180 menit</span>
             </div>
 
             <div>
@@ -511,7 +511,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Effective From (Optional)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Berlaku Mulai (Opsional)</label>
               <input
                 type="date"
                 value={effectiveFrom}
@@ -520,7 +520,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Effective To (Optional)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Berlaku Sampai (Opsional)</label>
               <input
                 type="date"
                 value={effectiveTo}
@@ -547,7 +547,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
                   1 Lunch Interval
                 </span>
                 <span className="px-2 py-0.5 bg-indigo-100 rounded font-semibold text-indigo-800">
-                  {previewPeriods.length} Total Slots
+                  {previewPeriods.length} Jumlah Jam Pelajaran
                 </span>
               </div>
             )}
@@ -560,7 +560,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
                 <h3 className="text-xs font-bold text-rose-800 uppercase tracking-wide">Timing Alignment Error</h3>
                 <p className="text-xs text-rose-700 mt-1">{previewError}</p>
                 <p className="text-[11px] text-rose-600 mt-1">
-                  Adjust duration or interval times so teaching slots fit cleanly into the morning and afternoon blocks.
+                  Sesuaikan durasi atau waktu istirahat agar jam pelajaran sesuai jadwal pagi dan siang.
                 </p>
               </div>
             </div>
@@ -613,7 +613,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <Info className="w-4 h-4 text-slate-400 flex-shrink-0" />
             <span>
-              Saving will create a <strong>new timetable version</strong> (e.g. V{activeMaster ? activeMaster.version_no + 1 : 1}) and mark it ACTIVE.
+              Penyimpanan akan membuat <strong>new timetable version</strong> (e.g. V{activeMaster ? activeMaster.version_no + 1 : 1}) dan tandai sebagai AKTIF.
             </span>
           </div>
 
@@ -630,7 +630,7 @@ export const TimetableConfigModule: React.FC<TimetableConfigModuleProps> = ({ ta
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                Save Timetable Configuration
+                Simpan Pengaturan Jadwal
               </>
             )}
           </button>

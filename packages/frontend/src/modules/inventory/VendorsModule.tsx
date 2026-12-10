@@ -161,7 +161,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             Vendors & Suppliers
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Registered suppliers for books, stationery, uniforms, and classroom supplies.
+            Daftar pemasok buku, alat tulis, seragam, dan perlengkapan kelas.
           </p>
         </div>
         <div className="flex gap-2">
@@ -171,7 +171,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button size="sm" variant="primary" onClick={openCreate} className="gap-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Add Vendor
+            Tambah Pemasok
           </Button>
         </div>
       </div>
@@ -213,7 +213,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
                 <th className="py-3 px-4">Kode</th>
-                <th className="py-3 px-4">Vendor Name</th>
+                <th className="py-3 px-4">Nama Pemasok</th>
                 <th className="py-3 px-4">Contact Info</th>
                 <th className="py-3 px-4">GSTIN / Tax ID</th>
                 <th className="py-3 px-4">Ketentuan Pembayaran</th>
@@ -225,13 +225,13 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400">
-                    Loading vendors...
+                    Memuat pemasok...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400">
-                    No vendors found.
+                    Belum ada pemasok.
                   </td>
                 </tr>
               ) : (
@@ -310,7 +310,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Vendor Code *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Pemasok *</label>
               <input
                 type="text"
                 disabled={!!editingItem}
@@ -336,7 +336,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Company / Vendor Name *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Pemasok *</label>
             <input
               type="text"
               required

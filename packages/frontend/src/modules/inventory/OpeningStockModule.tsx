@@ -158,7 +158,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
             Stock Balances & Opening Stock
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Initialize opening inventory balances per branch and inspect live multi-location stock levels.
+            Atur saldo awal persediaan per cabang dan lihat stok tiap lokasi.
           </p>
         </div>
 
@@ -187,12 +187,12 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border-slate-200">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Stok</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{totalUnits.toLocaleString('id-ID')}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Across all matching balances</div>
+          <div className="text-[11px] text-slate-400 mt-1">Pada semua saldo yang sesuai</div>
         </Card>
         <Card className="p-4 border-slate-200">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock Valuation (Cost)</div>
           <div className="text-2xl font-bold text-brand-700 mt-1">{format(totalValuation)}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Estimated asset inventory value</div>
+          <div className="text-[11px] text-slate-400 mt-1">Perkiraan nilai persediaan</div>
         </Card>
         <Card className="p-4 border-slate-200">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Low Stock SKUs</div>
@@ -202,7 +202,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border-slate-200">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock Keeping Records</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{filteredStocks.length}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Active branch-SKU pairs</div>
+          <div className="text-[11px] text-slate-400 mt-1">Pasangan cabang dan barang yang aktif</div>
         </Card>
       </div>
 
@@ -241,7 +241,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
                 <th className="px-4 py-3 text-right">Reserved</th>
                 <th className="px-4 py-3 text-right">Tersedia</th>
                 <th className="px-4 py-3 text-right">Unit Cost</th>
-                <th className="px-4 py-3 text-right">Total Valuation</th>
+                <th className="px-4 py-3 text-right">Total Nilai Persediaan</th>
                 <th className="px-4 py-3 text-center">Status</th>
               </tr>
             </thead>
@@ -250,13 +250,13 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading stock records...
+                    Memuat data stok...
                   </td>
                 </tr>
               ) : filteredStocks.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
-                    No stock balances found matching your criteria. Click "Set Opening Stock" to initialize items.
+                    Tidak ada saldo stok yang sesuai. Pilih “Atur Stok Awal” untuk mengisinya.
                   </td>
                 </tr>
               ) : (
@@ -308,7 +308,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
                       </td>
                       <td className="px-4 py-3 text-center">
                         {isOut ? (
-                          <Badge variant="danger">Out of Stock</Badge>
+                          <Badge variant="danger">Stok Habis</Badge>
                         ) : isLow ? (
                           <Badge variant="warning">Low Stock</Badge>
                         ) : (
@@ -340,7 +340,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Branch / Storage Location <span className="text-rose-500">*</span>
+              Cabang / Lokasi Penyimpanan <span className="text-rose-500">*</span>
             </label>
             <Select
               value={modalLocationId}
@@ -352,7 +352,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Select Item / SKU <span className="text-rose-500">*</span>
+              Pilih Barang <span className="text-rose-500">*</span>
             </label>
             <Select
               value={modalSkuId}
@@ -368,7 +368,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Opening Quantity <span className="text-rose-500">*</span>
+                Jumlah Awal <span className="text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -395,7 +395,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
             <p className="font-semibold text-slate-800 mb-1">Audit Trail & Invariant Compliance:</p>
-            Recording opening stock will atomically set the balance at the selected location and record an immutable ledger entry of type <code className="bg-slate-200 px-1 py-0.5 rounded text-brand-800 font-mono">OPENING</code>.
+            Pencatatan stok awal akan menetapkan saldo pada lokasi yang dipilih dan mencatatnya pada buku stok dengan jenis <code className="bg-slate-200 px-1 py-0.5 rounded text-brand-800 font-mono">OPENING</code>.
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">

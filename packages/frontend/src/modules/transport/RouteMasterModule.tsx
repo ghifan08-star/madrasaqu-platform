@@ -218,7 +218,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
           <div>
             <h1 className="text-xl font-bold text-slate-900">Route Master</h1>
             <p className="text-xs text-slate-500">
-              Configure transport itineraries, designated vehicles, primary drivers, and sequential stops.
+              Atur rute, kendaraan, pengemudi utama, dan urutan halte.
             </p>
           </div>
         </div>
@@ -231,12 +231,12 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
               onClick={() => openTab('route_stops', 'Route Stops', 'MapPin')}
               icon={<MapPin className="w-3.5 h-3.5" />}
             >
-              Manage Stops
+              Kelola Halte
             </Button>
           )}
           {canCreateRoute && (
             <Button variant="primary" size="sm" onClick={handleOpenCreate} icon={<Plus className="w-3.5 h-3.5" />}>
-              Create Route
+              Buat Rute
             </Button>
           )}
         </div>
@@ -278,8 +278,8 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                <th className="p-3">Route Code</th>
-                <th className="p-3">Route Name</th>
+                <th className="p-3">Kode Rute</th>
+                <th className="p-3">Nama Rute</th>
                 <th className="p-3">Origin → Destination</th>
                 <th className="p-3">Kendaraan</th>
                 <th className="p-3">Stops</th>
@@ -292,13 +292,13 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
               {loading ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    Loading routes...
+                    Memuat rute...
                   </td>
                 </tr>
               ) : routes.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    No routes found matching your criteria.
+                    Tidak ada rute yang sesuai dengan kriteria.
                   </td>
                 </tr>
               ) : (
@@ -396,7 +396,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Route Name *</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Nama Rute *</label>
                 <input
                   type="text"
                   placeholder="misal: Rute 1 — Koridor Jagakarsa - Lenteng Agung"
@@ -408,7 +408,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Route Code *</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Kode Rute *</label>
                 <input
                   type="text"
                   placeholder="misal: RT-ALH-01"
@@ -450,7 +450,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                   onChange={(e) => setFormData({ ...formData, assigned_vehicle_id: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 >
-                  <option value="">-- No Vehicle Assigned --</option>
+                  <option value="">-- Belum Ada Kendaraan --</option>
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.vehicle_number} ({v.registration_number}) — {v.capacity} Seats
@@ -467,9 +467,9 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                   disabled={loadingDrivers}
                 >
-                  <option value="">-- No Driver Assigned --</option>
+                  <option value="">-- Belum Ada Pengemudi --</option>
                   {loadingDrivers ? (
-                    <option value="" disabled>Loading eligible drivers...</option>
+                    <option value="" disabled>Memuat pengemudi yang memenuhi syarat...</option>
                   ) : availableStaff.length === 0 ? (
                     <option value="" disabled>Belum ada pengemudi yang memenuhi syarat.</option>
                   ) : (
@@ -511,7 +511,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
             </div>
 
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Notes / Route Instructions</label>
+              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Catatan / Petunjuk Rute</label>
               <textarea
                 rows={2}
                 placeholder="Specific instructions or landmark details..."

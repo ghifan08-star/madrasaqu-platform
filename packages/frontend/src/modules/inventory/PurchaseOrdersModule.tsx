@@ -119,7 +119,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
       case 'ORDERED':
         return <Badge variant="indigo">Ordered</Badge>;
       case 'PARTIALLY_RECEIVED':
-        return <Badge variant="warning">Partially Received</Badge>;
+        return <Badge variant="warning">Diterima Sebagian</Badge>;
       case 'RECEIVED':
         return <Badge variant="success">Diterima Sepenuhnya</Badge>;
       case 'CANCELLED':
@@ -337,7 +337,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             Purchase Orders (Procurement)
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Create vendor purchase orders, monitor deliveries, and receive inventory into warehouse stock.
+            Buat pesanan ke pemasok, pantau pengiriman, dan terima barang ke gudang.
           </p>
         </div>
 
@@ -348,7 +348,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" size="sm" onClick={openCreateModal}>
             <Plus className="w-4 h-4 mr-1" />
-            Create Purchase Order
+            Buat Pesanan Pembelian
           </Button>
         </div>
       </div>
@@ -404,7 +404,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <th className="px-4 py-3">PO Number</th>
                 <th className="px-4 py-3">Tanggal Pesanan</th>
                 <th className="px-4 py-3">Supplier / Vendor</th>
-                <th className="px-4 py-3">Delivery Branch</th>
+                <th className="px-4 py-3">Cabang Tujuan</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Items</th>
                 <th className="px-4 py-3 text-right">Jumlah Total</th>
@@ -416,13 +416,13 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading Purchase Orders...
+                    Memuat pesanan pembelian...
                   </td>
                 </tr>
               ) : filteredPOs.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    No Purchase Orders found. Click "Create Purchase Order" to place orders.
+                    Belum ada pesanan pembelian. Pilih “Buat Pesanan Pembelian” untuk membuatnya.
                   </td>
                 </tr>
               ) : (
@@ -555,7 +555,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Expected Delivery Date
+                Perkiraan Tanggal Pengiriman
               </label>
               <Input
                 type="date"
@@ -567,7 +567,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Order Notes / Delivery Instructions
+              Catatan Pesanan / Petunjuk Pengiriman
             </label>
             <Input
               placeholder="contoh: Kirim ke gudang gerbang 2 pada jam kerja"
@@ -626,7 +626,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
                     <div className="col-span-2">
                       <label className="block text-[10px] font-semibold text-slate-500 mb-1">
-                        Unit Price ({symbol})
+                        Harga Satuan ({symbol})
                       </label>
                       <Input
                         type="number"
@@ -681,7 +681,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-mono font-medium">{formatCurrency(calculateTax())}</span>
               </div>
               <div className="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1 text-sm">
-                <span>Total PO Amount:</span>
+                <span>Total Nilai Pesanan Pembelian:</span>
                 <span className="font-mono text-brand-700">{formatCurrency(calculateTotal())}</span>
               </div>
             </div>
@@ -719,7 +719,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{receivingPO.vendor?.name}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Warehouse Branch:</span>
+                <span className="text-slate-400 block">Cabang Gudang:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(receivingPO.location)}</span>
               </div>
               <div>
@@ -806,7 +806,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div className="p-3 bg-brand-50 border border-brand-200 rounded-lg text-[11px] text-brand-800">
-              Receiving goods will increment on-hand physical inventory at <b>{formatLocationDisplay(receivingPO.location)}</b> and record immutable Goods Receipt entries in the stock ledger.
+              Penerimaan barang akan menambah stok fisik di <b>{formatLocationDisplay(receivingPO.location)}</b> dan mencatat penerimaan barang pada buku stok.
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
@@ -835,7 +835,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{viewingPO.vendor?.name}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Delivery Branch:</span>
+                <span className="text-slate-400 block">Cabang Tujuan:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(viewingPO.location)}</span>
               </div>
               <div>
@@ -893,7 +893,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div className="flex justify-between items-center text-xs p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="font-semibold text-slate-600">Total Purchase Amount:</span>
+              <span className="font-semibold text-slate-600">Total Nilai Pembelian:</span>
               <span className="text-base font-bold text-brand-800 font-mono">
                 {formatCurrency(viewingPO.total_amount)}
               </span>

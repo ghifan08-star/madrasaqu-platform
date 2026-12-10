@@ -303,7 +303,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
   const getConditionBadge = (cond: AssetCondition) => {
     switch (cond) {
       case 'NEW':
-        return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">New</span>;
+        return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Baru</span>;
       case 'GOOD':
         return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Good</span>;
       case 'FAIR':
@@ -332,11 +332,11 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Master Register</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Data Induk Aset</h1>
             <Badge variant="slate">{assets.length} Assets</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Centralized inventory of all school-owned physical equipment, lab instruments, furniture & electronics
+            Daftar terpusat peralatan, alat laboratorium, perabot, dan elektronik milik sekolah
           </p>
         </div>
 
@@ -348,7 +348,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenCreateModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Register New Asset
+            Daftarkan Aset Baru
           </Button>
         </div>
       </div>
@@ -416,7 +416,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <tr>
                 <th className="py-3 px-4">Kode dan Nama Aset</th>
                 <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Placement / Branch</th>
+                <th className="py-3 px-4">Penempatan / Cabang</th>
                 <th className="py-3 px-4">Custodian</th>
                 <th className="py-3 px-4">Condition</th>
                 <th className="py-3 px-4">Status</th>
@@ -429,14 +429,14 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading assets...
+                    Memuat aset...
                   </td>
                 </tr>
               ) : assets.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No assets found matching the selected filters.
+                    Tidak ada aset yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -531,7 +531,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Asset Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Aset *</label>
             <Input
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
@@ -568,7 +568,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Campus / Branch *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kampus / Cabang *</label>
               <Select
                 options={locationModalOptions}
                 value={formLocationId}
@@ -700,7 +700,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Remarks / Asset Tag</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan / Kode Aset</label>
             <Input
               value={formRemarks}
               onChange={(e) => setFormRemarks(e.target.value)}
@@ -814,7 +814,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
 
                 {selectedAssetDetail.remarks && (
                   <div className="p-3 bg-blue-50/50 border border-blue-100 rounded-lg text-sm text-gray-700">
-                    <span className="text-xs font-semibold text-blue-900 block mb-0.5">Asset Notes</span>
+                    <span className="text-xs font-semibold text-blue-900 block mb-0.5">Catatan Aset</span>
                     {selectedAssetDetail.remarks}
                   </div>
                 )}
@@ -843,7 +843,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-500 text-center py-6">No previous assignment records.</p>
+                  <p className="text-xs text-gray-500 text-center py-6">Belum ada riwayat penugasan sebelumnya.</p>
                 )}
               </div>
             )}
@@ -872,7 +872,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-500 text-center py-6">No service or maintenance records logged.</p>
+                  <p className="text-xs text-gray-500 text-center py-6">Belum ada riwayat servis atau pemeliharaan.</p>
                 )}
               </div>
             )}
@@ -897,7 +897,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-500 text-center py-6">No movement history logged.</p>
+                  <p className="text-xs text-gray-500 text-center py-6">Belum ada riwayat perpindahan.</p>
                 )}
               </div>
             )}

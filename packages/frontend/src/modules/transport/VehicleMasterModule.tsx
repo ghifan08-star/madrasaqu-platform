@@ -249,16 +249,16 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
             <Bus className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Vehicle Master</h1>
+            <h1 className="text-xl font-bold text-slate-900">Data Induk Kendaraan</h1>
             <p className="text-xs text-slate-500">
-              Manage school bus fleet, vans, seating capacity, and compliance certificates.
+              Kelola bus sekolah, kendaraan lain, kapasitas kursi, dan dokumen kendaraan.
             </p>
           </div>
         </div>
 
         {canCreateVehicle && (
           <Button variant="primary" size="sm" onClick={handleOpenCreate} icon={<Plus className="w-3.5 h-3.5" />}>
-            Register Vehicle
+            Daftarkan Kendaraan
           </Button>
         )}
       </div>
@@ -327,7 +327,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                <th className="p-3">Vehicle No</th>
+                <th className="p-3">Nomor Kendaraan</th>
                 <th className="p-3">Registration</th>
                 <th className="p-3">Type</th>
                 <th className="p-3">Capacity / Seating</th>
@@ -342,13 +342,13 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
               {loading ? (
                 <tr>
                   <td colSpan={9} className="p-8 text-center text-slate-400">
-                    Loading vehicles from database...
+                    Memuat kendaraan...
                   </td>
                 </tr>
               ) : vehicles.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="p-8 text-center text-slate-400">
-                    No vehicles found matching the selected filters.
+                    Tidak ada kendaraan yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -371,7 +371,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                         {v.assigned_student_count || 0} / {v.capacity} seats
                       </div>
                       <div className="text-2xs text-slate-400">
-                        {v.available_seats || 0} available ({v.utilization_percentage || 0}%)
+                        {v.available_seats || 0} tersedia ({v.utilization_percentage || 0}%)
                       </div>
                     </td>
                     <td className="p-3">
@@ -391,7 +391,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                             v.current_driver.username}
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic text-2xs">No Driver</span>
+                        <span className="text-slate-400 italic text-2xs">Tanpa Pengemudi</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -407,7 +407,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                           </div>
                         )}
                         {!v.insurance_expiry && !v.fitness_expiry && (
-                          <span className="text-slate-400 italic text-2xs">No expiries logged</span>
+                          <span className="text-slate-400 italic text-2xs">Belum ada dokumen kedaluwarsa</span>
                         )}
                       </div>
                     </td>
@@ -461,7 +461,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
             <div className="flex items-center gap-2 px-3 py-2 bg-teal-50/60 border border-teal-200/80 rounded-lg text-xs text-teal-800">
               <MapPin className="w-4 h-4 text-teal-600 shrink-0" />
               <span>
-                Assigned Campus / Branch:{' '}
+                Kampus / Cabang yang Ditugaskan:{' '}
                 <strong className="text-teal-950">
                   {activeBranch?.location_name ||
                     locations.find((l) => l.id === (formData.location_id || activeBranch?.id))?.location_name ||
@@ -473,7 +473,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                  Vehicle Number *
+                  Nomor Kendaraan *
                 </label>
                 <input
                   type="text"
@@ -501,7 +501,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
 
               <div>
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                  Vehicle Type
+                  Jenis Kendaraan
                 </label>
                 <select
                   value={formData.vehicle_type}
@@ -623,7 +623,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
             </div>
 
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Remarks / Notes</label>
+              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Catatan</label>
               <textarea
                 rows={2}
                 placeholder="Catatan tambahan kendaraan..."

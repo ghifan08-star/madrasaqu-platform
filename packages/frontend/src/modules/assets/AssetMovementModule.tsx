@@ -148,11 +148,11 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Movement & Transfers</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Perpindahan dan Transfer Aset</h1>
             <Badge variant="indigo">Relocations</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Track spatial relocations across school campuses, wings, laboratories, and storage vaults
+            Pantau perpindahan aset antar kampus, gedung, laboratorium, dan gudang
           </p>
         </div>
 
@@ -164,7 +164,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenTransferModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Transfer Asset
+            Pindahkan Aset
           </Button>
         </div>
       </div>
@@ -192,10 +192,10 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4">Rincian Aset</th>
                 <th className="py-3 px-4">Origin Placement</th>
                 <th className="py-3 px-4">Destination Placement</th>
-                <th className="py-3 px-4">Transfer Date</th>
+                <th className="py-3 px-4">Tanggal Pemindahan</th>
                 <th className="py-3 px-4">Alasan / Catatan</th>
                 <th className="py-3 px-4">Condition</th>
-                <th className="py-3 px-4 text-right">Authorized By</th>
+                <th className="py-3 px-4 text-right">Disetujui Oleh</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -203,14 +203,14 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading movement records...
+                    Memuat riwayat perpindahan...
                   </td>
                 </tr>
               ) : filteredMovements.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No relocation history logged.
+                    Belum ada riwayat pemindahan.
                   </td>
                 </tr>
               ) : (
@@ -258,7 +258,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Select Asset to Move *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Pilih Aset yang Dipindahkan *</label>
             <Select
               options={assets.map((a) => ({
                 value: a.id,
@@ -307,7 +307,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Transfer Date *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Pemindahan *</label>
               <Input
                 type="date"
                 value={movementDate}
@@ -331,7 +331,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Reason for Relocation *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Alasan Pemindahan *</label>
             <Input
               value={reason}
               onChange={(e) => setReason(e.target.value)}

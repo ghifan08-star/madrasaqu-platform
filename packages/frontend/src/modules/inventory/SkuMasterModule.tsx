@@ -260,7 +260,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
             SKU / Barcode Master
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Single authoritative master for sellable & consumable inventory items, barcodes, pricing, and reorder levels.
+            Data induk barang dagangan dan habis pakai, kode batang, harga, dan batas pemesanan ulang.
           </p>
         </div>
         <div className="flex gap-2">
@@ -270,7 +270,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button size="sm" variant="primary" onClick={openCreateModal} className="gap-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Add SKU
+            Tambah Barang
           </Button>
         </div>
       </div>
@@ -317,11 +317,11 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
                 <th className="py-3 px-4">SKU Code</th>
-                <th className="py-3 px-4">Item Name & Taxonomy</th>
+                <th className="py-3 px-4">Nama dan Kategori Barang</th>
                 <th className="py-3 px-4">Barcode(s)</th>
                 <th className="py-3 px-4 text-right">Harga Pokok</th>
                 <th className="py-3 px-4 text-right">Harga Jual</th>
-                <th className="py-3 px-4 text-center">Total Stock</th>
+                <th className="py-3 px-4 text-center">Total Stok</th>
                 <th className="py-3 px-4 text-center">Reorder Level</th>
                 <th className="py-3 px-4 text-center">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -332,13 +332,13 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400">
                     <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-indigo-600" />
-                    Loading SKU Master...
+                    Memuat data induk barang...
                   </td>
                 </tr>
               ) : filteredSkus.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400">
-                    No SKUs found. Click "Add SKU" to define a new inventory item.
+                    Belum ada barang. Pilih “Tambah Barang” untuk membuat data induk.
                   </td>
                 </tr>
               ) : (
@@ -447,7 +447,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
           {/* Primary Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">SKU Code *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Barang *</label>
               <input
                 type="text"
                 disabled={!!editingSku}
@@ -460,7 +460,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Item / SKU Name *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Barang *</label>
               <input
                 type="text"
                 required
@@ -570,7 +570,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
           {/* Pricing & Stock Levels */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Cost Price ({symbol}) *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Harga Pokok ({symbol}) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -621,7 +621,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description / Notes</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi / Catatan</label>
             <textarea
               rows={2}
               placeholder="Detailed specifications, storage instructions, etc."
@@ -636,11 +636,11 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700">Item Attributes (Size, Color, Specs)</span>
               <Button type="button" size="sm" variant="outline" onClick={handleAddAttributeRow} className="text-[11px] py-1 h-7">
-                <Plus className="w-3 h-3 mr-1" /> Add Attribute
+                <Plus className="w-3 h-3 mr-1" /> Tambah Atribut
               </Button>
             </div>
             {attributeRows.length === 0 ? (
-              <p className="text-[11px] text-slate-400 italic">No custom attributes added (e.g. Size: M, Color: Navy, Pages: 200).</p>
+              <p className="text-[11px] text-slate-400 italic">Belum ada atribut tambahan, seperti ukuran M, warna biru tua, atau 200 halaman.</p>
             ) : (
               <div className="space-y-2">
                 {attributeRows.map((row, idx) => (

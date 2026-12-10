@@ -176,11 +176,11 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Audit Reports & Registers</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Laporan dan Daftar Audit Aset</h1>
             <Badge variant="indigo">Compliance</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Authoritative registers for CBSE physical audit compliance, custody verification, and annual valuation
+            Daftar pemeriksaan fisik aset, penanggung jawab, dan penilaian tahunan
           </p>
         </div>
 
@@ -249,13 +249,13 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
-                  <th className="py-3 px-4">Asset Code</th>
-                  <th className="py-3 px-4">Name / Model</th>
+                  <th className="py-3 px-4">Kode Aset</th>
+                  <th className="py-3 px-4">Nama / Model</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Penempatan Cabang</th>
                   <th className="py-3 px-4">Condition</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Purchase Price</th>
+                  <th className="py-3 px-4">Harga Pembelian</th>
                   <th className="py-3 px-4 text-right">Warranty Expiry</th>
                 </tr>
               </thead>
@@ -290,7 +290,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
                   <th className="py-3 px-4">Kode Aset dan Barang</th>
-                  <th className="py-3 px-4">Custodian User</th>
+                  <th className="py-3 px-4">Pengguna Penanggung Jawab</th>
                   <th className="py-3 px-4">Penempatan Cabang</th>
                   <th className="py-3 px-4">Tanggal Pengeluaran</th>
                   <th className="py-3 px-4">Perkiraan Pengembalian</th>
@@ -336,7 +336,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                   <th className="py-3 px-4">Maintenance Type</th>
                   <th className="py-3 px-4">Tanggal Servis</th>
                   <th className="py-3 px-4">Contractor / Technician</th>
-                  <th className="py-3 px-4">Issue Description</th>
+                  <th className="py-3 px-4">Deskripsi Penyerahan</th>
                   <th className="py-3 px-4">Cost Incurred</th>
                   <th className="py-3 px-4 text-right">Status</th>
                 </tr>
@@ -412,7 +412,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
                   <th className="py-3 px-4">Kode Aset dan Barang</th>
-                  <th className="py-3 px-4">Decommission Date</th>
+                  <th className="py-3 px-4">Tanggal Penonaktifan</th>
                   <th className="py-3 px-4">Method</th>
                   <th className="py-3 px-4">Alasan / Catatan</th>
                   <th className="py-3 px-4">Recovery Value</th>

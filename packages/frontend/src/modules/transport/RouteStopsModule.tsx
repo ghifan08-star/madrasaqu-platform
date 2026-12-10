@@ -222,7 +222,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
           <div>
             <h1 className="text-xl font-bold text-slate-900">Route Stops & Timings</h1>
             <p className="text-xs text-slate-500">
-              Configure ordered sequence of pickup and drop stops with arrival times for each route.
+              Atur urutan halte penjemputan dan pengantaran beserta perkiraan waktu tiba.
             </p>
           </div>
         </div>
@@ -237,7 +237,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
       {/* Route Selector Card */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-1">
-          <label className="text-xs font-bold text-slate-700 whitespace-nowrap">Select Transport Route:</label>
+          <label className="text-xs font-bold text-slate-700 whitespace-nowrap">Pilih Rute Transportasi:</label>
           <select
             value={selectedRouteId}
             onChange={(e) => setSelectedRouteId(e.target.value)}
@@ -275,7 +275,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3 w-16">Seq #</th>
-                <th className="p-3">Stop Name</th>
+                <th className="p-3">Nama Halte</th>
                 <th className="p-3">Address / Landmark</th>
                 <th className="p-3">Morning Pickup</th>
                 <th className="p-3">Evening Drop</th>
@@ -287,7 +287,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
               {loading ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
-                    Loading stops...
+                    Memuat halte...
                   </td>
                 </tr>
               ) : stops.length === 0 ? (
@@ -297,7 +297,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                       <div className="w-12 h-12 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600">
                         <MapPin className="w-6 h-6" />
                       </div>
-                      <div className="font-semibold text-slate-800 text-sm">No stops configured for this route yet</div>
+                      <div className="font-semibold text-slate-800 text-sm">Belum ada halte untuk rute ini</div>
                       <p className="text-xs text-slate-500">
                         {canManageStops
                           ? 'Add sequential pickup and drop stops with arrival times to establish this route itinerary.'
@@ -344,7 +344,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                           {s.latitude.toFixed(4)}, {s.longitude.toFixed(4)}
                         </span>
                       ) : (
-                        <span className="text-slate-400 italic">Not set</span>
+                        <span className="text-slate-400 italic">Belum diatur</span>
                       )}
                     </td>
                     <td className="p-3 text-right">
@@ -386,7 +386,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-2xs text-slate-400 italic">View only</span>
+                        <span className="text-2xs text-slate-400 italic">Hanya Lihat</span>
                       )}
                     </td>
                   </tr>
@@ -414,7 +414,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Stop Name *</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Nama Halte *</label>
                 <input
                   type="text"
                   placeholder="misal: Halte Alun-Alun Jagakarsa"
@@ -426,7 +426,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Stop Code</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Kode Halte</label>
                 <input
                   type="text"
                   placeholder="contoh: HLT-12"

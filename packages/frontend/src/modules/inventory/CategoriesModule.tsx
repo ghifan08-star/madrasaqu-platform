@@ -123,9 +123,9 @@ export const CategoriesModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <FolderTree className="w-5 h-5 text-brand-600" />
-            Inventory Categories
+            Kategori Persediaan
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Primary groupings for goods, materials, and supplies.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Kelompok utama untuk barang dan perlengkapan.</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={loadCategories} className="gap-1.5 text-xs">
@@ -228,7 +228,7 @@ export const CategoriesModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Category Code *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Kategori *</label>
             <input
               type="text"
               disabled={!!editingItem}

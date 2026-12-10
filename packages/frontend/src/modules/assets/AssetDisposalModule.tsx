@@ -143,11 +143,11 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Disposals & Write-Offs</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Penghapusan dan Penonaktifan Aset</h1>
             <Badge variant="slate">Decommissioning</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Authoritative register of decommissioned e-waste, scrap sales, obsolete apparatus, and loss write-offs
+            Daftar aset yang dihapus karena rusak, tidak terpakai, atau hilang
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenDisposeModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Write-Off Asset
+            Hapus Aset dari Pembukuan
           </Button>
         </div>
       </div>
@@ -184,8 +184,8 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Decommissioned Asset</th>
-                <th className="py-3 px-4">Disposal Date</th>
+                <th className="py-3 px-4">Aset Dinonaktifkan</th>
+                <th className="py-3 px-4">Tanggal Penghapusan</th>
                 <th className="py-3 px-4">Method</th>
                 <th className="py-3 px-4">Justification / Reason</th>
                 <th className="py-3 px-4">Scrap / Recovery Value</th>
@@ -197,14 +197,14 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading disposal records...
+                    Memuat data penghapusan...
                   </td>
                 </tr>
               ) : filteredDisposals.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-gray-500">
                     <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No written-off assets recorded.
+                    Belum ada aset yang dihapus.
                   </td>
                 </tr>
               ) : (
@@ -291,7 +291,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Decommission Date *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Penonaktifan *</label>
               <Input
                 type="date"
                 value={disposalDate}
@@ -327,7 +327,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Reason for Disposal *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Alasan Penghapusan *</label>
             <Input
               value={disposalReason}
               onChange={(e) => setDisposalReason(e.target.value)}
@@ -337,7 +337,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Audit Notes / Document Reference</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan Audit / Referensi Dokumen</label>
             <Input
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}

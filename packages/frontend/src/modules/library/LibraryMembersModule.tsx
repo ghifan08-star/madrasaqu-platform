@@ -148,11 +148,11 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Library Members</h1>
-            <Badge variant="indigo">Universal User Accounts</Badge>
+            <h1 className="text-2xl font-bold text-gray-900">Anggota Perpustakaan</h1>
+            <Badge variant="indigo">Akun Pengguna</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Manage borrowing privileges and circulation status for students, teachers, and school staff
+            Kelola hak pinjam dan status peminjaman siswa, guru, serta pegawai
           </p>
         </div>
 
@@ -218,9 +218,9 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="py-3 px-4">Membership #</th>
-                <th className="py-3 px-4">Member / User</th>
+                <th className="py-3 px-4">Anggota / Pengguna</th>
                 <th className="py-3 px-4">Classification</th>
-                <th className="py-3 px-4">Active Loans</th>
+                <th className="py-3 px-4">Peminjaman Aktif</th>
                 <th className="py-3 px-4">Overdue Loans</th>
                 <th className="py-3 px-4">Unpaid Fines</th>
                 <th className="py-3 px-4">Status</th>
@@ -232,14 +232,14 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading library members...
+                    Memuat anggota perpustakaan...
                   </td>
                 </tr>
               ) : filteredMembers.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Users className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No library members found.
+                    Belum ada anggota perpustakaan.
                   </td>
                 </tr>
               ) : (
@@ -334,7 +334,7 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
           {!editingMemberId ? (
             <div>
               <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-                Select Universal User to Enroll *
+                Pilih Pengguna untuk Menjadi Anggota *
               </label>
               <Select
                 options={
@@ -354,7 +354,7 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
             <div className="p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs space-y-1">
               <span className="text-blue-900 font-semibold block">Member Profile:</span>
               <span className="text-blue-700">
-                Editing privileges for registered member ID: {userId}
+                Mengubah hak pinjam untuk ID anggota: {userId}
               </span>
             </div>
           )}

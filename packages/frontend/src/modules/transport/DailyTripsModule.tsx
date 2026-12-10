@@ -205,7 +205,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
           <div>
             <h1 className="text-xl font-bold text-slate-900">Daily Trips Dispatch</h1>
             <p className="text-xs text-slate-500">
-              Schedule morning pickup and afternoon drop trips, monitor active transit, and log arrival times.
+              Jadwalkan perjalanan jemput pagi dan antar sore, pantau perjalanan, serta catat waktu tiba.
             </p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
       <div className="flex flex-col md:flex-row items-center gap-3 bg-white p-3 rounded-lg border border-slate-200">
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-slate-400" />
-          <span className="text-xs font-bold text-slate-700">Trip Date:</span>
+          <span className="text-xs font-bold text-slate-700">Tanggal Perjalanan:</span>
           <input
             type="date"
             value={tripDate}
@@ -265,13 +265,13 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               {loading ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    Loading trips...
+                    Memuat perjalanan...
                   </td>
                 </tr>
               ) : trips.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    No transport trips found for {tripDate}. Click "+ Schedule Trip" to generate daily movements.
+                    Belum ada perjalanan transportasi untuk {tripDate}. Pilih “Jadwalkan Perjalanan” untuk membuat perjalanan harian.
                   </td>
                 </tr>
               ) : (
@@ -312,7 +312,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
                           )}
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic text-2xs">Not started</span>
+                        <span className="text-slate-400 italic text-2xs">Belum dimulai</span>
                       )}
                     </td>
                     <td className="p-3">{getTripStatusBadge(t.status)}</td>
@@ -371,7 +371,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Select Route *</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Pilih Rute *</label>
                 <select
                   value={formRouteId}
                   onChange={(e) => handleRouteChange(e.target.value)}
@@ -455,7 +455,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
             </div>
 
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Trip Instructions / Notes</label>
+              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Petunjuk / Catatan Perjalanan</label>
               <textarea
                 rows={2}
                 placeholder="Catatan pengemudi, pendamping, atau perubahan rute..."

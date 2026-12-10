@@ -81,7 +81,7 @@ export const GpsLiveTrackingModule: React.FC<GpsLiveTrackingModuleProps> = ({ ta
           <div>
             <h1 className="text-xl font-bold text-slate-900">GPS & Live Fleet Tracking</h1>
             <p className="text-xs text-slate-500">
-              Fleet telematics interface, real-time GPS coordinates, vehicle movement logs, and hardware telemetry.
+              Antarmuka GPS armada, koordinat kendaraan, riwayat perjalanan, dan telemetri perangkat.
             </p>
           </div>
         </div>
@@ -97,14 +97,14 @@ export const GpsLiveTrackingModule: React.FC<GpsLiveTrackingModuleProps> = ({ ta
         <div className="space-y-3">
           <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
             <span>Fleet Vehicles ({vehicles.length})</span>
-            <span className="text-2xs text-slate-400">Select to inspect</span>
+            <span className="text-2xs text-slate-400">Pilih untuk melihat rincian</span>
           </div>
 
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {loading ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading fleet list...</div>
+              <div className="p-8 text-center text-xs text-slate-400">Memuat daftar armada...</div>
             ) : vehicles.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">No active fleet vehicles found.</div>
+              <div className="p-8 text-center text-xs text-slate-400">Belum ada kendaraan armada yang aktif.</div>
             ) : (
               vehicles.map((v) => {
                 const isSelected = selectedVehicle?.id === v.id;
@@ -155,7 +155,7 @@ export const GpsLiveTrackingModule: React.FC<GpsLiveTrackingModuleProps> = ({ ta
                       </span>
                     </h2>
                     <p className="text-2xs text-slate-400">
-                      Assigned to {selectedVehicle.current_route?.route_name || 'No Route'}
+                      Ditugaskan kepada {selectedVehicle.current_route?.route_name || 'No Route'}
                     </p>
                   </div>
                   <Badge variant="amber">Live Tracking Unavailable</Badge>
@@ -189,9 +189,9 @@ export const GpsLiveTrackingModule: React.FC<GpsLiveTrackingModuleProps> = ({ ta
                   <MapPin className="w-8 h-8" />
                 </div>
                 <div className="max-w-md mx-auto space-y-2">
-                  <h3 className="text-base font-bold text-slate-900">Live GPS Not Configured</h3>
+                  <h3 className="text-base font-bold text-slate-900">GPS Langsung Belum Dikonfigurasi</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    No physical GPS tracking device or telematics IoT provider is currently broadcasting coordinates for{' '}
+                    Belum ada perangkat GPS atau penyedia telemetri yang mengirim koordinat untuk{' '}
                     <strong className="text-slate-700">{selectedVehicle.vehicle_number}</strong>.
                   </p>
                 </div>
@@ -212,7 +212,7 @@ export const GpsLiveTrackingModule: React.FC<GpsLiveTrackingModuleProps> = ({ ta
             </div>
           ) : (
             <div className="p-16 text-center bg-white rounded-xl border border-slate-200 text-xs text-slate-400">
-              Select a vehicle from the fleet list on the left to inspect telematics and GPS status.
+              Pilih kendaraan di sebelah kiri untuk melihat status GPS dan telemetri.
             </div>
           )}
         </div>

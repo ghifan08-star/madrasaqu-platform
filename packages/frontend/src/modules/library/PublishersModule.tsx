@@ -142,7 +142,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
             <Badge variant="indigo">Master Register</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Maintain publishing houses, textbook distribution contacts, and editorial imprints
+            Kelola penerbit, kontak distribusi buku, dan merek penerbitan
           </p>
         </div>
 
@@ -154,7 +154,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenAdd}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Publisher
+            Tambah Penerbit
           </Button>
         </div>
       </div>
@@ -179,9 +179,9 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Publisher Name</th>
+                <th className="py-3 px-4">Nama Penerbit</th>
                 <th className="py-3 px-4">Contact Person / Desk</th>
-                <th className="py-3 px-4">Communication Details</th>
+                <th className="py-3 px-4">Rincian Komunikasi</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -191,14 +191,14 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading publisher records...
+                    Memuat data penerbit...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-gray-500">
                     <Building2 className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No publishers recorded.
+                    Belum ada penerbit.
                   </td>
                 </tr>
               ) : (
@@ -257,7 +257,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Publisher Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Penerbit *</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}

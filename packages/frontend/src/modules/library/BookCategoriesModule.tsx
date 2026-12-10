@@ -131,11 +131,11 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Book Categories & Hierarchy</h1>
-            <Badge variant="indigo">Subject Classification</Badge>
+            <h1 className="text-2xl font-bold text-gray-900">Kategori dan Hierarki Buku</h1>
+            <Badge variant="indigo">Klasifikasi Mata Pelajaran</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Standard subject disciplines, textbook series, and literary classifications
+            Kelompok mata pelajaran, seri buku ajar, dan klasifikasi bacaan
           </p>
         </div>
 
@@ -203,7 +203,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
                       {c.code || '—'}
                     </td>
                     <td className="py-3 px-4 text-xs text-gray-600 max-w-sm truncate">
-                      {c.description || <span className="text-gray-400 italic">No description</span>}
+                      {c.description || <span className="text-gray-400 italic">Belum ada deskripsi</span>}
                     </td>
                     <td className="py-3 px-4 text-xs font-bold text-gray-800">
                       <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">
@@ -260,7 +260,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Category Code Prefix</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Awalan Kode Kategori</label>
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}

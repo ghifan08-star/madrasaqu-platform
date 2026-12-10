@@ -370,10 +370,10 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Receipt className="w-6 h-6 text-indigo-600" />
-            Sales Orders & Point of Sale (POS)
+            Pesanan Penjualan dan Kasir (POS)
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Uniforms, stationery, and book orders for students and staff with fulfillment dispatch.
+            Pesanan seragam, alat tulis, dan buku untuk siswa serta pegawai.
           </p>
         </div>
 
@@ -384,7 +384,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" size="sm" onClick={openCreateModal}>
             <Plus className="w-4 h-4 mr-1" />
-            Create Sales Order
+            Buat Pesanan Penjualan
           </Button>
         </div>
       </div>
@@ -442,7 +442,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <th className="px-4 py-3">Customer</th>
                 <th className="px-4 py-3">Lokasi Cabang</th>
                 <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-4 py-3 text-center">Payment</th>
+                <th className="px-4 py-3 text-center">Pembayaran</th>
                 <th className="px-4 py-3 text-right">Items</th>
                 <th className="px-4 py-3 text-right">Jumlah Total</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -453,13 +453,13 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-indigo-600" />
-                    Loading Sales Orders...
+                    Memuat pesanan penjualan...
                   </td>
                 </tr>
               ) : filteredSOs.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
-                    No Sales Orders found. Click "Create Sales Order" to record an order.
+                    Belum ada pesanan penjualan. Pilih “Buat Pesanan Penjualan” untuk mencatatnya.
                   </td>
                 </tr>
               ) : (
@@ -559,7 +559,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Fulfilling Branch Location <span className="text-rose-500">*</span>
+                Lokasi Cabang Pemenuhan <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formLocationId}
@@ -588,7 +588,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Customer Name <span className="text-rose-500">*</span>
+                Nama Pelanggan <span className="text-rose-500">*</span>
               </label>
               <Input
                 placeholder="contoh: Ahmad Fauzan (Kelas X-A)"
@@ -599,7 +599,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Payment Status
+                Status Pembayaran
               </label>
               <Select
                 value={formPaymentStatus}
@@ -628,7 +628,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Notes / Student Roll #
+                Catatan / Nomor Absen Siswa
               </label>
               <Input
                 placeholder="contoh: Bukti pembayaran seragam No. 8802"
@@ -746,11 +746,11 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-mono font-medium">{formatCurrency(calculateSubtotal())}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Total Discount:</span>
+                <span>Total Potongan:</span>
                 <span className="font-mono text-rose-600">-{formatCurrency(calculateTotalDiscount())}</span>
               </div>
               <div className="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1 text-sm">
-                <span>Total Payable:</span>
+                <span>Total yang Harus Dibayar:</span>
                 <span className="font-mono text-indigo-700">{formatCurrency(calculateTotal())}</span>
               </div>
             </div>
@@ -788,7 +788,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{fulfillingSO.customer_name}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Dispatch Branch:</span>
+                <span className="text-slate-400 block">Cabang Pengirim:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(fulfillingSO.location)}</span>
               </div>
               <div>
@@ -805,7 +805,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                     <th className="px-3 py-2 text-right">Ordered</th>
                     <th className="px-3 py-2 text-right">Fulfilled</th>
                     <th className="px-3 py-2 text-right">Menunggu</th>
-                    <th className="px-3 py-2 text-right">Available Stock</th>
+                    <th className="px-3 py-2 text-right">Stok Tersedia</th>
                     <th className="px-3 py-2 text-right w-28">Fulfill Now</th>
                   </tr>
                 </thead>
@@ -856,7 +856,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-[11px] text-indigo-800">
-              Fulfilling this sales order will physically decrement on-hand inventory stock at <b>{formatLocationDisplay(fulfillingSO.location)}</b> and record immutable fulfillment audit logs in the stock ledger.
+              Pemenuhan pesanan penjualan ini akan mengurangi stok fisik di <b>{formatLocationDisplay(fulfillingSO.location)}</b> dan mencatat jejak pengeluaran pada buku stok.
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
@@ -886,7 +886,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="text-[10px] text-slate-500 block uppercase">{viewingSO.customer_type}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Branch Location:</span>
+                <span className="text-slate-400 block">Lokasi Cabang:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(viewingSO.location)}</span>
               </div>
               <div>
@@ -894,7 +894,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingSO.order_date)}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Status / Payment:</span>
+                <span className="text-slate-400 block">Status / Pembayaran:</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   {getStatusBadge(viewingSO.status)}
                   {getPaymentBadge(viewingSO.payment_status)}
@@ -947,7 +947,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div className="flex justify-between items-center text-xs p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="font-semibold text-slate-600">Total Order Amount:</span>
+              <span className="font-semibold text-slate-600">Total Nilai Pesanan:</span>
               <span className="text-base font-bold text-indigo-800 font-mono">
                 {formatCurrency(viewingSO.total_amount)}
               </span>

@@ -207,11 +207,11 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Categories & Subcategories</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Kategori dan Subkategori Aset</h1>
             <Badge variant="indigo">Taxonomy</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Organize computers, furniture, lab apparatus, and electrical equipment into structured classifications
+            Kelompokkan komputer, perabot, alat laboratorium, dan perlengkapan listrik
           </p>
         </div>
 
@@ -228,7 +228,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenCreateCategory}>
             <Plus className="w-4 h-4 mr-1.5" />
-            New Category
+            Kategori Baru
           </Button>
         </div>
       </div>
@@ -296,7 +296,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
                 <div>
                   <h3 className="font-semibold text-gray-900">
-                    Subcategories for {selectedCategory.name}
+                    Subkategori untuk {selectedCategory.name}
                   </h3>
                   <p className="text-xs text-gray-500 mt-0.5">{selectedCategory.description || 'No description provided.'}</p>
                 </div>
@@ -309,7 +309,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
               {currentSubcategories.length === 0 ? (
                 <div className="text-center py-12 text-gray-400">
                   <FolderTree className="w-8 h-8 mx-auto text-gray-300 mb-2" />
-                  <p className="text-sm">No subcategories created for this category yet.</p>
+                  <p className="text-sm">Belum ada subkategori untuk kategori ini.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -354,7 +354,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
           ) : (
             <div className="text-center py-12 text-gray-400">
               <FolderTree className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-              <p className="text-sm">Select a category on the left to inspect and manage subcategories.</p>
+              <p className="text-sm">Pilih kategori di sebelah kiri untuk melihat dan mengelola subkategori.</p>
             </div>
           )}
         </Card>

@@ -215,10 +215,10 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <ArrowDownLeft className="w-6 h-6 text-emerald-600" />
-            Stock In / Goods Receipt Notes (GRN)
+            Penerimaan Barang (GRN)
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Record direct physical deliveries and vendor receipts to increment warehouse stock balances.
+            Catat pengiriman langsung dan penerimaan dari pemasok untuk menambah stok gudang.
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" size="sm" onClick={openCreateModal}>
             <Plus className="w-4 h-4 mr-1" />
-            New Stock In
+            Penerimaan Barang Baru
           </Button>
         </div>
       </div>
@@ -271,9 +271,9 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
               <tr>
                 <th className="px-4 py-3">Receipt #</th>
                 <th className="px-4 py-3">Tanggal Penerimaan</th>
-                <th className="px-4 py-3">Destination Branch</th>
+                <th className="px-4 py-3">Cabang Tujuan</th>
                 <th className="px-4 py-3">Supplier / Vendor</th>
-                <th className="px-4 py-3 text-center">Items Received</th>
+                <th className="px-4 py-3 text-center">Barang Diterima</th>
                 <th className="px-4 py-3 text-right">Jumlah Total</th>
                 <th className="px-4 py-3">Catatan</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -284,13 +284,13 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-600" />
-                    Loading Goods Receipt Notes...
+                    Memuat data penerimaan barang...
                   </td>
                 </tr>
               ) : filteredReceipts.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    No Goods Receipt Notes found. Click "New Stock In" to record incoming stock.
+                    Belum ada penerimaan barang. Pilih “Penerimaan Barang Baru” untuk mencatatnya.
                   </td>
                 </tr>
               ) : (
@@ -401,7 +401,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                General Notes / Delivery Ref
+                Catatan Umum / Referensi Pengiriman
               </label>
               <Input
                 placeholder="contoh: Surat jalan No. 9981 / kendaraan pengantar"
@@ -415,7 +415,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
           <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
             <div className="flex justify-between items-center">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Line Items to Receive ({formLines.length})
+                Rincian Barang yang Diterima ({formLines.length})
               </span>
               <Button type="button" variant="outline" size="sm" onClick={addLine}>
                 <Plus className="w-3.5 h-3.5 mr-1" />
@@ -503,7 +503,7 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div className="flex justify-between items-center pt-2 border-t border-slate-200">
-              <span className="text-xs font-semibold text-slate-600">Total Receipt Amount:</span>
+              <span className="text-xs font-semibold text-slate-600">Total Nilai Penerimaan:</span>
               <span className="text-sm font-bold text-slate-900 font-mono">
                 {formatCurrency(calculateTotalCost())}
               </span>
@@ -539,18 +539,18 @@ export const StockInModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{viewingReceipt.vendor?.name || 'Direct Delivery'}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Receipt Date:</span>
+                <span className="text-slate-400 block">Tanggal Penerimaan:</span>
                 <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingReceipt.receipt_date)}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Total Cost:</span>
+                <span className="text-slate-400 block">Total Biaya:</span>
                 <span className="font-bold text-emerald-700 font-mono">{formatCurrency(viewingReceipt.total_amount)}</span>
               </div>
             </div>
 
             <div>
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                Received Line Items
+                Rincian Barang Diterima
               </h4>
               <div className="border border-slate-200 rounded-lg overflow-hidden">
                 <table className="w-full text-left text-xs">

@@ -228,7 +228,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
             Stock Out / Goods Issues
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Issue inventory goods to students, departments, or staff and log physical stock reductions.
+            Serahkan barang kepada siswa, unit kerja, atau pegawai dan catat pengurangan stok.
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" size="sm" onClick={openCreateModal}>
             <Plus className="w-4 h-4 mr-1" />
-            New Goods Issue
+            Pengeluaran Barang Baru
           </Button>
         </div>
       </div>
@@ -279,12 +279,12 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3">Issue #</th>
+                <th className="px-4 py-3">Nomor Pengeluaran</th>
                 <th className="px-4 py-3">Tanggal Pengeluaran</th>
-                <th className="px-4 py-3">Source Branch</th>
+                <th className="px-4 py-3">Cabang Asal</th>
                 <th className="px-4 py-3">Recipient Type</th>
                 <th className="px-4 py-3 text-center">Items Issued</th>
-                <th className="px-4 py-3">Notes / Purpose</th>
+                <th className="px-4 py-3">Catatan / Tujuan</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -293,13 +293,13 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-rose-600" />
-                    Loading Goods Issue records...
+                    Memuat data pengeluaran barang...
                   </td>
                 </tr>
               ) : filteredIssues.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                    No Goods Issue records found. Click "New Goods Issue" to dispatch inventory.
+                    Belum ada pengeluaran barang. Pilih “Pengeluaran Barang Baru” untuk mencatatnya.
                   </td>
                 </tr>
               ) : (
@@ -365,7 +365,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Issuing Branch / Warehouse <span className="text-rose-500">*</span>
+                Cabang / Gudang Pengeluar <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formLocationId}
@@ -376,7 +376,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Issued To Recipient Type <span className="text-rose-500">*</span>
+                Jenis Penerima <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formIssuedToType}
@@ -419,7 +419,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
           <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
             <div className="flex justify-between items-center">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Line Items to Issue ({formLines.length})
+                Rincian Barang yang Dikeluarkan ({formLines.length})
               </span>
               <Button type="button" variant="outline" size="sm" onClick={addLine}>
                 <Plus className="w-3.5 h-3.5 mr-1" />
@@ -459,7 +459,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
 
                       <div className="col-span-3">
                         <label className="block text-[10px] font-semibold text-slate-500 mb-1">
-                          Issue Qty (Avail: {avail})
+                          Jumlah Keluar (Tersedia: {avail})
                         </label>
                         <Input
                           type="number"
@@ -502,7 +502,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
                     {isInsufficient && (
                       <div className="text-[11px] text-rose-600 font-semibold flex items-center gap-1">
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        Warning: Requested quantity ({line.quantity}) exceeds available stock ({avail}).
+                        Peringatan: Jumlah diminta ({line.quantity}) exceeds available stock ({avail}).
                       </div>
                     )}
 
@@ -545,7 +545,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
               <div>
-                <span className="text-slate-400 block">Source Branch:</span>
+                <span className="text-slate-400 block">Cabang Asal:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(viewingIssue.location)}</span>
               </div>
               <div>
@@ -553,7 +553,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{viewingIssue.issued_to_type || 'General'}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Issue Date:</span>
+                <span className="text-slate-400 block">Tanggal Pengeluaran:</span>
                 <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingIssue.issue_date)}</span>
               </div>
               <div>

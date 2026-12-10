@@ -168,7 +168,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
             Stock Ledger & Movement History
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Complete, immutable financial and physical movement audit trail of all warehouse inventory transactions.
+            Jejak audit perpindahan fisik dan nilai persediaan untuk transaksi gudang.
           </p>
         </div>
 
@@ -188,7 +188,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
       <Card className="p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="lg:col-span-2">
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Search</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Cari</label>
             <Input
               placeholder="Cari kode barang, produk, atau catatan..."
               value={search}
@@ -269,7 +269,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
                 <th className="px-4 py-3 text-right">Saldo Baru</th>
                 <th className="px-4 py-3 text-right">Unit Cost</th>
                 <th className="px-4 py-3 text-right">Txn Value</th>
-                <th className="px-4 py-3">Reference / Notes</th>
+                <th className="px-4 py-3">Referensi / Catatan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-slate-700">
@@ -283,7 +283,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
               ) : filteredEntries.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
-                    No ledger entries match the selected filters.
+                    Tidak ada catatan buku stok yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (

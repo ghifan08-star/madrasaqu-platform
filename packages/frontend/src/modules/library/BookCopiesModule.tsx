@@ -216,11 +216,11 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Physical Book Copies</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Eksemplar Buku Fisik</h1>
             <Badge variant="indigo">Holdings Ledger</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Track individual barcodes, accession numbers, spatial locations, and conditions of library copies
+            Pantau kode batang, nomor inventaris, lokasi, dan kondisi setiap eksemplar
           </p>
         </div>
 
@@ -232,7 +232,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenAddModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Copies
+            Tambah Eksemplar
           </Button>
         </div>
       </div>
@@ -283,7 +283,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Copy Code & Barcode</th>
+                <th className="py-3 px-4">Kode Eksemplar dan Kode Batang</th>
                 <th className="py-3 px-4">Judul Buku</th>
                 <th className="py-3 px-4">Penempatan Cabang</th>
                 <th className="py-3 px-4">Shelf / Rack</th>
@@ -297,14 +297,14 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading physical book copies...
+                    Memuat eksemplar buku...
                   </td>
                 </tr>
               ) : filteredCopies.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <Copy className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No book copies found matching filters.
+                    Tidak ada eksemplar yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -393,7 +393,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Select Book Title *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Pilih Judul Buku *</label>
             <Select
               options={books.map((b) => ({ value: b.id, label: `${b.title} (${b.isbn || 'No ISBN'})` }))}
               value={bookId}
@@ -404,7 +404,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Campus / Branch Location *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Lokasi Kampus / Cabang *</label>
             <Select
               options={locationModalOptions}
               value={locationId}
@@ -416,7 +416,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           {!editingCopyId && (
             <div>
               <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-                Number of Copies to Create (Batch)
+                Jumlah Eksemplar yang Dibuat
               </label>
               <Input
                 type="number"
@@ -427,7 +427,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
                 placeholder="1"
               />
               <p className="text-[11px] text-gray-400 mt-1">
-                Sequential copy codes (e.g. LIB-2026-XXXXXX) and barcodes will be automatically generated.
+                Kode eksemplar berurutan dan kode batang akan dibuat otomatis.
               </p>
             </div>
           )}
@@ -516,7 +516,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Remarks / Accession Notes</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan / Keterangan Inventaris</label>
             <Input
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}

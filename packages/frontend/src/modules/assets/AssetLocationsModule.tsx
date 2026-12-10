@@ -106,11 +106,11 @@ export const AssetLocationsModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Campus Asset Placement</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Penempatan Aset Kampus</h1>
             <Badge variant="indigo">Locations & Rooms</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Physical room-level breakdown of hardware, furniture, audio-visual gear, and lab inventory
+            Rincian aset menurut ruangan, termasuk perangkat, perabot, audiovisual, dan alat laboratorium
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export const AssetLocationsModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="space-y-2">
             {roomsList.length === 0 ? (
-              <p className="text-xs text-gray-400 text-center py-8">No assets placed in this branch yet.</p>
+              <p className="text-xs text-gray-400 text-center py-8">Belum ada aset yang ditempatkan di cabang ini.</p>
             ) : (
               roomsList.map((room) => {
                 const isSelected = (selectedRoom || roomsList[0]?.roomName) === room.roomName;
@@ -181,7 +181,7 @@ export const AssetLocationsModule: React.FC<{ tabId?: string }> = () => {
                     {activeRoomData.roomName}
                   </h3>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    {activeRoomData.building} • Total Assets: {activeRoomData.count} • Value: {format(activeRoomData.value)}
+                    {activeRoomData.building} • Total Aset: {activeRoomData.count} • Value: {format(activeRoomData.value)}
                   </p>
                 </div>
 
@@ -249,7 +249,7 @@ export const AssetLocationsModule: React.FC<{ tabId?: string }> = () => {
           ) : (
             <div className="text-center py-12 text-gray-400">
               <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-              <p className="text-sm">Select a room or building on the left to inspect placed assets.</p>
+              <p className="text-sm">Pilih ruangan atau gedung di sebelah kiri untuk melihat aset.</p>
             </div>
           )}
         </Card>

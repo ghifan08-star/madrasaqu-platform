@@ -128,9 +128,9 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h1 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Scale className="w-5 h-5 text-brand-600" />
-            Units of Measure (UOM)
+            Satuan Ukur (UOM)
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Physical quantity measurement units across inventory.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Satuan pengukuran jumlah barang.</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={loadUoms} className="gap-1.5 text-xs">
@@ -139,7 +139,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button size="sm" variant="primary" onClick={openCreate} className="gap-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Add UOM
+            Tambah Satuan
           </Button>
         </div>
       </div>
@@ -163,7 +163,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
                 <th className="py-3 px-4">Kode</th>
-                <th className="py-3 px-4">Unit Name</th>
+                <th className="py-3 px-4">Nama Satuan</th>
                 <th className="py-3 px-4">Symbol</th>
                 <th className="py-3 px-4">Fractional?</th>
                 <th className="py-3 px-4">Status</th>
@@ -174,13 +174,13 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading UOMs...
+                    Memuat satuan...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No units of measure found.
+                    Belum ada satuan.
                   </td>
                 </tr>
               ) : (
@@ -193,7 +193,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
                       {uom.is_fractional ? (
                         <span className="text-[11px] text-brand-600 font-medium">Yes (Decimals allowed)</span>
                       ) : (
-                        <span className="text-[11px] text-slate-400">No (Whole numbers)</span>
+                        <span className="text-[11px] text-slate-400">Tidak (bilangan bulat)</span>
                       )}
                     </td>
                     <td className="py-3 px-4">
@@ -238,7 +238,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">UOM Code *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Satuan *</label>
               <input
                 type="text"
                 disabled={!!editingItem}
@@ -264,7 +264,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Unit Name *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Satuan *</label>
             <input
               type="text"
               required

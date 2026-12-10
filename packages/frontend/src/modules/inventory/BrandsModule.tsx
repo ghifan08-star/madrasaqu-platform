@@ -125,7 +125,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
             <Award className="w-5 h-5 text-brand-600" />
             Brands Master
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Manufacturers, publishers, and equipment brands.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Pabrikan, penerbit, dan merek peralatan.</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={loadBrands} className="gap-1.5 text-xs">
@@ -134,7 +134,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button size="sm" variant="primary" onClick={openCreate} className="gap-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Add Brand
+            Tambah Merek
           </Button>
         </div>
       </div>
@@ -158,7 +158,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
                 <th className="py-3 px-4">Kode</th>
-                <th className="py-3 px-4">Brand Name</th>
+                <th className="py-3 px-4">Nama Merek</th>
                 <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -168,13 +168,13 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    Loading brands...
+                    Memuat merek...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    No brands found.
+                    Belum ada merek.
                   </td>
                 </tr>
               ) : (
@@ -228,7 +228,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Brand Code *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Merek *</label>
             <input
               type="text"
               disabled={!!editingItem}
@@ -241,7 +241,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Brand Name *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Merek *</label>
             <input
               type="text"
               required

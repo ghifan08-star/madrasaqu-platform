@@ -176,10 +176,10 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
             <Banknote className="w-7 h-7 text-indigo-600" />
-            Library Fines & Collections
+            Denda dan Pembayaran Perpustakaan
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Overdue book fines, loss/damage penalty ledger, cash/UPI collection, and authorized waivers
+            Denda keterlambatan, buku hilang atau rusak, pembayaran, dan penghapusan denda yang disetujui
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -195,7 +195,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs uppercase font-medium text-slate-500">Total Fines Assessed</p>
+              <p className="text-xs uppercase font-medium text-slate-500">Total Denda Ditetapkan</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">
                 {format(totalAssessed)}
               </h3>
@@ -208,7 +208,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs uppercase font-medium text-slate-500">Total Collected</p>
+              <p className="text-xs uppercase font-medium text-slate-500">Total Dibayar</p>
               <h3 className="text-2xl font-bold text-emerald-600 mt-1">
                 {format(totalCollected)}
               </h3>
@@ -282,8 +282,8 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-3 px-4">Borrower / Member</th>
-                <th className="py-3 px-4">Reason & Date</th>
-                <th className="py-3 px-4 text-right">Fine Total</th>
+                <th className="py-3 px-4">Alasan dan Tanggal</th>
+                <th className="py-3 px-4 text-right">Total Denda</th>
                 <th className="py-3 px-4 text-right">Paid</th>
                 <th className="py-3 px-4 text-right">Balance</th>
                 <th className="py-3 px-4 text-center">Status</th>
@@ -295,13 +295,13 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-600" />
-                    Loading fines ledger...
+                    Memuat daftar denda...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
-                    No fine records found.
+                    Belum ada data denda.
                   </td>
                 </tr>
               ) : (
@@ -409,7 +409,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 </span>
               </div>
               <div className="flex justify-between py-1 border-t border-slate-200 mt-1 pt-1">
-                <span className="text-slate-500">Total Assessed:</span>
+                <span className="text-slate-500">Total Ditetapkan:</span>
                 <span className="font-medium text-slate-700">
                   {format(payModalFine.amount)}
                 </span>
@@ -422,7 +422,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Payment Amount ({symbol}) <span className="text-rose-500">*</span>
+                Jumlah Pembayaran ({symbol}) <span className="text-rose-500">*</span>
               </label>
               <Input
                 type="number"
@@ -502,8 +502,8 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 Waiver Authorization
               </p>
               <p>
-                You are waiving outstanding fine of{' '}
-                <span className="font-bold">{format(waiveModalFine.balance_amount)}</span> for{' '}
+                Anda akan menghapus sisa denda sebesar{' '}
+                <span className="font-bold">{format(waiveModalFine.balance_amount)}</span> untuk{' '}
                 <span className="font-medium">
                   {waiveModalFine.member_user
                     ? `${waiveModalFine.member_user.first_name} ${waiveModalFine.member_user.last_name}`

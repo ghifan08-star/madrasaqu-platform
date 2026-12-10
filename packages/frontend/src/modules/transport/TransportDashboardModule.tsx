@@ -219,9 +219,9 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-xs font-bold text-amber-900">Compliance & Document Expiries</div>
+            <div className="text-xs font-bold text-amber-900">Kepatuhan dan Masa Berlaku Dokumen</div>
             <div className="text-2xs text-amber-700">
-              {stats?.document_alerts.expired_count ?? 0} expired documents, {stats?.document_alerts.expiring_soon_count ?? 0} expiring within 30 days, and {stats?.maintenance_due_count ?? 0} vehicles due for service.
+              {stats?.document_alerts.expired_count ?? 0} dokumen kedaluwarsa, {stats?.document_alerts.expiring_soon_count ?? 0} kedaluwarsa dalam 30 hari, dan {stats?.maintenance_due_count ?? 0} kendaraan perlu diservis.
             </div>
           </div>
         </div>
@@ -231,7 +231,7 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
           onClick={() => openTab('transport_reports', 'Transport Reports', 'FileSpreadsheet')}
           icon={<ArrowRight className="w-3.5 h-3.5" />}
         >
-          View Expiry Report
+          Lihat Laporan Kedaluwarsa
         </Button>
       </div>
 
@@ -239,8 +239,8 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Active Fleet & Seating Utilization</h2>
-            <p className="text-2xs text-slate-500">Real-time seat occupancy and driver allocation by vehicle.</p>
+            <h2 className="text-sm font-bold text-slate-900">Armada Aktif dan Pemakaian Kursi</h2>
+            <p className="text-2xs text-slate-500">Pemakaian kursi dan penugasan pengemudi per kendaraan.</p>
           </div>
           <Button
             variant="ghost"
@@ -248,15 +248,15 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
             onClick={() => openTab('vehicle_master', 'Vehicle Master', 'Bus')}
             icon={<ArrowRight className="w-3.5 h-3.5" />}
           >
-            Manage All Vehicles
+            Kelola Semua Kendaraan
           </Button>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading transport fleet...</div>
+          <div className="p-8 text-center text-xs text-slate-400">Memuat armada transportasi...</div>
         ) : vehicles.length === 0 ? (
           <div className="p-8 text-center bg-white rounded-xl border border-slate-200 text-xs text-slate-400">
-            No vehicles have been added yet. Click "+ Add Vehicle" to register your school fleet.
+            Belum ada kendaraan. Pilih “Tambah Kendaraan” untuk mendaftarkannya.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

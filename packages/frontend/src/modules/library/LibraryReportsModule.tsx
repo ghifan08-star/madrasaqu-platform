@@ -177,10 +177,10 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
             <FileSpreadsheet className="w-7 h-7 text-indigo-600" />
-            Library Reports & Audit Registers
+            Laporan dan Daftar Audit Perpustakaan
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Accession registers, circulation audit trail, overdue aging reports, and fine financial reconciliation
+            Daftar inventaris, riwayat peminjaman, keterlambatan, dan rekonsiliasi denda
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          Book Master Register ({books.length})
+          Daftar Induk Buku ({books.length})
         </button>
         <button
           onClick={() => setActiveTab('COPIES')}
@@ -288,7 +288,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                   <th className="py-3 px-4">Title & ISBN</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Publisher & Year</th>
-                  <th className="py-3 px-4 text-center">Copies (Avail/Total)</th>
+                  <th className="py-3 px-4 text-center">Eksemplar (Tersedia/Total)</th>
                   <th className="py-3 px-4 text-right">Harga</th>
                 </tr>
               </thead>
@@ -324,9 +324,9 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                  <th className="py-3 px-4">Accession No & Barcode</th>
+                  <th className="py-3 px-4">Nomor Inventaris dan Kode Batang</th>
                   <th className="py-3 px-4">Judul Buku</th>
-                  <th className="py-3 px-4">Shelf / Location</th>
+                  <th className="py-3 px-4">Rak / Lokasi</th>
                   <th className="py-3 px-4 text-center">Status</th>
                   <th className="py-3 px-4 text-center">Condition</th>
                 </tr>
@@ -370,10 +370,10 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Borrower</th>
-                  <th className="py-3 px-4">Book Copy</th>
+                  <th className="py-3 px-4">Eksemplar Buku</th>
                   <th className="py-3 px-4">Tanggal Pengeluaran</th>
                   <th className="py-3 px-4">Tanggal Jatuh Tempo</th>
-                  <th className="py-3 px-4">Return Date</th>
+                  <th className="py-3 px-4">Tanggal Pengembalian</th>
                   <th className="py-3 px-4 text-center">Status</th>
                 </tr>
               </thead>
@@ -395,7 +395,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                       <td className="py-3 px-4 text-slate-600">{formatIndonesianDate(i.issue_date)}</td>
                       <td className="py-3 px-4 text-slate-600">{formatIndonesianDate(i.due_date)}</td>
                       <td className="py-3 px-4 text-slate-600">
-                        {i.return_date ? formatIndonesianDate(i.return_date) : <span className="text-amber-600">Pending Return</span>}
+                        {i.return_date ? formatIndonesianDate(i.return_date) : <span className="text-amber-600">Belum Dikembalikan</span>}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <Badge variant={i.status === 'RETURNED' ? 'emerald' : i.status === 'OVERDUE' ? 'rose' : 'indigo'}>
@@ -413,7 +413,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Borrower</th>
-                  <th className="py-3 px-4">Date & Reason</th>
+                  <th className="py-3 px-4">Tanggal dan Alasan</th>
                   <th className="py-3 px-4 text-right">Assessed</th>
                   <th className="py-3 px-4 text-right">Paid</th>
                   <th className="py-3 px-4 text-right">Balance</th>
@@ -453,7 +453,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                  <th className="py-3 px-4">Copy Details</th>
+                  <th className="py-3 px-4">Rincian Eksemplar</th>
                   <th className="py-3 px-4">Event Type</th>
                   <th className="py-3 px-4">Tanggal Kejadian</th>
                   <th className="py-3 px-4">Responsible Borrower</th>

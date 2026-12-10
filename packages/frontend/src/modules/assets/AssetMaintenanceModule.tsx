@@ -197,11 +197,11 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Maintenance & Servicing</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Pemeliharaan dan Servis Aset</h1>
             <Badge variant="warning">Repairs & Overhauls</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Preventative maintenance schedules, air conditioner servicing, laboratory calibrations, and repair logs
+            Jadwal pemeliharaan, servis pendingin ruangan, kalibrasi laboratorium, dan riwayat perbaikan
           </p>
         </div>
 
@@ -258,7 +258,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4">Type</th>
                 <th className="py-3 px-4">Tanggal Servis</th>
                 <th className="py-3 px-4">Service Provider / Vendor</th>
-                <th className="py-3 px-4">Issue & Actions</th>
+                <th className="py-3 px-4">Penyerahan dan Tindakan</th>
                 <th className="py-3 px-4">Cost</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -269,14 +269,14 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading maintenance records...
+                    Memuat data pemeliharaan...
                   </td>
                 </tr>
               ) : filteredRecords.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No maintenance records found.
+                    Belum ada data pemeliharaan.
                   </td>
                 </tr>
               ) : (
@@ -371,7 +371,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Service Date *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Servis *</label>
               <Input
                 type="date"
                 value={serviceDate}
@@ -405,7 +405,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Issue Description *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Deskripsi Penyerahan *</label>
             <Input
               value={issueDescription}
               onChange={(e) => setIssueDescription(e.target.value)}
@@ -463,7 +463,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-lg text-xs space-y-1">
             <div className="font-semibold text-amber-900">{targetRecord?.asset?.asset_name}</div>
-            <div className="text-amber-800">Issue: {targetRecord?.issue_description}</div>
+            <div className="text-amber-800">Penyerahan: {targetRecord?.issue_description}</div>
           </div>
 
           <div>
@@ -489,7 +489,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Next Service Due Date</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Jadwal Servis Berikutnya</label>
               <Input
                 type="date"
                 value={nextServiceDate}

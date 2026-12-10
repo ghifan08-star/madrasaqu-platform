@@ -215,7 +215,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
             Stock Adjustments & Write-Offs
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Reconcile physical stock count discrepancies, record damaged goods, and audit adjustments.
+            Sesuaikan selisih stok fisik, catat barang rusak, dan periksa riwayat penyesuaian.
           </p>
         </div>
 
@@ -226,7 +226,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" size="sm" onClick={openCreateModal}>
             <Plus className="w-4 h-4 mr-1" />
-            New Adjustment
+            Penyesuaian Baru
           </Button>
         </div>
       </div>
@@ -280,13 +280,13 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-indigo-600" />
-                    Loading Stock Adjustments...
+                    Memuat penyesuaian stok...
                   </td>
                 </tr>
               ) : filteredAdjustments.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                    No Stock Adjustments recorded. Click "New Adjustment" to reconcile stock.
+                    Belum ada penyesuaian stok. Pilih “Penyesuaian Baru” untuk mencatatnya.
                   </td>
                 </tr>
               ) : (
@@ -349,7 +349,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Branch / Warehouse <span className="text-rose-500">*</span>
+                Cabang / Gudang <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formLocationId}
@@ -360,7 +360,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Reason for Adjustment <span className="text-rose-500">*</span>
+                Alasan Penyesuaian <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formReason}
@@ -379,7 +379,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Adjustment Date <span className="text-rose-500">*</span>
+                Tanggal Penyesuaian <span className="text-rose-500">*</span>
               </label>
               <Input
                 type="date"
@@ -390,7 +390,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Audit Reference / Notes
+                Referensi / Catatan Audit
               </label>
               <Input
                 placeholder="contoh: Pemeriksaan fisik inventaris triwulan III"
@@ -404,7 +404,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
           <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
             <div className="flex justify-between items-center">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Items to Adjust ({formLines.length})
+                Barang yang Disesuaikan ({formLines.length})
               </span>
               <Button type="button" variant="outline" size="sm" onClick={addLine}>
                 <Plus className="w-3.5 h-3.5 mr-1" />

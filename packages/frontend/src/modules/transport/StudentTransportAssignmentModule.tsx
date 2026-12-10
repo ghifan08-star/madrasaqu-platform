@@ -289,16 +289,16 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Student Transport Assignment</h1>
+            <h1 className="text-xl font-bold text-slate-900">Penugasan Transportasi Siswa</h1>
             <p className="text-xs text-slate-500">
-              Assign enrolled students to routes, pickup & drop stops with real-time fleet capacity enforcement.
+              Tugaskan siswa pada rute dan halte jemput/antar sesuai kapasitas kendaraan.
             </p>
           </div>
         </div>
 
         {canAssignStudent && (
           <Button variant="primary" size="sm" onClick={handleOpenAssignModal} icon={<Plus className="w-3.5 h-3.5" />}>
-            Assign Student Transport
+            Tugaskan Transportasi Siswa
           </Button>
         )}
       </div>
@@ -334,7 +334,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
           onChange={(e) => setSelectedRouteId(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Routes</option>
+          <option value="">Semua Rute</option>
           {routes.map((r) => (
             <option key={r.id} value={r.id}>
               {r.route_name} ({r.route_code})
@@ -378,13 +378,13 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
               {loading ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    Loading student transport assignments...
+                    Memuat penugasan transportasi siswa...
                   </td>
                 </tr>
               ) : assignments.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-slate-400">
-                    No students currently assigned to transport for the selected filters.
+                    Belum ada siswa dengan penugasan transportasi yang sesuai filter.
                   </td>
                 </tr>
               ) : (
@@ -483,10 +483,10 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
             {/* Select Enrolled Student */}
             <div>
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                Select Student from Academic Enrollment *
+                Pilih Siswa dari Penempatan Akademik *
               </label>
               {searchingStudents ? (
-                <div className="text-xs text-slate-400 py-2">Loading enrolled students...</div>
+                <div className="text-xs text-slate-400 py-2">Memuat siswa yang ditempatkan...</div>
               ) : (
                 <>
                   <select
@@ -497,7 +497,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                   >
                     <option value="">-- Pilih Siswa --</option>
                     {enrolledStudents.length === 0 ? (
-                      <option value="" disabled>No eligible enrolled students found.</option>
+                      <option value="" disabled>Belum ada siswa yang memenuhi syarat.</option>
                     ) : (
                       enrolledStudents.map((enr) => {
                         const name = enr.student
@@ -516,7 +516,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                   </select>
                   {enrolledStudents.length === 0 && (
                     <p className="text-2xs text-amber-600 mt-1">
-                      No eligible enrolled students found for the active academic session.
+                      Belum ada siswa yang memenuhi syarat pada tahun ajaran aktif.
                     </p>
                   )}
                 </>
@@ -562,7 +562,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                   required
                 >
-                  <option value="">-- Select Route --</option>
+                  <option value="">-- Pilih Rute --</option>
                   {routes.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.route_name} ({r.route_code})
@@ -627,10 +627,10 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                 <div className={`p-3 border rounded-lg space-y-1.5 ${isFull ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
                   <div className="flex items-center justify-between text-2xs">
                     <span className="font-bold text-slate-700">
-                      Vehicle: {vehicle.vehicle_number} {vehicle.make ? `(${vehicle.make})` : ''}
+                      Kendaraan: {vehicle.vehicle_number} {vehicle.make ? `(${vehicle.make})` : ''}
                     </span>
                     <span className={`font-bold ${isFull ? 'text-rose-700' : 'text-slate-900'}`}>
-                      {assignedCount} / {routeCapacity} seats taken ({availableSeats} available)
+                      {assignedCount} / {routeCapacity} seats taken ({availableSeats} tersedia)
                     </span>
                   </div>
                   {routeCapacity > 0 && (
@@ -646,7 +646,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                   {isFull && (
                     <div className="text-2xs text-rose-600 font-bold flex items-center gap-1 mt-1">
                       <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                      Warning: Vehicle capacity has been reached ({assignedCount}/{routeCapacity} seats taken).
+                      Peringatan: Kapasitas kendaraan telah penuh ({assignedCount}/{routeCapacity} seats taken).
                     </div>
                   )}
                 </div>

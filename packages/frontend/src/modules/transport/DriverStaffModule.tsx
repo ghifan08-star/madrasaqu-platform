@@ -189,9 +189,9 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Driver & Transport Staff</h1>
+            <h1 className="text-xl font-bold text-slate-900">Pengemudi dan Pegawai Transportasi</h1>
             <p className="text-xs text-slate-500">
-              Assign authorized school staff members as drivers to vehicles and track driving licenses.
+              Tugaskan pegawai yang berwenang sebagai pengemudi dan pantau masa berlaku SIM.
             </p>
           </div>
         </div>
@@ -202,7 +202,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
             onClick={handleOpenCertify}
             icon={<Plus className="w-4 h-4" />}
           >
-            Certify Transport Driver
+            Sertifikasi Pengemudi Transportasi
           </Button>
         )}
       </div>
@@ -215,7 +215,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3">Kendaraan</th>
                 <th className="p-3">Assigned Route</th>
-                <th className="p-3">Current Driver</th>
+                <th className="p-3">Pengemudi Saat Ini</th>
                 <th className="p-3">Driving License</th>
                 <th className="p-3">License Expiry</th>
                 <th className="p-3">Assigned Since</th>
@@ -226,13 +226,13 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
               {loading ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
-                    Loading driver assignments...
+                    Memuat penugasan pengemudi...
                   </td>
                 </tr>
               ) : vehicles.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
-                    No active vehicles found in fleet.
+                    Belum ada kendaraan aktif dalam armada.
                   </td>
                 </tr>
               ) : (
@@ -267,7 +267,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                           </div>
                         </div>
                       ) : (
-                        <Badge variant="amber">No Driver Assigned</Badge>
+                        <Badge variant="amber">Belum Ada Pengemudi</Badge>
                       )}
                     </td>
                     <td className="p-3 font-mono text-slate-700">
@@ -336,7 +336,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
             <div>
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                Staff Member *
+                Pegawai *
               </label>
               <select
                 value={certifyForm.user_id}
@@ -344,7 +344,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 required
               >
-                <option value="">-- Select Staff Member --</option>
+                <option value="">-- Pilih Pegawai --</option>
                 {schoolStaff.map((s) => (
                   <option key={s.id} value={s.id}>
                     {`${s.first_name || ''} ${s.last_name || ''}`.trim() || s.username} ({s.staff_profile?.employee_code || s.email})
@@ -378,8 +378,8 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 >
                   <option value="SIM_B1">SIM B1 (Bus / Commercial)</option>
-                  <option value="SIM_B2">SIM B2 (Heavy Vehicle)</option>
-                  <option value="SIM_A">SIM A (Light Vehicle)</option>
+                  <option value="SIM_B2">SIM B2 (Kendaraan Berat)</option>
+                  <option value="SIM_A">SIM A (Kendaraan Ringan)</option>
                   <option value="COMMERCIAL_HEAVY">Commercial Heavy</option>
                 </select>
               </div>
@@ -440,7 +440,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
             <div>
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                Select Driver (Eligible Transport Drivers) *
+                Pilih Pengemudi yang Memenuhi Syarat *
               </label>
               <select
                 value={driverUserId}
@@ -458,7 +458,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 required
               >
-                <option value="">-- Select Driver --</option>
+                <option value="">-- Pilih Pengemudi --</option>
                 {availableStaff.length === 0 ? (
                   <option value="" disabled>Belum ada pengemudi yang memenuhi syarat.</option>
                 ) : (
@@ -484,7 +484,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                       }}
                       className="font-semibold underline shrink-0"
                     >
-                      Register Driver
+                      Daftarkan Pengemudi
                     </button>
                   )}
                 </div>
@@ -520,7 +520,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
             <div>
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                Assignment Start Date
+                Tanggal Mulai Penugasan
               </label>
               <input
                 type="date"
@@ -553,7 +553,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
           <div className="space-y-3">
             {assignmentHistory.length === 0 ? (
               <div className="p-6 text-center text-xs text-slate-400">
-                No past driver assignments recorded for this vehicle.
+                Belum ada riwayat penugasan pengemudi untuk kendaraan ini.
               </div>
             ) : (
               <div className="divide-y divide-slate-100 max-h-96 overflow-y-auto">

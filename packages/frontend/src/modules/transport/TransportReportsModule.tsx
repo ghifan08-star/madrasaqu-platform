@@ -167,7 +167,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
           <div>
             <h1 className="text-xl font-bold text-slate-900">Transport Reports & Analytics</h1>
             <p className="text-xs text-slate-500">
-              Audit seating capacity utilization, student transport manifests, vehicle compliance expiries, and trips.
+              Periksa pemakaian kursi, daftar penumpang, dokumen kendaraan, dan perjalanan.
             </p>
           </div>
         </div>
@@ -196,7 +196,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>Student Transport Manifest</span>
+          <span>Daftar Penumpang Transportasi Siswa</span>
         </button>
 
         <button
@@ -233,7 +233,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
       {/* Report Table Card */}
       <Card className="bg-white border border-slate-200 overflow-hidden shadow-2xs">
         {loading ? (
-          <div className="p-12 text-center text-xs text-slate-400">Loading report metrics...</div>
+          <div className="p-12 text-center text-xs text-slate-400">Memuat ringkasan laporan...</div>
         ) : activeTab === 'CAPACITY' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
@@ -241,9 +241,9 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                   <th className="p-3">Kendaraan</th>
                   <th className="p-3">Assigned Route</th>
-                  <th className="p-3">Total Capacity</th>
+                  <th className="p-3">Total Kapasitas</th>
                   <th className="p-3">Assigned Students</th>
-                  <th className="p-3">Available Seats</th>
+                  <th className="p-3">Kursi Tersedia</th>
                   <th className="p-3">Seating Utilization</th>
                   <th className="p-3">Status</th>
                 </tr>

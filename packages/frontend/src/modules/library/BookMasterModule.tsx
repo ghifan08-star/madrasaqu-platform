@@ -213,11 +213,11 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Book Master Register</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Daftar Induk Buku</h1>
             <Badge variant="indigo">Bibliographic Master</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Authoritative definition of library titles, editions, authors, and classification metadata
+            Data induk judul buku, edisi, penulis, dan klasifikasi perpustakaan
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenCreateModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add New Book
+            Tambah Buku Baru
           </Button>
         </div>
       </div>
@@ -279,14 +279,14 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading catalog titles...
+                    Memuat katalog judul...
                   </td>
                 </tr>
               ) : filteredBooks.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-500">
                     <BookOpen className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No books found matching the current search criteria.
+                    Tidak ada buku yang sesuai dengan pencarian.
                   </td>
                 </tr>
               ) : (
@@ -312,7 +312,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                       {(b.authors || []).length > 0 ? (
                         b.authors!.map((a) => a.name).join(', ')
                       ) : (
-                        <span className="text-gray-400 italic">No author assigned</span>
+                        <span className="text-gray-400 italic">Belum ada penulis yang ditetapkan</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-xs font-medium text-gray-800">
@@ -409,7 +409,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                   <span className="font-mono text-gray-800">{selectedBook.isbn || 'No ISBN'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block mb-0.5">Standard Price:</span>
+                  <span className="text-gray-400 block mb-0.5">Harga Standar:</span>
                   <span className="font-semibold text-gray-900">{format(selectedBook.price)}</span>
                 </div>
                 <div>
@@ -419,7 +419,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block mb-0.5">Pages / Subject:</span>
+                  <span className="text-gray-400 block mb-0.5">Halaman / Mata Pelajaran:</span>
                   <span className="text-gray-800">
                     {selectedBook.pages ? `${selectedBook.pages} pp.` : '—'} • {selectedBook.subject || 'General'}
                   </span>
@@ -441,14 +441,14 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                       openTab('library_copies', 'Book Copies', 'Copy');
                     }}
                   >
-                    Manage Copies
+                    Kelola Eksemplar
                   </Button>
                 </div>
 
                 <div className="space-y-2">
                   {(selectedBook.copies || []).length === 0 ? (
                     <div className="p-4 bg-gray-50 text-center rounded-lg text-xs text-gray-400">
-                      No physical copies registered for this title yet.
+                      Belum ada eksemplar untuk judul ini.
                     </div>
                   ) : (
                     (selectedBook.copies || []).map((copy) => (
@@ -507,7 +507,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Book Title *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Judul Buku *</label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -555,7 +555,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
           {/* Multiple Authors Selection */}
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
-              Select Authors ({selectedAuthorIds.length} selected)
+              Pilih Penulis ({selectedAuthorIds.length} selected)
             </label>
             <div className="max-h-28 overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1 text-xs">
               {authors.map((auth) => (
@@ -605,7 +605,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Class Level</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tingkat Kelas</label>
               <Input
                 value={classLevel}
                 onChange={(e) => setClassLevel(e.target.value)}
@@ -624,7 +624,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Brief Description / Synopsis</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Deskripsi Singkat / Sinopsis</label>
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}

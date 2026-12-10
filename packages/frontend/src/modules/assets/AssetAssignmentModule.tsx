@@ -182,11 +182,11 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Asset Custody & Assignment</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Penanggung Jawab dan Penugasan Aset</h1>
             <Badge variant="indigo">Custody Ledger</Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Issue computers, tablets, scientific apparatus, and tools to teachers and administrative staff
+            Serahkan komputer, tablet, alat praktikum, dan perlengkapan kepada guru atau pegawai
           </p>
         </div>
 
@@ -198,7 +198,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenAssignModal}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Issue / Assign Asset
+            Serahkan / Tugaskan Aset
           </Button>
         </div>
       </div>
@@ -225,7 +225,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            Active Custody
+            Dalam Penguasaan Aktif
           </button>
           <button
             onClick={() => setStatusFilter('RETURNED')}
@@ -245,7 +245,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            All Logs
+            Semua Riwayat
           </button>
         </div>
       </Card>
@@ -257,7 +257,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="py-3 px-4">Rincian Aset</th>
-                <th className="py-3 px-4">Custodian / Issued To</th>
+                <th className="py-3 px-4">Penanggung Jawab / Penerima</th>
                 <th className="py-3 px-4">Penempatan Cabang</th>
                 <th className="py-3 px-4">Tanggal Pengeluaran</th>
                 <th className="py-3 px-4">Perkiraan Pengembalian</th>
@@ -271,14 +271,14 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading assignment records...
+                    Memuat data penugasan...
                   </td>
                 </tr>
               ) : filteredAssignments.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-gray-500">
                     <Boxes className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No custody records found.
+                    Belum ada data penanggung jawab aset.
                   </td>
                 </tr>
               ) : (
@@ -345,7 +345,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Select Available Asset *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Pilih Aset Tersedia *</label>
             <Select
               options={
                 availableAssets.length > 0
@@ -361,7 +361,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Assign to Faculty / Staff *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tugaskan kepada Guru / Pegawai *</label>
             <Select
               options={users.map((u) => ({
                 value: u.id,
@@ -374,7 +374,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Issue Date *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Penyerahan *</label>
               <Input
                 type="date"
                 value={assignDate}
@@ -384,7 +384,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Expected Return Date</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Perkiraan Tanggal Pengembalian</label>
               <Input
                 type="date"
                 value={expectedReturnDate}
@@ -394,7 +394,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Condition At Issue</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kondisi Saat Diserahkan</label>
             <Select
               options={[
                 { value: 'NEW', label: 'New' },
@@ -440,12 +440,12 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-lg text-xs space-y-1">
             <div className="font-semibold text-blue-900">{targetAssignment?.asset?.asset_name}</div>
             <div className="text-blue-700">
-              Returning from Custodian: {targetAssignment?.assigned_to_user?.first_name} {targetAssignment?.assigned_to_user?.last_name}
+              Dikembalikan oleh Penanggung Jawab: {targetAssignment?.assigned_to_user?.first_name} {targetAssignment?.assigned_to_user?.last_name}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Actual Return Date *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Pengembalian Sebenarnya *</label>
             <Input
               type="date"
               value={returnDate}
@@ -455,7 +455,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Inspected Condition At Return *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kondisi Saat Dikembalikan *</label>
             <Select
               options={[
                 { value: 'NEW', label: 'Pristine / Like New' },
@@ -470,7 +470,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Inspection & Return Notes</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Catatan Pemeriksaan dan Pengembalian</label>
             <Input
               value={returnRemarks}
               onChange={(e) => setReturnRemarks(e.target.value)}
