@@ -9,6 +9,7 @@ const API_BASE_URL = rawApiUrl ? `${rawApiUrl.replace(/\/$/, '')}/api/v1` : '/ap
 
 let authToken: string | null = localStorage.getItem('sms_auth_token');
 let activeBranchId: string | null = localStorage.getItem('sms_active_branch_id');
+let activeSchoolId: string | null = localStorage.getItem('sms_active_school_id');
 
 export function setApiAuthToken(token: string | null) {
   authToken = token;
@@ -29,6 +30,15 @@ export function setApiActiveBranchId(branchId: string | null) {
     localStorage.setItem('sms_active_branch_id', branchId);
   } else {
     localStorage.removeItem('sms_active_branch_id');
+  }
+}
+
+export function setApiActiveSchoolId(schoolId: string | null) {
+  activeSchoolId = schoolId;
+  if (schoolId) {
+    localStorage.setItem('sms_active_school_id', schoolId);
+  } else {
+    localStorage.removeItem('sms_active_school_id');
   }
 }
 
@@ -61,6 +71,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
   if (activeBranchId) {
     headers.set('x-branch-id', activeBranchId);
+  }
+  if (activeSchoolId) {
+    headers.set('x-school-id', activeSchoolId);
   }
 
   // AbortController with 30 second timeout to prevent UI hanging indefinitely

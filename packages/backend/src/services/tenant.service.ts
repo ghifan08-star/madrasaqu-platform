@@ -130,7 +130,11 @@ export class TenantService {
       throw new Error(`Location with code '${data.location_code}' already exists in this school`);
     }
 
-    const location = await locationRepository.create(data);
+    const school = await schoolRepository.findById(data.school_id);
+    const location = await locationRepository.create({
+      ...data,
+      school_id_code: data.school_id_code || school?.school_code,
+    });
 
     await auditRepository.log({
       school_id: data.school_id,

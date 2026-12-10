@@ -213,7 +213,33 @@ export class UserRepository {
   async findUsers(filters: UserFilters): Promise<User[]> {
     let rawUsers: User[] = [];
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const clauses: string[] = [];
+      const params: unknown[] = [];
+      if (filters.schoolId !== undefined) {
+        if (filters.schoolId === null) {
+          clauses.push('school_id IS NULL');
+        } else {
+          params.push(filters.schoolId);
+          clauses.push(`school_id = $${params.length}::uuid`);
+        }
+      }
+      if (!filters.includeDeleted) {
+        clauses.push('deleted_at IS NULL');
+      }
+      if (filters.userTypeId) {
+        params.push(filters.userTypeId);
+        clauses.push(`user_type_id = $${params.length}::uuid`);
+      }
+      if (filters.status) {
+        params.push(filters.status);
+        clauses.push(`status = $${params.length}`);
+      }
+      const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+      const result = await pg.query<User>(`SELECT * FROM users ${whereSql} ORDER BY created_at DESC`, params);
+      rawUsers = result.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!.from('users').select('*');
         if (filters.schoolId !== undefined) {
@@ -244,7 +270,7 @@ export class UserRepository {
       }
     }
 
-    if (rawUsers.length === 0) {
+    if (!isPostgresDatabaseActive() && rawUsers.length === 0) {
       rawUsers = this.mem.findAll('users', (row: User) => {
         if (filters.schoolId !== undefined) {
           if (filters.schoolId === null) {
@@ -598,9 +624,19 @@ export class UserRepository {
     return this.findByUsername(username, schoolId);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(email: string, schoolId?: string | null): Promise<User | null> {
     if (!email) return null;
     const clean = email.trim().toLowerCase();
+
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const row = schoolId === undefined
+        ? await pg.queryOne<User>('SELECT * FROM users WHERE lower(email) = $1 AND deleted_at IS NULL LIMIT 1', [clean])
+        : schoolId === null
+          ? await pg.queryOne<User>('SELECT * FROM users WHERE lower(email) = $1 AND school_id IS NULL AND deleted_at IS NULL LIMIT 1', [clean])
+          : await pg.queryOne<User>('SELECT * FROM users WHERE lower(email) = $1 AND school_id = $2::uuid AND deleted_at IS NULL LIMIT 1', [clean, schoolId]);
+      return row ? this.findById(row.id, schoolId) : null;
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -626,7 +662,17 @@ export class UserRepository {
 
   async create(data: Omit<User, 'id' | 'created_at' | 'updated_at'>): Promise<User> {
     let created: User;
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const now = new Date().toISOString();
+      created = await pg.insert<User>('users', {
+        id: crypto.randomUUID(),
+        ...data,
+        created_at: now,
+        updated_at: now,
+      });
+      return (await this.findById(created.id)) || created;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
@@ -649,6 +695,14 @@ export class UserRepository {
   }
 
   async update(id: string, updates: Partial<User>): Promise<User | null> {
+    if (isPostgresDatabaseActive()) {
+      const pg = getDatabaseClient() as PostgresDatabaseClient;
+      const updated = await pg.update<User>('users', id, {
+        ...updates,
+        updated_at: new Date().toISOString(),
+      });
+      return updated ? this.findById(id) : null;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -665,6 +719,9 @@ export class UserRepository {
   }
 
   async softDelete(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) {
+      return (getDatabaseClient() as PostgresDatabaseClient).softDelete('users', id);
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -676,6 +733,18 @@ export class UserRepository {
       }
     }
     return this.mem.softDelete('users', id);
+  }
+
+  async hardDelete(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) {
+      return (getDatabaseClient() as PostgresDatabaseClient).delete('users', id);
+    }
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { error } = await getSupabaseClient()!.from('users').delete().eq('id', id);
+      if (error) throw new Error('User storage unavailable');
+      return true;
+    }
+    return this.mem.delete('users', id);
   }
 }
 

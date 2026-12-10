@@ -930,12 +930,12 @@ export const SchoolsModule: React.FC<SchoolsModuleProps> = ({ tabId: _tabId }) =
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         title="Daftarkan Lembaga & Akun Klien Baru"
-        subtitle="Buat tenant sekolah/madrasah baru beserta paket langganan dan akun awal admin lembaga."
+        subtitle="Buat tenant sekolah/madrasah baru. Paket langganan, cabang, dan akun admin lembaga diatur setelah tenant terdaftar."
       >
         <form onSubmit={handleCreateSchool} className="space-y-4">
           <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/70 dark:border-blue-800/60 text-xs text-blue-900 dark:text-blue-200">
-            <strong>Informasi Tenant:</strong> Setiap lembaga baru akan mendapatkan pengenal unik tenant,
-            alokasi database terisolasi, dan akun Administrator Utama.
+            <strong>Informasi Tenant:</strong> Setiap lembaga baru akan mendapatkan pengenal unik tenant
+            serta isolasi data terpisah. Setelah terdaftar, atur paket melalui <strong>Langganan</strong> dan buat akun administrator melalui <strong>Pantau Dasbor Sekolah → Manajemen Pengguna &amp; Akun</strong>.
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

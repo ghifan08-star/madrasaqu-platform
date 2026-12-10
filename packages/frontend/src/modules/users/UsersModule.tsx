@@ -129,7 +129,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
 
   useEffect(() => {
     loadData();
-  }, [search, selectedUserType, selectedLocation, activeBranch?.id]);
+  }, [search, selectedUserType, selectedLocation, activeBranch?.id, userContext?.school_id]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();

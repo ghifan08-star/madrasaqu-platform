@@ -16,8 +16,12 @@ export function tenantIsolationMiddleware(req: Request, res: Response, next: Nex
     return;
   }
 
-  // 1. If SaaS Super Admin, they have platform-wide access
+  // 1. If SaaS Super Admin, they have platform-wide access and may scope to an inspected tenant via x-school-id
   if (userContext.is_super_admin) {
+    const rawHeaderSchoolId = req.headers['x-school-id'];
+    if (typeof rawHeaderSchoolId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawHeaderSchoolId.trim())) {
+      req.userContext = { ...userContext, school_id: rawHeaderSchoolId.trim() };
+    }
     next();
     return;
   }

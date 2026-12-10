@@ -4,7 +4,7 @@
 // ========================================================================
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api, setApiAuthToken, setApiActiveBranchId } from '../api/client.js';
+import { api, setApiAuthToken, setApiActiveBranchId, setApiActiveSchoolId } from '../api/client.js';
 import { UserContext, Location } from '../types/index.js';
 import {
   isDemoModeActive,
@@ -65,6 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
+      setApiActiveSchoolId(null);
       const context = await api.get<UserContext>('/auth/me');
       setUserContext(context);
       setApiActiveBranchId(context.active_location_id || null);
@@ -105,6 +106,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  useEffect(() => {
+    const handleModeSwitch = async (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail || isDemoModeActive() || !userContext?.is_super_admin) return;
+      if (detail.mode === 'school' && detail.schoolId) {
+        setApiActiveSchoolId(detail.schoolId);
+        const branchList = await fetchBranches(detail.schoolId);
+        const nextBranch = branchList && branchList.length > 0 ? branchList[0] : null;
+        setActiveBranch(nextBranch);
+        setApiActiveBranchId(nextBranch?.id || null);
+        setUserContext(prev => prev ? {
+          ...prev,
+          school_id: detail.schoolId,
+          school_name: detail.schoolName || prev.school_name,
+          active_location_id: nextBranch?.id,
+        } : prev);
+      } else if (detail.mode === 'platform') {
+        setApiActiveSchoolId(null);
+        await refreshContext();
+      }
+    };
+    window.addEventListener('madrasaqu_switch_mode', handleModeSwitch);
+    return () => window.removeEventListener('madrasaqu_switch_mode', handleModeSwitch);
+  }, [userContext?.is_super_admin]);
+
   const enterDemoMode = () => {
     setDemoModeActive(true);
     setIsDemoMode(true);
@@ -142,6 +168,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       password,
     });
     setApiAuthToken(res.token);
+    setApiActiveSchoolId(null);
     setUserContext(res.context);
     setApiActiveBranchId(res.context.active_location_id || null);
 
@@ -163,6 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setApiAuthToken(null);
     setApiActiveBranchId(null);
+    setApiActiveSchoolId(null);
     setUserContext(null);
     setBranches([]);
     setActiveBranch(null);

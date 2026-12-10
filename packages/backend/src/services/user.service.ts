@@ -6,6 +6,7 @@
 import { userRepository, UserFilters } from '../repositories/user.repository.js';
 import { accessControlRepository } from '../repositories/access-control.repository.js';
 import { locationRepository } from '../repositories/location.repository.js';
+import { schoolRepository } from '../repositories/school.repository.js';
 import { credentialsRepository } from '../repositories/credentials.repository.js';
 import { auditRepository } from '../repositories/audit.repository.js';
 import { hashPassword } from '../utils/password.js';
@@ -70,7 +71,7 @@ export class UserService {
       throw new Error('You do not have permission to create users');
     }
 
-    const effectiveSchoolId = userContext.is_super_admin ? (input.school_id || null) : userContext.school_id;
+    const effectiveSchoolId = userContext.is_super_admin ? (input.school_id || userContext.school_id || null) : userContext.school_id;
 
     // Validate user type exists
     const userType = await accessControlRepository.getUserTypeById(input.user_type_id);
@@ -92,7 +93,7 @@ export class UserService {
       throw new Error(`Username '${effectiveUsername}' is already taken in this school`);
     }
 
-    const existingEmail = await userRepository.findByEmail(input.email);
+    const existingEmail = await userRepository.findByEmail(input.email, effectiveSchoolId);
     if (existingEmail && existingEmail.school_id === effectiveSchoolId) {
       throw new Error(`Email '${input.email}' is already registered in this school`);
     }
@@ -110,71 +111,96 @@ export class UserService {
       status: 'ACTIVE',
     });
 
-    // Assign roles if provided
-    if (input.role_ids && input.role_ids.length > 0) {
-      for (const roleId of input.role_ids) {
-        await accessControlRepository.assignRoleToUser(
-          user.id,
-          roleId,
-          effectiveSchoolId,
-          userContext.user_id
-        );
-      }
-    }
+    const assignedRoles: string[] = [];
+    const assignedLocations: string[] = [];
+    let createdCredentials = false;
 
-    // Assign branch locations if provided
-    let resolvedPrimaryLocationId = input.primary_location_id;
-    if (effectiveSchoolId && input.location_ids && input.location_ids.length > 0) {
-      for (const locId of input.location_ids) {
-        const isPrimary = input.primary_location_id === locId;
-        if (isPrimary) resolvedPrimaryLocationId = locId;
-        await accessControlRepository.assignLocationToUser(
-          user.id,
-          locId,
-          effectiveSchoolId,
-          isPrimary,
-          userContext.user_id
-        );
-      }
-      if (!resolvedPrimaryLocationId) {
-        resolvedPrimaryLocationId = input.location_ids[0];
-      }
-    }
-
-    // If 'Create Login Access for this User' is selected:
-    if (input.create_login_access) {
-      const targetLocationId = resolvedPrimaryLocationId || userContext.active_location_id;
-      if (!targetLocationId) {
-        throw new Error('A branch location is required to create login access.');
+    try {
+      // Assign roles if provided
+      if (input.role_ids && input.role_ids.length > 0) {
+        for (const roleId of input.role_ids) {
+          await accessControlRepository.assignRoleToUser(
+            user.id,
+            roleId,
+            effectiveSchoolId,
+            userContext.user_id
+          );
+          assignedRoles.push(roleId);
+        }
       }
 
-      const loc = await locationRepository.findById(targetLocationId);
-      if (!loc || !loc.school_id_code) {
-        throw new Error('Target location is missing a configured School ID.');
+      // Assign branch locations if provided
+      let resolvedPrimaryLocationId = input.primary_location_id;
+      if (effectiveSchoolId && input.location_ids && input.location_ids.length > 0) {
+        for (const locId of input.location_ids) {
+          const isPrimary = input.primary_location_id === locId;
+          if (isPrimary) resolvedPrimaryLocationId = locId;
+          await accessControlRepository.assignLocationToUser(
+            user.id,
+            locId,
+            effectiveSchoolId,
+            isPrimary,
+            userContext.user_id
+          );
+          assignedLocations.push(locId);
+        }
+        if (!resolvedPrimaryLocationId) {
+          resolvedPrimaryLocationId = input.location_ids[0];
+        }
       }
 
-      const passHash = hashPassword(input.login_password || 'password123');
-      await credentialsRepository.create({
-        user_id: user.id,
-        school_id: effectiveSchoolId || loc.school_id,
-        location_id: loc.id,
-        school_id_code: loc.school_id_code,
-        username: effectiveUsername,
-        password_hash: passHash,
-        login_status: input.login_status || 'ACTIVE',
-        is_super_admin: false,
-      });
+      // If 'Create Login Access for this User' is selected:
+      if (input.create_login_access) {
+        const targetLocationId = resolvedPrimaryLocationId || userContext.active_location_id;
+        if (!targetLocationId) {
+          throw new Error('A branch location is required to create login access.');
+        }
 
-      await auditRepository.log({
-        school_id: effectiveSchoolId,
-        location_id: loc.id,
-        user_id: userContext.user_id,
-        action: 'CREATE_LOGIN_ACCESS',
-        module: 'AUTH',
-        entity_name: 'user_credentials',
-        record_id: user.id,
-        new_values: { username: effectiveUsername, school_id_code: loc.school_id_code },
-      });
+        const loc = await locationRepository.findById(targetLocationId);
+        const targetSchoolId = effectiveSchoolId || loc?.school_id || null;
+        const school = targetSchoolId ? await schoolRepository.findById(targetSchoolId) : null;
+        const resolvedSchoolCode = loc?.school_id_code || school?.school_code;
+        if (!loc || !resolvedSchoolCode) {
+          throw new Error('Target location is missing a configured School ID.');
+        }
+
+        const passHash = hashPassword(input.login_password || 'password123');
+        await credentialsRepository.create({
+          user_id: user.id,
+          school_id: effectiveSchoolId || loc.school_id,
+          location_id: loc.id,
+          school_id_code: resolvedSchoolCode,
+          username: effectiveUsername,
+          password_hash: passHash,
+          login_status: input.login_status || 'ACTIVE',
+          is_super_admin: false,
+        });
+        createdCredentials = true;
+
+        await auditRepository.log({
+          school_id: effectiveSchoolId,
+          location_id: loc.id,
+          user_id: userContext.user_id,
+          action: 'CREATE_LOGIN_ACCESS',
+          module: 'AUTH',
+          entity_name: 'user_credentials',
+          record_id: user.id,
+          new_values: { username: effectiveUsername, school_id_code: resolvedSchoolCode },
+        });
+      }
+    } catch (err) {
+      // Compensating rollback so failed user creation never leaves partial records
+      if (createdCredentials) {
+        await credentialsRepository.deleteByUserId(user.id).catch(() => {});
+      }
+      for (const locId of assignedLocations) {
+        await accessControlRepository.removeLocationFromUser(user.id, locId).catch(() => {});
+      }
+      for (const roleId of assignedRoles) {
+        await accessControlRepository.removeRoleFromUser(user.id, roleId).catch(() => {});
+      }
+      await userRepository.hardDelete(user.id).catch(() => {});
+      throw err;
     }
 
     // Refresh user with relations

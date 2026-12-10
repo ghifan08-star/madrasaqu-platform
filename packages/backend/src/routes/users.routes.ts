@@ -5,6 +5,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { userService } from '../services/user.service.js';
+import { accessControlService } from '../services/access-control.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
@@ -43,9 +44,21 @@ const createUserSchema = z.object({
   }
 });
 
+usersRouter.get('/meta/user-types', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userTypes = await accessControlService.listUserTypes(req.userContext!);
+    res.json({ success: true, data: userTypes });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: { message: err.message } });
+  }
+});
+
 usersRouter.get('/', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
   try {
     const filters = {
+      schoolId: req.userContext!.is_super_admin
+        ? ((req.query.school_id as string) || req.userContext!.school_id || undefined)
+        : req.userContext!.school_id || undefined,
       search: req.query.search as string | undefined,
       userTypeId: req.query.user_type_id as string | undefined,
       locationId: req.query.location_id as string | undefined,
