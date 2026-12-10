@@ -690,7 +690,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                           onClick={() => setSelectedUserId(member.id)}
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
-                          View Profile
+                          Lihat Profil
                         </Button>
                       </td>
                     </tr>
@@ -761,7 +761,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
-              3. Branch Assignment ({staffForm.location_ids.length})
+              3. Penugasan Cabang ({staffForm.location_ids.length})
             </button>
             <button
               type="button"
@@ -839,7 +839,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   ) : (
                     <div className="w-24 h-24 rounded-full bg-indigo-100 text-indigo-700 flex flex-col items-center justify-center border-2 border-dashed border-indigo-300">
                       <Camera className="w-7 h-7 mb-1 text-indigo-500" />
-                      <span className="text-[10px] font-medium">Add Photo</span>
+                      <span className="text-[10px] font-medium">Tambah Foto</span>
                     </div>
                   )}
                   <label className="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-full opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity text-xs font-semibold">
@@ -848,9 +848,9 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   </label>
                 </div>
                 <div className="flex-1 text-center sm:text-left space-y-1">
-                  <h4 className="text-sm font-semibold text-slate-900">Staff Profile Photo</h4>
+                  <h4 className="text-sm font-semibold text-slate-900">Foto Profil Pegawai</h4>
                   <p className="text-xs text-slate-500">
-                    Upload employee identification photo. Supports PNG, JPG or WebP.
+                    Unggah foto pegawai (PNG, JPG, atau WebP).
                   </p>
                   <div className="flex items-center gap-2 justify-center sm:justify-start pt-1">
                     <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer shadow-sm">
@@ -921,14 +921,14 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">User Classification *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Klasifikasi Pengguna *</label>
                   <select
                     value={staffForm.user_type_code}
                     onChange={e => setStaffForm({ ...staffForm, user_type_code: e.target.value as any })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   >
-                    <option value="TEACHER">Teaching Faculty (TEACHER)</option>
-                    <option value="STAFF">Support / Office Staff (STAFF)</option>
+                    <option value="TEACHER">Guru (TEACHER)</option>
+                    <option value="STAFF">Pegawai Administrasi / Operasional (STAFF)</option>
                     <option value="ADMIN">Administrator (ADMIN)</option>
                   </select>
                 </div>
@@ -991,13 +991,13 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-lg text-xs text-indigo-900 flex items-start gap-2">
                 <Briefcase className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Employment Details & Designation:</span> Link this staff member to their official post, department, employment contract, and teaching workload shifts.
+                  <span className="font-semibold">Rincian Kepegawaian dan Jabatan:</span> Hubungkan pegawai dengan jabatan, unit kerja, status kerja, dan jadwal mengajar.
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Employee Code *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Kode Pegawai *</label>
                   <Input
                     required
                     value={staffForm.employee_code}
@@ -1006,14 +1006,14 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Designation / Role Title *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Jabatan *</label>
                   <select
                     required
                     value={staffForm.designation_id}
                     onChange={e => setStaffForm({ ...staffForm, designation_id: e.target.value })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   >
-                    <option value="">Select Designation...</option>
+                    <option value="">Pilih Jabatan...</option>
                     {designations.map(d => (
                       <option key={d.id} value={d.id}>{d.name}</option>
                     ))}
@@ -1045,7 +1045,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Joining Date *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tanggal Mulai Bekerja *</label>
                   <Input
                     type="date"
                     required
@@ -1054,7 +1054,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Confirmation Date</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tanggal Pengangkatan Tetap</label>
                   <Input
                     type="date"
                     value={staffForm.confirmation_date}
@@ -1073,7 +1073,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Total Experience (Years)</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Total Pengalaman (Tahun)</label>
                   <Input
                     type="number"
                     min="0"
@@ -1100,14 +1100,14 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Multi-Branch & Primary Location Assignment:</span>
+                  <span className="font-semibold">Penugasan Beberapa Cabang dan Lokasi Utama:</span>
                   Unlike students whose enrollment is restricted to a single class & section, staff and faculty can operate across multiple campus locations with data scoping. Select all branches this staff member is authorized to access, and designate one primary base branch.
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-700 block">
-                  Select Campuses / Branches Authorized for this Staff Member ({staffForm.location_ids.length} selected) *
+                  Pilih Cabang yang Dapat Diakses Pegawai ({staffForm.location_ids.length} selected) *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {locations.map(loc => {
@@ -1171,11 +1171,11 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Academic Degrees & Qualifications</h4>
-                  <p className="text-xs text-slate-500">Add degrees, diplomas, postgraduate qualifications, and teacher training certifications.</p>
+                  <p className="text-xs text-slate-500">Tambahkan ijazah, gelar, dan sertifikat pendidikan guru.</p>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addQualificationRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Qualification
+                  Tambah Kualifikasi
                 </Button>
               </div>
 
@@ -1203,7 +1203,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                         onChange={e => updateQualificationRow(idx, 'education_level', e.target.value)}
                         className="block w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500"
                       >
-                        <option value="High School">High School (10th)</option>
+                        <option value="High School">SMA/MA/SMK</option>
                         <option value="Higher Secondary">Higher Secondary (12th)</option>
                         <option value="Diploma">Diploma</option>
                         <option value="Bachelors">Bachelor's Degree (Graduation)</option>
@@ -1269,11 +1269,11 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Prior Employment & Teaching Experience</h4>
-                  <p className="text-xs text-slate-500">Record previous schools, universities, or corporate institutions.</p>
+                  <p className="text-xs text-slate-500">Catat sekolah, perguruan tinggi, atau tempat kerja sebelumnya.</p>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addExperienceRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Experience Record
+                  Tambah Riwayat Kerja
                 </Button>
               </div>
 
@@ -1295,7 +1295,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Organization / School Name *</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Nama Lembaga / Sekolah *</label>
                       <Input
                         value={exp.organization}
                         onChange={e => updateExperienceRow(idx, 'organization', e.target.value)}
@@ -1358,11 +1358,11 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Professional Certifications & Licenses</h4>
-                  <p className="text-xs text-slate-500">Record state teacher eligibility tests (CTET/STET), Cambridge certifications, or technical licenses.</p>
+                  <p className="text-xs text-slate-500">Catat sertifikat pendidik, pelatihan, atau izin keahlian yang relevan.</p>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addCertificationRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Certification
+                  Tambah Sertifikasi
                 </Button>
               </div>
 
@@ -1403,7 +1403,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Credential / Roll No.</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Nomor Sertifikat / Registrasi</label>
                       <Input
                         value={cert.credential_number || ''}
                         onChange={e => updateCertificationRow(idx, 'credential_number', e.target.value)}
@@ -1419,7 +1419,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Expiry Date (if applicable)</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Tanggal Kedaluwarsa (jika ada)</label>
                       <Input
                         type="date"
                         value={cert.expiry_date || ''}
@@ -1438,7 +1438,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Documents & Verified Attachments</h4>
-                  <p className="text-xs text-slate-500">Attach resume, government ID proof, degree certificates, and police verification.</p>
+                  <p className="text-xs text-slate-500">Lampirkan CV, dokumen identitas, ijazah, dan dokumen pendukung.</p>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addDocumentRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
@@ -1481,7 +1481,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       </select>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Document Title / File Name *</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Judul Dokumen / Nama Berkas *</label>
                       <Input
                         value={doc.document_name}
                         onChange={e => {
@@ -1527,12 +1527,12 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   Universal Authentication & Access Governance
                 </p>
                 <p>
-                  Every staff member is a universal user. Configure their system sign-in credentials, assign role-based authorization sets, and define account status.
+                  Setiap pegawai memiliki akun pengguna. Atur kredensial login, peran, dan status akunnya.
                 </p>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Role Assignments (Select all that apply)</label>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Penetapan Peran (pilih yang sesuai)</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg max-h-40 overflow-y-auto">
                   {roles.map(r => (
                     <label key={r.id} className="flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
@@ -1558,8 +1558,8 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
                     />
                     <div>
-                      <span className="text-xs font-bold text-slate-900 block">Create Login Credentials</span>
-                      <span className="text-[11px] text-slate-500">Allow this staff member to sign in to the portal immediately</span>
+                      <span className="text-xs font-bold text-slate-900 block">Buat Kredensial Login</span>
+                      <span className="text-[11px] text-slate-500">Izinkan pegawai ini langsung masuk ke portal</span>
                     </div>
                   </label>
 
@@ -1669,7 +1669,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                 Batal
               </Button>
               <Button variant="primary" type="submit" loading={addSubmitting}>
-                Save & Add Staff Member
+                Simpan dan Tambah Pegawai
               </Button>
             </div>
           </div>

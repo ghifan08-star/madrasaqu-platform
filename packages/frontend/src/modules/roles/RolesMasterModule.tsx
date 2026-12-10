@@ -126,7 +126,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
             Roles Master
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage institutional authorization roles. A Role is a bundle of Rights (Permissions).
+            Kelola peran kewenangan lembaga. Setiap peran berisi sejumlah izin.
           </p>
         </div>
         <Button
@@ -135,7 +135,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
           className="self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          Add Role
+          Tambah Peran
         </Button>
       </div>
 
@@ -163,7 +163,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Role Name</th>
+                <th className="py-3 px-4">Nama Peran</th>
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Classification</th>
                 <th className="py-3 px-4">Deskripsi</th>
@@ -175,13 +175,13 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading roles...
+                    Memuat peran...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No roles found.
+                    Belum ada peran.
                   </td>
                 </tr>
               ) : (
@@ -250,7 +250,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Role Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Peran *</label>
             <Input
               required
               value={formData.name}

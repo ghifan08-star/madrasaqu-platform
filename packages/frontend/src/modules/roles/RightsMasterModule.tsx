@@ -73,7 +73,7 @@ export const RightsMasterModule: React.FC<RightsMasterModuleProps> = () => {
             Rights Master Catalog
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Catalog of granular operational rights (permissions) in the system. Roles are constructed from these rights.
+            Daftar izin operasional terperinci yang dapat diberikan kepada peran.
           </p>
         </div>
         <Button variant="secondary" onClick={loadData}>
@@ -119,8 +119,8 @@ export const RightsMasterModule: React.FC<RightsMasterModuleProps> = () => {
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
                 <th className="py-3 px-4">Module</th>
-                <th className="py-3 px-4">Right Name</th>
-                <th className="py-3 px-4">Right Code</th>
+                <th className="py-3 px-4">Nama Izin</th>
+                <th className="py-3 px-4">Kode Izin</th>
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Default Scope</th>
@@ -130,13 +130,13 @@ export const RightsMasterModule: React.FC<RightsMasterModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading rights catalog...
+                    Memuat daftar izin...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No rights found matching filter.
+                    Tidak ada izin yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (

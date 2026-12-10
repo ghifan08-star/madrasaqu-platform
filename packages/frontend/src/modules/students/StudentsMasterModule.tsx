@@ -348,7 +348,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
     // 1. Validate First Name
     if (!enrollForm.first_name?.trim()) {
-      setErrorMessage('Please enter the student\'s First Name.');
+      setErrorMessage('Masukkan nama depan siswa.');
       setActiveEnrollTab('basic');
       return;
     }
@@ -360,7 +360,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
     // 3. Validate Academic Placement
     const finalLocationId = enrollForm.location_id || locations[0]?.id || activeBranch?.id;
     if (!finalLocationId) {
-      setErrorMessage('Please select a Campus Location in Academic Placement.');
+      setErrorMessage('Pilih cabang untuk penempatan akademik.');
       setActiveEnrollTab('academic');
       return;
     }
@@ -378,12 +378,12 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
     if (enrollForm.create_login_access) {
       if (!enrollForm.login_password || enrollForm.login_password.length < 6) {
-        setErrorMessage('Password must be at least 6 characters long.');
+        setErrorMessage('Kata sandi harus terdiri dari minimal 6 karakter.');
         setActiveEnrollTab('login');
         return;
       }
       if (enrollForm.login_password !== enrollForm.confirm_password) {
-        setErrorMessage('Passwords do not match.');
+        setErrorMessage('Kata sandi tidak cocok.');
         setActiveEnrollTab('login');
         return;
       }
@@ -776,8 +776,8 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
       <Modal
         isOpen={isEnrollOpen}
         onClose={() => setIsEnrollOpen(false)}
-        title="Enroll New Student"
-        subtitle="Complete student onboarding with academic placement, previous history, achievements, and documents"
+        title="Daftarkan Siswa Baru"
+        subtitle="Lengkapi data siswa, penempatan akademik, riwayat sekolah, prestasi, dan dokumen"
         maxWidth="5xl"
       >
         <form onSubmit={handleEnrollSubmit} className="space-y-4">
@@ -800,7 +800,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
-              1. Basic Info & Photo
+              1. Data Dasar dan Foto
             </button>
             <button
               type="button"
@@ -812,7 +812,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
-              2. Academic Placement
+              2. Penempatan Akademik
             </button>
             <button
               type="button"
@@ -824,7 +824,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <History className="w-3.5 h-3.5" />
-              3. School History ({prevSchoolRecords.filter(r => r.previous_school_name).length})
+              3. Riwayat Sekolah ({prevSchoolRecords.filter(r => r.previous_school_name).length})
             </button>
             <button
               type="button"
@@ -836,7 +836,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <Award className="w-3.5 h-3.5" />
-              4. Achievements ({achievementsList.filter(a => a.title).length})
+              4. Prestasi ({achievementsList.filter(a => a.title).length})
             </button>
             <button
               type="button"
@@ -848,7 +848,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              5. Documents ({documentsList.filter(d => d.document_name).length})
+              5. Dokumen ({documentsList.filter(d => d.document_name).length})
             </button>
             <button
               type="button"
@@ -860,7 +860,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               }`}
             >
               <Key className="w-3.5 h-3.5" />
-              6. Login & Account
+              6. Login dan Akun
             </button>
           </div>
 
@@ -873,7 +873,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   {enrollForm.profile_photo_url ? (
                     <img
                       src={enrollForm.profile_photo_url}
-                      alt="Student Preview"
+                      alt="Pratinjau foto siswa"
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -881,9 +881,9 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   )}
                 </div>
                 <div className="space-y-1 text-center sm:text-left flex-1">
-                  <span className="text-xs font-bold text-slate-800 block">Student Profile Photo</span>
+                  <span className="text-xs font-bold text-slate-800 block">Foto Profil Siswa</span>
                   <p className="text-[11px] text-slate-500">
-                    Upload an ID photograph (PNG, JPG, max 5MB)
+                    Unggah foto siswa (PNG atau JPG, maksimal 5 MB)
                   </p>
                   <div className="flex items-center gap-2 pt-1">
                     <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-xs">
@@ -902,7 +902,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         onClick={() => setEnrollForm(prev => ({ ...prev, profile_photo_url: '' }))}
                         className="text-xs text-rose-600 hover:text-rose-700 font-medium px-2 py-1"
                       >
-                        Remove
+                        Hapus
                       </button>
                     )}
                   </div>
@@ -941,15 +941,15 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Demographics */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Gender *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Jenis Kelamin *</label>
                   <select
                     value={enrollForm.gender}
                     onChange={e => setEnrollForm({ ...enrollForm, gender: e.target.value })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
+                    <option value="MALE">Laki-laki</option>
+                    <option value="FEMALE">Perempuan</option>
+                    <option value="OTHER">Lainnya</option>
                   </select>
                 </div>
                 <div>
@@ -961,7 +961,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Blood Group</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Golongan Darah</label>
                   <select
                     value={enrollForm.blood_group}
                     onChange={e => setEnrollForm({ ...enrollForm, blood_group: e.target.value })}
@@ -982,7 +982,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Nationality, Religion, Category */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nationality</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Kewarganegaraan</label>
                   <Input
                     value={enrollForm.nationality}
                     onChange={e => setEnrollForm({ ...enrollForm, nationality: e.target.value })}
@@ -990,7 +990,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Religion</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Agama</label>
                   <Input
                     value={enrollForm.religion}
                     onChange={e => setEnrollForm({ ...enrollForm, religion: e.target.value })}
@@ -998,7 +998,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Category / Caste</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Kategori Siswa</label>
                   <Input
                     value={enrollForm.category_name}
                     onChange={e => setEnrollForm({ ...enrollForm, category_name: e.target.value })}
@@ -1010,7 +1010,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Contact & Address */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Contact Phone</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nomor Telepon</label>
                   <Input
                     value={enrollForm.phone}
                     onChange={e => setEnrollForm({ ...enrollForm, phone: e.target.value })}
@@ -1018,7 +1018,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Student / Parent Email</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Email Siswa / Orang Tua</label>
                   <Input
                     type="email"
                     value={enrollForm.email}
@@ -1029,7 +1029,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Residential Address</label>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Alamat Tempat Tinggal</label>
                 <textarea
                   rows={2}
                   value={enrollForm.address}
@@ -1041,10 +1041,10 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
               {/* Emergency Contact */}
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
-                <span className="text-xs font-bold text-slate-800 block mb-2">Guardian & Emergency Contact</span>
+                <span className="text-xs font-bold text-slate-800 block mb-2">Wali dan Kontak Darurat</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">Guardian Name</label>
+                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">Nama Wali</label>
                     <Input
                       value={enrollForm.emergency_contact_name}
                       onChange={e => setEnrollForm({ ...enrollForm, emergency_contact_name: e.target.value })}
@@ -1052,7 +1052,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">Guardian Phone Number</label>
+                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">Nomor Telepon Wali</label>
                     <Input
                       value={enrollForm.emergency_contact_phone}
                       onChange={e => setEnrollForm({ ...enrollForm, emergency_contact_phone: e.target.value })}
@@ -1070,9 +1070,9 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               <div className="p-3 bg-brand-50 border border-brand-200 rounded-lg text-xs text-brand-900 flex items-start gap-2">
                 <GraduationCap className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold">Academic Placement Policy:</span>
+                  <span className="font-bold">Ketentuan Penempatan Akademik:</span>
                   <p className="text-[11px] text-brand-800 mt-0.5">
-                    Students belong to one school institution and their campus location is recorded strictly as part of their academic placement in <code>student_academic_enrollments</code>. Students do not require administrative branch-switching access.
+                    Siswa terdaftar pada satu lembaga. Cabang dicatat dalam penempatan akademik pada <code>student_academic_enrollments</code>. Siswa tidak memerlukan akses untuk berpindah cabang sebagai administrator.
                   </p>
                 </div>
               </div>
@@ -1080,7 +1080,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Campus Location for Placement */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Academic Placement Campus / School Location *
+                  Cabang Penempatan Akademik *
                 </label>
                 <select
                   required
@@ -1088,7 +1088,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   onChange={e => setEnrollForm({ ...enrollForm, location_id: e.target.value })}
                   className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-medium"
                 >
-                  <option value="">Select Campus Location</option>
+                  <option value="">Pilih Cabang</option>
                   {locations.map(loc => (
                     <option key={loc.id} value={loc.id}>
                       {loc.location_name} ({loc.location_code})
@@ -1100,7 +1100,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Academic Session, Class, Section */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Academic Session *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tahun Ajaran *</label>
                   <Input
                     required
                     value={enrollForm.academic_session}
@@ -1220,24 +1220,24 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">Previous Schooling History</h4>
-                  <p className="text-[11px] text-slate-500">Record prior institutions attended and academic credentials</p>
+                  <p className="text-[11px] text-slate-500">Catat sekolah sebelumnya dan hasil belajar</p>
                 </div>
                 <Button type="button" size="sm" variant="secondary" onClick={addPreviousSchoolRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Previous School
+                  Tambah Riwayat Sekolah
                 </Button>
               </div>
 
               {prevSchoolRecords.length === 0 ? (
                 <div className="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
-                  No prior school records added. Click "Add Previous School" to add prior schooling details.
+                  Belum ada riwayat sekolah. Pilih “Tambah Riwayat Sekolah” untuk menambahkannya.
                 </div>
               ) : (
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                   {prevSchoolRecords.map((row, idx) => (
                     <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 relative">
                       <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
-                        <span className="text-xs font-bold text-slate-700">Record #{idx + 1}</span>
+                        <span className="text-xs font-bold text-slate-700">Nomor Data{idx + 1}</span>
                         <button
                           type="button"
                           onClick={() => removePreviousSchoolRow(idx)}
@@ -1248,7 +1248,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">School Name *</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Nama Sekolah *</label>
                           <Input
                             value={row.previous_school_name}
                             onChange={e => updatePreviousSchoolRow(idx, 'previous_school_name', e.target.value)}
@@ -1264,7 +1264,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Class Passed</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Kelas Terakhir</label>
                           <Input
                             value={row.class_name}
                             onChange={e => updatePreviousSchoolRow(idx, 'class_name', e.target.value)}
@@ -1319,17 +1319,17 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">Awards & Honors</h4>
-                  <p className="text-[11px] text-slate-500">Record academic, athletic, artistic, and leadership distinctions</p>
+                  <p className="text-[11px] text-slate-500">Catat prestasi akademik, olahraga, seni, dan kepemimpinan</p>
                 </div>
                 <Button type="button" size="sm" variant="secondary" onClick={addAchievementRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Achievement
+                  Tambah Prestasi
                 </Button>
               </div>
 
               {achievementsList.length === 0 ? (
                 <div className="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
-                  No achievements recorded. Click "Add Achievement" to log distinctions.
+                  Belum ada prestasi. Pilih “Tambah Prestasi” untuk mencatatnya.
                 </div>
               ) : (
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
@@ -1376,8 +1376,8 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                             onChange={e => updateAchievementRow(idx, 'level', e.target.value)}
                             className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
                           >
-                            <option value="School">School Level</option>
-                            <option value="Inter-school">Inter-School</option>
+                            <option value="School">Jenjang Sekolah</option>
+                            <option value="Inter-school">Antarsekolah</option>
                             <option value="District">District</option>
                             <option value="State">State</option>
                             <option value="National">National</option>
@@ -1395,7 +1395,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Date Achieved</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Tanggal Prestasi</label>
                           <Input
                             type="date"
                             value={ach.achievement_date}
@@ -1404,7 +1404,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         </div>
                       </div>
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Description / Certificate Reference</label>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Deskripsi / Nomor Sertifikat</label>
                         <Input
                           value={ach.description}
                           onChange={e => updateAchievementRow(idx, 'description', e.target.value)}
@@ -1423,8 +1423,8 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800">Student Documents</h4>
-                  <p className="text-[11px] text-slate-500">Attach and catalog identity, birth, health, and transfer certificates</p>
+                  <h4 className="text-xs font-bold text-slate-800">Dokumen Siswa</h4>
+                  <p className="text-[11px] text-slate-500">Lampirkan dokumen identitas, kelahiran, kesehatan, dan pindah sekolah</p>
                 </div>
                 <Button type="button" size="sm" variant="secondary" onClick={addDocumentRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
@@ -1434,7 +1434,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
               {documentsList.length === 0 ? (
                 <div className="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
-                  No documents cataloged. Click "Add Document" to attach certificates.
+                  Belum ada dokumen. Pilih “Tambah Dokumen” untuk melampirkan sertifikat.
                 </div>
               ) : (
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
@@ -1476,7 +1476,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Document / Registration No.</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Nomor Dokumen / Registrasi</label>
                           <Input
                             value={doc.document_number}
                             onChange={e => updateDocumentRow(idx, 'document_number', e.target.value)}
@@ -1521,7 +1521,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       onChange={e => setEnrollForm({ ...enrollForm, create_login_access: e.target.checked })}
                       className="w-4 h-4 text-brand-600 rounded accent-brand-600 cursor-pointer"
                     />
-                    <span>Create Portal Login Access for this Student</span>
+                    <span>Buat Akses Login Portal untuk Siswa Ini</span>
                   </label>
                   {enrollForm.create_login_access && (
                     <Badge variant="emerald" size="sm">Login Access Enabled</Badge>
@@ -1535,13 +1535,13 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       Login Access is Optional
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      The student will be admitted to the school directory without web/mobile portal credentials. You can provision or generate their login at any point later from <strong>Users Master</strong>.
+                      Siswa akan tercatat tanpa akses login portal. Akses login dapat dibuat kemudian melalui <strong>Users Master</strong>.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3 pt-2 bg-white p-3 rounded-lg border border-brand-200">
                     <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded border border-slate-200">
-                      <span>School ID Organization Code:</span>
+                      <span>Kode Identitas Sekolah:</span>
                       <span className="font-mono font-bold text-brand-700 text-xs">
                         {userContext?.school_id_code || activeBranch?.school_id_code || '-'}
                       </span>
@@ -1564,7 +1564,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           onChange={e => setEnrollForm({ ...enrollForm, login_status: e.target.value as any })}
                           className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
                         >
-                          <option value="ACTIVE">ACTIVE (Student can log in immediately)</option>
+                          <option value="ACTIVE">AKTIF (siswa dapat langsung masuk)</option>
                           <option value="DISABLED">DISABLED (Login suspended)</option>
                         </select>
                       </div>
@@ -1579,7 +1579,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                             onClick={generateRandomPassword}
                             className="text-[10px] text-brand-600 hover:text-brand-700 font-semibold"
                           >
-                            Generate Password
+                            Buat Kata Sandi
                           </button>
                         </div>
                         <Input
@@ -1592,7 +1592,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-700 block mb-1">Confirm Password *</label>
+                        <label className="text-xs font-semibold text-slate-700 block mb-1">Konfirmasi Kata Sandi *</label>
                         <Input
                           type="password"
                           autoComplete="new-password"
@@ -1622,7 +1622,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     if (currentIdx > 0) setActiveEnrollTab(ENROLL_TAB_ORDER[currentIdx - 1]);
                   }}
                 >
-                  Previous Tab
+                  Tab Sebelumnya
                 </Button>
               )}
               {activeEnrollTab !== 'login' && (
@@ -1635,7 +1635,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     if (currentIdx < ENROLL_TAB_ORDER.length - 1) setActiveEnrollTab(ENROLL_TAB_ORDER[currentIdx + 1]);
                   }}
                 >
-                  Next Tab
+                  Tab Berikutnya
                 </Button>
               )}
             </div>
@@ -1645,7 +1645,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                 Batal
               </Button>
               <Button variant="primary" type="submit" loading={enrollSubmitting}>
-                Complete Enrollment
+                Selesaikan Pendaftaran
               </Button>
             </div>
           </div>

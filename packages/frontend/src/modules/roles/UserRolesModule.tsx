@@ -109,10 +109,10 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Users className="w-5 h-5 text-teal-600" />
-            User Roles Management
+            Manajemen Peran Pengguna
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Assign one or more roles to people in the system. Roles govern permissions and access rights.
+            Tetapkan satu atau beberapa peran kepada pengguna. Peran menentukan izin dan cakupan akses.
           </p>
         </div>
         <Button variant="secondary" onClick={loadData}>
@@ -150,7 +150,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-400">
-                    Loading user role assignments...
+                    Memuat penetapan peran pengguna...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
@@ -227,7 +227,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
 
           <div>
             <label className="text-xs font-semibold text-slate-700 block mb-2">
-              Select Roles to Grant
+              Pilih Peran yang Diberikan
             </label>
             <div className="border border-slate-200 rounded-lg p-2 max-h-60 overflow-y-auto space-y-1 bg-white">
               {allRoles.map(role => {

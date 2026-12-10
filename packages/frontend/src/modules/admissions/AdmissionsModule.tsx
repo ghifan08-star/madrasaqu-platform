@@ -476,7 +476,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'NEW':
-        return <Badge variant="indigo">New Lead</Badge>;
+        return <Badge variant="indigo">Calon Siswa Baru</Badge>;
       case 'CONTACTED':
         return <Badge variant="primary">Contacted</Badge>;
       case 'CAMPUS_VISIT_SCHEDULED':
@@ -492,7 +492,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       case 'UNDER_REVIEW':
         return <Badge variant="warning">Under Review</Badge>;
       case 'APPROVED':
-        return <Badge variant="emerald">Approved for Admission</Badge>;
+        return <Badge variant="emerald">Disetujui untuk Diterima</Badge>;
       case 'REJECTED':
         return <Badge variant="danger">Rejected</Badge>;
       default:
@@ -791,7 +791,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                           {enquiry.student_first_name} {enquiry.student_last_name || ''}
                         </div>
                         <div className="text-xs text-slate-500">
-                          Parent: {enquiry.parent_name}
+                          Orang Tua: {enquiry.parent_name}
                         </div>
                       </td>
                       <td className="py-3 px-4">
@@ -953,9 +953,9 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               <Card key={src.id} className="p-4 flex items-center justify-between">
                 <div>
                   <h4 className="font-semibold text-slate-900">{src.name}</h4>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">Code: {src.code}</p>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">Kode: {src.code}</p>
                 </div>
-                <Badge variant="slate">Active Channel</Badge>
+                <Badge variant="slate">Saluran Aktif</Badge>
               </Card>
             ))}
           </div>
@@ -1052,7 +1052,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Enquiry Notes / Queries
+                Catatan Pertanyaan
               </label>
               <textarea
                 rows={3}
@@ -1070,7 +1070,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           {publicSubmitResult && (
             <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
               <h4 className="text-sm font-semibold text-emerald-800 mb-2 flex items-center gap-1.5">
-                <Check className="w-4 h-4" /> Received & Ingested into Multi-Tenant Pipeline
+                <Check className="w-4 h-4" /> Diterima dan tercatat pada alur penerimaan sekolah
               </h4>
               <pre className="text-xs font-mono overflow-x-auto text-emerald-900">
                 {JSON.stringify(publicSubmitResult, null, 2)}
@@ -1148,7 +1148,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Seeking Class
+                  Kelas yang Dituju
                 </label>
                 <select
                   value={enquiryForm.seeking_class_id}
@@ -1157,7 +1157,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="">Select Target Class...</option>
+                  <option value="">Pilih Kelas Tujuan...</option>
                   {classes.map(c => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -1177,9 +1177,9 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   <option value="WALK_IN">Walk-in Visit</option>
                   <option value="PHONE">Phone Call</option>
                   <option value="WEBSITE">Website Lead</option>
-                  <option value="REFERRAL">Word of Mouth / Referral</option>
+                  <option value="REFERRAL">Rekomendasi / Informasi dari Kenalan</option>
                   <option value="SOCIAL_MEDIA">Social Media Campaign</option>
-                  <option value="NEWSPAPER">Newspaper / Print</option>
+                  <option value="NEWSPAPER">Koran / Media Cetak</option>
                 </select>
               </div>
             </div>
@@ -1198,7 +1198,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Conversation Notes & Remarks
+                Catatan Percakapan
               </label>
               <textarea
                 rows={3}
@@ -1269,7 +1269,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Follow-up Date
+                    Tanggal Tindak Lanjut
                   </label>
                   <input
                     type="date"
@@ -1285,7 +1285,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Interaction Outcome & Response Notes *
+                  Hasil Interaksi dan Catatan Respons *
                 </label>
                 <textarea
                   rows={3}
@@ -1302,7 +1302,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Next Follow-up Date (Optional)
+                    Tanggal Tindak Lanjut Berikutnya (Opsional)
                   </label>
                   <input
                     type="date"
@@ -1315,7 +1315,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Update Lead Pipeline Status
+                    Perbarui Status Calon Siswa
                   </label>
                   <select
                     value={followupForm.updateEnquiryStatus}
@@ -1338,7 +1338,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   Batal
                 </Button>
                 <Button type="submit" variant="primary" disabled={loading}>
-                  Save Follow-up
+                  Simpan Tindak Lanjut
                 </Button>
               </div>
             </form>
@@ -1355,7 +1355,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         >
           <form onSubmit={handleCreateApplication} className="space-y-4 max-h-[75vh] overflow-y-auto px-1">
             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Student Details
+              Rincian Siswa
             </h4>
             <div className="grid grid-cols-3 gap-3">
               <div>
@@ -1454,7 +1454,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="">Select Academic Session...</option>
+                  <option value="">Pilih Tahun Ajaran...</option>
                   {sessions.map(s => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -1463,14 +1463,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Applied Class *</label>
+                <label className="block text-xs font-medium mb-1">Kelas yang Dituju *</label>
                 <select
                   required
                   value={applicationForm.class_id}
                   onChange={e => setApplicationForm(p => ({ ...p, class_id: e.target.value }))}
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="">Select Class...</option>
+                  <option value="">Pilih Kelas...</option>
                   {classes.map(c => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -1481,11 +1481,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             </div>
 
             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider pt-2 border-t">
-              Primary Parent / Guardian Contact
+              Kontak Utama Orang Tua / Wali
             </h4>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Parent Name *</label>
+                <label className="block text-xs font-medium mb-1">Nama Orang Tua *</label>
                 <input
                   type="text"
                   required
@@ -1533,7 +1533,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="border border-dashed border-slate-300 p-4 rounded-lg text-center">
               <Upload className="w-6 h-6 mx-auto text-slate-400 mb-1" />
               <p className="text-xs text-slate-500 mb-2">
-                Upload Birth Certificate, Previous Report Card, or Transfer Certificate
+                Unggah akta kelahiran, rapor sebelumnya, atau surat pindah
               </p>
               <input
                 type="file"
@@ -1549,7 +1549,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 onClick={() => document.getElementById('docUpload')?.click()}
                 disabled={loading}
               >
-                Select Document
+                Pilih Dokumen
               </Button>
             </div>
 
@@ -1590,7 +1590,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 Batal
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>
-                Submit Application
+                Kirim Pendaftaran
               </Button>
             </div>
           </form>
@@ -1628,14 +1628,14 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Section Assignment
+                  Penempatan Rombel
                 </label>
                 <select
                   value={convertForm.section_id}
                   onChange={e => setConvertForm(p => ({ ...p, section_id: e.target.value }))}
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="">No Section Yet</option>
+                  <option value="">Belum Ada Rombel</option>
                   {sections.map(s => (
                     <option key={s.id} value={s.id}>
                       Rombel {s.name}
@@ -1693,7 +1693,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 Batal
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>
-                Finalize Admission & Provision Student
+                Selesaikan Penerimaan dan Buat Profil Siswa
               </Button>
             </div>
           </form>

@@ -213,7 +213,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Identity and access governance: system login credentials, School ID contexts, branch data scopes, and dynamic role assignments.
+            Kelola identitas dan akses: kredensial login, kode sekolah, cakupan cabang, dan penetapan peran.
           </p>
         </div>
 
@@ -288,15 +288,15 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               {loading ? (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-slate-400">
-                    Loading users directory...
+                    Memuat daftar pengguna...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <UserCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                    <p className="text-sm font-medium text-slate-600">No users found</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Try modifying your filters or search keywords.</p>
+                    <p className="text-sm font-medium text-slate-600">Belum ada pengguna</p>
+                    <p className="text-xs text-slate-400 mt-0.5">Coba ubah filter atau kata kunci pencarian.</p>
                   </td>
                 </tr>
               ) : (
@@ -346,7 +346,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400 italic">No branch access</span>
+                          <span className="text-slate-400 italic">Tidak memiliki akses cabang</span>
                         )}
                       </div>
                     </td>
@@ -512,7 +512,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
           {/* Multiple Roles Selection */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Assign Role(s)
+              Tetapkan Peran
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg max-h-36 overflow-y-auto">
               {roles.map(r => {
@@ -589,7 +589,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                   Buat Akses Login untuk Pengguna Ini
                 </span>
                 <p className="text-[11px] text-slate-500">
-                  Leave unchecked if creating profile-only record (e.g. young student, external contact).
+                  Biarkan kosong jika hanya membuat profil tanpa akses login, seperti siswa baru atau kontak luar.
                 </p>
               </div>
             </label>
@@ -599,7 +599,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
-                      User ID (Login Username)
+                      ID Pengguna (Nama Pengguna Login)
                     </label>
                     <Input
                       required
@@ -667,7 +667,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                 </div>
 
                 <div className="text-[11px] text-slate-500 bg-brand-50/70 border border-brand-200/60 p-2 rounded-lg text-brand-800">
-                  Password will be hashed using Node.js scrypt and stored in the dedicated credentials table. Zero plaintext stored.
+                  Kata sandi disimpan dalam bentuk hash pada penyimpanan kredensial terpisah.
                 </div>
               </div>
             )}
@@ -678,7 +678,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={createSubmitting}>
-              Create User
+              Buat Pengguna
             </Button>
           </div>
         </form>

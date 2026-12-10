@@ -152,10 +152,10 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-teal-600" />
-            Role-Rights Matrix
+            Matriks Izin Peran
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure which rights (permissions) are granted to each role, along with their granular data access scope.
+            Atur izin dan cakupan data yang diberikan kepada setiap peran.
           </p>
         </div>
 
@@ -176,7 +176,7 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
               </>
             ) : (
               <>
-                <Save className="w-4 h-4" /> Save Role Rights
+                <Save className="w-4 h-4" /> Simpan Izin Peran
               </>
             )}
           </Button>
@@ -187,7 +187,7 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
       <Card>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-slate-700">Select Role:</span>
+            <span className="text-xs font-semibold text-slate-700">Pilih Peran:</span>
             <div className="w-64">
               <Select
                 value={selectedRoleId}
@@ -200,10 +200,10 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
             </div>
             {selectedRole?.is_system ? (
               <Badge variant="indigo" className="flex items-center gap-1">
-                <Lock className="w-3 h-3" /> System Role
+                <Lock className="w-3 h-3" /> Peran Sistem
               </Badge>
             ) : (
-              <Badge variant="slate">Custom Role</Badge>
+              <Badge variant="slate">Peran Khusus</Badge>
             )}
           </div>
 
@@ -215,7 +215,7 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
         {isSystemRole && (
           <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
-            <span>This is a protected system template role. To customize permissions, create a custom role under Roles Master.</span>
+            <span>Ini peran template sistem yang dilindungi. Untuk menyesuaikan izin, buat peran khusus pada Manajemen Peran.</span>
           </div>
         )}
       </Card>
@@ -225,7 +225,7 @@ export const RoleRightsModule: React.FC<RoleRightsModuleProps> = () => {
         <Card>
           <div className="text-center py-16 text-slate-400 text-xs flex items-center justify-center gap-2">
             <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
-            Loading role rights matrix...
+            Memuat matriks izin peran...
           </div>
         </Card>
       ) : (

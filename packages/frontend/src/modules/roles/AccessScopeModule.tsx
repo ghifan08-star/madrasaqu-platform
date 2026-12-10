@@ -117,10 +117,10 @@ export const AccessScopeModule: React.FC<AccessScopeModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <MapPin className="w-5 h-5 text-teal-600" />
-            Access & Location Scopes
+            Cakupan Akses dan Lokasi
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Control which campuses and branches each user is permitted to view or manage.
+            Atur cabang yang dapat dilihat atau dikelola setiap pengguna.
           </p>
         </div>
         <Button variant="secondary" onClick={loadData}>
@@ -150,7 +150,7 @@ export const AccessScopeModule: React.FC<AccessScopeModuleProps> = () => {
                 <th className="py-3 px-4">Pengguna</th>
                 <th className="py-3 px-4">Classification</th>
                 <th className="py-3 px-4">Roles Granted</th>
-                <th className="py-3 px-4">Available Campuses in School</th>
+                <th className="py-3 px-4">Cabang yang Tersedia di Sekolah</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -158,7 +158,7 @@ export const AccessScopeModule: React.FC<AccessScopeModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-400">
-                    Loading access scopes...
+                    Memuat cakupan akses...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
@@ -225,7 +225,7 @@ export const AccessScopeModule: React.FC<AccessScopeModuleProps> = () => {
               {selectedUser?.user.first_name} {selectedUser?.user.last_name} (@{selectedUser?.user.username})
             </div>
             <div className="text-slate-500">
-              Users can only view and manage records belonging to their permitted branch scopes.
+              Pengguna hanya dapat melihat dan mengelola data dalam cakupan cabang yang diizinkan.
             </div>
           </div>
 

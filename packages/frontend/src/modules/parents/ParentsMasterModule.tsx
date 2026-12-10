@@ -429,7 +429,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
                       <td className="py-3 px-4">
                         {children.length === 0 ? (
-                          <span className="text-slate-400 italic">No linked students</span>
+                          <span className="text-slate-400 italic">Belum ada siswa terhubung</span>
                         ) : (
                           <div className="flex flex-wrap gap-1.5 max-w-md">
                             {children.map((c, idx) => {
@@ -485,12 +485,12 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                         {hasLogin ? (
                           <Badge variant="emerald" className="flex items-center space-x-1 w-max">
                             <CheckCircle className="w-3 h-3 text-emerald-600" />
-                            <span>Active Login</span>
+                            <span>Login Aktif</span>
                           </Badge>
                         ) : (
                           <Badge variant="slate" className="flex items-center space-x-1 w-max">
                             <XCircle className="w-3 h-3 text-slate-400" />
-                            <span>No Login</span>
+                            <span>Tanpa Login</span>
                           </Badge>
                         )}
                       </td>
@@ -604,7 +604,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               onChange={e => setParentForm({ ...parentForm, location_id: e.target.value })}
               className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
             >
-              <option value="">Select Branch (Defaults to Primary)</option>
+              <option value="">Pilih Cabang (utama sebagai bawaan)</option>
               {locations.map(l => (
                 <option key={l.id} value={l.id}>
                   {l.location_name} ({l.location_code})
@@ -617,7 +617,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
             <div className="font-semibold text-slate-800 flex items-center space-x-1.5">
               <GraduationCap className="w-4 h-4 text-indigo-600" />
-              <span>Link Student (Child)</span>
+              <span>Hubungkan Siswa (Anak)</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -628,7 +628,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                   onChange={e => setParentForm({ ...parentForm, link_student_id: e.target.value })}
                   className="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
                 >
-                  <option value="">-- Select Student (Optional) --</option>
+                  <option value="">-- Pilih Siswa (Opsional) --</option>
                   {studentsList.map(s => (
                     <option key={s.id} value={s.id}>
                       {s.first_name} {s.last_name || ''} ({s.student_profile?.admission_number} - {s.student_profile?.class_name})
@@ -678,7 +678,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
             {parentForm.create_login_access && (
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 bg-white p-2 rounded border border-indigo-100">
-                  <span>School ID Context:</span>
+                  <span>Konteks Kode Sekolah:</span>
                   <span className="font-mono font-bold text-indigo-700">
                     {userContext?.school_id_code || activeBranch?.school_id_code || '-'}
                   </span>
@@ -753,7 +753,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
       >
         <form onSubmit={handleQuickLink} className="space-y-4 text-xs">
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Select Student (Child) *</label>
+            <label className="block font-medium text-slate-700 mb-1">Pilih Siswa (Anak) *</label>
             <select
               required
               value={linkStudentId}

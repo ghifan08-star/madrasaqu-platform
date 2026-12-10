@@ -138,7 +138,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
             Roles & Permission Scopes
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurable role-based access control with granular data scoping (school, multi-branch, classroom).
+            Atur akses berdasarkan peran dengan cakupan sekolah, cabang, dan kelas.
           </p>
         </div>
 
@@ -149,7 +149,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
             icon={<Plus className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            Create Custom Role
+            Buat Peran Khusus
           </Button>
         )}
       </div>
@@ -204,11 +204,11 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
               headerAction={
                 selectedRole.is_system ? (
                   <Badge variant="amber">
-                    <Lock className="w-3 h-3 mr-1" /> System Role (Protected)
+                    <Lock className="w-3 h-3 mr-1" /> Peran Sistem (Terlindungi)
                   </Badge>
                 ) : (
                   <Badge variant="emerald">
-                    Custom School Role (Editable)
+                    Peran Sekolah Khusus (Dapat Diubah)
                   </Badge>
                 )
               }
@@ -282,7 +282,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
           ) : (
             <Card>
               <div className="text-center py-12 text-slate-400 text-xs">
-                Select a role from the left to view and configure permissions.
+                Pilih peran di sebelah kiri untuk melihat dan mengatur izin.
               </div>
             </Card>
           )}
@@ -324,7 +324,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
               Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={createSubmitting}>
-              Create Role
+              Buat Peran
             </Button>
           </div>
         </form>
