@@ -81,6 +81,11 @@ test('login provisioning rejects a branch from another school', async () => {
     email: `uat-boundary-${suffix}@example.invalid`, first_name: 'UAT', status: 'ACTIVE',
   });
   await assert.rejects(
+    userService.createUserLoginAccess(user.id, { locationId: home.id },
+      { user_id: user.id, school_id: home.school_id, is_super_admin: false } as UserContext),
+    /Password must be at least 6 characters/
+  );
+  await assert.rejects(
     userService.createUserLoginAccess(user.id, { password: 'FictitiousPass123!', locationId: foreign.id },
       { user_id: user.id, school_id: home.school_id, is_super_admin: false } as UserContext),
     /does not belong/

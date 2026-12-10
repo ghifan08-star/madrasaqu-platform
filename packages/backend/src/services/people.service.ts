@@ -912,6 +912,10 @@ export class PeopleService {
   }
 
   async createStaff(schoolId: string, input: CreateStaffInput, actorId: string): Promise<User> {
+    const loginPassword = input.login_password || input.password;
+    if (input.create_login_access && (!loginPassword || loginPassword.length < 6)) {
+      throw new Error('Password must be at least 6 characters when login access is enabled');
+    }
     if (input.location_ids?.length) {
       for (const locationId of input.location_ids) {
         const location = await locationRepository.findById(locationId);
@@ -987,7 +991,7 @@ export class PeopleService {
       if (!loc || loc.school_id !== schoolId || !schoolIdCode) {
         throw new Error('Selected location is missing a configured School ID.');
       }
-      const password = input.login_password || input.password || 'password123';
+      const password = loginPassword!;
       await credentialsRepository.create({
         user_id: user.id,
         school_id: schoolId,

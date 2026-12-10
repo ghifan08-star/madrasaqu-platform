@@ -26,6 +26,7 @@ export interface CreateUserInput {
   location_ids?: string[];
   primary_location_id?: string;
   create_login_access?: boolean;
+  password?: string;
   login_password?: string;
   login_status?: 'ACTIVE' | 'DISABLED';
 }
@@ -63,6 +64,10 @@ export class UserService {
   }
 
   async createUser(input: CreateUserInput, userContext: UserContext): Promise<User> {
+    const initialPassword = input.login_password || input.password;
+    if (input.create_login_access && (!initialPassword || initialPassword.length < 6)) {
+      throw new Error('Password must be at least 6 characters when login access is enabled');
+    }
     if (
       !userContext.is_super_admin && 
       !userContext.is_school_super_admin && 
@@ -167,7 +172,7 @@ export class UserService {
           throw new Error('Target location is missing a configured School ID.');
         }
 
-        const passHash = hashPassword(input.login_password || 'password123');
+        const passHash = hashPassword(initialPassword!);
         await credentialsRepository.create({
           user_id: user.id,
           school_id: effectiveSchoolId || loc.school_id,
@@ -402,6 +407,9 @@ export class UserService {
     data: { password?: string; locationId?: string; status?: 'ACTIVE' | 'DISABLED' },
     userContext: UserContext
   ): Promise<UserLoginAccess> {
+    if (!data.password || data.password.length < 6) {
+      throw new Error('Password must be at least 6 characters when login access is enabled');
+    }
     const user = await userRepository.findById(userId, userContext.is_super_admin ? null : userContext.school_id);
     if (!user) throw new Error('User not found');
 
@@ -432,7 +440,7 @@ export class UserService {
       throw new Error('Selected location is missing a configured School ID.');
     }
 
-    const passHash = hashPassword(data.password || 'password123');
+    const passHash = hashPassword(data.password);
     await credentialsRepository.create({
       user_id: user.id,
       school_id: targetSchoolId || loc.school_id,
