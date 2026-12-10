@@ -172,13 +172,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   const loadMasterData = async () => {
     try {
       const [classRes, sessRes, srcRes]: any[] = await Promise.all([
-        api.get('/academics/classes').catch(() => ({ data: [] })),
-        api.get('/academics/sessions').catch(() => ({ data: [] })),
-        api.get('/admissions/sources').catch(() => ({ data: [] })),
+        api.get('/academics/classes').catch(() => []),
+        api.get('/academics/sessions').catch(() => []),
+        api.get('/admissions/sources').catch(() => []),
       ]);
-      setClasses(classRes?.data || []);
-      setSessions(sessRes?.data || []);
-      setSources(srcRes?.data || []);
+      setClasses(Array.isArray(classRes) ? classRes : (classRes?.data || []));
+      setSessions(Array.isArray(sessRes) ? sessRes : (sessRes?.data || []));
+      setSources(Array.isArray(srcRes) ? srcRes : (srcRes?.data || []));
     } catch (err: any) {
       console.error('Failed to load master data:', err);
     }
@@ -189,14 +189,15 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
     setError(null);
     try {
       const [metricsRes, enquiriesRes, appsRes]: any[] = await Promise.all([
-        api.get('/admissions/dashboard-metrics').catch(() => ({ data: null })),
-        api.get('/admissions/enquiries').catch(() => ({ data: [] })),
-        api.get('/admissions/applications').catch(() => ({ data: [] })),
+        api.get('/admissions/dashboard-metrics').catch(() => null),
+        api.get('/admissions/enquiries').catch(() => []),
+        api.get('/admissions/applications').catch(() => []),
       ]);
 
-      if (metricsRes?.data) setMetrics(metricsRes.data);
-      setEnquiries(enquiriesRes?.data || []);
-      setApplications(appsRes?.data || []);
+      const resolvedMetrics = metricsRes?.data !== undefined ? metricsRes.data : metricsRes;
+      if (resolvedMetrics) setMetrics(resolvedMetrics);
+      setEnquiries(Array.isArray(enquiriesRes) ? enquiriesRes : (enquiriesRes?.data || []));
+      setApplications(Array.isArray(appsRes) ? appsRes : (appsRes?.data || []));
     } catch (err: any) {
       setError(err?.message || 'Failed to load admissions pipeline data');
     } finally {
@@ -212,14 +213,24 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   // Fetch sections when class changes in application form
   useEffect(() => {
     if (applicationForm.class_id) {
+      const sid = applicationForm.academic_session_id || sessions.find(s => s.is_current)?.id || sessions[0]?.id;
+      const endpoint = sid
+        ? `/academics/class-sections?sessionId=${sid}&classId=${applicationForm.class_id}`
+        : `/academics/sections`;
       api
-        .get(`/academics/classes/${applicationForm.class_id}/sections`)
-        .then((res: any) => setSections(res.data || []))
+        .get(endpoint)
+        .then((res: any) => {
+          const list = Array.isArray(res) ? res : (res?.data || []);
+          const mapped = sid
+            ? list.map((o: any) => o.section || { id: o.section_id || o.id, name: o.section_name || 'Section' })
+            : list;
+          setSections(mapped);
+        })
         .catch(() => setSections([]));
     } else {
       setSections([]);
     }
-  }, [applicationForm.class_id]);
+  }, [applicationForm.class_id, applicationForm.academic_session_id]);
 
   // Handle Enquiry Submission
   const handleCreateEnquiry = async (e: React.FormEvent) => {
@@ -261,7 +272,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
     });
     try {
       const res: any = await api.get(`/admissions/enquiries/${enquiry.id}/followups`);
-      setEnquiryFollowups(res.data || []);
+      setEnquiryFollowups(Array.isArray(res) ? res : (res?.data || []));
     } catch {
       setEnquiryFollowups([]);
     }
@@ -303,17 +314,18 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           category: 'admissions',
         });
 
-        if (uploadRes?.data) {
+        const uploaded = uploadRes?.data || uploadRes;
+        if (uploaded?.url) {
           setApplicationForm(prev => ({
             ...prev,
             documents: [
               ...prev.documents,
               {
-                file_url: uploadRes.data.url,
-                storage_path: uploadRes.data.storage_path,
-                file_name: uploadRes.data.file_name,
-                file_size: uploadRes.data.file_size,
-                mime_type: uploadRes.data.mime_type,
+                file_url: uploaded.url,
+                storage_path: uploaded.storage_path,
+                file_name: uploaded.file_name,
+                file_size: uploaded.file_size,
+                mime_type: uploaded.mime_type,
               },
             ],
           }));
@@ -382,9 +394,13 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       login_password: '',
     });
     // Load sections for this class
+    const sid = app.academic_session_id || sessions.find(s => s.is_current)?.id || sessions[0]?.id;
     api
-      .get(`/academics/classes/${app.class_id}/sections`)
-      .then((res: any) => setSections(res.data || []))
+      .get(sid ? `/academics/class-sections?sessionId=${sid}&classId=${app.class_id}` : '/academics/sections')
+      .then((res: any) => {
+        const list = Array.isArray(res) ? res : (res?.data || []);
+        setSections(sid ? list.map((o: any) => o.section || { id: o.section_id || o.id, name: o.section_name || 'Section' }) : list);
+      })
       .catch(() => setSections([]));
     setShowConvertModal(true);
   };
@@ -405,7 +421,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       setShowConvertModal(false);
       setConvertForm(p => ({ ...p, login_password: '' }));
       setActionSuccess(
-        `Student enrolled successfully! Admission No: ${res?.data?.admission_number}`
+        `Student enrolled successfully! Admission No: ${(res?.data || res)?.admission_number}`
       );
       setTimeout(() => setActionSuccess(null), 6000);
       loadPipelineData();
@@ -427,7 +443,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
         ...publicTesterForm,
         school_id: schoolId,
       });
-      setPublicSubmitResult(res.data);
+      setPublicSubmitResult(res?.data || res);
       setActionSuccess('Public website enquiry received and logged into CRM!');
       setTimeout(() => setActionSuccess(null), 4000);
       loadPipelineData();

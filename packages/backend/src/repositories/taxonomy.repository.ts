@@ -4,7 +4,12 @@
 // All entities are strictly tenant-scoped (school_id)
 // ========================================================================
 
-import { getMemoryDbClient } from '../db/client.js';
+import {
+  getDatabaseClient,
+  getMemoryDbClient,
+  isPostgresDatabaseActive,
+  PostgresDatabaseClient,
+} from '../db/client.js';
 import {
   Designation,
   UserCategory,
@@ -13,13 +18,52 @@ import {
   UserLabel,
 } from '../types/index.js';
 
+const DESIGNATION_COLS = ['school_id', 'code', 'name', 'description', 'status'];
+const CATEGORY_COLS = ['school_id', 'code', 'name', 'description', 'status'];
+const SUBCATEGORY_COLS = ['school_id', 'category_id', 'code', 'name', 'description', 'status'];
+const TAG_COLS = ['school_id', 'name', 'code', 'color', 'status'];
+const LABEL_COLS = ['school_id', 'name', 'code', 'color', 'status'];
+
+function pickPgColumns(record: Record<string, any>, allowed: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const col of allowed) {
+    if (record[col] !== undefined) out[col] = record[col];
+  }
+  if (allowed.includes('status') && out.status === undefined && record.is_active !== undefined) {
+    out.status = record.is_active ? 'ACTIVE' : 'INACTIVE';
+  }
+  return out;
+}
+
+function withActiveFlag<T extends { status?: string; is_active?: boolean }>(row: T): T {
+  if (row && row.status !== undefined && row.is_active === undefined) {
+    return { ...row, is_active: row.status !== 'INACTIVE' };
+  }
+  return row;
+}
+
 export class TaxonomyRepository {
   private mem = getMemoryDbClient();
+
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
 
   // ----------------------------------------------------------------------
   // Designations Master
   // ----------------------------------------------------------------------
   async findDesignations(schoolId: string, options?: { includeInactive?: boolean }): Promise<Designation[]> {
+    if (this.pg) {
+      const sql = options?.includeInactive
+        ? 'SELECT * FROM designations WHERE school_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC'
+        : "SELECT * FROM designations WHERE school_id = $1 AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY created_at DESC";
+      const res = await this.pg.query<Designation>(sql, [schoolId]);
+      return res.rows.map(withActiveFlag);
+    }
     return (this.mem.findAll('designations', (row: Designation) => {
       if (row.school_id !== schoolId) return false;
       if (row.deleted_at) return false;
@@ -29,6 +73,18 @@ export class TaxonomyRepository {
   }
 
   async findDesignationById(id: string, schoolId?: string): Promise<Designation | null> {
+    if (this.pg) {
+      const row = schoolId
+        ? await this.pg.queryOne<Designation>(
+            'SELECT * FROM designations WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1',
+            [id, schoolId]
+          )
+        : await this.pg.queryOne<Designation>(
+            'SELECT * FROM designations WHERE id = $1 AND deleted_at IS NULL LIMIT 1',
+            [id]
+          );
+      return row ? withActiveFlag(row) : null;
+    }
     const item = this.mem.findById('designations', id) as Designation | null;
     if (!item || item.deleted_at) return null;
     if (schoolId && item.school_id !== schoolId) return null;
@@ -36,6 +92,13 @@ export class TaxonomyRepository {
   }
 
   async findDesignationByCode(schoolId: string, code: string): Promise<Designation | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<Designation>(
+        'SELECT * FROM designations WHERE school_id = $1 AND UPPER(code) = UPPER($2) AND deleted_at IS NULL LIMIT 1',
+        [schoolId, code]
+      );
+      return row ? withActiveFlag(row) : null;
+    }
     const list = this.mem.findAll('designations', (row: Designation) => 
       row.school_id === schoolId &&
       row.code.toUpperCase() === code.toUpperCase() &&
@@ -45,6 +108,11 @@ export class TaxonomyRepository {
   }
 
   async createDesignation(data: Omit<Designation, 'id' | 'created_at' | 'updated_at'>): Promise<Designation> {
+    if (this.pg) {
+      const payload = pickPgColumns({ ...data, code: data.code.toUpperCase(), status: data.status || 'ACTIVE' }, DESIGNATION_COLS);
+      const inserted = await this.pg.insert<Designation>('designations', payload);
+      return withActiveFlag(inserted);
+    }
     return this.mem.insert('designations', {
       ...data,
       code: data.code.toUpperCase(),
@@ -52,10 +120,22 @@ export class TaxonomyRepository {
   }
 
   async updateDesignation(id: string, updates: Partial<Designation>): Promise<Designation | null> {
+    if (this.pg) {
+      const payload = pickPgColumns(
+        updates.code ? { ...updates, code: updates.code.toUpperCase() } : updates,
+        ['code', 'name', 'description', 'status']
+      );
+      if (Object.keys(payload).length === 0) return this.findDesignationById(id);
+      const updated = await this.pg.update<Designation>('designations', id, payload);
+      return updated ? withActiveFlag(updated) : null;
+    }
     return this.mem.update('designations', id, updates) as Designation | null;
   }
 
   async deleteDesignation(id: string): Promise<boolean> {
+    if (this.pg) {
+      return this.pg.softDelete('designations', id);
+    }
     return this.mem.softDelete('designations', id);
   }
 
@@ -63,6 +143,17 @@ export class TaxonomyRepository {
   // User Categories Master
   // ----------------------------------------------------------------------
   async findCategories(schoolId: string, userType?: string): Promise<UserCategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserCategory>(
+        'SELECT * FROM user_categories WHERE school_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC',
+        [schoolId]
+      );
+      const cats = res.rows.map(withActiveFlag);
+      for (const cat of cats) {
+        cat.subcategories = await this.findSubcategoriesByCategory(cat.id);
+      }
+      return cats;
+    }
     const categories = this.mem.findAll('user_categories', (row: UserCategory) => {
       if (row.school_id !== schoolId) return false;
       if (row.deleted_at) return false;
@@ -78,6 +169,21 @@ export class TaxonomyRepository {
   }
 
   async findCategoryById(id: string, schoolId?: string): Promise<UserCategory | null> {
+    if (this.pg) {
+      const row = schoolId
+        ? await this.pg.queryOne<UserCategory>(
+            'SELECT * FROM user_categories WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1',
+            [id, schoolId]
+          )
+        : await this.pg.queryOne<UserCategory>(
+            'SELECT * FROM user_categories WHERE id = $1 AND deleted_at IS NULL LIMIT 1',
+            [id]
+          );
+      if (!row) return null;
+      const cat = withActiveFlag(row);
+      cat.subcategories = await this.findSubcategoriesByCategory(cat.id);
+      return cat;
+    }
     const cat = this.mem.findById('user_categories', id) as UserCategory | null;
     if (!cat || cat.deleted_at) return null;
     if (schoolId && cat.school_id !== schoolId) return null;
@@ -86,6 +192,13 @@ export class TaxonomyRepository {
   }
 
   async findCategoryByCode(schoolId: string, code: string): Promise<UserCategory | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<UserCategory>(
+        'SELECT * FROM user_categories WHERE school_id = $1 AND UPPER(code) = UPPER($2) AND deleted_at IS NULL LIMIT 1',
+        [schoolId, code]
+      );
+      return row ? withActiveFlag(row) : null;
+    }
     const list = this.mem.findAll('user_categories', (row: UserCategory) => 
       row.school_id === schoolId &&
       row.code.toUpperCase() === code.toUpperCase() &&
@@ -95,6 +208,11 @@ export class TaxonomyRepository {
   }
 
   async createCategory(data: Omit<UserCategory, 'id' | 'created_at' | 'updated_at'>): Promise<UserCategory> {
+    if (this.pg) {
+      const payload = pickPgColumns({ ...data, code: data.code.toUpperCase() }, CATEGORY_COLS);
+      const inserted = await this.pg.insert<UserCategory>('user_categories', payload);
+      return withActiveFlag(inserted);
+    }
     return this.mem.insert('user_categories', {
       ...data,
       code: data.code.toUpperCase(),
@@ -102,10 +220,22 @@ export class TaxonomyRepository {
   }
 
   async updateCategory(id: string, updates: Partial<UserCategory>): Promise<UserCategory | null> {
+    if (this.pg) {
+      const payload = pickPgColumns(
+        updates.code ? { ...updates, code: updates.code.toUpperCase() } : updates,
+        ['code', 'name', 'description', 'status']
+      );
+      if (Object.keys(payload).length === 0) return this.findCategoryById(id);
+      const updated = await this.pg.update<UserCategory>('user_categories', id, payload);
+      return updated ? withActiveFlag(updated) : null;
+    }
     return this.mem.update('user_categories', id, updates) as UserCategory | null;
   }
 
   async deleteCategory(id: string): Promise<boolean> {
+    if (this.pg) {
+      return this.pg.softDelete('user_categories', id);
+    }
     return this.mem.softDelete('user_categories', id);
   }
 
@@ -113,6 +243,18 @@ export class TaxonomyRepository {
   // User Subcategories Master
   // ----------------------------------------------------------------------
   async findSubcategories(schoolId: string, categoryId?: string): Promise<UserSubcategory[]> {
+    if (this.pg) {
+      const res = categoryId
+        ? await this.pg.query<UserSubcategory>(
+            'SELECT * FROM user_subcategories WHERE school_id = $1 AND category_id = $2 AND deleted_at IS NULL ORDER BY created_at DESC',
+            [schoolId, categoryId]
+          )
+        : await this.pg.query<UserSubcategory>(
+            'SELECT * FROM user_subcategories WHERE school_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC',
+            [schoolId]
+          );
+      return res.rows.map(withActiveFlag);
+    }
     return (this.mem.findAll('user_subcategories', (row: UserSubcategory) => {
       if (row.school_id !== schoolId) return false;
       if (row.deleted_at) return false;
@@ -122,6 +264,13 @@ export class TaxonomyRepository {
   }
 
   async findSubcategoriesByCategory(categoryId: string): Promise<UserSubcategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserSubcategory>(
+        'SELECT * FROM user_subcategories WHERE category_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC',
+        [categoryId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     return this.mem.findAll('user_subcategories', (row: UserSubcategory) => {
       if (row.category_id !== categoryId) return false;
       if (row.deleted_at) return false;
@@ -130,6 +279,18 @@ export class TaxonomyRepository {
   }
 
   async findSubcategoryById(id: string, schoolId?: string): Promise<UserSubcategory | null> {
+    if (this.pg) {
+      const row = schoolId
+        ? await this.pg.queryOne<UserSubcategory>(
+            'SELECT * FROM user_subcategories WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1',
+            [id, schoolId]
+          )
+        : await this.pg.queryOne<UserSubcategory>(
+            'SELECT * FROM user_subcategories WHERE id = $1 AND deleted_at IS NULL LIMIT 1',
+            [id]
+          );
+      return row ? withActiveFlag(row) : null;
+    }
     const sub = this.mem.findById('user_subcategories', id) as UserSubcategory | null;
     if (!sub || sub.deleted_at) return null;
     if (schoolId && sub.school_id !== schoolId) return null;
@@ -137,6 +298,11 @@ export class TaxonomyRepository {
   }
 
   async createSubcategory(data: Omit<UserSubcategory, 'id' | 'created_at' | 'updated_at'>): Promise<UserSubcategory> {
+    if (this.pg) {
+      const payload = pickPgColumns({ ...data, code: data.code.toUpperCase() }, SUBCATEGORY_COLS);
+      const inserted = await this.pg.insert<UserSubcategory>('user_subcategories', payload);
+      return withActiveFlag(inserted);
+    }
     return this.mem.insert('user_subcategories', {
       ...data,
       code: data.code.toUpperCase(),
@@ -144,10 +310,22 @@ export class TaxonomyRepository {
   }
 
   async updateSubcategory(id: string, updates: Partial<UserSubcategory>): Promise<UserSubcategory | null> {
+    if (this.pg) {
+      const payload = pickPgColumns(
+        updates.code ? { ...updates, code: updates.code.toUpperCase() } : updates,
+        ['category_id', 'code', 'name', 'description', 'status']
+      );
+      if (Object.keys(payload).length === 0) return this.findSubcategoryById(id);
+      const updated = await this.pg.update<UserSubcategory>('user_subcategories', id, payload);
+      return updated ? withActiveFlag(updated) : null;
+    }
     return this.mem.update('user_subcategories', id, updates) as UserSubcategory | null;
   }
 
   async deleteSubcategory(id: string): Promise<boolean> {
+    if (this.pg) {
+      return this.pg.softDelete('user_subcategories', id);
+    }
     return this.mem.softDelete('user_subcategories', id);
   }
 
@@ -155,10 +333,23 @@ export class TaxonomyRepository {
   // User Tags Master
   // ----------------------------------------------------------------------
   async findTags(schoolId: string): Promise<UserTag[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserTag>(
+        'SELECT * FROM user_tags WHERE school_id = $1 ORDER BY created_at DESC',
+        [schoolId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     return this.mem.findAll('user_tags', (row: UserTag) => row.school_id === schoolId);
   }
 
   async findTagById(id: string, schoolId?: string): Promise<UserTag | null> {
+    if (this.pg) {
+      const row = schoolId
+        ? await this.pg.queryOne<UserTag>('SELECT * FROM user_tags WHERE id = $1 AND school_id = $2 LIMIT 1', [id, schoolId])
+        : await this.pg.queryOne<UserTag>('SELECT * FROM user_tags WHERE id = $1 LIMIT 1', [id]);
+      return row ? withActiveFlag(row) : null;
+    }
     const tag = this.mem.findById('user_tags', id) as UserTag | null;
     if (!tag) return null;
     if (schoolId && tag.school_id !== schoolId) return null;
@@ -166,6 +357,11 @@ export class TaxonomyRepository {
   }
 
   async createTag(data: Omit<UserTag, 'id' | 'created_at' | 'updated_at'>): Promise<UserTag> {
+    if (this.pg) {
+      const payload = pickPgColumns({ ...data, code: data.code.toUpperCase() }, TAG_COLS);
+      const inserted = await this.pg.insert<UserTag>('user_tags', payload);
+      return withActiveFlag(inserted);
+    }
     return this.mem.insert('user_tags', {
       ...data,
       code: data.code.toUpperCase(),
@@ -173,10 +369,22 @@ export class TaxonomyRepository {
   }
 
   async updateTag(id: string, updates: Partial<UserTag>): Promise<UserTag | null> {
+    if (this.pg) {
+      const payload = pickPgColumns(
+        updates.code ? { ...updates, code: updates.code.toUpperCase() } : updates,
+        ['name', 'code', 'color', 'status']
+      );
+      if (Object.keys(payload).length === 0) return this.findTagById(id);
+      const updated = await this.pg.update<UserTag>('user_tags', id, payload);
+      return updated ? withActiveFlag(updated) : null;
+    }
     return this.mem.update('user_tags', id, updates) as UserTag | null;
   }
 
   async deleteTag(id: string): Promise<boolean> {
+    if (this.pg) {
+      return this.pg.delete('user_tags', id);
+    }
     return this.mem.delete('user_tags', id);
   }
 
@@ -184,10 +392,23 @@ export class TaxonomyRepository {
   // User Labels Master
   // ----------------------------------------------------------------------
   async findLabels(schoolId: string): Promise<UserLabel[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserLabel>(
+        'SELECT * FROM user_labels WHERE school_id = $1 ORDER BY created_at DESC',
+        [schoolId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     return this.mem.findAll('user_labels', (row: UserLabel) => row.school_id === schoolId);
   }
 
   async findLabelById(id: string, schoolId?: string): Promise<UserLabel | null> {
+    if (this.pg) {
+      const row = schoolId
+        ? await this.pg.queryOne<UserLabel>('SELECT * FROM user_labels WHERE id = $1 AND school_id = $2 LIMIT 1', [id, schoolId])
+        : await this.pg.queryOne<UserLabel>('SELECT * FROM user_labels WHERE id = $1 LIMIT 1', [id]);
+      return row ? withActiveFlag(row) : null;
+    }
     const label = this.mem.findById('user_labels', id) as UserLabel | null;
     if (!label) return null;
     if (schoolId && label.school_id !== schoolId) return null;
@@ -195,6 +416,11 @@ export class TaxonomyRepository {
   }
 
   async createLabel(data: Omit<UserLabel, 'id' | 'created_at' | 'updated_at'>): Promise<UserLabel> {
+    if (this.pg) {
+      const payload = pickPgColumns({ ...data, code: data.code.toUpperCase() }, LABEL_COLS);
+      const inserted = await this.pg.insert<UserLabel>('user_labels', payload);
+      return withActiveFlag(inserted);
+    }
     return this.mem.insert('user_labels', {
       ...data,
       code: data.code.toUpperCase(),
@@ -202,10 +428,22 @@ export class TaxonomyRepository {
   }
 
   async updateLabel(id: string, updates: Partial<UserLabel>): Promise<UserLabel | null> {
+    if (this.pg) {
+      const payload = pickPgColumns(
+        updates.code ? { ...updates, code: updates.code.toUpperCase() } : updates,
+        ['name', 'code', 'color', 'status']
+      );
+      if (Object.keys(payload).length === 0) return this.findLabelById(id);
+      const updated = await this.pg.update<UserLabel>('user_labels', id, payload);
+      return updated ? withActiveFlag(updated) : null;
+    }
     return this.mem.update('user_labels', id, updates) as UserLabel | null;
   }
 
   async deleteLabel(id: string): Promise<boolean> {
+    if (this.pg) {
+      return this.pg.delete('user_labels', id);
+    }
     return this.mem.delete('user_labels', id);
   }
 
@@ -213,6 +451,15 @@ export class TaxonomyRepository {
   // User Taxonomy Mappings (Many-to-Many)
   // ----------------------------------------------------------------------
   async getUserCategories(userId: string): Promise<UserCategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserCategory>(
+        `SELECT uc.* FROM user_categories uc
+         JOIN user_category_assignments uca ON uca.category_id = uc.id
+         WHERE uca.user_id = $1 AND uc.deleted_at IS NULL`,
+        [userId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     const mappings = this.mem.findAll('user_category_assignments', (row: any) => row.user_id === userId);
     const result: UserCategory[] = [];
     for (const m of mappings) {
@@ -223,6 +470,15 @@ export class TaxonomyRepository {
   }
 
   async getUserSubcategories(userId: string): Promise<UserSubcategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserSubcategory>(
+        `SELECT us.* FROM user_subcategories us
+         JOIN user_subcategory_assignments usa ON usa.subcategory_id = us.id
+         WHERE usa.user_id = $1 AND us.deleted_at IS NULL`,
+        [userId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     const mappings = this.mem.findAll('user_subcategory_assignments', (row: any) => row.user_id === userId);
     const result: UserSubcategory[] = [];
     for (const m of mappings) {
@@ -233,6 +489,15 @@ export class TaxonomyRepository {
   }
 
   async getUserTags(userId: string): Promise<UserTag[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserTag>(
+        `SELECT ut.* FROM user_tags ut
+         JOIN user_tag_assignments uta ON uta.tag_id = ut.id
+         WHERE uta.user_id = $1`,
+        [userId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     const mappings = this.mem.findAll('user_tag_assignments', (row: any) => row.user_id === userId);
     const result: UserTag[] = [];
     for (const m of mappings) {
@@ -243,6 +508,15 @@ export class TaxonomyRepository {
   }
 
   async getUserLabels(userId: string): Promise<UserLabel[]> {
+    if (this.pg) {
+      const res = await this.pg.query<UserLabel>(
+        `SELECT ul.* FROM user_labels ul
+         JOIN user_label_assignments ula ON ula.label_id = ul.id
+         WHERE ula.user_id = $1`,
+        [userId]
+      );
+      return res.rows.map(withActiveFlag);
+    }
     const mappings = this.mem.findAll('user_label_assignments', (row: any) => row.user_id === userId);
     const result: UserLabel[] = [];
     for (const m of mappings) {
@@ -261,6 +535,26 @@ export class TaxonomyRepository {
       labelIds?: string[];
     }
   ) {
+    if (this.pg) {
+      const pairs: Array<[string, string, string[] | undefined]> = [
+        ['user_category_assignments', 'category_id', taxonomy.categoryIds],
+        ['user_subcategory_assignments', 'subcategory_id', taxonomy.subcategoryIds],
+        ['user_tag_assignments', 'tag_id', taxonomy.tagIds],
+        ['user_label_assignments', 'label_id', taxonomy.labelIds],
+      ];
+      for (const [table, col, ids] of pairs) {
+        if (ids === undefined) continue;
+        await this.pg.execute(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
+        for (const targetId of ids) {
+          await this.pg.execute(
+            `INSERT INTO ${table} (user_id, ${col}) VALUES ($1, $2) ON CONFLICT (user_id, ${col}) DO NOTHING`,
+            [userId, targetId]
+          );
+        }
+      }
+      return;
+    }
+
     // Categories
     if (taxonomy.categoryIds !== undefined) {
       const existing = this.mem.findAll('user_category_assignments', (r: any) => r.user_id === userId);

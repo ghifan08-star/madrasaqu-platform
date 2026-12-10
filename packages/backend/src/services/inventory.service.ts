@@ -394,7 +394,7 @@ export class InventoryService {
     insideMemory = false
   ): Promise<InventoryStock> {
     if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(unitCost) || unitCost < 0) throw new Error('Invalid opening stock quantity or cost');
-    if (isSupabaseDatabaseActive()) return inventoryRepository.setOpeningStockAtomic(schoolId, locationId, skuId, quantity, unitCost, createdBy);
+    if (isSupabaseDatabaseActive() || isPostgresDatabaseActive()) return inventoryRepository.setOpeningStockAtomic(schoolId, locationId, skuId, quantity, unitCost, createdBy);
     if (!insideMemory && !isPostgresDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.setOpeningStock(schoolId, locationId, skuId, quantity, unitCost, createdBy, true));
 
     const sku = await inventoryRepository.getSKUById(skuId, schoolId);

@@ -111,15 +111,18 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
         api.get<Location[]>('/locations'),
       ]);
 
-      setUsers(usersData);
-      setUserTypes(typesData);
-      setRoles(rolesData);
-      setLocations(locsData);
+      const inSchoolContext = !userContext?.is_super_admin || Boolean(userContext?.school_id);
+      const selectableTypes = inSchoolContext
+        ? typesData.filter(ut => ut.code !== 'SUPER_ADMIN')
+        : typesData;
+      const selectableRoles = inSchoolContext
+        ? rolesData.filter(r => r.code !== 'SUPER_ADMIN')
+        : rolesData;
 
-      // Auto-default user_type_id for form if empty
-      if (!createForm.user_type_id && typesData.length > 0) {
-        setCreateForm(prev => ({ ...prev, user_type_id: typesData[0].id }));
-      }
+      setUsers(usersData);
+      setUserTypes(selectableTypes);
+      setRoles(selectableRoles);
+      setLocations(locsData);
     } catch (err) {
       console.error('Failed to load user directory', err);
     } finally {
@@ -169,7 +172,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
         first_name: '',
         last_name: '',
         phone: '',
-        user_type_id: userTypes[0]?.id || '',
+        user_type_id: '',
         role_ids: [],
         location_ids: [],
         create_login_access: false,
@@ -495,9 +498,13 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
 
             <Select
               label="Dynamic User Type"
+              required
               value={createForm.user_type_id}
               onChange={e => setCreateForm({ ...createForm, user_type_id: e.target.value })}
-              options={userTypes.map(ut => ({ value: ut.id, label: `${ut.name} (${ut.code})` }))}
+              options={[
+                { value: '', label: 'Select user classification...' },
+                ...userTypes.map(ut => ({ value: ut.id, label: `${ut.name} (${ut.code})` })),
+              ]}
               helperText="Classification tag (NOT authorization)"
             />
           </div>

@@ -777,7 +777,7 @@ export class AcademicService {
     let admissionNum = data.admission_number;
     if (!admissionNum) {
       // Look up existing profile or enrollment
-      const profile = this.mem.findAll('student_profiles', (p: any) => p.user_id === data.student_user_id)[0];
+      const profile = await profileRepository.getStudentProfile(data.student_user_id);
       if (profile?.admission_number) {
         admissionNum = profile.admission_number;
       } else {
@@ -1020,8 +1020,8 @@ export class AcademicService {
       search: filters.search,
     });
 
-    // 2. Fetch all student profiles for admission numbers
-    const profiles = this.mem.findAll('student_profiles', (p: any) => p.school_id === schoolId);
+    // 2. Fetch all student profiles for admission numbers (PostgreSQL + in-memory consistent)
+    const profiles = await profileRepository.getStudentProfilesBySchool(schoolId);
     const profileMap = new Map<string, any>();
     for (const p of profiles) profileMap.set(p.user_id, p);
 
@@ -1182,10 +1182,16 @@ export class AcademicService {
       }
     }
 
-    // 3. Confirm Teacher User exists in universal users table
-    const teacherUser = await userRepository.findById(data.teacher_user_id);
+    // 3. Confirm Teacher User exists in universal users table and is eligible to teach
+    const teacherUser = await userRepository.findById(data.teacher_user_id, schoolId);
     if (!teacherUser || teacherUser.school_id !== schoolId) {
       throw new Error('Teacher user does not exist or does not belong to this school.');
+    }
+    const isEligibleTeacher =
+      teacherUser.user_type?.code?.toUpperCase() === 'TEACHER' ||
+      Boolean(teacherUser.roles?.some(r => r.code?.toUpperCase() === 'TEACHER'));
+    if (!isEligibleTeacher) {
+      throw new Error(`User [${teacherUser.first_name} ${teacherUser.last_name || ''}] does not have Teacher classification or role eligible for class-subject assignment.`);
     }
 
     // 4. Confirm teacher has access to this location

@@ -1220,7 +1220,7 @@ export const DashboardModule: React.FC = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Ruang Kerja Madrasaqu
             </span>
-            <span className="font-mono text-blue-700 dark:text-blue-300 font-semibold" title="Up to 10 Open Tabs">10 Tab Terpadu</span>
+            <span className="font-mono text-blue-700 dark:text-blue-300 font-semibold" title="Maksimal 10 tab workspace terbuka bersamaan">Maks. 10 Tab Aktif</span>
           </div>
         </div>
       </div>

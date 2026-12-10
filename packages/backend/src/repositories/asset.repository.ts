@@ -23,15 +23,53 @@ import {
   InventoryVendor,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
+  isPostgresDatabaseActive,
   isSupabaseDatabaseActive,
+  PostgresDatabaseClient,
 } from '../db/client.js';
+
+function pickAssetCols(record: Record<string, any>, allowed: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const col of allowed) {
+    if (record[col] !== undefined) out[col] = record[col];
+  }
+  return out;
+}
 
 export class AssetRepository {
   private mem = getMemoryDbClient();
 
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
+
   async executeLifecycle(action: 'EDIT' | 'DELETE' | 'ASSIGN' | 'RETURN' | 'TRANSFER' | 'MAINTAIN_START' | 'MAINTAIN_COMPLETE' | 'DISPOSE', schoolId: string, id: string, payload: unknown): Promise<any> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ result: any }>(
+        'SELECT asset_lifecycle_atomic($1::text, $2::uuid, $3::uuid, $4::jsonb) AS result',
+        [action, schoolId, id, JSON.stringify(payload ?? {})]
+      );
+      const data = row?.result;
+      if (data === null || data === undefined) throw new Error('Asset transaction rejected');
+      if (action === 'EDIT') return (await this.getAssetById(data.id, schoolId)) || data;
+      if (action === 'ASSIGN' || action === 'RETURN') return (await this.getAssignmentById(data.id, schoolId)) || data;
+      if (action === 'TRANSFER') {
+        const list = await this.getMovements(schoolId, data.asset_id);
+        return list.find((m) => m.id === data.id) || data;
+      }
+      if (action === 'MAINTAIN_START' || action === 'MAINTAIN_COMPLETE') {
+        return (await this.getMaintenanceById(data.id, schoolId)) || data;
+      }
+      if (action === 'DISPOSE') return (await this.getDisposalForAsset(data.asset_id, schoolId)) || data;
+      return data;
+    }
     const client = getSupabaseClient();
     if (!isSupabaseDatabaseActive() || !client) throw new Error('Asset database unavailable');
     const { data, error } = await client.rpc('asset_lifecycle_atomic', {
@@ -51,6 +89,13 @@ export class AssetRepository {
   // ======================================================================
 
   async getCategories(schoolId: string): Promise<AssetCategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<AssetCategory>(
+        'SELECT * FROM asset_categories WHERE school_id = $1 AND deleted_at IS NULL ORDER BY name ASC',
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -70,6 +115,12 @@ export class AssetRepository {
   }
 
   async getCategoryById(id: string, schoolId: string): Promise<AssetCategory | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AssetCategory>(
+        'SELECT * FROM asset_categories WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1',
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -90,6 +141,12 @@ export class AssetRepository {
   }
 
   async createCategory(cat: Omit<AssetCategory, 'id' | 'created_at' | 'updated_at'>): Promise<AssetCategory> {
+    if (this.pg) {
+      return this.pg.insert<AssetCategory>(
+        'asset_categories',
+        pickAssetCols(cat as Record<string, any>, ['school_id', 'code', 'name', 'description', 'is_active'])
+      );
+    }
     const record: AssetCategory = {
       ...cat,
       id: crypto.randomUUID(),
@@ -117,6 +174,11 @@ export class AssetRepository {
   }
 
   async updateCategory(id: string, schoolId: string, updates: Partial<AssetCategory>): Promise<AssetCategory | null> {
+    if (this.pg) {
+      const payload = pickAssetCols(updates as Record<string, any>, ['code', 'name', 'description', 'is_active']);
+      if (Object.keys(payload).length === 0) return this.getCategoryById(id, schoolId);
+      return this.pg.updateWhere<AssetCategory>('asset_categories', payload, 'id = $1 AND school_id = $2 AND deleted_at IS NULL', [id, schoolId]);
+    }
     const updatedRecord = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -141,6 +203,12 @@ export class AssetRepository {
   }
 
   async deleteCategory(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE asset_categories SET deleted_at = NOW(), is_active = false, updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -162,6 +230,16 @@ export class AssetRepository {
   }
 
   async getSubcategories(schoolId: string, categoryId?: string): Promise<AssetSubcategory[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (categoryId) {
+        params.push(categoryId);
+        where += ` AND category_id = $${params.length}`;
+      }
+      const res = await this.pg.query<AssetSubcategory>(`SELECT * FROM asset_subcategories WHERE ${where} ORDER BY name ASC`, params);
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -184,6 +262,12 @@ export class AssetRepository {
   }
 
   async createSubcategory(subcat: Omit<AssetSubcategory, 'id' | 'created_at' | 'updated_at'>): Promise<AssetSubcategory> {
+    if (this.pg) {
+      return this.pg.insert<AssetSubcategory>(
+        'asset_subcategories',
+        pickAssetCols(subcat as Record<string, any>, ['school_id', 'category_id', 'code', 'name', 'description', 'is_active'])
+      );
+    }
     const record: AssetSubcategory = {
       ...subcat,
       id: crypto.randomUUID(),
@@ -211,6 +295,10 @@ export class AssetRepository {
   }
 
   async updateSubcategory(id: string, schoolId: string, updates: Partial<AssetSubcategory>): Promise<AssetSubcategory | null> {
+    if (this.pg) {
+      const payload = pickAssetCols(updates as Record<string, any>, ['category_id', 'code', 'name', 'description', 'is_active']);
+      return this.pg.updateWhere<AssetSubcategory>('asset_subcategories', payload, 'id = $1 AND school_id = $2 AND deleted_at IS NULL', [id, schoolId]);
+    }
     const updatedRecord = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -235,6 +323,12 @@ export class AssetRepository {
   }
 
   async deleteSubcategory(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE asset_subcategories SET deleted_at = NOW(), is_active = false, updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -271,6 +365,70 @@ export class AssetRepository {
       search?: string;
     }
   ): Promise<Asset[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'a.school_id = $1 AND a.deleted_at IS NULL';
+      if (filters?.location_id) {
+        params.push(filters.location_id);
+        where += ` AND a.current_location_id = $${params.length}`;
+      }
+      if (filters?.category_id) {
+        params.push(filters.category_id);
+        where += ` AND a.category_id = $${params.length}`;
+      }
+      if (filters?.subcategory_id) {
+        params.push(filters.subcategory_id);
+        where += ` AND a.subcategory_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND a.status = $${params.length}`;
+      }
+      if (filters?.condition) {
+        params.push(filters.condition);
+        where += ` AND a.condition = $${params.length}`;
+      }
+      if (filters?.custodian_id) {
+        params.push(filters.custodian_id);
+        where += ` AND a.current_custodian_user_id = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.trim()}%`);
+        const idx = params.length;
+        where += ` AND (COALESCE(a.asset_name,'') ILIKE $${idx} OR COALESCE(a.asset_code,'') ILIKE $${idx} OR COALESCE(a.serial_number,'') ILIKE $${idx} OR COALESCE(a.barcode,'') ILIKE $${idx} OR COALESCE(a.model,'') ILIKE $${idx} OR COALESCE(a.brand,'') ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<Asset>(
+        `SELECT a.id, a.school_id, a.asset_code, a.asset_name, a.category_id, a.subcategory_id,
+                a.brand, a.model, a.serial_number, a.barcode, a.asset_tag, a.description,
+                TO_CHAR(a.purchase_date, 'YYYY-MM-DD') AS purchase_date,
+                COALESCE(a.purchase_price, 0)::float8 AS purchase_price,
+                a.vendor_id, a.purchase_order_id, a.invoice_number,
+                TO_CHAR(a.invoice_date, 'YYYY-MM-DD') AS invoice_date,
+                TO_CHAR(a.warranty_start_date, 'YYYY-MM-DD') AS warranty_start_date,
+                TO_CHAR(a.warranty_end_date, 'YYYY-MM-DD') AS warranty_end_date,
+                a.current_location_id, a.building, a.floor, a.room, a.room_number, a.area, a.rack, a.seat_desk,
+                a.current_custodian_user_id, a.condition, a.status, a.remarks,
+                a.useful_life_years::float8 AS useful_life_years,
+                COALESCE(a.salvage_value, 0)::float8 AS salvage_value,
+                a.created_by, a.updated_by, a.created_at, a.updated_at, a.deleted_at,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(l.*) AS location,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS custodian,
+                row_to_json(v.*) AS vendor
+         FROM assets a
+         LEFT JOIN asset_categories c ON c.id = a.category_id
+         LEFT JOIN asset_subcategories sc ON sc.id = a.subcategory_id
+         LEFT JOIN locations l ON l.id = a.current_location_id
+         LEFT JOIN users u ON u.id = a.current_custodian_user_id
+         LEFT JOIN inventory_vendors v ON v.id = a.vendor_id
+         WHERE ${where}
+         ORDER BY a.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
+
     let rawAssets: Asset[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -339,6 +497,50 @@ export class AssetRepository {
   }
 
   async getAssetById(id: string, schoolId: string): Promise<Asset | null> {
+    if (this.pg) {
+      const asset = await this.pg.queryOne<Asset>(
+        `SELECT a.id, a.school_id, a.asset_code, a.asset_name, a.category_id, a.subcategory_id,
+                a.brand, a.model, a.serial_number, a.barcode, a.asset_tag, a.description,
+                TO_CHAR(a.purchase_date, 'YYYY-MM-DD') AS purchase_date,
+                COALESCE(a.purchase_price, 0)::float8 AS purchase_price,
+                a.vendor_id, a.purchase_order_id, a.invoice_number,
+                TO_CHAR(a.invoice_date, 'YYYY-MM-DD') AS invoice_date,
+                TO_CHAR(a.warranty_start_date, 'YYYY-MM-DD') AS warranty_start_date,
+                TO_CHAR(a.warranty_end_date, 'YYYY-MM-DD') AS warranty_end_date,
+                a.current_location_id, a.building, a.floor, a.room, a.room_number, a.area, a.rack, a.seat_desk,
+                a.current_custodian_user_id, a.condition, a.status, a.remarks,
+                a.useful_life_years::float8 AS useful_life_years,
+                COALESCE(a.salvage_value, 0)::float8 AS salvage_value,
+                a.created_by, a.updated_by, a.created_at, a.updated_at, a.deleted_at,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(l.*) AS location,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS custodian,
+                row_to_json(v.*) AS vendor
+         FROM assets a
+         LEFT JOIN asset_categories c ON c.id = a.category_id
+         LEFT JOIN asset_subcategories sc ON sc.id = a.subcategory_id
+         LEFT JOIN locations l ON l.id = a.current_location_id
+         LEFT JOIN users u ON u.id = a.current_custodian_user_id
+         LEFT JOIN inventory_vendors v ON v.id = a.vendor_id
+         WHERE a.id = $1 AND a.school_id = $2 AND a.deleted_at IS NULL
+         LIMIT 1`,
+        [id, schoolId]
+      );
+      if (!asset) return null;
+      const [assignments, movements, maintenance, disposal] = await Promise.all([
+        this.getAssignments(schoolId, asset.id),
+        this.getMovements(schoolId, asset.id),
+        this.getMaintenanceRecords(schoolId, asset.id),
+        this.getDisposalForAsset(asset.id, schoolId),
+      ]);
+      asset.assignments = assignments;
+      asset.active_assignment = assignments.find((a) => a.is_active || !a.actual_return_date);
+      asset.movements = movements;
+      asset.maintenance_records = maintenance;
+      asset.disposal = disposal || undefined;
+      return asset;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -396,6 +598,13 @@ export class AssetRepository {
   }
 
   async getAssetByCode(assetCode: string, schoolId: string): Promise<Asset | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ id: string }>(
+        'SELECT id FROM assets WHERE asset_code = $1 AND school_id = $2 AND deleted_at IS NULL LIMIT 1',
+        [assetCode, schoolId]
+      );
+      return row ? this.getAssetById(row.id, schoolId) : null;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -415,6 +624,13 @@ export class AssetRepository {
   }
 
   async countAssets(schoolId: string): Promise<number> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ cnt: number }>(
+        'SELECT COUNT(*)::int AS cnt FROM assets WHERE school_id = $1',
+        [schoolId]
+      );
+      return row?.cnt || 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { count, error } = await getSupabaseClient()!
@@ -437,6 +653,16 @@ export class AssetRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      const { category, subcategory, location, custodian, vendor, active_assignment, assignments, movements, maintenance_records, disposal, documents, ...dbRecord } = record as any;
+      const row = await this.pg.queryOne<{ result: Asset }>(
+        'SELECT asset_create_atomic($1::uuid, $2::jsonb) AS result',
+        [record.school_id, JSON.stringify(dbRecord)]
+      );
+      if (!row?.result) throw new Error('Asset creation rejected');
+      return (await this.getAssetById(row.result.id, record.school_id)) || row.result;
+    }
+
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
       if (!client) throw new Error('Asset database unavailable');
@@ -453,6 +679,19 @@ export class AssetRepository {
   async updateAsset(id: string, schoolId: string, updates: Partial<Asset>): Promise<Asset | null> {
     const updatedRecord = { ...updates, updated_at: new Date().toISOString() };
     const { category, subcategory, location, custodian, vendor, active_assignment, assignments, movements, maintenance_records, disposal, documents, ...dbUpdates } = updatedRecord as any;
+
+    if (this.pg) {
+      const payload = pickAssetCols(dbUpdates as Record<string, any>, [
+        'asset_name', 'category_id', 'subcategory_id', 'brand', 'model', 'serial_number', 'barcode', 'asset_tag',
+        'description', 'purchase_date', 'purchase_price', 'vendor_id', 'purchase_order_id', 'invoice_number', 'invoice_date',
+        'warranty_start_date', 'warranty_end_date', 'current_location_id', 'building', 'floor', 'room', 'room_number',
+        'area', 'rack', 'seat_desk', 'current_custodian_user_id', 'condition', 'status', 'remarks', 'useful_life_years',
+        'salvage_value', 'updated_by',
+      ]);
+      const row = await this.pg.updateWhere<Asset>('assets', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) return null;
+      return this.getAssetById(id, schoolId);
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -479,6 +718,12 @@ export class AssetRepository {
   }
 
   async deleteAsset(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        "UPDATE assets SET deleted_at = NOW(), status = 'RETIRED', updated_at = NOW() WHERE id = $1 AND school_id = $2",
+        [id, schoolId]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -504,6 +749,41 @@ export class AssetRepository {
   // ======================================================================
 
   async getAssignments(schoolId: string, assetId?: string, userId?: string): Promise<AssetAssignment[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'aa.school_id = $1';
+      if (assetId) {
+        params.push(assetId);
+        where += ` AND aa.asset_id = $${params.length}`;
+      }
+      if (userId) {
+        params.push(userId);
+        where += ` AND aa.assigned_to_user_id = $${params.length}`;
+      }
+      const res = await this.pg.query<AssetAssignment>(
+        `SELECT aa.id, aa.school_id, aa.asset_id, aa.assigned_to_user_id, aa.location_id,
+                TO_CHAR(aa.assignment_date, 'YYYY-MM-DD') AS assignment_date,
+                TO_CHAR(aa.expected_return_date, 'YYYY-MM-DD') AS expected_return_date,
+                TO_CHAR(aa.actual_return_date, 'YYYY-MM-DD') AS actual_return_date,
+                aa.condition_at_assignment, aa.condition_at_return, aa.remarks,
+                aa.assigned_by, aa.returned_by, aa.is_active, aa.created_at, aa.updated_at,
+                row_to_json(ast.*) AS asset,
+                CASE WHEN u_to.id IS NOT NULL THEN json_build_object('id', u_to.id, 'first_name', u_to.first_name, 'last_name', u_to.last_name, 'email', u_to.email) ELSE NULL END AS assigned_to_user,
+                CASE WHEN u_by.id IS NOT NULL THEN json_build_object('id', u_by.id, 'first_name', u_by.first_name, 'last_name', u_by.last_name, 'email', u_by.email) ELSE NULL END AS assigned_by_user,
+                CASE WHEN u_ret.id IS NOT NULL THEN json_build_object('id', u_ret.id, 'first_name', u_ret.first_name, 'last_name', u_ret.last_name, 'email', u_ret.email) ELSE NULL END AS returned_by_user,
+                row_to_json(l.*) AS location
+         FROM asset_assignments aa
+         LEFT JOIN assets ast ON ast.id = aa.asset_id
+         LEFT JOIN users u_to ON u_to.id = aa.assigned_to_user_id
+         LEFT JOIN users u_by ON u_by.id = aa.assigned_by
+         LEFT JOIN users u_ret ON u_ret.id = aa.returned_by
+         LEFT JOIN locations l ON l.id = aa.location_id
+         WHERE ${where}
+         ORDER BY aa.assignment_date DESC, aa.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -538,6 +818,30 @@ export class AssetRepository {
   }
 
   async getAssignmentById(id: string, schoolId: string): Promise<AssetAssignment | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AssetAssignment>(
+        `SELECT aa.id, aa.school_id, aa.asset_id, aa.assigned_to_user_id, aa.location_id,
+                TO_CHAR(aa.assignment_date, 'YYYY-MM-DD') AS assignment_date,
+                TO_CHAR(aa.expected_return_date, 'YYYY-MM-DD') AS expected_return_date,
+                TO_CHAR(aa.actual_return_date, 'YYYY-MM-DD') AS actual_return_date,
+                aa.condition_at_assignment, aa.condition_at_return, aa.remarks,
+                aa.assigned_by, aa.returned_by, aa.is_active, aa.created_at, aa.updated_at,
+                row_to_json(ast.*) AS asset,
+                CASE WHEN u_to.id IS NOT NULL THEN json_build_object('id', u_to.id, 'first_name', u_to.first_name, 'last_name', u_to.last_name, 'email', u_to.email) ELSE NULL END AS assigned_to_user,
+                CASE WHEN u_by.id IS NOT NULL THEN json_build_object('id', u_by.id, 'first_name', u_by.first_name, 'last_name', u_by.last_name, 'email', u_by.email) ELSE NULL END AS assigned_by_user,
+                CASE WHEN u_ret.id IS NOT NULL THEN json_build_object('id', u_ret.id, 'first_name', u_ret.first_name, 'last_name', u_ret.last_name, 'email', u_ret.email) ELSE NULL END AS returned_by_user,
+                row_to_json(l.*) AS location
+         FROM asset_assignments aa
+         LEFT JOIN assets ast ON ast.id = aa.asset_id
+         LEFT JOIN users u_to ON u_to.id = aa.assigned_to_user_id
+         LEFT JOIN users u_by ON u_by.id = aa.assigned_by
+         LEFT JOIN users u_ret ON u_ret.id = aa.returned_by
+         LEFT JOIN locations l ON l.id = aa.location_id
+         WHERE aa.id = $1 AND aa.school_id = $2
+         LIMIT 1`,
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -556,6 +860,16 @@ export class AssetRepository {
   }
 
   async createAssignment(assignment: Omit<AssetAssignment, 'id' | 'created_at' | 'updated_at'>): Promise<AssetAssignment> {
+    if (this.pg) {
+      const payload = pickAssetCols(assignment as Record<string, any>, [
+        'school_id', 'asset_id', 'assigned_to_user_id', 'location_id', 'assignment_date',
+        'expected_return_date', 'actual_return_date', 'condition_at_assignment', 'condition_at_return',
+        'remarks', 'assigned_by', 'returned_by', 'is_active',
+      ]);
+      const inserted = await this.pg.insert<AssetAssignment>('asset_assignments', payload);
+      return (await this.getAssignmentById(inserted.id, assignment.school_id)) || inserted;
+    }
+
     const record: AssetAssignment = {
       ...assignment,
       id: crypto.randomUUID(),
@@ -594,6 +908,13 @@ export class AssetRepository {
       remarks?: string;
     }
   ): Promise<AssetAssignment | null> {
+    if (this.pg) {
+      const payload = pickAssetCols(returnData as Record<string, any>, ['actual_return_date', 'condition_at_return', 'returned_by', 'remarks']);
+      payload.is_active = false;
+      const row = await this.pg.updateWhere<AssetAssignment>('asset_assignments', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      return row ? this.getAssignmentById(id, schoolId) : null;
+    }
+
     const updates = {
       ...returnData,
       is_active: false,
@@ -630,6 +951,38 @@ export class AssetRepository {
   // ======================================================================
 
   async getMovements(schoolId: string, assetId?: string): Promise<AssetMovement[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'am.school_id = $1';
+      if (assetId) {
+        params.push(assetId);
+        where += ` AND am.asset_id = $${params.length}`;
+      }
+      const res = await this.pg.query<AssetMovement>(
+        `SELECT am.id, am.school_id, am.asset_id, am.from_location_id, am.to_location_id,
+                am.from_building, am.to_building, am.from_room, am.to_room,
+                am.from_user_id, am.to_user_id,
+                TO_CHAR(am.movement_date, 'YYYY-MM-DD') AS movement_date,
+                am.reason, am.condition, am.remarks, am.moved_by, am.created_at,
+                row_to_json(ast.*) AS asset,
+                row_to_json(fl.*) AS from_location,
+                row_to_json(tl.*) AS to_location,
+                CASE WHEN fu.id IS NOT NULL THEN json_build_object('id', fu.id, 'first_name', fu.first_name, 'last_name', fu.last_name, 'email', fu.email) ELSE NULL END AS from_user,
+                CASE WHEN tu.id IS NOT NULL THEN json_build_object('id', tu.id, 'first_name', tu.first_name, 'last_name', tu.last_name, 'email', tu.email) ELSE NULL END AS to_user,
+                CASE WHEN mu.id IS NOT NULL THEN json_build_object('id', mu.id, 'first_name', mu.first_name, 'last_name', mu.last_name, 'email', mu.email) ELSE NULL END AS moved_by_user
+         FROM asset_movements am
+         LEFT JOIN assets ast ON ast.id = am.asset_id
+         LEFT JOIN locations fl ON fl.id = am.from_location_id
+         LEFT JOIN locations tl ON tl.id = am.to_location_id
+         LEFT JOIN users fu ON fu.id = am.from_user_id
+         LEFT JOIN users tu ON tu.id = am.to_user_id
+         LEFT JOIN users mu ON mu.id = am.moved_by
+         WHERE ${where}
+         ORDER BY am.movement_date DESC, am.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -662,6 +1015,16 @@ export class AssetRepository {
   }
 
   async createMovement(movement: Omit<AssetMovement, 'id' | 'created_at'>): Promise<AssetMovement> {
+    if (this.pg) {
+      const payload = pickAssetCols(movement as Record<string, any>, [
+        'school_id', 'asset_id', 'from_location_id', 'to_location_id', 'from_building', 'to_building',
+        'from_room', 'to_room', 'from_user_id', 'to_user_id', 'movement_date', 'reason', 'condition', 'remarks', 'moved_by',
+      ]);
+      const inserted = await this.pg.insert<AssetMovement>('asset_movements', payload);
+      const list = await this.getMovements(movement.school_id, movement.asset_id);
+      return list.find((m) => m.id === inserted.id) || inserted;
+    }
+
     const record: AssetMovement = {
       ...movement,
       id: crypto.randomUUID(),
@@ -694,6 +1057,38 @@ export class AssetRepository {
   // ======================================================================
 
   async getMaintenanceRecords(schoolId: string, assetId?: string, status?: string): Promise<AssetMaintenance[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'am.school_id = $1';
+      if (assetId) {
+        params.push(assetId);
+        where += ` AND am.asset_id = $${params.length}`;
+      }
+      if (status) {
+        params.push(status);
+        where += ` AND am.status = $${params.length}`;
+      }
+      const res = await this.pg.query<AssetMaintenance>(
+        `SELECT am.id, am.school_id, am.asset_id, am.maintenance_type,
+                TO_CHAR(am.service_date, 'YYYY-MM-DD') AS service_date,
+                am.vendor_id, am.service_provider, am.issue_description, am.work_performed,
+                COALESCE(am.cost, 0)::float8 AS cost,
+                TO_CHAR(am.next_service_date, 'YYYY-MM-DD') AS next_service_date,
+                am.warranty_claim, am.status, am.previous_asset_status, am.remarks,
+                am.created_by, am.created_at, am.updated_at,
+                row_to_json(ast.*) AS asset,
+                row_to_json(v.*) AS vendor,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user
+         FROM asset_maintenance am
+         LEFT JOIN assets ast ON ast.id = am.asset_id
+         LEFT JOIN inventory_vendors v ON v.id = am.vendor_id
+         LEFT JOIN users u ON u.id = am.created_by
+         WHERE ${where}
+         ORDER BY am.service_date DESC, am.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -725,6 +1120,27 @@ export class AssetRepository {
   }
 
   async getMaintenanceById(id: string, schoolId: string): Promise<AssetMaintenance | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AssetMaintenance>(
+        `SELECT am.id, am.school_id, am.asset_id, am.maintenance_type,
+                TO_CHAR(am.service_date, 'YYYY-MM-DD') AS service_date,
+                am.vendor_id, am.service_provider, am.issue_description, am.work_performed,
+                COALESCE(am.cost, 0)::float8 AS cost,
+                TO_CHAR(am.next_service_date, 'YYYY-MM-DD') AS next_service_date,
+                am.warranty_claim, am.status, am.previous_asset_status, am.remarks,
+                am.created_by, am.created_at, am.updated_at,
+                row_to_json(ast.*) AS asset,
+                row_to_json(v.*) AS vendor,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user
+         FROM asset_maintenance am
+         LEFT JOIN assets ast ON ast.id = am.asset_id
+         LEFT JOIN inventory_vendors v ON v.id = am.vendor_id
+         LEFT JOIN users u ON u.id = am.created_by
+         WHERE am.id = $1 AND am.school_id = $2
+         LIMIT 1`,
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -743,6 +1159,16 @@ export class AssetRepository {
   }
 
   async createMaintenanceRecord(maint: Omit<AssetMaintenance, 'id' | 'created_at' | 'updated_at'>): Promise<AssetMaintenance> {
+    if (this.pg) {
+      const payload = pickAssetCols(maint as Record<string, any>, [
+        'school_id', 'asset_id', 'maintenance_type', 'service_date', 'vendor_id', 'service_provider',
+        'issue_description', 'work_performed', 'cost', 'next_service_date', 'warranty_claim', 'status',
+        'previous_asset_status', 'remarks', 'created_by',
+      ]);
+      const inserted = await this.pg.insert<AssetMaintenance>('asset_maintenance', payload);
+      return (await this.getMaintenanceById(inserted.id, maint.school_id)) || inserted;
+    }
+
     const record: AssetMaintenance = {
       ...maint,
       id: crypto.randomUUID(),
@@ -775,6 +1201,15 @@ export class AssetRepository {
     const updatedRecord = { ...updates, updated_at: new Date().toISOString() };
     const { asset, vendor, created_by_user, ...dbUpdates } = updatedRecord as any;
 
+    if (this.pg) {
+      const payload = pickAssetCols(dbUpdates as Record<string, any>, [
+        'maintenance_type', 'service_date', 'vendor_id', 'service_provider', 'issue_description',
+        'work_performed', 'cost', 'next_service_date', 'warranty_claim', 'status', 'remarks',
+      ]);
+      const row = await this.pg.updateWhere<AssetMaintenance>('asset_maintenance', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      return row ? this.getMaintenanceById(id, schoolId) : null;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -804,6 +1239,26 @@ export class AssetRepository {
   // ======================================================================
 
   async getDisposals(schoolId: string): Promise<AssetDisposal[]> {
+    if (this.pg) {
+      const res = await this.pg.query<AssetDisposal>(
+        `SELECT ad.id, ad.school_id, ad.asset_id,
+                TO_CHAR(ad.disposal_date, 'YYYY-MM-DD') AS disposal_date,
+                ad.disposal_reason, ad.disposal_method,
+                COALESCE(ad.disposal_value, 0)::float8 AS disposal_value,
+                ad.approved_by, ad.document_url, ad.remarks, ad.created_by, ad.created_at,
+                row_to_json(ast.*) AS asset,
+                CASE WHEN u_app.id IS NOT NULL THEN json_build_object('id', u_app.id, 'first_name', u_app.first_name, 'last_name', u_app.last_name, 'email', u_app.email) ELSE NULL END AS approved_by_user,
+                CASE WHEN u_cre.id IS NOT NULL THEN json_build_object('id', u_cre.id, 'first_name', u_cre.first_name, 'last_name', u_cre.last_name, 'email', u_cre.email) ELSE NULL END AS created_by_user
+         FROM asset_disposals ad
+         LEFT JOIN assets ast ON ast.id = ad.asset_id
+         LEFT JOIN users u_app ON u_app.id = ad.approved_by
+         LEFT JOIN users u_cre ON u_cre.id = ad.created_by
+         WHERE ad.school_id = $1
+         ORDER BY ad.disposal_date DESC`,
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -830,6 +1285,25 @@ export class AssetRepository {
   }
 
   async getDisposalForAsset(assetId: string, schoolId: string): Promise<AssetDisposal | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AssetDisposal>(
+        `SELECT ad.id, ad.school_id, ad.asset_id,
+                TO_CHAR(ad.disposal_date, 'YYYY-MM-DD') AS disposal_date,
+                ad.disposal_reason, ad.disposal_method,
+                COALESCE(ad.disposal_value, 0)::float8 AS disposal_value,
+                ad.approved_by, ad.document_url, ad.remarks, ad.created_by, ad.created_at,
+                row_to_json(ast.*) AS asset,
+                CASE WHEN u_app.id IS NOT NULL THEN json_build_object('id', u_app.id, 'first_name', u_app.first_name, 'last_name', u_app.last_name, 'email', u_app.email) ELSE NULL END AS approved_by_user,
+                CASE WHEN u_cre.id IS NOT NULL THEN json_build_object('id', u_cre.id, 'first_name', u_cre.first_name, 'last_name', u_cre.last_name, 'email', u_cre.email) ELSE NULL END AS created_by_user
+         FROM asset_disposals ad
+         LEFT JOIN assets ast ON ast.id = ad.asset_id
+         LEFT JOIN users u_app ON u_app.id = ad.approved_by
+         LEFT JOIN users u_cre ON u_cre.id = ad.created_by
+         WHERE ad.asset_id = $1 AND ad.school_id = $2
+         LIMIT 1`,
+        [assetId, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -848,6 +1322,15 @@ export class AssetRepository {
   }
 
   async createDisposal(disposal: Omit<AssetDisposal, 'id' | 'created_at'>): Promise<AssetDisposal> {
+    if (this.pg) {
+      const payload = pickAssetCols(disposal as Record<string, any>, [
+        'school_id', 'asset_id', 'disposal_date', 'disposal_reason', 'disposal_method',
+        'disposal_value', 'approved_by', 'document_url', 'remarks', 'created_by',
+      ]);
+      const inserted = await this.pg.insert<AssetDisposal>('asset_disposals', payload);
+      return (await this.getDisposalForAsset(disposal.asset_id, disposal.school_id)) || inserted;
+    }
+
     const record: AssetDisposal = {
       ...disposal,
       id: crypto.randomUUID(),

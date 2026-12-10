@@ -42,6 +42,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
   const { userContext, branches, activeBranch, switchBranch } = useAuth();
   const { hasPermission } = usePermission();
   const [, startTransition] = useTransition();
+  const canUpdateStaffAttendance = hasPermission('attendance.staff.update');
 
   const [locations, setLocations] = useState<Location[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
@@ -53,6 +54,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
 
   const [staff, setStaff] = useState<StaffAttendanceItem[]>([]);
   const [summary, setSummary] = useState<AttendanceSummaryMetrics | null>(null);
+  const [persistedSummary, setPersistedSummary] = useState<AttendanceSummaryMetrics | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -104,9 +106,11 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
       if (rosterData && Array.isArray(rosterData.staff)) {
         setStaff(rosterData.staff);
         setSummary(rosterData.summary);
+        setPersistedSummary(rosterData.summary);
       } else {
         setStaff([]);
         setSummary(null);
+        setPersistedSummary(null);
       }
     } catch (err: any) {
       setNotification({
@@ -240,15 +244,16 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
       const res = await api.post<any>('/attendance/staff', payload);
       const resData = (res as any)?.data || res;
 
+      await loadStaffRoster();
       setNotification({
         type: 'success',
         message: resData?.message || 'Staff attendance saved successfully.',
       });
-      await loadStaffRoster();
     } catch (err: any) {
+      setSummary(persistedSummary);
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to save staff attendance.',
+        message: err.message || 'Gagal menyimpan presensi pegawai.',
       });
     } finally {
       setSaving(false);
@@ -317,7 +322,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
             variant="primary"
             size="sm"
             onClick={handleSaveAttendance}
-            disabled={saving || staff.length === 0}
+            disabled={saving || !canUpdateStaffAttendance || staff.length === 0}
             className="flex items-center gap-1.5 shadow-sm"
           >
             <Save className="w-4 h-4" />
@@ -325,6 +330,15 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
           </Button>
         </div>
       </div>
+
+      {!canUpdateStaffAttendance && (
+        <div className="p-3 bg-amber-50 text-amber-900 border border-amber-200 rounded-lg text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            Mode lihat-saja: akun Anda belum memiliki izin <span className="font-mono font-semibold">attendance.staff.update</span> untuk menyimpan presensi pegawai.
+          </span>
+        </div>
+      )}
 
       {/* Notification Banner */}
       {notification && (
@@ -437,7 +451,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
           <Button
             size="sm"
             variant="outline"
-            disabled={staff.length === 0}
+            disabled={staff.length === 0 || !canUpdateStaffAttendance}
             onClick={() => handleBulkMark('PRESENT')}
             className="text-xs font-semibold text-emerald-700 hover:bg-emerald-50 border-emerald-300"
           >
@@ -541,8 +555,9 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
                           <button
                             key={st}
                             type="button"
+                            disabled={!canUpdateStaffAttendance}
                             onClick={() => handleStatusChange(member.user_id, st)}
-                            className={`px-2 py-1 text-[10px] font-semibold rounded border transition-all ${getStatusButtonClass(
+                            className={`px-2 py-1 text-[10px] font-semibold rounded border transition-all disabled:opacity-60 disabled:cursor-not-allowed ${getStatusButtonClass(
                               member.status,
                               st
                             )}`}

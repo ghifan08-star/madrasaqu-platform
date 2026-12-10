@@ -32,19 +32,45 @@ import {
   Location,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
+  isPostgresDatabaseActive,
   isSupabaseDatabaseActive,
+  PostgresDatabaseClient,
 } from '../db/client.js';
+
+function pickInvCols(record: Record<string, any>, allowed: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const col of allowed) {
+    if (record[col] !== undefined) out[col] = record[col];
+  }
+  return out;
+}
 
 export class InventoryRepository {
   private mem = getMemoryDbClient();
+
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
 
   // ======================================================================
   // 1. Categories & Subcategories
   // ======================================================================
 
   async getCategories(schoolId: string): Promise<InventoryCategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<InventoryCategory>(
+        'SELECT * FROM inventory_categories WHERE school_id = $1 AND deleted_at IS NULL ORDER BY name ASC',
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -64,6 +90,12 @@ export class InventoryRepository {
   }
 
   async createCategory(cat: Omit<InventoryCategory, 'id' | 'created_at' | 'updated_at'>): Promise<InventoryCategory> {
+    if (this.pg) {
+      return this.pg.insert<InventoryCategory>(
+        'inventory_categories',
+        pickInvCols(cat as Record<string, any>, ['school_id', 'code', 'name', 'description', 'status'])
+      );
+    }
     const record: InventoryCategory = {
       ...cat,
       id: crypto.randomUUID(),
@@ -87,6 +119,12 @@ export class InventoryRepository {
   }
 
   async updateCategory(id: string, schoolId: string, updates: Partial<InventoryCategory>): Promise<InventoryCategory> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['code', 'name', 'description', 'status']);
+      const row = await this.pg.updateWhere<InventoryCategory>('inventory_categories', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Category not found');
+      return row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -106,6 +144,12 @@ export class InventoryRepository {
   }
 
   async deleteCategory(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE inventory_categories SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -122,6 +166,23 @@ export class InventoryRepository {
   }
 
   async getSubcategories(schoolId: string, categoryId?: string): Promise<InventorySubcategory[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 's.school_id = $1 AND s.deleted_at IS NULL';
+      if (categoryId) {
+        params.push(categoryId);
+        where += ` AND s.category_id = $${params.length}`;
+      }
+      const res = await this.pg.query<InventorySubcategory>(
+        `SELECT s.*, row_to_json(c.*) AS category
+         FROM inventory_subcategories s
+         LEFT JOIN inventory_categories c ON c.id = s.category_id
+         WHERE ${where}
+         ORDER BY s.name ASC`,
+        params
+      );
+      return res.rows;
+    }
     let list: InventorySubcategory[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -152,6 +213,12 @@ export class InventoryRepository {
   }
 
   async createSubcategory(subcat: Omit<InventorySubcategory, 'id' | 'created_at' | 'updated_at'>): Promise<InventorySubcategory> {
+    if (this.pg) {
+      return this.pg.insert<InventorySubcategory>(
+        'inventory_subcategories',
+        pickInvCols(subcat as Record<string, any>, ['school_id', 'category_id', 'code', 'name', 'description', 'status'])
+      );
+    }
     const record: InventorySubcategory = {
       ...subcat,
       id: crypto.randomUUID(),
@@ -175,6 +242,12 @@ export class InventoryRepository {
   }
 
   async updateSubcategory(id: string, schoolId: string, updates: Partial<InventorySubcategory>): Promise<InventorySubcategory> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['category_id', 'code', 'name', 'description', 'status']);
+      const row = await this.pg.updateWhere<InventorySubcategory>('inventory_subcategories', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Subcategory not found');
+      return row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -194,6 +267,12 @@ export class InventoryRepository {
   }
 
   async deleteSubcategory(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE inventory_subcategories SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -214,6 +293,13 @@ export class InventoryRepository {
   // ======================================================================
 
   async getUOMs(schoolId: string): Promise<InventoryUOM[]> {
+    if (this.pg) {
+      const res = await this.pg.query<InventoryUOM>(
+        'SELECT * FROM inventory_uoms WHERE school_id = $1 AND deleted_at IS NULL ORDER BY name ASC',
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -233,6 +319,12 @@ export class InventoryRepository {
   }
 
   async createUOM(uom: Omit<InventoryUOM, 'id' | 'created_at' | 'updated_at'>): Promise<InventoryUOM> {
+    if (this.pg) {
+      return this.pg.insert<InventoryUOM>(
+        'inventory_uoms',
+        pickInvCols(uom as Record<string, any>, ['school_id', 'code', 'name', 'symbol', 'is_fractional', 'status'])
+      );
+    }
     const record: InventoryUOM = {
       ...uom,
       id: crypto.randomUUID(),
@@ -256,6 +348,12 @@ export class InventoryRepository {
   }
 
   async updateUOM(id: string, schoolId: string, updates: Partial<InventoryUOM>): Promise<InventoryUOM> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['code', 'name', 'symbol', 'is_fractional', 'status']);
+      const row = await this.pg.updateWhere<InventoryUOM>('inventory_uoms', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('UOM not found');
+      return row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -275,6 +373,12 @@ export class InventoryRepository {
   }
 
   async deleteUOM(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE inventory_uoms SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -295,6 +399,13 @@ export class InventoryRepository {
   // ======================================================================
 
   async getBrands(schoolId: string): Promise<InventoryBrand[]> {
+    if (this.pg) {
+      const res = await this.pg.query<InventoryBrand>(
+        'SELECT * FROM inventory_brands WHERE school_id = $1 AND deleted_at IS NULL ORDER BY name ASC',
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -314,6 +425,12 @@ export class InventoryRepository {
   }
 
   async createBrand(brand: Omit<InventoryBrand, 'id' | 'created_at' | 'updated_at'>): Promise<InventoryBrand> {
+    if (this.pg) {
+      return this.pg.insert<InventoryBrand>(
+        'inventory_brands',
+        pickInvCols(brand as Record<string, any>, ['school_id', 'code', 'name', 'description', 'status'])
+      );
+    }
     const record: InventoryBrand = {
       ...brand,
       id: crypto.randomUUID(),
@@ -337,6 +454,12 @@ export class InventoryRepository {
   }
 
   async updateBrand(id: string, schoolId: string, updates: Partial<InventoryBrand>): Promise<InventoryBrand> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['code', 'name', 'description', 'status']);
+      const row = await this.pg.updateWhere<InventoryBrand>('inventory_brands', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Brand not found');
+      return row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -356,6 +479,12 @@ export class InventoryRepository {
   }
 
   async deleteBrand(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE inventory_brands SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -376,6 +505,16 @@ export class InventoryRepository {
   // ======================================================================
 
   async getVendors(schoolId: string, status?: string): Promise<InventoryVendor[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (status) {
+        params.push(status);
+        where += ` AND status = $${params.length}`;
+      }
+      const res = await this.pg.query<InventoryVendor>(`SELECT * FROM inventory_vendors WHERE ${where} ORDER BY name ASC`, params);
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -398,6 +537,12 @@ export class InventoryRepository {
   }
 
   async createVendor(vendor: Omit<InventoryVendor, 'id' | 'created_at' | 'updated_at'>): Promise<InventoryVendor> {
+    if (this.pg) {
+      return this.pg.insert<InventoryVendor>(
+        'inventory_vendors',
+        pickInvCols(vendor as Record<string, any>, ['school_id', 'code', 'name', 'contact_person', 'email', 'phone', 'address', 'tax_id', 'payment_terms', 'status'])
+      );
+    }
     const record: InventoryVendor = {
       ...vendor,
       id: crypto.randomUUID(),
@@ -421,6 +566,12 @@ export class InventoryRepository {
   }
 
   async updateVendor(id: string, schoolId: string, updates: Partial<InventoryVendor>): Promise<InventoryVendor> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['code', 'name', 'contact_person', 'email', 'phone', 'address', 'tax_id', 'payment_terms', 'status']);
+      const row = await this.pg.updateWhere<InventoryVendor>('inventory_vendors', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Vendor not found');
+      return row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -440,6 +591,12 @@ export class InventoryRepository {
   }
 
   async deleteVendor(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE inventory_vendors SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -463,6 +620,39 @@ export class InventoryRepository {
     schoolId: string,
     filters?: { categoryId?: string; search?: string; status?: string }
   ): Promise<Product[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'p.school_id = $1 AND p.deleted_at IS NULL';
+      if (filters?.categoryId) {
+        params.push(filters.categoryId);
+        where += ` AND p.category_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND p.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        where += ` AND (p.name ILIKE $${params.length} OR p.code ILIKE $${params.length})`;
+      }
+      const res = await this.pg.query<Product>(
+        `SELECT p.*,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(u.*) AS uom,
+                row_to_json(b.*) AS brand,
+                (SELECT COUNT(*)::int FROM skus s WHERE s.product_id = p.id AND s.deleted_at IS NULL) AS skus_count
+         FROM products p
+         LEFT JOIN inventory_categories c ON c.id = p.category_id
+         LEFT JOIN inventory_subcategories sc ON sc.id = p.subcategory_id
+         LEFT JOIN inventory_uoms u ON u.id = p.uom_id
+         LEFT JOIN inventory_brands b ON b.id = p.brand_id
+         WHERE ${where}
+         ORDER BY p.name ASC`,
+        params
+      );
+      return res.rows;
+    }
     let list: Product[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -521,6 +711,23 @@ export class InventoryRepository {
   }
 
   async getProductById(id: string, schoolId: string): Promise<Product | null> {
+    if (this.pg) {
+      return this.pg.queryOne<Product>(
+        `SELECT p.*,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(u.*) AS uom,
+                row_to_json(b.*) AS brand
+         FROM products p
+         LEFT JOIN inventory_categories c ON c.id = p.category_id
+         LEFT JOIN inventory_subcategories sc ON sc.id = p.subcategory_id
+         LEFT JOIN inventory_uoms u ON u.id = p.uom_id
+         LEFT JOIN inventory_brands b ON b.id = p.brand_id
+         WHERE p.id = $1 AND p.school_id = $2 AND p.deleted_at IS NULL
+         LIMIT 1`,
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -551,6 +758,13 @@ export class InventoryRepository {
   }
 
   async createProduct(prod: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<Product> {
+    if (this.pg) {
+      const inserted = await this.pg.insert<Product>(
+        'products',
+        pickInvCols(prod as Record<string, any>, ['school_id', 'code', 'name', 'category_id', 'subcategory_id', 'uom_id', 'brand_id', 'description', 'status'])
+      );
+      return (await this.getProductById(inserted.id, prod.school_id)) || inserted;
+    }
     const record: Product = {
       ...prod,
       id: crypto.randomUUID(),
@@ -574,6 +788,12 @@ export class InventoryRepository {
   }
 
   async updateProduct(id: string, schoolId: string, updates: Partial<Product>): Promise<Product> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['code', 'name', 'category_id', 'subcategory_id', 'uom_id', 'brand_id', 'description', 'status']);
+      const row = await this.pg.updateWhere<Product>('products', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Product not found');
+      return (await this.getProductById(id, schoolId)) || row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -593,6 +813,12 @@ export class InventoryRepository {
   }
 
   async deleteProduct(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE products SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -616,6 +842,53 @@ export class InventoryRepository {
     schoolId: string,
     filters?: { categoryId?: string; productId?: string; search?: string; status?: string }
   ): Promise<SKU[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 's.school_id = $1 AND s.deleted_at IS NULL';
+      if (filters?.categoryId) {
+        params.push(filters.categoryId);
+        where += ` AND s.category_id = $${params.length}`;
+      }
+      if (filters?.productId) {
+        params.push(filters.productId);
+        where += ` AND s.product_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND s.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (s.sku_code ILIKE $${idx} OR COALESCE(s.sku_name, '') ILIKE $${idx} OR COALESCE(s.barcode, '') ILIKE $${idx} OR COALESCE(s.alternate_barcode, '') ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<any>(
+        `SELECT s.*,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(u.*) AS uom,
+                row_to_json(b.*) AS brand,
+                row_to_json(p.*) AS product,
+                row_to_json(pc.*) AS _product_category,
+                COALESCE((SELECT SUM(st.quantity) FROM inventory_stock st WHERE st.sku_id = s.id AND st.school_id = s.school_id), 0)::float8 AS total_stock
+         FROM skus s
+         LEFT JOIN inventory_categories c ON c.id = s.category_id
+         LEFT JOIN inventory_subcategories sc ON sc.id = s.subcategory_id
+         LEFT JOIN inventory_uoms u ON u.id = s.uom_id
+         LEFT JOIN inventory_brands b ON b.id = s.brand_id
+         LEFT JOIN products p ON p.id = s.product_id
+         LEFT JOIN inventory_categories pc ON pc.id = p.category_id
+         WHERE ${where}
+         ORDER BY s.sku_code ASC`,
+        params
+      );
+      return res.rows.map((r) => {
+        const { _product_category, ...sku } = r;
+        if (sku.product && _product_category) sku.product.category = _product_category;
+        return sku as SKU;
+      });
+    }
+
     let list: SKU[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -667,7 +940,12 @@ export class InventoryRepository {
         if (s.subcategory_id) s.subcategory = this.mem.findById('inventory_subcategories', s.subcategory_id) as InventorySubcategory;
         if (s.uom_id) s.uom = this.mem.findById('inventory_uoms', s.uom_id) as InventoryUOM;
         if (s.brand_id) s.brand = this.mem.findById('inventory_brands', s.brand_id) as InventoryBrand;
-        if (s.product_id) s.product = this.mem.findById('products', s.product_id) as Product;
+        if (s.product_id) {
+          s.product = this.mem.findById('products', s.product_id) as Product;
+          if (s.product?.category_id) {
+            s.product.category = this.mem.findById('inventory_categories', s.product.category_id) as InventoryCategory;
+          }
+        }
       }
     }
 
@@ -705,6 +983,32 @@ export class InventoryRepository {
   }
 
   async getSKUById(id: string, schoolId: string): Promise<SKU | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<any>(
+        `SELECT s.*,
+                row_to_json(c.*) AS category,
+                row_to_json(sc.*) AS subcategory,
+                row_to_json(u.*) AS uom,
+                row_to_json(b.*) AS brand,
+                row_to_json(p.*) AS product,
+                row_to_json(pc.*) AS _product_category,
+                COALESCE((SELECT SUM(st.quantity) FROM inventory_stock st WHERE st.sku_id = s.id AND st.school_id = s.school_id), 0)::float8 AS total_stock
+         FROM skus s
+         LEFT JOIN inventory_categories c ON c.id = s.category_id
+         LEFT JOIN inventory_subcategories sc ON sc.id = s.subcategory_id
+         LEFT JOIN inventory_uoms u ON u.id = s.uom_id
+         LEFT JOIN inventory_brands b ON b.id = s.brand_id
+         LEFT JOIN products p ON p.id = s.product_id
+         LEFT JOIN inventory_categories pc ON pc.id = p.category_id
+         WHERE s.id = $1 AND s.school_id = $2 AND s.deleted_at IS NULL
+         LIMIT 1`,
+        [id, schoolId]
+      );
+      if (!row) return null;
+      const { _product_category, ...sku } = row;
+      if (sku.product && _product_category) sku.product.category = _product_category;
+      return sku as SKU;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -741,7 +1045,12 @@ export class InventoryRepository {
     if (s.subcategory_id) s.subcategory = this.mem.findById('inventory_subcategories', s.subcategory_id) as InventorySubcategory;
     if (s.uom_id) s.uom = this.mem.findById('inventory_uoms', s.uom_id) as InventoryUOM;
     if (s.brand_id) s.brand = this.mem.findById('inventory_brands', s.brand_id) as InventoryBrand;
-    if (s.product_id) s.product = this.mem.findById('products', s.product_id) as Product;
+    if (s.product_id) {
+      s.product = this.mem.findById('products', s.product_id) as Product;
+      if (s.product?.category_id) {
+        s.product.category = this.mem.findById('inventory_categories', s.product.category_id) as InventoryCategory;
+      }
+    }
 
     const stocks = this.mem.findAll('inventory_stock', (st: InventoryStock) =>
       st.sku_id === s.id && st.school_id === schoolId
@@ -751,6 +1060,14 @@ export class InventoryRepository {
   }
 
   async createSKU(sku: Omit<SKU, 'id' | 'created_at' | 'updated_at'>): Promise<SKU> {
+    if (this.pg) {
+      const payload = pickInvCols(
+        { ...sku, attributes: sku.attributes || {} },
+        ['school_id', 'product_id', 'sku_code', 'barcode', 'reorder_level', 'min_order_qty', 'cost_price', 'selling_price', 'status', 'sku_name', 'alternate_barcode', 'category_id', 'subcategory_id', 'uom_id', 'brand_id', 'description', 'max_stock', 'attributes']
+      );
+      const inserted = await this.pg.insert<SKU>('skus', payload);
+      return (await this.getSKUById(inserted.id, sku.school_id)) || inserted;
+    }
     const record: SKU = {
       ...sku,
       id: crypto.randomUUID(),
@@ -782,6 +1099,15 @@ export class InventoryRepository {
   }
 
   async updateSKU(id: string, schoolId: string, updates: Partial<SKU>): Promise<SKU> {
+    if (this.pg) {
+      const payload = pickInvCols(
+        updates as Record<string, any>,
+        ['product_id', 'sku_code', 'barcode', 'reorder_level', 'min_order_qty', 'cost_price', 'selling_price', 'status', 'sku_name', 'alternate_barcode', 'category_id', 'subcategory_id', 'uom_id', 'brand_id', 'description', 'max_stock', 'attributes']
+      );
+      const row = await this.pg.updateWhere<SKU>('skus', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('SKU not found');
+      return (await this.getSKUById(id, schoolId)) || row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -808,6 +1134,12 @@ export class InventoryRepository {
   }
 
   async deleteSKU(id: string, schoolId: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE skus SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND school_id = $2 AND deleted_at IS NULL',
+        [id, schoolId]
+      )) > 0;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!
@@ -831,6 +1163,53 @@ export class InventoryRepository {
     schoolId: string,
     filters?: { locationId?: string; skuId?: string; search?: string }
   ): Promise<InventoryStock[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'st.school_id = $1';
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND st.location_id = $${params.length}`;
+      }
+      if (filters?.skuId) {
+        params.push(filters.skuId);
+        where += ` AND st.sku_id = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (COALESCE(s.sku_code, '') ILIKE $${idx} OR COALESCE(p.name, '') ILIKE $${idx} OR COALESCE(l.location_name, '') ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<any>(
+        `SELECT st.*,
+                row_to_json(s.*) AS sku,
+                row_to_json(p.*) AS _product,
+                row_to_json(pc.*) AS _product_category,
+                row_to_json(u.*) AS _uom,
+                row_to_json(l.*) AS location
+         FROM inventory_stock st
+         LEFT JOIN skus s ON s.id = st.sku_id
+         LEFT JOIN products p ON p.id = s.product_id
+         LEFT JOIN inventory_categories pc ON pc.id = COALESCE(p.category_id, s.category_id)
+         LEFT JOIN inventory_uoms u ON u.id = COALESCE(s.uom_id, p.uom_id)
+         LEFT JOIN locations l ON l.id = st.location_id
+         WHERE ${where}`,
+        params
+      );
+      return res.rows.map((r) => {
+        const { _product, _product_category, _uom, ...st } = r;
+        if (st.sku) {
+          if (_product) {
+            st.sku.product = _product;
+            if (_product_category) st.sku.product.category = _product_category;
+            if (_uom && !st.sku.product.uom) st.sku.product.uom = _uom;
+          }
+          if (_product_category && !st.sku.category) st.sku.category = _product_category;
+          if (_uom && !st.sku.uom) st.sku.uom = _uom;
+        }
+        return st as InventoryStock;
+      });
+    }
+
     let list: InventoryStock[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -838,7 +1217,7 @@ export class InventoryRepository {
           .from('inventory_stock')
           .select(`
             *,
-            sku:skus(*, product:products(*)),
+            sku:skus(*, category:inventory_categories(*), product:products(*, category:inventory_categories(*))),
             location:locations(*)
           `)
           .eq('school_id', schoolId);
@@ -864,6 +1243,10 @@ export class InventoryRepository {
         st.sku = this.mem.findById('skus', st.sku_id) as SKU;
         if (st.sku && st.sku.product_id) {
           st.sku.product = this.mem.findById('products', st.sku.product_id) as Product;
+          if (st.sku.product) {
+            const catId = st.sku.product.category_id || st.sku.category_id;
+            if (catId) st.sku.product.category = this.mem.findById('inventory_categories', catId) as InventoryCategory;
+          }
         }
         st.location = this.mem.findById('locations', st.location_id) as Location;
       }
@@ -886,11 +1269,35 @@ export class InventoryRepository {
     locationId: string,
     skuId: string
   ): Promise<InventoryStock | null> {
+    if (this.pg) {
+      const r = await this.pg.queryOne<any>(
+        `SELECT st.*,
+                row_to_json(s.*) AS sku,
+                row_to_json(p.*) AS _product,
+                row_to_json(pc.*) AS _product_category,
+                row_to_json(l.*) AS location
+         FROM inventory_stock st
+         LEFT JOIN skus s ON s.id = st.sku_id
+         LEFT JOIN products p ON p.id = s.product_id
+         LEFT JOIN inventory_categories pc ON pc.id = COALESCE(p.category_id, s.category_id)
+         LEFT JOIN locations l ON l.id = st.location_id
+         WHERE st.school_id = $1 AND st.location_id = $2 AND st.sku_id = $3
+         LIMIT 1`,
+        [schoolId, locationId, skuId]
+      );
+      if (!r) return null;
+      const { _product, _product_category, ...st } = r;
+      if (st.sku && _product) {
+        st.sku.product = _product;
+        if (_product_category) st.sku.product.category = _product_category;
+      }
+      return st as InventoryStock;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('inventory_stock')
-          .select('*, sku:skus(*, product:products(*)), location:locations(*)')
+          .select('*, sku:skus(*, category:inventory_categories(*), product:products(*, category:inventory_categories(*))), location:locations(*)')
           .eq('school_id', schoolId)
           .eq('location_id', locationId)
           .eq('sku_id', skuId)
@@ -909,6 +1316,10 @@ export class InventoryRepository {
     st.sku = this.mem.findById('skus', st.sku_id) as SKU;
     if (st.sku && st.sku.product_id) {
       st.sku.product = this.mem.findById('products', st.sku.product_id) as Product;
+      if (st.sku.product) {
+        const catId = st.sku.product.category_id || st.sku.category_id;
+        if (catId) st.sku.product.category = this.mem.findById('inventory_categories', catId) as InventoryCategory;
+      }
     }
     st.location = this.mem.findById('locations', st.location_id) as Location;
     return st;
@@ -920,6 +1331,14 @@ export class InventoryRepository {
    * If isAbsolute is false, adds delta to current quantity.
    */
   async setOpeningStockAtomic(schoolId: string, locationId: string, skuId: string, quantity: number, unitCost: number, actorId: string): Promise<InventoryStock> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ result: InventoryStock }>(
+        'SELECT inventory_opening_stock_atomic($1::uuid, $2::uuid, $3::uuid, $4::numeric, $5::numeric, $6::uuid) AS result',
+        [schoolId, locationId, skuId, quantity, unitCost, actorId]
+      );
+      if (!row?.result) throw new Error('Opening stock transaction rejected');
+      return row.result;
+    }
     const client = getSupabaseClient();
     if (!isSupabaseDatabaseActive() || !client) throw new Error('Inventory database unavailable');
     const { data, error } = await client.rpc('inventory_opening_stock_atomic', {
@@ -956,6 +1375,16 @@ export class InventoryRepository {
       if (options?.minQuantity !== undefined) updates.min_quantity = options.minQuantity;
       if (options?.reorderPoint !== undefined) updates.reorder_point = options.reorderPoint;
 
+      if (this.pg) {
+        updatedStock = (await this.pg.updateWhere<InventoryStock>(
+          'inventory_stock',
+          pickInvCols(updates as Record<string, any>, ['quantity', 'min_quantity', 'reorder_point']),
+          'id = $1 AND school_id = $2',
+          [existing.id, schoolId]
+        )) as InventoryStock;
+        return { previousBalance: prevBalance, newBalance, stock: updatedStock };
+      }
+
       if (isSupabaseDatabaseActive() && getSupabaseClient()) {
         try {
           await getSupabaseClient()!
@@ -980,6 +1409,13 @@ export class InventoryRepository {
         created_at: now,
         updated_at: now,
       };
+      if (this.pg) {
+        updatedStock = await this.pg.insert<InventoryStock>(
+          'inventory_stock',
+          pickInvCols(newRecord as Record<string, any>, ['id', 'school_id', 'location_id', 'sku_id', 'quantity', 'reserved_quantity', 'min_quantity', 'reorder_point'])
+        );
+        return { previousBalance: prevBalance, newBalance, stock: updatedStock };
+      }
       if (isSupabaseDatabaseActive() && getSupabaseClient()) {
         try {
           await getSupabaseClient()!.from('inventory_stock').insert(newRecord);
@@ -999,6 +1435,12 @@ export class InventoryRepository {
   // ======================================================================
 
   async recordLedger(entry: Omit<InventoryStockLedger, 'id' | 'created_at'>): Promise<InventoryStockLedger> {
+    if (this.pg) {
+      return this.pg.insert<InventoryStockLedger>(
+        'inventory_stock_ledger',
+        pickInvCols(entry as Record<string, any>, ['school_id', 'location_id', 'sku_id', 'movement_type', 'reference_type', 'reference_id', 'quantity', 'previous_balance', 'new_balance', 'unit_cost', 'notes', 'created_by'])
+      );
+    }
     const record: InventoryStockLedger = {
       ...entry,
       id: crypto.randomUUID(),
@@ -1036,6 +1478,59 @@ export class InventoryRepository {
     let list: InventoryStockLedger[] = [];
     const limit = filters?.limit || 50;
     const offset = filters?.offset || 0;
+
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'l.school_id = $1';
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND l.location_id = $${params.length}`;
+      }
+      if (filters?.skuId) {
+        params.push(filters.skuId);
+        where += ` AND l.sku_id = $${params.length}`;
+      }
+      if (filters?.movementType) {
+        params.push(filters.movementType);
+        where += ` AND l.movement_type = $${params.length}`;
+      }
+      if (filters?.startDate) {
+        params.push(filters.startDate);
+        where += ` AND l.created_at >= $${params.length}::timestamptz`;
+      }
+      if (filters?.endDate) {
+        params.push(filters.endDate);
+        where += ` AND l.created_at <= $${params.length}::timestamptz`;
+      }
+      const limitIdx = params.length + 1;
+      const offsetIdx = params.length + 2;
+      params.push(limit, offset);
+
+      const res = await this.pg.query<any>(
+        `SELECT l.*,
+                COUNT(*) OVER()::int AS _total,
+                row_to_json(s.*) AS sku,
+                row_to_json(p.*) AS _product,
+                row_to_json(loc.*) AS location,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user
+         FROM inventory_stock_ledger l
+         LEFT JOIN skus s ON s.id = l.sku_id
+         LEFT JOIN products p ON p.id = s.product_id
+         LEFT JOIN locations loc ON loc.id = l.location_id
+         LEFT JOIN users u ON u.id = l.created_by
+         WHERE ${where}
+         ORDER BY l.created_at DESC
+         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+        params
+      );
+      const total = res.rows[0]?._total || 0;
+      const rows = res.rows.map((r) => {
+        const { _total, _product, ...row } = r;
+        if (row.sku && _product) row.sku.product = _product;
+        return row as InventoryStockLedger;
+      });
+      return { data: rows, total };
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1099,6 +1594,66 @@ export class InventoryRepository {
     schoolId: string,
     filters?: { locationId?: string; vendorId?: string; status?: string; search?: string }
   ): Promise<PurchaseOrder[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'po.school_id = $1 AND po.deleted_at IS NULL';
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND po.location_id = $${params.length}`;
+      }
+      if (filters?.vendorId) {
+        params.push(filters.vendorId);
+        where += ` AND po.vendor_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND po.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        where += ` AND po.po_number ILIKE $${params.length}`;
+      }
+      const res = await this.pg.query<PurchaseOrder>(
+        `SELECT po.id, po.school_id, po.location_id, po.po_number, po.vendor_id,
+                TO_CHAR(po.order_date, 'YYYY-MM-DD') AS order_date,
+                TO_CHAR(po.expected_date, 'YYYY-MM-DD') AS expected_date,
+                po.status, po.subtotal::float8 AS subtotal, po.tax_amount::float8 AS tax_amount,
+                po.total_amount::float8 AS total_amount, po.notes, po.created_by, po.updated_by,
+                po.created_at, po.updated_at, po.deleted_at,
+                row_to_json(v.*) AS vendor,
+                row_to_json(loc.*) AS location,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', poi.id,
+                      'po_id', poi.po_id,
+                      'sku_id', poi.sku_id,
+                      'quantity_ordered', poi.quantity_ordered::float8,
+                      'quantity_received', poi.quantity_received::float8,
+                      'unit_price', poi.unit_price::float8,
+                      'tax_rate', poi.tax_rate::float8,
+                      'total_price', poi.total_price::float8,
+                      'created_at', poi.created_at,
+                      'sku', row_to_json(s.*)
+                    ) ORDER BY poi.created_at ASC
+                  )
+                  FROM purchase_order_items poi
+                  LEFT JOIN skus s ON s.id = poi.sku_id
+                  WHERE poi.po_id = po.id),
+                  '[]'::json
+                ) AS items
+         FROM purchase_orders po
+         LEFT JOIN inventory_vendors v ON v.id = po.vendor_id
+         LEFT JOIN locations loc ON loc.id = po.location_id
+         LEFT JOIN users u ON u.id = po.created_by
+         WHERE ${where}
+         ORDER BY po.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
+
     let list: PurchaseOrder[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1152,6 +1707,46 @@ export class InventoryRepository {
   }
 
   async getPurchaseOrderById(id: string, schoolId: string): Promise<PurchaseOrder | null> {
+    if (this.pg) {
+      return this.pg.queryOne<PurchaseOrder>(
+        `SELECT po.id, po.school_id, po.location_id, po.po_number, po.vendor_id,
+                TO_CHAR(po.order_date, 'YYYY-MM-DD') AS order_date,
+                TO_CHAR(po.expected_date, 'YYYY-MM-DD') AS expected_date,
+                po.status, po.subtotal::float8 AS subtotal, po.tax_amount::float8 AS tax_amount,
+                po.total_amount::float8 AS total_amount, po.notes, po.created_by, po.updated_by,
+                po.created_at, po.updated_at, po.deleted_at,
+                row_to_json(v.*) AS vendor,
+                row_to_json(loc.*) AS location,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', poi.id,
+                      'po_id', poi.po_id,
+                      'sku_id', poi.sku_id,
+                      'quantity_ordered', poi.quantity_ordered::float8,
+                      'quantity_received', poi.quantity_received::float8,
+                      'unit_price', poi.unit_price::float8,
+                      'tax_rate', poi.tax_rate::float8,
+                      'total_price', poi.total_price::float8,
+                      'created_at', poi.created_at,
+                      'sku', row_to_json(s.*)
+                    ) ORDER BY poi.created_at ASC
+                  )
+                  FROM purchase_order_items poi
+                  LEFT JOIN skus s ON s.id = poi.sku_id
+                  WHERE poi.po_id = po.id),
+                  '[]'::json
+                ) AS items
+         FROM purchase_orders po
+         LEFT JOIN inventory_vendors v ON v.id = po.vendor_id
+         LEFT JOIN locations loc ON loc.id = po.location_id
+         LEFT JOIN users u ON u.id = po.created_by
+         WHERE po.id = $1 AND po.school_id = $2 AND po.deleted_at IS NULL
+         LIMIT 1`,
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -1208,6 +1803,29 @@ export class InventoryRepository {
       created_at: now,
     }));
 
+    if (this.pg) {
+      await this.pg.withTransaction(async (tx) => {
+        const cols = ['id', 'school_id', 'location_id', 'po_number', 'vendor_id', 'order_date', 'expected_date', 'status', 'subtotal', 'tax_amount', 'total_amount', 'notes', 'created_by', 'updated_by'];
+        const rec = pickInvCols(poRecord as Record<string, any>, cols);
+        const keys = Object.keys(rec);
+        const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+        await tx.query(
+          `INSERT INTO purchase_orders (${keys.join(', ')}) VALUES (${placeholders})`,
+          keys.map((k) => rec[k])
+        );
+        for (const item of itemRecords) {
+          const itemPayload = pickInvCols(item as Record<string, any>, ['id', 'po_id', 'sku_id', 'quantity_ordered', 'quantity_received', 'unit_price', 'tax_rate', 'total_price']);
+          const ikeys = Object.keys(itemPayload);
+          const iplaceholders = ikeys.map((_, i) => `$${i + 1}`).join(', ');
+          await tx.query(
+            `INSERT INTO purchase_order_items (${ikeys.join(', ')}) VALUES (${iplaceholders})`,
+            ikeys.map((k) => itemPayload[k])
+          );
+        }
+      });
+      return (await this.getPurchaseOrderById(poId, poData.school_id)) || { ...poRecord, items: itemRecords };
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!.from('purchase_orders').insert(poRecord);
@@ -1227,6 +1845,12 @@ export class InventoryRepository {
   }
 
   async updatePurchaseOrder(id: string, schoolId: string, updates: Partial<PurchaseOrder>): Promise<PurchaseOrder> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['status', 'notes', 'expected_date', 'updated_by']);
+      const row = await this.pg.updateWhere<PurchaseOrder>('purchase_orders', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Purchase Order not found');
+      return (await this.getPurchaseOrderById(id, schoolId)) || row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1260,6 +1884,14 @@ export class InventoryRepository {
     receivedBy: string,
     requestKey?: string
   ): Promise<PurchaseOrder> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ result: PurchaseOrder }>(
+        'SELECT inventory_receive_purchase_order_atomic($1::uuid, $2::uuid, $3::uuid, $4::jsonb, $5::uuid, $6::text) AS result',
+        [schoolId, locationId, poId, JSON.stringify(receivedItems), receivedBy, requestKey || null]
+      );
+      if (!row?.result) throw new Error('Purchase receipt transaction rejected');
+      return row.result;
+    }
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
       if (!client) throw new Error('Inventory database unavailable');
@@ -1353,6 +1985,67 @@ export class InventoryRepository {
     schoolId: string,
     filters?: { locationId?: string; customerType?: string; status?: string; search?: string }
   ): Promise<SalesOrder[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'so.school_id = $1 AND so.deleted_at IS NULL';
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND so.location_id = $${params.length}`;
+      }
+      if (filters?.customerType) {
+        params.push(filters.customerType);
+        where += ` AND so.customer_type = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND so.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (so.so_number ILIKE $${idx} OR COALESCE(so.customer_name, '') ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<SalesOrder>(
+        `SELECT so.id, so.school_id, so.location_id, so.so_number, so.customer_type, so.customer_id,
+                so.customer_name, TO_CHAR(so.order_date, 'YYYY-MM-DD') AS order_date,
+                so.status, so.subtotal::float8 AS subtotal, so.discount_amount::float8 AS discount_amount,
+                so.tax_amount::float8 AS tax_amount, so.total_amount::float8 AS total_amount,
+                so.payment_status, so.notes, so.created_by, so.updated_by,
+                so.created_at, so.updated_at, so.deleted_at,
+                row_to_json(loc.*) AS location,
+                CASE WHEN cu.id IS NOT NULL THEN json_build_object('id', cu.id, 'first_name', cu.first_name, 'last_name', cu.last_name, 'email', cu.email) ELSE NULL END AS customer_user,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', soi.id,
+                      'so_id', soi.so_id,
+                      'sku_id', soi.sku_id,
+                      'quantity_ordered', soi.quantity_ordered::float8,
+                      'quantity_fulfilled', soi.quantity_fulfilled::float8,
+                      'unit_price', soi.unit_price::float8,
+                      'discount_amount', soi.discount_amount::float8,
+                      'total_price', soi.total_price::float8,
+                      'created_at', soi.created_at,
+                      'sku', row_to_json(s.*)
+                    ) ORDER BY soi.created_at ASC
+                  )
+                  FROM sales_order_items soi
+                  LEFT JOIN skus s ON s.id = soi.sku_id
+                  WHERE soi.so_id = so.id),
+                  '[]'::json
+                ) AS items
+         FROM sales_orders so
+         LEFT JOIN locations loc ON loc.id = so.location_id
+         LEFT JOIN users cu ON cu.id = so.customer_id
+         LEFT JOIN users u ON u.id = so.created_by
+         WHERE ${where}
+         ORDER BY so.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
+
     let list: SalesOrder[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1411,6 +2104,46 @@ export class InventoryRepository {
   }
 
   async getSalesOrderById(id: string, schoolId: string): Promise<SalesOrder | null> {
+    if (this.pg) {
+      return this.pg.queryOne<SalesOrder>(
+        `SELECT so.id, so.school_id, so.location_id, so.so_number, so.customer_type, so.customer_id,
+                so.customer_name, TO_CHAR(so.order_date, 'YYYY-MM-DD') AS order_date,
+                so.status, so.subtotal::float8 AS subtotal, so.discount_amount::float8 AS discount_amount,
+                so.tax_amount::float8 AS tax_amount, so.total_amount::float8 AS total_amount,
+                so.payment_status, so.notes, so.created_by, so.updated_by,
+                so.created_at, so.updated_at, so.deleted_at,
+                row_to_json(loc.*) AS location,
+                CASE WHEN cu.id IS NOT NULL THEN json_build_object('id', cu.id, 'first_name', cu.first_name, 'last_name', cu.last_name, 'email', cu.email) ELSE NULL END AS customer_user,
+                CASE WHEN u.id IS NOT NULL THEN json_build_object('id', u.id, 'first_name', u.first_name, 'last_name', u.last_name, 'email', u.email) ELSE NULL END AS created_by_user,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', soi.id,
+                      'so_id', soi.so_id,
+                      'sku_id', soi.sku_id,
+                      'quantity_ordered', soi.quantity_ordered::float8,
+                      'quantity_fulfilled', soi.quantity_fulfilled::float8,
+                      'unit_price', soi.unit_price::float8,
+                      'discount_amount', soi.discount_amount::float8,
+                      'total_price', soi.total_price::float8,
+                      'created_at', soi.created_at,
+                      'sku', row_to_json(s.*)
+                    ) ORDER BY soi.created_at ASC
+                  )
+                  FROM sales_order_items soi
+                  LEFT JOIN skus s ON s.id = soi.sku_id
+                  WHERE soi.so_id = so.id),
+                  '[]'::json
+                ) AS items
+         FROM sales_orders so
+         LEFT JOIN locations loc ON loc.id = so.location_id
+         LEFT JOIN users cu ON cu.id = so.customer_id
+         LEFT JOIN users u ON u.id = so.created_by
+         WHERE so.id = $1 AND so.school_id = $2 AND so.deleted_at IS NULL
+         LIMIT 1`,
+        [id, schoolId]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -1467,6 +2200,29 @@ export class InventoryRepository {
       created_at: now,
     }));
 
+    if (this.pg) {
+      await this.pg.withTransaction(async (tx) => {
+        const cols = ['id', 'school_id', 'location_id', 'so_number', 'customer_type', 'customer_id', 'customer_name', 'order_date', 'status', 'subtotal', 'discount_amount', 'tax_amount', 'total_amount', 'payment_status', 'notes', 'created_by', 'updated_by'];
+        const rec = pickInvCols(soRecord as Record<string, any>, cols);
+        const keys = Object.keys(rec);
+        const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+        await tx.query(
+          `INSERT INTO sales_orders (${keys.join(', ')}) VALUES (${placeholders})`,
+          keys.map((k) => rec[k])
+        );
+        for (const item of itemRecords) {
+          const itemPayload = pickInvCols(item as Record<string, any>, ['id', 'so_id', 'sku_id', 'quantity_ordered', 'quantity_fulfilled', 'unit_price', 'discount_amount', 'total_price']);
+          const ikeys = Object.keys(itemPayload);
+          const iplaceholders = ikeys.map((_, i) => `$${i + 1}`).join(', ');
+          await tx.query(
+            `INSERT INTO sales_order_items (${ikeys.join(', ')}) VALUES (${iplaceholders})`,
+            ikeys.map((k) => itemPayload[k])
+          );
+        }
+      });
+      return (await this.getSalesOrderById(soId, soData.school_id)) || { ...soRecord, items: itemRecords };
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         await getSupabaseClient()!.from('sales_orders').insert(soRecord);
@@ -1486,6 +2242,12 @@ export class InventoryRepository {
   }
 
   async updateSalesOrder(id: string, schoolId: string, updates: Partial<SalesOrder>): Promise<SalesOrder> {
+    if (this.pg) {
+      const payload = pickInvCols(updates as Record<string, any>, ['status', 'payment_status', 'notes', 'updated_by']);
+      const row = await this.pg.updateWhere<SalesOrder>('sales_orders', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) throw new Error('Sales Order not found');
+      return (await this.getSalesOrderById(id, schoolId)) || row;
+    }
     const payload = { ...updates, updated_at: new Date().toISOString() };
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1520,6 +2282,14 @@ export class InventoryRepository {
     fulfilledBy: string,
     requestKey?: string
   ): Promise<SalesOrder> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ result: SalesOrder }>(
+        'SELECT inventory_fulfill_sales_order_atomic($1::uuid, $2::uuid, $3::uuid, $4::jsonb, $5::uuid, $6::text) AS result',
+        [schoolId, locationId, soId, JSON.stringify(fulfilledItems), fulfilledBy, requestKey || null]
+      );
+      if (!row?.result) throw new Error('Sales fulfillment transaction rejected');
+      return row.result;
+    }
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
       if (!client) throw new Error('Inventory database unavailable');
@@ -1636,6 +2406,15 @@ export class InventoryRepository {
       stock_in_id: id,
     }));
 
+    if (this.pg) {
+      await this.pg.queryOne(
+        'SELECT inventory_direct_stock_atomic($1::text, $2::jsonb, $3::jsonb) AS result',
+        ['IN', JSON.stringify(record), JSON.stringify(detailRecords)]
+      );
+      record.items = detailRecords;
+      return record;
+    }
+
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
       if (!client) throw new Error('Inventory database unavailable');
@@ -1677,6 +2456,50 @@ export class InventoryRepository {
   }
 
   async getStockIns(schoolId: string, locationId?: string): Promise<InventoryStockIn[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'si.school_id = $1';
+      if (locationId) {
+        params.push(locationId);
+        where += ` AND si.location_id = $${params.length}`;
+      }
+      const res = await this.pg.query<InventoryStockIn>(
+        `SELECT si.id, si.school_id, si.location_id, si.receipt_number, si.vendor_id, si.po_id,
+                TO_CHAR(si.receipt_date, 'YYYY-MM-DD') AS receipt_date,
+                si.total_amount::float8 AS total_amount, si.notes, si.created_by, si.created_at,
+                row_to_json(v.*) AS vendor,
+                row_to_json(loc.*) AS location,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', sid.id,
+                      'stock_in_id', sid.stock_in_id,
+                      'sku_id', sid.sku_id,
+                      'quantity', sid.quantity::float8,
+                      'unit_cost', sid.unit_cost::float8,
+                      'total_cost', sid.total_cost::float8,
+                      'remarks', sid.remarks,
+                      'sku', jsonb_build_object(
+                        'id', s.id, 'sku_code', s.sku_code, 'sku_name', s.sku_name,
+                        'product', row_to_json(p.*)
+                      )
+                    )
+                  )
+                  FROM inventory_stock_in_details sid
+                  LEFT JOIN skus s ON s.id = sid.sku_id
+                  LEFT JOIN products p ON p.id = s.product_id
+                  WHERE sid.stock_in_id = si.id),
+                  '[]'::json
+                ) AS items
+         FROM inventory_stock_in si
+         LEFT JOIN inventory_vendors v ON v.id = si.vendor_id
+         LEFT JOIN locations loc ON loc.id = si.location_id
+         WHERE ${where}
+         ORDER BY si.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     let list: InventoryStockIn[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1717,7 +2540,7 @@ export class InventoryRepository {
     items: Omit<InventoryStockOutDetail, 'id' | 'stock_out_id'>[]
   ): Promise<InventoryStockOut> {
     // Pre-flight check stock
-    for (const it of isSupabaseDatabaseActive() ? [] : items) {
+    for (const it of (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) ? [] : items) {
       const current = await this.getStockBySkuAndLocation(header.school_id, header.location_id, it.sku_id);
       const avail = current ? Number(current.quantity || 0) : 0;
       if (avail < it.quantity) {
@@ -1733,6 +2556,15 @@ export class InventoryRepository {
       id: crypto.randomUUID(),
       stock_out_id: id,
     }));
+
+    if (this.pg) {
+      await this.pg.queryOne(
+        'SELECT inventory_direct_stock_atomic($1::text, $2::jsonb, $3::jsonb) AS result',
+        ['OUT', JSON.stringify(record), JSON.stringify(detailRecords)]
+      );
+      record.items = detailRecords;
+      return record;
+    }
 
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
@@ -1775,6 +2607,48 @@ export class InventoryRepository {
   }
 
   async getStockOuts(schoolId: string, locationId?: string): Promise<InventoryStockOut[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'so.school_id = $1';
+      if (locationId) {
+        params.push(locationId);
+        where += ` AND so.location_id = $${params.length}`;
+      }
+      const res = await this.pg.query<InventoryStockOut>(
+        `SELECT so.id, so.school_id, so.location_id, so.issue_number, so.so_id,
+                TO_CHAR(so.issue_date, 'YYYY-MM-DD') AS issue_date,
+                so.issued_to_type, so.issued_to_id, so.notes, so.created_by, so.created_at,
+                row_to_json(loc.*) AS location,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', sod.id,
+                      'stock_out_id', sod.stock_out_id,
+                      'sku_id', sod.sku_id,
+                      'quantity', sod.quantity::float8,
+                      'unit_price', sod.unit_price::float8,
+                      'total_price', sod.total_price::float8,
+                      'remarks', sod.remarks,
+                      'sku', jsonb_build_object(
+                        'id', s.id, 'sku_code', s.sku_code, 'sku_name', s.sku_name,
+                        'product', row_to_json(p.*)
+                      )
+                    )
+                  )
+                  FROM inventory_stock_out_details sod
+                  LEFT JOIN skus s ON s.id = sod.sku_id
+                  LEFT JOIN products p ON p.id = s.product_id
+                  WHERE sod.stock_out_id = so.id),
+                  '[]'::json
+                ) AS items
+         FROM inventory_stock_out so
+         LEFT JOIN locations loc ON loc.id = so.location_id
+         WHERE ${where}
+         ORDER BY so.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     let list: InventoryStockOut[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1814,7 +2688,7 @@ export class InventoryRepository {
     items: Omit<InventoryAdjustmentDetail, 'id' | 'adjustment_id'>[]
   ): Promise<InventoryAdjustment> {
     // Check decrease adjustments first
-    for (const it of isSupabaseDatabaseActive() ? [] : items) {
+    for (const it of (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) ? [] : items) {
       if (it.adjustment_type === 'DECREASE') {
         const cur = await this.getStockBySkuAndLocation(header.school_id, header.location_id, it.sku_id);
         const avail = cur ? Number(cur.quantity || 0) : 0;
@@ -1832,6 +2706,15 @@ export class InventoryRepository {
       id: crypto.randomUUID(),
       adjustment_id: id,
     }));
+
+    if (this.pg) {
+      await this.pg.queryOne(
+        'SELECT inventory_direct_stock_atomic($1::text, $2::jsonb, $3::jsonb) AS result',
+        ['ADJUST', JSON.stringify(record), JSON.stringify(detailRecords)]
+      );
+      record.items = detailRecords;
+      return record;
+    }
 
     if (isSupabaseDatabaseActive()) {
       const client = getSupabaseClient();
@@ -1878,6 +2761,48 @@ export class InventoryRepository {
   }
 
   async getAdjustments(schoolId: string, locationId?: string): Promise<InventoryAdjustment[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'adj.school_id = $1';
+      if (locationId) {
+        params.push(locationId);
+        where += ` AND adj.location_id = $${params.length}`;
+      }
+      const res = await this.pg.query<InventoryAdjustment>(
+        `SELECT adj.id, adj.school_id, adj.location_id, adj.adjustment_number,
+                TO_CHAR(adj.adjustment_date, 'YYYY-MM-DD') AS adjustment_date,
+                adj.reason, adj.notes, adj.created_by, adj.created_at,
+                row_to_json(loc.*) AS location,
+                COALESCE(
+                  (SELECT json_agg(
+                    json_build_object(
+                      'id', ad.id,
+                      'adjustment_id', ad.adjustment_id,
+                      'sku_id', ad.sku_id,
+                      'adjustment_type', ad.adjustment_type,
+                      'quantity', ad.quantity::float8,
+                      'unit_cost', ad.unit_cost::float8,
+                      'remarks', ad.remarks,
+                      'sku', jsonb_build_object(
+                        'id', s.id, 'sku_code', s.sku_code, 'sku_name', s.sku_name,
+                        'product', row_to_json(p.*)
+                      )
+                    )
+                  )
+                  FROM inventory_adjustment_details ad
+                  LEFT JOIN skus s ON s.id = ad.sku_id
+                  LEFT JOIN products p ON p.id = s.product_id
+                  WHERE ad.adjustment_id = adj.id),
+                  '[]'::json
+                ) AS items
+         FROM inventory_adjustments adj
+         LEFT JOIN locations loc ON loc.id = adj.location_id
+         WHERE ${where}
+         ORDER BY adj.created_at DESC`,
+        params
+      );
+      return res.rows;
+    }
     let list: InventoryAdjustment[] = [];
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {

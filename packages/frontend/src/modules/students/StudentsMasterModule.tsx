@@ -1543,7 +1543,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded border border-slate-200">
                       <span>School ID Organization Code:</span>
                       <span className="font-mono font-bold text-brand-700 text-xs">
-                        {userContext?.school_id_code || 'MAK-ALH-001'}
+                        {userContext?.school_id_code || activeBranch?.school_id_code || '-'}
                       </span>
                     </div>
 

@@ -401,10 +401,13 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
             <Select
               options={members
                 .filter((m) => m.status === 'ACTIVE')
-                .map((m) => ({
-                  value: m.user_id,
-                  label: `${m.membership_number} — ${m.user?.first_name} ${m.user?.last_name || ''} (${m.membership_type}, ${m.active_issues_count ?? 0} active)`,
-                }))}
+                .map((m) => {
+                  const fullName = [m.user?.first_name, m.user?.last_name].filter(Boolean).join(' ').trim() || m.user?.username || m.user_id;
+                  return {
+                    value: m.user_id,
+                    label: `${m.membership_number} — ${fullName} (${m.membership_type}, ${m.active_issues_count ?? 0} active)`,
+                  };
+                })}
               value={selectedMemberUserId}
               onChange={(e) => setSelectedMemberUserId(e.target.value)}
               required

@@ -4,8 +4,9 @@
 // ========================================================================
 
 import React, { useEffect, useState } from 'react';
-import { Tag, Plus, Search, Filter, Edit2, Trash2, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { Tag, Plus, Search, Filter, Edit2, Trash2, CheckCircle, AlertCircle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api } from '../../api/client.js';
+import { usePermission } from '../../hooks/usePermission.js';
 import { FeeHead, FeeHeadCategory, FeeHeadStatus } from '../../types/index.js';
 import { Card } from '../../components/common/Card.js';
 import { Badge } from '../../components/common/Badge.js';
@@ -28,6 +29,11 @@ const CATEGORIES: FeeHeadCategory[] = [
 ];
 
 export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
+  const { hasPermission } = usePermission();
+  const canCreateHead = hasPermission('fees.heads.create');
+  const canUpdateHead = hasPermission('fees.heads.update');
+  const canDeleteHead = hasPermission('fees.heads.delete');
+
   const [heads, setHeads] = useState<FeeHead[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -156,11 +162,25 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           </p>
         </div>
 
-        <Button onClick={handleOpenAdd} className="flex items-center gap-1.5 text-xs">
+        <Button
+          onClick={handleOpenAdd}
+          disabled={!canCreateHead}
+          title={!canCreateHead ? 'Memerlukan izin fees.heads.create' : undefined}
+          className="flex items-center gap-1.5 text-xs"
+        >
           <Plus className="w-4 h-4" />
           Add Fee Head
         </Button>
       </div>
+
+      {!canCreateHead && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            Mode lihat-saja: akun Anda belum memiliki izin <span className="font-mono font-semibold">fees.heads.create</span> untuk menambah Pos SPP. Hubungi Admin Sekolah / tetapkan role <strong>SCHOOL_ADMIN</strong> atau <strong>ACCOUNTANT</strong> bila berwenang.
+          </span>
+        </div>
+      )}
 
       {/* Filters & Search */}
       <div className="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -261,15 +281,17 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenEdit(head)}
-                          className="p-1 text-slate-500 hover:text-indigo-600 rounded hover:bg-slate-100"
-                          title="Edit Fee Head"
+                          disabled={!canUpdateHead}
+                          className="p-1 text-slate-500 hover:text-indigo-600 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                          title={!canUpdateHead ? 'Memerlukan izin fees.heads.update' : 'Edit Fee Head'}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(head)}
-                          className="p-1 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100"
-                          title="Delete Fee Head"
+                          disabled={!canDeleteHead}
+                          className="p-1 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                          title={!canDeleteHead ? 'Memerlukan izin fees.heads.delete' : 'Delete Fee Head'}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

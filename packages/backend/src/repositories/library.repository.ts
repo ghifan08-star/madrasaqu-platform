@@ -27,19 +27,51 @@ import {
   StudentAcademicEnrollment,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
+  isPostgresDatabaseActive,
   isSupabaseDatabaseActive,
+  PostgresDatabaseClient,
 } from '../db/client.js';
 
 export class LibraryRepository {
   private mem = getMemoryDbClient();
+
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
 
   // ======================================================================
   // 1. Library Settings
   // ======================================================================
 
   async getSettings(schoolId: string): Promise<LibrarySettings> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<LibrarySettings>(
+        'SELECT * FROM library_settings WHERE school_id = $1 LIMIT 1',
+        [schoolId]
+      );
+      if (row) return row;
+      return this.pg.insert<LibrarySettings>('library_settings', {
+        school_id: schoolId,
+        loan_period_days: 14,
+        maximum_books_per_member: 3,
+        student_issue_limit: 3,
+        staff_issue_limit: 5,
+        maximum_renewals: 2,
+        fine_per_day: 5.00,
+        grace_period_days: 1,
+        reservation_enabled: true,
+        reservation_expiry_days: 7,
+        auto_fine_enabled: true,
+      });
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -86,6 +118,19 @@ export class LibraryRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      const clean: Record<string, any> = {};
+      const allowed = [
+        'loan_period_days', 'maximum_books_per_member', 'student_issue_limit',
+        'staff_issue_limit', 'maximum_renewals', 'fine_per_day',
+        'grace_period_days', 'reservation_enabled', 'reservation_expiry_days', 'auto_fine_enabled',
+      ] as const;
+      for (const k of allowed) {
+        if ((updated as any)[k] !== undefined) clean[k] = (updated as any)[k];
+      }
+      return (await this.pg.update<LibrarySettings>('library_settings', existing.id, clean)) || updated;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -108,6 +153,18 @@ export class LibraryRepository {
   // ======================================================================
 
   async findCategories(schoolId: string): Promise<LibraryCategory[]> {
+    if (this.pg) {
+      const res = await this.pg.query<LibraryCategory>(
+        `SELECT lc.*,
+           (SELECT COUNT(*)::int FROM library_books lb WHERE lb.school_id = lc.school_id AND lb.category_id = lc.id) AS book_count
+         FROM library_categories lc
+         WHERE lc.school_id = $1
+         ORDER BY lc.name ASC`,
+        [schoolId]
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -141,6 +198,17 @@ export class LibraryRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      return this.pg.insert<LibraryCategory>('library_categories', {
+        id: category.id,
+        school_id: category.school_id,
+        name: category.name,
+        code: category.code || null,
+        description: category.description || null,
+        status: category.status,
+      });
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -159,6 +227,20 @@ export class LibraryRepository {
   }
 
   async updateCategory(schoolId: string, id: string, payload: Partial<LibraryCategory>): Promise<LibraryCategory> {
+    if (this.pg) {
+      const existing = await this.pg.queryOne<LibraryCategory>(
+        'SELECT * FROM library_categories WHERE id = $1 AND school_id = $2 LIMIT 1',
+        [id, schoolId]
+      );
+      if (!existing) throw new Error('Category not found or unauthorized.');
+      const clean: Record<string, any> = {};
+      if (payload.name !== undefined) clean.name = payload.name.trim();
+      if (payload.code !== undefined) clean.code = payload.code ? payload.code.trim().toUpperCase() : null;
+      if (payload.description !== undefined) clean.description = payload.description;
+      if (payload.status !== undefined) clean.status = payload.status;
+      return (await this.pg.update<LibraryCategory>('library_categories', id, clean)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryCategory>('library_categories', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Category not found or unauthorized.');
@@ -189,6 +271,19 @@ export class LibraryRepository {
   }
 
   async deleteCategory(schoolId: string, id: string): Promise<void> {
+    if (this.pg) {
+      const cntRow = await this.pg.queryOne<{ cnt: string }>(
+        'SELECT COUNT(*)::text AS cnt FROM library_books WHERE school_id = $1 AND category_id = $2',
+        [schoolId, id]
+      );
+      const cnt = Number(cntRow?.cnt || 0);
+      if (cnt > 0) {
+        throw new Error(`Cannot delete category referenced by ${cnt} book(s). Deactivate it instead.`);
+      }
+      await this.pg.execute('DELETE FROM library_categories WHERE id = $1 AND school_id = $2', [id, schoolId]);
+      return;
+    }
+
     const books = this.mem.find<LibraryBook>('library_books', (b) => b.school_id === schoolId && b.category_id === id);
     if (books.length > 0) {
       throw new Error(`Cannot delete category referenced by ${books.length} book(s). Deactivate it instead.`);
@@ -214,6 +309,9 @@ export class LibraryRepository {
   // ======================================================================
 
   async findAuthors(schoolId: string): Promise<LibraryAuthor[]> {
+    if (this.pg) {
+      return this.pg.findAll<LibraryAuthor>('library_authors', 'school_id = $1 ORDER BY name ASC', [schoolId]);
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -243,6 +341,17 @@ export class LibraryRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      return this.pg.insert<LibraryAuthor>('library_authors', {
+        id: author.id,
+        school_id: author.school_id,
+        name: author.name,
+        biography: author.biography || null,
+        remarks: author.remarks || null,
+        status: author.status,
+      });
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -261,6 +370,20 @@ export class LibraryRepository {
   }
 
   async updateAuthor(schoolId: string, id: string, payload: Partial<LibraryAuthor>): Promise<LibraryAuthor> {
+    if (this.pg) {
+      const existing = await this.pg.queryOne<LibraryAuthor>(
+        'SELECT * FROM library_authors WHERE id = $1 AND school_id = $2 LIMIT 1',
+        [id, schoolId]
+      );
+      if (!existing) throw new Error('Author not found.');
+      const clean: Record<string, any> = {};
+      if (payload.name !== undefined) clean.name = payload.name.trim();
+      if (payload.biography !== undefined) clean.biography = payload.biography;
+      if (payload.remarks !== undefined) clean.remarks = payload.remarks;
+      if (payload.status !== undefined) clean.status = payload.status;
+      return (await this.pg.update<LibraryAuthor>('library_authors', id, clean)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryAuthor>('library_authors', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Author not found.');
@@ -291,6 +414,9 @@ export class LibraryRepository {
   // ======================================================================
 
   async findPublishers(schoolId: string): Promise<LibraryPublisher[]> {
+    if (this.pg) {
+      return this.pg.findAll<LibraryPublisher>('library_publishers', 'school_id = $1 ORDER BY name ASC', [schoolId]);
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -324,6 +450,21 @@ export class LibraryRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      return this.pg.insert<LibraryPublisher>('library_publishers', {
+        id: publisher.id,
+        school_id: publisher.school_id,
+        name: publisher.name,
+        contact: publisher.contact || null,
+        email: publisher.email || null,
+        phone: publisher.phone || null,
+        address: publisher.address || null,
+        website: publisher.website || null,
+        remarks: publisher.remarks || null,
+        status: publisher.status,
+      });
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -342,6 +483,19 @@ export class LibraryRepository {
   }
 
   async updatePublisher(schoolId: string, id: string, payload: Partial<LibraryPublisher>): Promise<LibraryPublisher> {
+    if (this.pg) {
+      const existing = await this.pg.queryOne<LibraryPublisher>(
+        'SELECT * FROM library_publishers WHERE id = $1 AND school_id = $2 LIMIT 1',
+        [id, schoolId]
+      );
+      if (!existing) throw new Error('Publisher not found.');
+      const clean: Record<string, any> = {};
+      for (const k of ['name', 'contact', 'email', 'phone', 'address', 'website', 'remarks', 'status'] as const) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      return (await this.pg.update<LibraryPublisher>('library_publishers', id, clean)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryPublisher>('library_publishers', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Publisher not found.');
@@ -400,6 +554,56 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { search?: string; category_id?: string; author_id?: string; publisher_id?: string; status?: string }
   ): Promise<LibraryBook[]> {
+    if (this.pg) {
+      let sql = `SELECT lb.*,
+           to_jsonb(lc) AS category,
+           to_jsonb(lp) AS publisher,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(la) ORDER BY lba.is_primary DESC, la.name ASC)
+              FROM library_book_authors lba
+              JOIN library_authors la ON la.id = lba.author_id
+              WHERE lba.book_id = lb.id),
+             '[]'::jsonb
+           ) AS authors,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(lbc) ORDER BY lbc.copy_code ASC)
+              FROM library_book_copies lbc
+              WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id),
+             '[]'::jsonb
+           ) AS copies,
+           (SELECT COUNT(*)::int FROM library_book_copies lbc WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id) AS total_copies_count,
+           (SELECT COUNT(*)::int FROM library_book_copies lbc WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id AND lbc.status = 'AVAILABLE') AS available_copies_count
+         FROM library_books lb
+         LEFT JOIN library_categories lc ON lc.id = lb.category_id
+         LEFT JOIN library_publishers lp ON lp.id = lb.publisher_id
+         WHERE lb.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.category_id) {
+        params.push(filters.category_id);
+        sql += ` AND lb.category_id = $${params.length}`;
+      }
+      if (filters?.publisher_id) {
+        params.push(filters.publisher_id);
+        sql += ` AND lb.publisher_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND lb.status = $${params.length}`;
+      }
+      if (filters?.author_id) {
+        params.push(filters.author_id);
+        sql += ` AND EXISTS (SELECT 1 FROM library_book_authors lba WHERE lba.book_id = lb.id AND lba.author_id = $${params.length})`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(lb.title) LIKE $${idx} OR LOWER(COALESCE(lb.isbn,'')) LIKE $${idx} OR LOWER(COALESCE(lb.accession_reference,'')) LIKE $${idx} OR LOWER(COALESCE(lb.subject,'')) LIKE $${idx} OR EXISTS (SELECT 1 FROM library_book_authors lba JOIN library_authors la ON la.id = lba.author_id WHERE lba.book_id = lb.id AND LOWER(la.name) LIKE $${idx}))`;
+      }
+      sql += ` ORDER BY lb.title ASC`;
+      const res = await this.pg.query<LibraryBook>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -462,12 +666,86 @@ export class LibraryRepository {
   }
 
   async findBookById(schoolId: string, id: string): Promise<LibraryBook | null> {
+    if (this.pg) {
+      const books = await this.pg.query<LibraryBook>(
+        `SELECT lb.*,
+           to_jsonb(lc) AS category,
+           to_jsonb(lp) AS publisher,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(la) ORDER BY lba.is_primary DESC, la.name ASC)
+              FROM library_book_authors lba
+              JOIN library_authors la ON la.id = lba.author_id
+              WHERE lba.book_id = lb.id),
+             '[]'::jsonb
+           ) AS authors,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(lbc) ORDER BY lbc.copy_code ASC)
+              FROM library_book_copies lbc
+              WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id),
+             '[]'::jsonb
+           ) AS copies,
+           (SELECT COUNT(*)::int FROM library_book_copies lbc WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id) AS total_copies_count,
+           (SELECT COUNT(*)::int FROM library_book_copies lbc WHERE lbc.book_id = lb.id AND lbc.school_id = lb.school_id AND lbc.status = 'AVAILABLE') AS available_copies_count
+         FROM library_books lb
+         LEFT JOIN library_categories lc ON lc.id = lb.category_id
+         LEFT JOIN library_publishers lp ON lp.id = lb.publisher_id
+         WHERE lb.school_id = $1 AND lb.id = $2
+         LIMIT 1`,
+        [schoolId, id]
+      );
+      return books.rows[0] || null;
+    }
+
     const book = this.mem.findById<LibraryBook>('library_books', id);
     if (!book || book.school_id !== schoolId) return null;
     return this.hydrateBook(book, schoolId);
   }
 
   async createBook(schoolId: string, payload: Partial<LibraryBook>, authorIds: string[] = []): Promise<LibraryBook> {
+    if (this.pg) {
+      const inserted = await this.pg.withTransaction(async (client) => {
+        const res = await client.query<LibraryBook>(
+          `INSERT INTO library_books (
+             school_id, accession_reference, isbn, title, subtitle, category_id, publisher_id,
+             publication_year, edition, language, pages, description, subject, class_level,
+             cover_image, price, status, created_by
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+           RETURNING *`,
+          [
+            schoolId,
+            payload.accession_reference?.trim() || null,
+            payload.isbn?.trim() || null,
+            payload.title!.trim(),
+            payload.subtitle?.trim() || null,
+            payload.category_id!,
+            payload.publisher_id || null,
+            payload.publication_year || null,
+            payload.edition?.trim() || null,
+            payload.language || 'English',
+            payload.pages || null,
+            payload.description?.trim() || null,
+            payload.subject?.trim() || null,
+            payload.class_level?.trim() || null,
+            payload.cover_image?.trim() || null,
+            Number(payload.price || 0),
+            payload.status || 'ACTIVE',
+            payload.created_by || null,
+          ]
+        );
+        const bookRow = res.rows[0];
+        for (let i = 0; i < authorIds.length; i++) {
+          await client.query(
+            `INSERT INTO library_book_authors (school_id, book_id, author_id, is_primary)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT DO NOTHING`,
+            [schoolId, bookRow.id, authorIds[i], i === 0]
+          );
+        }
+        return bookRow;
+      });
+      return (await this.findBookById(schoolId, inserted.id)) || inserted;
+    }
+
     const book: LibraryBook = {
       id: crypto.randomUUID(),
       school_id: schoolId,
@@ -532,6 +810,38 @@ export class LibraryRepository {
   }
 
   async updateBook(schoolId: string, id: string, payload: Partial<LibraryBook>, authorIds?: string[]): Promise<LibraryBook> {
+    if (this.pg) {
+      const existing = await this.findBookById(schoolId, id);
+      if (!existing) throw new Error('Book not found.');
+      await this.pg.withTransaction(async (client) => {
+        const clean: Record<string, any> = {};
+        const allowed = [
+          'accession_reference', 'isbn', 'title', 'subtitle', 'category_id', 'publisher_id',
+          'publication_year', 'edition', 'language', 'pages', 'description', 'subject',
+          'class_level', 'cover_image', 'price', 'status', 'updated_by',
+        ] as const;
+        for (const k of allowed) {
+          if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+        }
+        if (Object.keys(clean).length > 0) {
+          const keys = Object.keys(clean);
+          const setClause = keys.map((k, idx) => `${k} = $${idx + 3}`).join(', ') + ', updated_at = NOW()';
+          await client.query(`UPDATE library_books SET ${setClause} WHERE id = $1 AND school_id = $2`, [id, schoolId, ...keys.map(k => clean[k])]);
+        }
+        if (authorIds !== undefined) {
+          await client.query('DELETE FROM library_book_authors WHERE book_id = $1 AND school_id = $2', [id, schoolId]);
+          for (let i = 0; i < authorIds.length; i++) {
+            await client.query(
+              `INSERT INTO library_book_authors (school_id, book_id, author_id, is_primary)
+               VALUES ($1, $2, $3, $4)`,
+              [schoolId, id, authorIds[i], i === 0]
+            );
+          }
+        }
+      });
+      return (await this.findBookById(schoolId, id)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryBook>('library_books', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Book not found.');
@@ -615,6 +925,40 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { book_id?: string; location_id?: string; status?: string; search?: string }
   ): Promise<LibraryBookCopy[]> {
+    if (this.pg) {
+      let sql = `SELECT lbc.*,
+           TO_CHAR(lbc.purchase_date, 'YYYY-MM-DD') AS purchase_date,
+           to_jsonb(lb) || jsonb_build_object('category', to_jsonb(lc), 'publisher', to_jsonb(lp)) AS book,
+           to_jsonb(loc) AS location
+         FROM library_book_copies lbc
+         LEFT JOIN library_books lb ON lb.id = lbc.book_id
+         LEFT JOIN library_categories lc ON lc.id = lb.category_id
+         LEFT JOIN library_publishers lp ON lp.id = lb.publisher_id
+         LEFT JOIN locations loc ON loc.id = lbc.location_id
+         WHERE lbc.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.book_id) {
+        params.push(filters.book_id);
+        sql += ` AND lbc.book_id = $${params.length}`;
+      }
+      if (filters?.location_id) {
+        params.push(filters.location_id);
+        sql += ` AND lbc.location_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND lbc.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(lbc.copy_code) LIKE $${idx} OR LOWER(COALESCE(lbc.barcode,'')) LIKE $${idx} OR LOWER(COALESCE(lbc.accession_number,'')) LIKE $${idx} OR LOWER(COALESCE(lb.title,'')) LIKE $${idx})`;
+      }
+      sql += ` ORDER BY lbc.copy_code ASC`;
+      const res = await this.pg.query<LibraryBookCopy>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -660,6 +1004,21 @@ export class LibraryRepository {
   }
 
   async findCopyById(schoolId: string, id: string): Promise<LibraryBookCopy | null> {
+    if (this.pg) {
+      return this.pg.queryOne<LibraryBookCopy>(
+        `SELECT lbc.*,
+           TO_CHAR(lbc.purchase_date, 'YYYY-MM-DD') AS purchase_date,
+           to_jsonb(lb) AS book,
+           to_jsonb(loc) AS location
+         FROM library_book_copies lbc
+         LEFT JOIN library_books lb ON lb.id = lbc.book_id
+         LEFT JOIN locations loc ON loc.id = lbc.location_id
+         WHERE lbc.school_id = $1 AND lbc.id = $2
+         LIMIT 1`,
+        [schoolId, id]
+      );
+    }
+
     const copy = this.mem.findById<LibraryBookCopy>('library_book_copies', id);
     if (!copy || copy.school_id !== schoolId) return null;
     return this.hydrateCopy(copy, schoolId);
@@ -667,6 +1026,22 @@ export class LibraryRepository {
 
   async findCopyByCodeOrBarcode(schoolId: string, queryTerm: string): Promise<LibraryBookCopy | null> {
     const term = queryTerm.trim();
+    if (this.pg) {
+      return this.pg.queryOne<LibraryBookCopy>(
+        `SELECT lbc.*,
+           TO_CHAR(lbc.purchase_date, 'YYYY-MM-DD') AS purchase_date,
+           to_jsonb(lb) AS book,
+           to_jsonb(loc) AS location
+         FROM library_book_copies lbc
+         LEFT JOIN library_books lb ON lb.id = lbc.book_id
+         LEFT JOIN locations loc ON loc.id = lbc.location_id
+         WHERE lbc.school_id = $1
+           AND (UPPER(lbc.copy_code) = UPPER($2) OR UPPER(COALESCE(lbc.barcode,'')) = UPPER($2) OR UPPER(COALESCE(lbc.accession_number,'')) = UPPER($2))
+         LIMIT 1`,
+        [schoolId, term]
+      );
+    }
+
     const copy = this.mem.find<LibraryBookCopy>(
       'library_book_copies',
       (c) =>
@@ -682,6 +1057,29 @@ export class LibraryRepository {
   async createCopy(schoolId: string, payload: Partial<LibraryBookCopy>): Promise<LibraryBookCopy> {
     const copyCode = payload.copy_code || (await this.getNextCopyCode(schoolId));
     const barcode = payload.barcode?.trim() || `BC-${copyCode}`;
+
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryBookCopy>('library_book_copies', {
+        school_id: schoolId,
+        book_id: payload.book_id!,
+        copy_code: copyCode,
+        accession_number: payload.accession_number?.trim() || copyCode,
+        barcode,
+        purchase_date: payload.purchase_date || new Date().toISOString().split('T')[0],
+        purchase_price: Number(payload.purchase_price || 0),
+        vendor_id: payload.vendor_id || null,
+        purchase_order_id: payload.purchase_order_id || null,
+        location_id: payload.location_id!,
+        room: payload.room?.trim() || null,
+        shelf: payload.shelf?.trim() || null,
+        rack: payload.rack?.trim() || null,
+        condition: payload.condition || 'GOOD',
+        status: payload.status || 'AVAILABLE',
+        remarks: payload.remarks?.trim() || null,
+        created_by: payload.created_by || null,
+      });
+      return (await this.findCopyById(schoolId, inserted.id)) || inserted;
+    }
 
     const copy: LibraryBookCopy = {
       id: crypto.randomUUID(),
@@ -724,6 +1122,24 @@ export class LibraryRepository {
   }
 
   async updateCopy(schoolId: string, id: string, payload: Partial<LibraryBookCopy>): Promise<LibraryBookCopy> {
+    if (this.pg) {
+      const existing = await this.findCopyById(schoolId, id);
+      if (!existing) throw new Error('Book copy not found.');
+      const clean: Record<string, any> = {};
+      const allowed = [
+        'copy_code', 'accession_number', 'barcode', 'purchase_date', 'purchase_price',
+        'vendor_id', 'purchase_order_id', 'location_id', 'room', 'shelf', 'rack',
+        'condition', 'status', 'remarks', 'updated_by',
+      ] as const;
+      for (const k of allowed) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      if (Object.keys(clean).length > 0) {
+        await this.pg.update('library_book_copies', id, clean);
+      }
+      return (await this.findCopyById(schoolId, id)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryBookCopy>('library_book_copies', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Book copy not found.');
@@ -756,6 +1172,19 @@ export class LibraryRepository {
   async getNextCopyCode(schoolId: string): Promise<string> {
     const year = new Date().getFullYear();
     const prefix = `LIB-${year}-`;
+    if (this.pg) {
+      const rows = await this.pg.query<{ copy_code: string }>(
+        'SELECT copy_code FROM library_book_copies WHERE school_id = $1 AND copy_code LIKE $2',
+        [schoolId, `${prefix}%`]
+      );
+      let maxNum = 0;
+      for (const c of rows.rows) {
+        const numPart = parseInt(c.copy_code.replace(prefix, ''), 10);
+        if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+      }
+      return `${prefix}${String(maxNum + 1).padStart(6, '0')}`;
+    }
+
     const copies = this.mem.find<LibraryBookCopy>(
       'library_book_copies',
       (c) => c.school_id === schoolId && c.copy_code.startsWith(prefix)
@@ -807,6 +1236,47 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { search?: string; type?: string; status?: string }
   ): Promise<LibraryMember[]> {
+    if (this.pg) {
+      let sql = `SELECT lm.*,
+           TO_CHAR(lm.joined_date, 'YYYY-MM-DD') AS joined_date,
+           TO_CHAR(lm.expiry_date, 'YYYY-MM-DD') AS expiry_date,
+           (to_jsonb(u) - 'password_hash') AS user,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED') AS active_issues_count,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED' AND li.due_date < CURRENT_DATE) AS overdue_issues_count,
+           COALESCE((SELECT SUM(lf.balance_amount) FROM library_fines lf WHERE lf.school_id = lm.school_id AND lf.member_user_id = lm.user_id AND lf.status NOT IN ('PAID', 'WAIVED')), 0)::numeric AS total_fines_unpaid,
+           (SELECT to_jsonb(sae) || jsonb_build_object('class', to_jsonb(c), 'section', to_jsonb(sec))
+            FROM student_academic_enrollments sae
+            LEFT JOIN classes c ON c.id = sae.class_id
+            LEFT JOIN sections sec ON sec.id = sae.section_id
+            WHERE sae.school_id = lm.school_id AND sae.student_user_id = lm.user_id AND sae.deleted_at IS NULL
+            ORDER BY (sae.enrollment_status IN ('ENROLLED', 'ACTIVE')) DESC, sae.created_at DESC LIMIT 1) AS student_enrollment
+         FROM library_members lm
+         LEFT JOIN users u ON u.id = lm.user_id
+         WHERE lm.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.type) {
+        params.push(filters.type);
+        sql += ` AND lm.membership_type = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND lm.status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(COALESCE(u.first_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.last_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.email,'')) LIKE $${idx} OR LOWER(lm.membership_number) LIKE $${idx})`;
+      }
+      sql += ` ORDER BY lm.membership_number ASC`;
+      const res = await this.pg.query<LibraryMember>(sql, params);
+      return res.rows.map(r => ({
+        ...r,
+        total_fines_unpaid: Number(r.total_fines_unpaid || 0),
+        user: r.user || undefined,
+        student_enrollment: r.student_enrollment || undefined,
+      }));
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -849,6 +1319,25 @@ export class LibraryRepository {
   }
 
   async findMemberByUserId(schoolId: string, userId: string): Promise<LibraryMember | null> {
+    if (this.pg) {
+      const members = await this.pg.query<LibraryMember>(
+        `SELECT lm.*,
+           TO_CHAR(lm.joined_date, 'YYYY-MM-DD') AS joined_date,
+           TO_CHAR(lm.expiry_date, 'YYYY-MM-DD') AS expiry_date,
+           (to_jsonb(u) - 'password_hash') AS user,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED') AS active_issues_count,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED' AND li.due_date < CURRENT_DATE) AS overdue_issues_count,
+           COALESCE((SELECT SUM(lf.balance_amount) FROM library_fines lf WHERE lf.school_id = lm.school_id AND lf.member_user_id = lm.user_id AND lf.status NOT IN ('PAID', 'WAIVED')), 0)::numeric AS total_fines_unpaid
+         FROM library_members lm
+         LEFT JOIN users u ON u.id = lm.user_id
+         WHERE lm.school_id = $1 AND lm.user_id = $2
+         LIMIT 1`,
+        [schoolId, userId]
+      );
+      const row = members.rows[0];
+      return row ? { ...row, total_fines_unpaid: Number(row.total_fines_unpaid || 0), user: row.user || undefined } : null;
+    }
+
     const member = this.mem.find<LibraryMember>(
       'library_members',
       (m) => m.school_id === schoolId && m.user_id === userId
@@ -858,6 +1347,25 @@ export class LibraryRepository {
   }
 
   async findMemberById(schoolId: string, id: string): Promise<LibraryMember | null> {
+    if (this.pg) {
+      const members = await this.pg.query<LibraryMember>(
+        `SELECT lm.*,
+           TO_CHAR(lm.joined_date, 'YYYY-MM-DD') AS joined_date,
+           TO_CHAR(lm.expiry_date, 'YYYY-MM-DD') AS expiry_date,
+           (to_jsonb(u) - 'password_hash') AS user,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED') AS active_issues_count,
+           (SELECT COUNT(*)::int FROM library_issues li WHERE li.school_id = lm.school_id AND li.member_user_id = lm.user_id AND li.status = 'ISSUED' AND li.due_date < CURRENT_DATE) AS overdue_issues_count,
+           COALESCE((SELECT SUM(lf.balance_amount) FROM library_fines lf WHERE lf.school_id = lm.school_id AND lf.member_user_id = lm.user_id AND lf.status NOT IN ('PAID', 'WAIVED')), 0)::numeric AS total_fines_unpaid
+         FROM library_members lm
+         LEFT JOIN users u ON u.id = lm.user_id
+         WHERE lm.school_id = $1 AND lm.id = $2
+         LIMIT 1`,
+        [schoolId, id]
+      );
+      const row = members.rows[0];
+      return row ? { ...row, total_fines_unpaid: Number(row.total_fines_unpaid || 0), user: row.user || undefined } : null;
+    }
+
     const member = this.mem.findById<LibraryMember>('library_members', id);
     if (!member || member.school_id !== schoolId) return null;
     return this.hydrateMember(member, schoolId);
@@ -870,6 +1378,21 @@ export class LibraryRepository {
     }
 
     const membershipNumber = payload.membership_number || (await this.getNextMembershipNumber(schoolId));
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryMember>('library_members', {
+        school_id: schoolId,
+        user_id: payload.user_id!,
+        membership_number: membershipNumber,
+        membership_type: payload.membership_type || 'STUDENT',
+        status: payload.status || 'ACTIVE',
+        max_books_allowed: payload.max_books_allowed || null,
+        joined_date: payload.joined_date || new Date().toISOString().split('T')[0],
+        expiry_date: payload.expiry_date || null,
+        remarks: payload.remarks?.trim() || null,
+      });
+      return (await this.findMemberById(schoolId, inserted.id)) || inserted;
+    }
+
     const member: LibraryMember = {
       id: crypto.randomUUID(),
       school_id: schoolId,
@@ -903,6 +1426,19 @@ export class LibraryRepository {
   }
 
   async updateMember(schoolId: string, id: string, payload: Partial<LibraryMember>): Promise<LibraryMember> {
+    if (this.pg) {
+      const existing = await this.findMemberById(schoolId, id);
+      if (!existing) throw new Error('Member record not found.');
+      const clean: Record<string, any> = {};
+      for (const k of ['membership_type', 'status', 'max_books_allowed', 'joined_date', 'expiry_date', 'remarks'] as const) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      if (Object.keys(clean).length > 0) {
+        await this.pg.update('library_members', id, clean);
+      }
+      return (await this.findMemberById(schoolId, id)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryMember>('library_members', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Member record not found.');
@@ -931,6 +1467,19 @@ export class LibraryRepository {
   async getNextMembershipNumber(schoolId: string): Promise<string> {
     const year = new Date().getFullYear();
     const prefix = `MEM-${year}-`;
+    if (this.pg) {
+      const rows = await this.pg.query<{ membership_number: string }>(
+        'SELECT membership_number FROM library_members WHERE school_id = $1 AND membership_number LIKE $2',
+        [schoolId, `${prefix}%`]
+      );
+      let maxNum = 0;
+      for (const m of rows.rows) {
+        const numPart = parseInt(m.membership_number.replace(prefix, ''), 10);
+        if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+      }
+      return `${prefix}${String(maxNum + 1).padStart(4, '0')}`;
+    }
+
     const members = this.mem.find<LibraryMember>(
       'library_members',
       (m) => m.school_id === schoolId && m.membership_number.startsWith(prefix)
@@ -970,6 +1519,55 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { member_user_id?: string; book_id?: string; book_copy_id?: string; status?: string }
   ): Promise<LibraryIssue[]> {
+    if (this.pg) {
+      let sql = `SELECT li.*,
+           TO_CHAR(li.issue_date, 'YYYY-MM-DD') AS issue_date,
+           TO_CHAR(li.due_date, 'YYYY-MM-DD') AS due_date,
+           TO_CHAR(li.return_date, 'YYYY-MM-DD') AS return_date,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(lb) AS book,
+           to_jsonb(lbc) AS book_copy,
+           (to_jsonb(ib) - 'password_hash') AS issued_by_user,
+           (to_jsonb(rb) - 'password_hash') AS returned_by_user,
+           to_jsonb(lf) AS fine
+         FROM library_issues li
+         LEFT JOIN users mu ON mu.id = li.member_user_id
+         LEFT JOIN library_books lb ON lb.id = li.book_id
+         LEFT JOIN library_book_copies lbc ON lbc.id = li.book_copy_id
+         LEFT JOIN users ib ON ib.id = li.issued_by
+         LEFT JOIN users rb ON rb.id = li.returned_by
+         LEFT JOIN LATERAL (SELECT * FROM library_fines f WHERE f.issue_id = li.id AND f.school_id = li.school_id ORDER BY f.created_at DESC LIMIT 1) lf ON TRUE
+         WHERE li.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.member_user_id) {
+        params.push(filters.member_user_id);
+        sql += ` AND li.member_user_id = $${params.length}`;
+      }
+      if (filters?.book_id) {
+        params.push(filters.book_id);
+        sql += ` AND li.book_id = $${params.length}`;
+      }
+      if (filters?.book_copy_id) {
+        params.push(filters.book_copy_id);
+        sql += ` AND li.book_copy_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND li.status = $${params.length}`;
+      }
+      sql += ` ORDER BY li.created_at DESC`;
+      const res = await this.pg.query<LibraryIssue>(sql, params);
+      return res.rows.map(r => ({
+        ...r,
+        member_user: r.member_user || undefined,
+        book: r.book || undefined,
+        book_copy: r.book_copy || undefined,
+        issued_by_user: r.issued_by_user || undefined,
+        returned_by_user: r.returned_by_user || undefined,
+        fine: r.fine || undefined,
+      }));
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -1007,12 +1605,50 @@ export class LibraryRepository {
   }
 
   async findIssueById(schoolId: string, id: string): Promise<LibraryIssue | null> {
+    if (this.pg) {
+      return this.pg.queryOne<LibraryIssue>(
+        `SELECT li.*,
+           TO_CHAR(li.issue_date, 'YYYY-MM-DD') AS issue_date,
+           TO_CHAR(li.due_date, 'YYYY-MM-DD') AS due_date,
+           TO_CHAR(li.return_date, 'YYYY-MM-DD') AS return_date,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(lb) AS book,
+           to_jsonb(lbc) AS book_copy
+         FROM library_issues li
+         LEFT JOIN users mu ON mu.id = li.member_user_id
+         LEFT JOIN library_books lb ON lb.id = li.book_id
+         LEFT JOIN library_book_copies lbc ON lbc.id = li.book_copy_id
+         WHERE li.school_id = $1 AND li.id = $2
+         LIMIT 1`,
+        [schoolId, id]
+      );
+    }
+
     const issue = this.mem.findById<LibraryIssue>('library_issues', id);
     if (!issue || issue.school_id !== schoolId) return null;
     return this.hydrateIssue(issue, schoolId);
   }
 
   async findActiveIssueForCopy(schoolId: string, copyId: string): Promise<LibraryIssue | null> {
+    if (this.pg) {
+      return this.pg.queryOne<LibraryIssue>(
+        `SELECT li.*,
+           TO_CHAR(li.issue_date, 'YYYY-MM-DD') AS issue_date,
+           TO_CHAR(li.due_date, 'YYYY-MM-DD') AS due_date,
+           TO_CHAR(li.return_date, 'YYYY-MM-DD') AS return_date,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(lb) AS book,
+           to_jsonb(lbc) AS book_copy
+         FROM library_issues li
+         LEFT JOIN users mu ON mu.id = li.member_user_id
+         LEFT JOIN library_books lb ON lb.id = li.book_id
+         LEFT JOIN library_book_copies lbc ON lbc.id = li.book_copy_id
+         WHERE li.school_id = $1 AND li.book_copy_id = $2 AND li.status = 'ISSUED'
+         LIMIT 1`,
+        [schoolId, copyId]
+      );
+    }
+
     const issue = this.mem.find<LibraryIssue>(
       'library_issues',
       (i) => i.school_id === schoolId && i.book_copy_id === copyId && i.status === 'ISSUED'
@@ -1022,6 +1658,14 @@ export class LibraryRepository {
   }
 
   async countActiveIssuesForMember(schoolId: string, memberUserId: string): Promise<number> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt FROM library_issues WHERE school_id = $1 AND member_user_id = $2 AND status = 'ISSUED'`,
+        [schoolId, memberUserId]
+      );
+      return Number(row?.cnt || 0);
+    }
+
     const issues = this.mem.find<LibraryIssue>(
       'library_issues',
       (i) => i.school_id === schoolId && i.member_user_id === memberUserId && i.status === 'ISSUED'
@@ -1030,6 +1674,23 @@ export class LibraryRepository {
   }
 
   async createIssue(schoolId: string, payload: Partial<LibraryIssue>): Promise<LibraryIssue> {
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryIssue>('library_issues', {
+        school_id: schoolId,
+        member_user_id: payload.member_user_id!,
+        book_id: payload.book_id!,
+        book_copy_id: payload.book_copy_id!,
+        issue_date: payload.issue_date || new Date().toISOString().split('T')[0],
+        due_date: payload.due_date!,
+        return_date: null,
+        renewal_count: 0,
+        status: 'ISSUED',
+        issued_by: payload.issued_by || null,
+        remarks: payload.remarks?.trim() || null,
+      });
+      return (await this.findIssueById(schoolId, inserted.id)) || inserted;
+    }
+
     const issue: LibraryIssue = {
       id: crypto.randomUUID(),
       school_id: schoolId,
@@ -1065,6 +1726,19 @@ export class LibraryRepository {
   }
 
   async updateIssue(schoolId: string, id: string, payload: Partial<LibraryIssue>): Promise<LibraryIssue> {
+    if (this.pg) {
+      const existing = await this.findIssueById(schoolId, id);
+      if (!existing) throw new Error('Issue transaction not found.');
+      const clean: Record<string, any> = {};
+      for (const k of ['due_date', 'return_date', 'renewal_count', 'status', 'returned_by', 'remarks'] as const) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      if (Object.keys(clean).length > 0) {
+        await this.pg.update('library_issues', id, clean);
+      }
+      return (await this.findIssueById(schoolId, id)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryIssue>('library_issues', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Issue transaction not found.');
@@ -1113,6 +1787,36 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { book_id?: string; member_user_id?: string; status?: string }
   ): Promise<LibraryReservation[]> {
+    if (this.pg) {
+      let sql = `SELECT lr.*,
+           TO_CHAR(lr.reservation_date, 'YYYY-MM-DD') AS reservation_date,
+           TO_CHAR(lr.expiry_date, 'YYYY-MM-DD') AS expiry_date,
+           to_jsonb(lb) AS book,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(lbc) AS fulfilled_copy
+         FROM library_reservations lr
+         LEFT JOIN library_books lb ON lb.id = lr.book_id
+         LEFT JOIN users mu ON mu.id = lr.member_user_id
+         LEFT JOIN library_book_copies lbc ON lbc.id = lr.fulfilled_copy_id
+         WHERE lr.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.book_id) {
+        params.push(filters.book_id);
+        sql += ` AND lr.book_id = $${params.length}`;
+      }
+      if (filters?.member_user_id) {
+        params.push(filters.member_user_id);
+        sql += ` AND lr.member_user_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND lr.status = $${params.length}`;
+      }
+      sql += ` ORDER BY lr.queue_position ASC`;
+      const res = await this.pg.query<LibraryReservation>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -1147,6 +1851,24 @@ export class LibraryRepository {
   }
 
   async findReservationById(schoolId: string, id: string): Promise<LibraryReservation | null> {
+    if (this.pg) {
+      return this.pg.queryOne<LibraryReservation>(
+        `SELECT lr.*,
+           TO_CHAR(lr.reservation_date, 'YYYY-MM-DD') AS reservation_date,
+           TO_CHAR(lr.expiry_date, 'YYYY-MM-DD') AS expiry_date,
+           to_jsonb(lb) AS book,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(lbc) AS fulfilled_copy
+         FROM library_reservations lr
+         LEFT JOIN library_books lb ON lb.id = lr.book_id
+         LEFT JOIN users mu ON mu.id = lr.member_user_id
+         LEFT JOIN library_book_copies lbc ON lbc.id = lr.fulfilled_copy_id
+         WHERE lr.school_id = $1 AND lr.id = $2
+         LIMIT 1`,
+        [schoolId, id]
+      );
+    }
+
     const res = this.mem.findById<LibraryReservation>('library_reservations', id);
     if (!res || res.school_id !== schoolId) return null;
     return this.hydrateReservation(res, schoolId);
@@ -1154,6 +1876,20 @@ export class LibraryRepository {
 
   async createReservation(schoolId: string, payload: Partial<LibraryReservation>): Promise<LibraryReservation> {
     const queuePosition = await this.getNextQueuePosition(schoolId, payload.book_id!);
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryReservation>('library_reservations', {
+        school_id: schoolId,
+        book_id: payload.book_id!,
+        member_user_id: payload.member_user_id!,
+        reservation_date: payload.reservation_date || new Date().toISOString().split('T')[0],
+        expiry_date: payload.expiry_date!,
+        queue_position: queuePosition,
+        status: 'ACTIVE',
+        remarks: payload.remarks?.trim() || null,
+      });
+      return (await this.findReservationById(schoolId, inserted.id)) || inserted;
+    }
+
     const reservation: LibraryReservation = {
       id: crypto.randomUUID(),
       school_id: schoolId,
@@ -1186,6 +1922,19 @@ export class LibraryRepository {
   }
 
   async updateReservation(schoolId: string, id: string, payload: Partial<LibraryReservation>): Promise<LibraryReservation> {
+    if (this.pg) {
+      const existing = await this.findReservationById(schoolId, id);
+      if (!existing) throw new Error('Reservation not found.');
+      const clean: Record<string, any> = {};
+      for (const k of ['queue_position', 'status', 'fulfilled_copy_id', 'expiry_date', 'remarks'] as const) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      if (Object.keys(clean).length > 0) {
+        await this.pg.update('library_reservations', id, clean);
+      }
+      return (await this.findReservationById(schoolId, id)) || existing;
+    }
+
     const existing = this.mem.findById<LibraryReservation>('library_reservations', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Reservation not found.');
@@ -1212,6 +1961,14 @@ export class LibraryRepository {
   }
 
   async getNextQueuePosition(schoolId: string, bookId: string): Promise<number> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ max_pos: number | null }>(
+        `SELECT MAX(queue_position) AS max_pos FROM library_reservations WHERE school_id = $1 AND book_id = $2 AND status = 'ACTIVE'`,
+        [schoolId, bookId]
+      );
+      return Number(row?.max_pos || 0) + 1;
+    }
+
     const active = this.mem.find<LibraryReservation>(
       'library_reservations',
       (r) => r.school_id === schoolId && r.book_id === bookId && r.status === 'ACTIVE'
@@ -1246,6 +2003,39 @@ export class LibraryRepository {
     schoolId: string,
     filters?: { member_user_id?: string; status?: string }
   ): Promise<LibraryFine[]> {
+    if (this.pg) {
+      let sql = `SELECT lf.*,
+           TO_CHAR(lf.fine_date, 'YYYY-MM-DD') AS fine_date,
+           TO_CHAR(lf.paid_date, 'YYYY-MM-DD') AS paid_date,
+           (to_jsonb(mu) - 'password_hash') AS member_user,
+           to_jsonb(li) AS issue,
+           (to_jsonb(rb) - 'password_hash') AS received_by_user,
+           (to_jsonb(wb) - 'password_hash') AS waived_by_user
+         FROM library_fines lf
+         LEFT JOIN users mu ON mu.id = lf.member_user_id
+         LEFT JOIN library_issues li ON li.id = lf.issue_id
+         LEFT JOIN users rb ON rb.id = lf.received_by
+         LEFT JOIN users wb ON wb.id = lf.waived_by
+         WHERE lf.school_id = $1`;
+      const params: any[] = [schoolId];
+      if (filters?.member_user_id) {
+        params.push(filters.member_user_id);
+        sql += ` AND lf.member_user_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        sql += ` AND lf.status = $${params.length}`;
+      }
+      sql += ` ORDER BY lf.created_at DESC`;
+      const res = await this.pg.query<LibraryFine>(sql, params);
+      return res.rows.map(f => ({
+        ...f,
+        amount: Number(f.amount || 0),
+        paid_amount: Number(f.paid_amount || 0),
+        balance_amount: Number(f.balance_amount || 0),
+      }));
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -1306,6 +2096,29 @@ export class LibraryRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryFine>('library_fines', {
+        id: fine.id,
+        school_id: schoolId,
+        issue_id: fine.issue_id || null,
+        member_user_id: fine.member_user_id,
+        fine_date: fine.fine_date,
+        amount: fine.amount,
+        reason: fine.reason,
+        status: fine.status,
+        paid_amount: fine.paid_amount,
+        balance_amount: fine.balance_amount,
+        paid_date: fine.paid_date || null,
+        payment_mode: fine.payment_mode || null,
+        payment_reference: fine.payment_reference || null,
+        received_by: fine.received_by || null,
+        remarks: fine.remarks || null,
+        created_by: fine.created_by || null,
+      });
+      const list = await this.findFines(schoolId, { member_user_id: fine.member_user_id });
+      return list.find(x => x.id === inserted.id) || inserted;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -1324,6 +2137,26 @@ export class LibraryRepository {
   }
 
   async updateFine(schoolId: string, id: string, payload: Partial<LibraryFine>): Promise<LibraryFine> {
+    if (this.pg) {
+      const existing = await this.pg.queryOne<LibraryFine>(
+        'SELECT * FROM library_fines WHERE id = $1 AND school_id = $2 LIMIT 1',
+        [id, schoolId]
+      );
+      if (!existing) throw new Error('Fine record not found.');
+      const clean: Record<string, any> = {};
+      for (const k of [
+        'status', 'paid_amount', 'balance_amount', 'paid_date', 'payment_mode',
+        'payment_reference', 'received_by', 'waived_amount', 'waived_by', 'waiver_reason', 'remarks',
+      ] as const) {
+        if ((payload as any)[k] !== undefined) clean[k] = (payload as any)[k];
+      }
+      if (Object.keys(clean).length > 0) {
+        await this.pg.update('library_fines', id, clean);
+      }
+      const list = await this.findFines(schoolId);
+      return list.find(f => f.id === id) || existing;
+    }
+
     const existing = this.mem.findById<LibraryFine>('library_fines', id);
     if (!existing || existing.school_id !== schoolId) {
       throw new Error('Fine record not found.');
@@ -1369,6 +2202,27 @@ export class LibraryRepository {
   }
 
   async findLostDamaged(schoolId: string): Promise<LibraryLostDamaged[]> {
+    if (this.pg) {
+      const res = await this.pg.query<LibraryLostDamaged>(
+        `SELECT ld.*,
+           TO_CHAR(ld.record_date, 'YYYY-MM-DD') AS record_date,
+           to_jsonb(lbc) || jsonb_build_object('book', to_jsonb(lb)) AS book_copy,
+           (to_jsonb(rm) - 'password_hash') AS responsible_member,
+           (to_jsonb(rb) - 'password_hash') AS reported_by_user,
+           to_jsonb(lf) AS fine
+         FROM library_lost_damaged ld
+         LEFT JOIN library_book_copies lbc ON lbc.id = ld.book_copy_id
+         LEFT JOIN library_books lb ON lb.id = lbc.book_id
+         LEFT JOIN users rm ON rm.id = ld.responsible_member_id
+         LEFT JOIN users rb ON rb.id = ld.reported_by
+         LEFT JOIN library_fines lf ON lf.id = ld.fine_id
+         WHERE ld.school_id = $1
+         ORDER BY ld.record_date DESC, ld.created_at DESC`,
+        [schoolId]
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -1408,6 +2262,25 @@ export class LibraryRepository {
       remarks: payload.remarks?.trim() || undefined,
       created_at: new Date().toISOString(),
     };
+
+    if (this.pg) {
+      const inserted = await this.pg.insert<LibraryLostDamaged>('library_lost_damaged', {
+        id: record.id,
+        school_id: schoolId,
+        book_copy_id: record.book_copy_id,
+        issue_id: record.issue_id || null,
+        record_type: record.record_type,
+        record_date: record.record_date,
+        reported_by: record.reported_by || null,
+        responsible_member_id: record.responsible_member_id || null,
+        description: record.description,
+        cost_charged: record.cost_charged || 0,
+        fine_id: record.fine_id || null,
+        remarks: record.remarks || null,
+      });
+      const all = await this.findLostDamaged(schoolId);
+      return all.find(x => x.id === inserted.id) || inserted;
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {

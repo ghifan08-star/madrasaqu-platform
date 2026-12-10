@@ -368,8 +368,12 @@ export class UserService {
 
     const creds = await credentialsRepository.findByUserId(userId);
     if (creds.length === 0) {
+      const targetSchoolId = user.school_id;
+      const school = targetSchoolId ? await schoolRepository.findById(targetSchoolId) : null;
+      const resolvedSchoolCode = user.locations?.[0]?.school_id_code || school?.school_code;
       return {
         user_id: userId,
+        school_id_code: resolvedSchoolCode,
         status: 'NOT_CREATED',
         has_login: false,
       };
@@ -415,16 +419,19 @@ export class UserService {
     }
 
     const loc = await locationRepository.findById(targetLocId);
-    if (!loc || !loc.school_id_code) {
+    const targetSchoolId = user.school_id || loc?.school_id;
+    const school = targetSchoolId ? await schoolRepository.findById(targetSchoolId) : null;
+    const resolvedSchoolCode = loc?.school_id_code || school?.school_code;
+    if (!loc || !resolvedSchoolCode) {
       throw new Error('Selected location is missing a configured School ID.');
     }
 
     const passHash = hashPassword(data.password || 'password123');
     await credentialsRepository.create({
       user_id: user.id,
-      school_id: user.school_id || loc.school_id,
+      school_id: targetSchoolId || loc.school_id,
       location_id: loc.id,
-      school_id_code: loc.school_id_code,
+      school_id_code: resolvedSchoolCode,
       username: user.username,
       password_hash: passHash,
       login_status: data.status || 'ACTIVE',
@@ -439,7 +446,7 @@ export class UserService {
       module: 'USERS',
       entity_name: 'user_credentials',
       record_id: user.id,
-      new_values: { username: user.username, school_id_code: loc.school_id_code },
+      new_values: { username: user.username, school_id_code: resolvedSchoolCode },
     });
 
     return this.getUserLoginAccess(userId, userContext);

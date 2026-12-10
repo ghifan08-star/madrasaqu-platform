@@ -57,6 +57,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
   const { userContext, branches, activeBranch, switchBranch } = useAuth();
   const { hasPermission } = usePermission();
   const [, startTransition] = useTransition();
+  const canUpdateAttendance = hasPermission('attendance.students.update');
 
   // Reference Master Dropdown Data
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -76,6 +77,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
   // Students & Attendance State
   const [students, setStudents] = useState<EnrolledStudentAttendanceItem[]>([]);
   const [summary, setSummary] = useState<AttendanceSummaryMetrics | null>(null);
+  const [persistedSummary, setPersistedSummary] = useState<AttendanceSummaryMetrics | null>(null);
+  const [hasUnsavedDraft, setHasUnsavedDraft] = useState<boolean>(false);
   const [isLocked, setIsLocked] = useState<boolean>(false);
 
   // Granular Loading & Error States
@@ -235,7 +238,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                 updated_at: sec?.updated_at || o.updated_at || new Date().toISOString(),
               } as SectionItem;
             })
-            .filter((s): s is SectionItem => Boolean(s && s.id));
+            .filter((s): s is SectionItem => Boolean(s && s.id))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
         }
 
         if (!isMounted) return;
@@ -311,10 +315,14 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
       if (rosterData && Array.isArray(rosterData.students)) {
         setStudents(rosterData.students);
         setSummary(rosterData.summary || null);
+        setPersistedSummary(rosterData.summary || null);
+        setHasUnsavedDraft(false);
         setIsLocked(Boolean(rosterData.is_locked));
       } else {
         setStudents([]);
         setSummary(null);
+        setPersistedSummary(null);
+        setHasUnsavedDraft(false);
         setIsLocked(false);
       }
     } catch (err: any) {
@@ -338,30 +346,33 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
   // Attendance Marking Actions (Bulk & Individual)
   // ------------------------------------------------------------------------
   const handleBulkMark = (targetStatus: AttendanceStatus | 'NOT_MARKED') => {
-    if (isLocked) return;
+    if (isLocked || !canUpdateAttendance) return;
     startTransition(() => {
       const updated = students.map((s) => ({
         ...s,
         status: targetStatus,
       }));
       setStudents(updated);
+      setHasUnsavedDraft(true);
       recalcSummary(updated);
     });
   };
 
   const handleIndividualStatusChange = (userId: string, newStatus: AttendanceStatus) => {
-    if (isLocked) return;
+    if (isLocked || !canUpdateAttendance) return;
     startTransition(() => {
       const updated = students.map((s) => (s.user_id === userId ? { ...s, status: newStatus } : s));
       setStudents(updated);
+      setHasUnsavedDraft(true);
       recalcSummary(updated);
     });
   };
 
   const handleRemarkChange = (userId: string, remarks: string) => {
-    if (isLocked) return;
+    if (isLocked || !canUpdateAttendance) return;
     const updated = students.map((s) => (s.user_id === userId ? { ...s, remarks } : s));
     setStudents(updated);
+    setHasUnsavedDraft(true);
   };
 
   const recalcSummary = (list: EnrolledStudentAttendanceItem[]) => {
@@ -413,7 +424,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
   // ------------------------------------------------------------------------
   const handleSaveAttendance = async () => {
     if (!students || students.length === 0) return;
-    if (isLocked) return;
+    if (isLocked || !canUpdateAttendance) return;
 
     setSaving(true);
     setNotification(null);
@@ -447,19 +458,19 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
       const res = await api.post<any>('/attendance/students', payload);
       const resData = unwrapData<any>(res);
 
+      // Reload to sync DB state and reload saved attendance
+      await loadRoster();
       setNotification({
         type: 'success',
         message:
           resData?.message ||
           `Successfully recorded attendance for ${resData?.saved_count || payload.records.length} students.`,
       });
-
-      // Reload to sync DB state and reload saved attendance
-      await loadRoster();
     } catch (err: any) {
+      setSummary(persistedSummary);
       setNotification({
         type: 'error',
-        message: err.message || 'Failed to save attendance.',
+        message: err.message || 'Gagal menyimpan presensi ke server.',
       });
     } finally {
       setSaving(false);
@@ -537,7 +548,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
             variant="primary"
             size="sm"
             onClick={handleSaveAttendance}
-            disabled={saving || isLocked || students.length === 0}
+            disabled={saving || isLocked || !canUpdateAttendance || students.length === 0}
             className="flex items-center gap-1.5 shadow-xs"
           >
             <Save className="w-3.5 h-3.5" />
@@ -545,6 +556,21 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           </Button>
         </div>
       </div>
+
+      {!canUpdateAttendance && (
+        <div className="p-3.5 bg-amber-50 text-amber-900 border border-amber-200 rounded-xl text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            Mode lihat-saja: akun Anda belum memiliki izin <span className="font-mono font-semibold">attendance.students.update</span> untuk mengubah atau menyimpan presensi siswa.
+          </span>
+        </div>
+      )}
+
+      {hasUnsavedDraft && canUpdateAttendance && (
+        <div className="p-2.5 bg-blue-50 text-blue-800 border border-blue-200 rounded-xl text-xs flex items-center justify-between">
+          <span>Ada perubahan presensi yang belum disimpan ke database. Klik <strong>Simpan Presensi</strong> untuk menyimpan permanen.</span>
+        </div>
+      )}
 
       {/* Notification Banner */}
       {notification && (
@@ -760,7 +786,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               variant="outline"
               size="sm"
               onClick={() => handleBulkMark('PRESENT')}
-              disabled={isLocked}
+              disabled={isLocked || !canUpdateAttendance}
               className="text-emerald-700 border-emerald-200 hover:bg-emerald-50 font-medium"
             >
               Mark All Present
@@ -769,7 +795,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               variant="outline"
               size="sm"
               onClick={() => handleBulkMark('ABSENT')}
-              disabled={isLocked}
+              disabled={isLocked || !canUpdateAttendance}
               className="text-rose-700 border-rose-200 hover:bg-rose-50 font-medium"
             >
               Mark All Absent
@@ -778,7 +804,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               variant="outline"
               size="sm"
               onClick={() => handleBulkMark('NOT_MARKED')}
-              disabled={isLocked}
+              disabled={isLocked || !canUpdateAttendance}
               className="text-slate-600 border-slate-200 hover:bg-slate-50 font-medium"
             >
               Reset
@@ -909,8 +935,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                             <button
                               key={st}
                               onClick={() => handleIndividualStatusChange(student.user_id, st)}
-                              disabled={isLocked}
-                              className={`px-2 py-1 rounded text-[10px] font-bold uppercase transition-all cursor-pointer border ${getStatusButtonClass(
+                              disabled={isLocked || !canUpdateAttendance}
+                              className={`px-2 py-1 rounded text-[10px] font-bold uppercase transition-all cursor-pointer border disabled:opacity-60 disabled:cursor-not-allowed ${getStatusButtonClass(
                                 student.status,
                                 st
                               )}`}
@@ -938,7 +964,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                         placeholder="Optional remarks..."
                         value={student.remarks || ''}
                         onChange={(e) => handleRemarkChange(student.user_id, e.target.value)}
-                        disabled={isLocked}
+                        disabled={isLocked || !canUpdateAttendance}
                         className="w-full text-xs px-2.5 py-1 border border-slate-200 rounded-md text-slate-700 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100"
                       />
                     </td>

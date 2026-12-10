@@ -20,7 +20,9 @@ import {
   getDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
+  isPostgresDatabaseActive,
   isSupabaseDatabaseActive,
+  PostgresDatabaseClient,
 } from '../db/client.js';
 
 export interface AttendanceQueryFilters {
@@ -38,15 +40,51 @@ export interface AttendanceQueryFilters {
   includeLocked?: boolean;
 }
 
+const PG_ENRICHED_ATTENDANCE_SELECT = `
+  SELECT ua.*,
+    TO_CHAR(ua.attendance_date, 'YYYY-MM-DD') AS attendance_date,
+    COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), ua.user_id::text) AS user_name,
+    e.admission_number,
+    e.roll_number,
+    COALESCE(c.display_name, c.name) AS class_name,
+    sec.name AS section_name,
+    sp.employee_code,
+    d.name AS designation_name
+  FROM user_attendance ua
+  LEFT JOIN users u ON u.id = ua.user_id
+  LEFT JOIN student_academic_enrollments e ON e.id = ua.student_enrollment_id
+  LEFT JOIN classes c ON c.id = ua.class_id
+  LEFT JOIN sections sec ON sec.id = ua.section_id
+  LEFT JOIN staff_profiles sp ON ua.attendance_type = 'STAFF' AND sp.user_id = ua.user_id AND sp.school_id = ua.school_id
+  LEFT JOIN designations d ON d.id = sp.designation_id
+`;
+
 export class AttendanceRepository {
-  private pg = getDatabaseClient();
   private mem = getMemoryDbClient();
+
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
 
   // ----------------------------------------------------------------------
   // 1. Attendance Status Master
   // ----------------------------------------------------------------------
   async findStatusMaster(schoolId: string, type?: AttendanceType): Promise<AttendanceStatusMaster[]> {
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (this.pg) {
+      let sql = `SELECT * FROM attendance_status_master WHERE school_id = $1 AND is_active = TRUE AND deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (type) {
+        params.push(type);
+        sql += ` AND attendance_type IN ('ALL', $2)`;
+      }
+      sql += ` ORDER BY status_name ASC`;
+      const res = await this.pg.query<AttendanceStatusMaster>(sql, params);
+      if (res.rows.length > 0) return res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       let q = getSupabaseClient()!
         .from('attendance_status_master')
         .select('*')
@@ -63,14 +101,14 @@ export class AttendanceRepository {
       }
     }
 
-    // Memory fallback
-    const list = this.mem.findAll('attendance_status_master', (row: AttendanceStatusMaster) => {
+    // Memory fallback (only when non-PG or unseeded status master)
+    const list = this.pg ? [] : (this.mem.findAll('attendance_status_master', (row: AttendanceStatusMaster) => {
       if (row.school_id !== schoolId) return false;
       if (row.deleted_at) return false;
       if (!row.is_active) return false;
       if (type && row.attendance_type !== 'ALL' && row.attendance_type !== type) return false;
       return true;
-    }) as AttendanceStatusMaster[];
+    }) as AttendanceStatusMaster[]);
 
     if (list.length > 0) return list;
 
@@ -89,6 +127,58 @@ export class AttendanceRepository {
   // 2. Universal Attendance Queries
   // ----------------------------------------------------------------------
   async findAttendance(schoolId: string, filters: AttendanceQueryFilters): Promise<UserAttendance[]> {
+    if (this.pg) {
+      let sql = `${PG_ENRICHED_ATTENDANCE_SELECT} WHERE ua.school_id = $1 AND ua.deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (filters.date) {
+        params.push(filters.date);
+        sql += ` AND ua.attendance_date = $${params.length}::date`;
+      }
+      if (filters.startDate) {
+        params.push(filters.startDate);
+        sql += ` AND ua.attendance_date >= $${params.length}::date`;
+      }
+      if (filters.endDate) {
+        params.push(filters.endDate);
+        sql += ` AND ua.attendance_date <= $${params.length}::date`;
+      }
+      if (filters.attendanceType) {
+        params.push(filters.attendanceType);
+        sql += ` AND ua.attendance_type = $${params.length}`;
+      }
+      if (filters.academicSessionId) {
+        params.push(filters.academicSessionId);
+        sql += ` AND ua.academic_session_id = $${params.length}`;
+      }
+      if (filters.locationId) {
+        params.push(filters.locationId);
+        sql += ` AND ua.location_id = $${params.length}`;
+      }
+      if (filters.classId) {
+        params.push(filters.classId);
+        sql += ` AND ua.class_id = $${params.length}`;
+      }
+      if (filters.sectionId) {
+        params.push(filters.sectionId);
+        sql += ` AND ua.section_id = $${params.length}`;
+      }
+      if (filters.userId) {
+        params.push(filters.userId);
+        sql += ` AND ua.user_id = $${params.length}`;
+      }
+      if (filters.department) {
+        params.push(filters.department);
+        sql += ` AND ua.department = $${params.length}`;
+      }
+      if (filters.status) {
+        params.push(filters.status);
+        sql += ` AND ua.status = $${params.length}`;
+      }
+      sql += ` ORDER BY ua.attendance_date DESC, ua.created_at DESC`;
+      const res = await this.pg.query<UserAttendance>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       let q = getSupabaseClient()!
         .from('user_attendance')
@@ -154,6 +244,22 @@ export class AttendanceRepository {
     const map = new Map<string, UserAttendance>();
     if (!userIds || userIds.length === 0) return map;
 
+    if (this.pg) {
+      const res = await this.pg.query<UserAttendance>(
+        `${PG_ENRICHED_ATTENDANCE_SELECT}
+         WHERE ua.school_id = $1
+           AND ua.attendance_date = $2::date
+           AND ua.attendance_type = $3
+           AND ua.user_id = ANY($4::uuid[])
+           AND ua.deleted_at IS NULL`,
+        [schoolId, date, attendanceType, userIds]
+      );
+      for (const row of res.rows) {
+        map.set(row.user_id, row);
+      }
+      return map;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       const { data, error } = await getSupabaseClient()!
         .from('user_attendance')
@@ -200,6 +306,25 @@ export class AttendanceRepository {
     classId: string,
     sectionId: string
   ): Promise<StudentAcademicEnrollment[]> {
+    if (this.pg) {
+      const res = await this.pg.query<StudentAcademicEnrollment>(
+        `SELECT e.*,
+           (to_jsonb(u) - 'password_hash') AS student
+         FROM student_academic_enrollments e
+         JOIN users u ON u.id = e.student_user_id AND u.deleted_at IS NULL
+         WHERE e.school_id = $1
+           AND e.academic_session_id = $2
+           AND e.location_id = $3
+           AND e.class_id = $4
+           AND e.section_id = $5
+           AND e.enrollment_status IN ('ENROLLED', 'ACTIVE')
+           AND e.deleted_at IS NULL
+         ORDER BY NULLIF(regexp_replace(COALESCE(e.roll_number,''), '[^0-9]', '', 'g'), '')::int NULLS LAST, u.first_name ASC, e.admission_number ASC`,
+        [schoolId, sessionId, locationId, classId, sectionId]
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       const { data, error } = await getSupabaseClient()!
         .from('student_academic_enrollments')
@@ -277,8 +402,38 @@ export class AttendanceRepository {
     locationId: string,
     department?: string
   ): Promise<Array<{ user: User; profile?: StaffProfile; designation?: Designation }>> {
-    // 1. Get staff users
-    // Staff include user_type: STAFF, TEACHER, ADMIN
+    if (this.pg) {
+      let sql = `SELECT (to_jsonb(u) - 'password_hash') AS user,
+           to_jsonb(sp) AS profile,
+           to_jsonb(d) AS designation
+         FROM users u
+         JOIN user_types ut ON ut.id = u.user_type_id
+         LEFT JOIN staff_profiles sp ON sp.user_id = u.id AND sp.school_id = u.school_id
+         LEFT JOIN designations d ON d.id = sp.designation_id
+         WHERE u.school_id = $1
+           AND u.deleted_at IS NULL
+           AND u.status = 'ACTIVE'
+           AND UPPER(ut.code) NOT IN ('STUDENT', 'PARENT', 'SUPER_ADMIN')
+           AND EXISTS (
+             SELECT 1 FROM user_location_access ula
+             WHERE ula.user_id = u.id AND ula.school_id = $1 AND ula.location_id = $2
+           )`;
+      const params: any[] = [schoolId, locationId];
+      if (department && department !== 'ALL') {
+        params.push(department);
+        sql += ` AND sp.department = $3`;
+      }
+      sql += ` ORDER BY u.first_name ASC, u.last_name ASC`;
+      const res = await this.pg.query<{ user: User; profile: StaffProfile | null; designation: Designation | null }>(sql, params);
+      return res.rows.map(r => ({
+        user: r.user,
+        profile: r.profile || undefined,
+        designation: r.designation || undefined,
+      }));
+    }
+
+    // 1. Get staff users (Memory path)
+    // Staff include user_type: STAFF, TEACHER, ADMIN, DIRECTOR
     const allUsers = this.mem.findAll('users', (u: User) => {
       if (u.school_id !== schoolId) return false;
       if (u.deleted_at) return false;
@@ -337,6 +492,125 @@ export class AttendanceRepository {
     schoolId: string,
     items: Array<Omit<UserAttendance, 'id' | 'attendance_id' | 'created_at' | 'updated_at'> & { id?: string; attendance_id?: string }>
   ): Promise<UserAttendance[]> {
+    if (this.pg) {
+      const savedIds = await this.pg.withTransaction(async (client) => {
+        const ids: string[] = [];
+        for (const item of items) {
+          const existingRes = await client.query<{
+            id: string;
+            user_id: string;
+            status: string;
+            check_in_time: string | null;
+            check_out_time: string | null;
+            is_locked: boolean;
+          }>(
+            `SELECT id, user_id, status, check_in_time, check_out_time, is_locked
+             FROM user_attendance
+             WHERE school_id = $1 AND user_id = $2 AND attendance_date = $3::date AND attendance_type = $4
+             LIMIT 1`,
+            [schoolId, item.user_id, item.attendance_date, item.attendance_type]
+          );
+          const existing = existingRes.rows[0];
+          if (existing?.is_locked) {
+            throw new Error('Attendance record is locked and cannot be modified.');
+          }
+          if (existing && (existing.status !== item.status || existing.check_in_time !== (item.check_in_time || null))) {
+            await client.query(
+              `INSERT INTO attendance_audit_log (
+                 school_id, attendance_id, user_id, old_status, new_status,
+                 old_check_in, new_check_in, old_check_out, new_check_out,
+                 changed_by, changed_at, reason
+               ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11)`,
+              [
+                schoolId,
+                existing.id,
+                existing.user_id,
+                existing.status,
+                item.status,
+                existing.check_in_time || null,
+                item.check_in_time || null,
+                existing.check_out_time || null,
+                item.check_out_time || null,
+                item.updated_by || item.marked_by || null,
+                item.remarks || 'Status update',
+              ]
+            );
+          }
+
+          const dateCompact = item.attendance_date.replace(/-/g, '');
+          const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
+          const attId = item.attendance_id || `ATT-${dateCompact}-${randomHex}`;
+
+          const upserted = await client.query<{ id: string }>(
+            `INSERT INTO user_attendance (
+               attendance_id, school_id, user_id, attendance_date, attendance_type,
+               academic_session_id, location_id, student_enrollment_id, class_id, section_id,
+               staff_assignment_id, department, status, check_in_time, check_out_time,
+               late_minutes, early_departure_minutes, remarks, marked_by, marked_at,
+               updated_by, source, is_locked
+             ) VALUES (
+               $1, $2, $3, $4::date, $5,
+               $6, $7, $8, $9, $10,
+               $11, $12, $13, $14, $15,
+               $16, $17, $18, $19, NOW(),
+               $20, $21, FALSE
+             )
+             ON CONFLICT (school_id, user_id, attendance_date, attendance_type) DO UPDATE SET
+               status = EXCLUDED.status,
+               check_in_time = COALESCE(EXCLUDED.check_in_time, user_attendance.check_in_time),
+               check_out_time = COALESCE(EXCLUDED.check_out_time, user_attendance.check_out_time),
+               late_minutes = COALESCE(EXCLUDED.late_minutes, user_attendance.late_minutes),
+               early_departure_minutes = COALESCE(EXCLUDED.early_departure_minutes, user_attendance.early_departure_minutes),
+               remarks = COALESCE(EXCLUDED.remarks, user_attendance.remarks),
+               marked_by = COALESCE(EXCLUDED.marked_by, user_attendance.marked_by),
+               marked_at = NOW(),
+               updated_by = COALESCE(EXCLUDED.updated_by, user_attendance.updated_by),
+               student_enrollment_id = COALESCE(EXCLUDED.student_enrollment_id, user_attendance.student_enrollment_id),
+               class_id = COALESCE(EXCLUDED.class_id, user_attendance.class_id),
+               section_id = COALESCE(EXCLUDED.section_id, user_attendance.section_id),
+               academic_session_id = COALESCE(EXCLUDED.academic_session_id, user_attendance.academic_session_id),
+               location_id = COALESCE(EXCLUDED.location_id, user_attendance.location_id),
+               department = COALESCE(EXCLUDED.department, user_attendance.department),
+               deleted_at = NULL,
+               updated_at = NOW()
+             RETURNING id`,
+            [
+              attId,
+              schoolId,
+              item.user_id,
+              item.attendance_date,
+              item.attendance_type,
+              item.academic_session_id || null,
+              item.location_id,
+              item.student_enrollment_id || null,
+              item.class_id || null,
+              item.section_id || null,
+              item.staff_assignment_id || null,
+              item.department || null,
+              item.status,
+              item.check_in_time || null,
+              item.check_out_time || null,
+              item.late_minutes || 0,
+              item.early_departure_minutes || 0,
+              item.remarks || null,
+              item.marked_by || null,
+              item.updated_by || null,
+              item.source || 'MANUAL',
+            ]
+          );
+          ids.push(upserted.rows[0].id);
+        }
+        return ids;
+      });
+
+      if (savedIds.length === 0) return [];
+      const res = await this.pg.query<UserAttendance>(
+        `${PG_ENRICHED_ATTENDANCE_SELECT} WHERE ua.id = ANY($1::uuid[])`,
+        [savedIds]
+      );
+      return res.rows;
+    }
+
     const saved: UserAttendance[] = [];
     const now = new Date().toISOString();
 
@@ -472,6 +746,15 @@ export class AttendanceRepository {
     date: string,
     type: AttendanceType
   ): Promise<UserAttendance | null> {
+    if (this.pg) {
+      return this.pg.queryOne<UserAttendance>(
+        `${PG_ENRICHED_ATTENDANCE_SELECT}
+         WHERE ua.school_id = $1 AND ua.user_id = $2 AND ua.attendance_date = $3::date AND ua.attendance_type = $4 AND ua.deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, userId, date, type]
+      );
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       const { data, error } = await getSupabaseClient()!
         .from('user_attendance')
@@ -505,6 +788,31 @@ export class AttendanceRepository {
   // 6. Audit Logging
   // ----------------------------------------------------------------------
   async recordAuditLog(entry: Omit<AttendanceAuditLog, 'id' | 'created_at'>): Promise<void> {
+    if (this.pg) {
+      await this.pg.execute(
+        `INSERT INTO attendance_audit_log (
+           school_id, attendance_id, user_id, old_status, new_status,
+           old_check_in, new_check_in, old_check_out, new_check_out,
+           changed_by, changed_at, reason
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, COALESCE($11::timestamptz, NOW()), $12)`,
+        [
+          entry.school_id,
+          entry.attendance_id,
+          entry.user_id,
+          entry.old_status || null,
+          entry.new_status,
+          entry.old_check_in || null,
+          entry.new_check_in || null,
+          entry.old_check_out || null,
+          entry.new_check_out || null,
+          entry.changed_by || null,
+          entry.changed_at || null,
+          entry.reason || null,
+        ]
+      );
+      return;
+    }
+
     const auditRecord: AttendanceAuditLog = {
       id: crypto.randomUUID(),
       ...entry,

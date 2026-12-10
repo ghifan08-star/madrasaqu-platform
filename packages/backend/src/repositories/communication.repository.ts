@@ -18,12 +18,23 @@ import {
   AcademicSession,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
+  isPostgresDatabaseActive,
+  PostgresDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
   isSupabaseDatabaseActive,
 } from '../db/client.js';
 import { academicRepository } from './academic.repository.js';
 import { locationRepository } from './location.repository.js';
+
+function pickCommCols(record: Record<string, any>, allowed: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const col of allowed) {
+    if (record[col] !== undefined) out[col] = record[col];
+  }
+  return out;
+}
 
 export interface CommunicationFilters {
   academicSessionId?: string;
@@ -48,6 +59,14 @@ export interface ResolvedRecipient {
 export class CommunicationRepository {
   private mem = getMemoryDbClient();
 
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
+
   // ======================================================================
   // 1. Communications CRUD & Query
   // ======================================================================
@@ -58,6 +77,58 @@ export class CommunicationRepository {
     limit: number = 50,
     offset: number = 0
   ): Promise<{ data: Communication[]; total: number }> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      if (filters?.communicationType) {
+        params.push(filters.communicationType);
+        where += ` AND communication_type = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      if (filters?.audienceType) {
+        params.push(filters.audienceType);
+        where += ` AND audience_type = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (title ILIKE $${idx} OR message ILIKE $${idx})`;
+      }
+      if (filters?.startDate) {
+        params.push(filters.startDate);
+        where += ` AND created_at >= $${params.length}::timestamptz`;
+      }
+      if (filters?.endDate) {
+        params.push(filters.endDate);
+        where += ` AND created_at <= $${params.length}::timestamptz`;
+      }
+      const limitIdx = params.length + 1;
+      const offsetIdx = params.length + 2;
+      params.push(limit, offset);
+      const res = await this.pg.query<Communication & { _total?: number }>(
+        `SELECT *, COUNT(*) OVER()::int AS _total
+         FROM communications WHERE ${where}
+         ORDER BY created_at DESC LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+        params
+      );
+      const total = res.rows[0]?._total || 0;
+      const hydrated = await Promise.all(
+        res.rows.map(async ({ _total, ...comm }) => this.hydrateCommunication(schoolId, comm as Communication))
+      );
+      return { data: hydrated, total };
+    }
+
     let rawList: Communication[] = [];
     let totalCount = 0;
 
@@ -141,6 +212,13 @@ export class CommunicationRepository {
   }
 
   async findCommunicationById(schoolId: string, id: string): Promise<Communication | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<Communication>(
+        'SELECT * FROM communications WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL LIMIT 1',
+        [schoolId, id]
+      );
+      return row ? this.hydrateCommunication(schoolId, row) : null;
+    }
     let comm: Communication | null = null;
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -182,6 +260,33 @@ export class CommunicationRepository {
       updated_at: now,
       deleted_at: null,
     };
+
+    if (this.pg) {
+      const payload = {
+        id: record.id,
+        school_id: record.school_id,
+        location_id: record.location_id || null,
+        academic_session_id: record.academic_session_id || null,
+        communication_type: record.communication_type,
+        title: record.title,
+        message: record.message,
+        priority: record.priority,
+        status: record.status,
+        delivery_channel: record.delivery_channel,
+        audience_type: record.audience_type,
+        audience_filters: JSON.stringify(record.audience_filters || {}),
+        requires_acknowledgement: Boolean(record.requires_acknowledgement),
+        attachment_url: record.attachment_url || null,
+        attachment_name: record.attachment_name || null,
+        scheduled_at: record.scheduled_at || null,
+        published_at: record.published_at || null,
+        cancelled_at: record.cancelled_at || null,
+        created_by: record.created_by || null,
+        updated_by: record.updated_by || null,
+      };
+      const inserted = await this.pg.insert<Communication>('communications', payload);
+      return this.hydrateCommunication(record.school_id, inserted);
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -235,6 +340,19 @@ export class CommunicationRepository {
     const now = new Date().toISOString();
     const updatePayload = { ...updates, updated_at: now };
 
+    if (this.pg) {
+      const allowed = pickCommCols(updates as Record<string, any>, [
+        'location_id', 'academic_session_id', 'communication_type', 'title', 'message', 'priority',
+        'status', 'delivery_channel', 'audience_type', 'audience_filters', 'requires_acknowledgement',
+        'attachment_url', 'attachment_name', 'scheduled_at', 'published_at', 'cancelled_at', 'updated_by',
+      ]);
+      if (allowed.audience_filters !== undefined && typeof allowed.audience_filters !== 'string') {
+        allowed.audience_filters = JSON.stringify(allowed.audience_filters || {});
+      }
+      const row = await this.pg.updateWhere<Communication>('communications', allowed, 'id = $1 AND school_id = $2', [id, schoolId]);
+      return row ? this.hydrateCommunication(schoolId, row) : null;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: updated, error } = await getSupabaseClient()!
@@ -263,6 +381,13 @@ export class CommunicationRepository {
     const existing = await this.findCommunicationById(schoolId, id);
     if (!existing || existing.status !== 'DRAFT') {
       return false;
+    }
+
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE communications SET deleted_at = NOW(), updated_at = NOW() WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      )) > 0;
     }
 
     const now = new Date().toISOString();
@@ -386,6 +511,26 @@ export class CommunicationRepository {
       updated_at: now,
     }));
 
+    if (this.pg) {
+      await this.pg.withTransaction(async (tx) => {
+        for (const p of prepared) {
+          await tx.query(
+            `INSERT INTO communication_recipients (
+               id, communication_id, school_id, recipient_user_id, recipient_type,
+               delivery_channel, delivery_status, read_status, acknowledgement_status,
+               sent_at, delivered_at, read_at, acknowledged_at, failure_reason
+             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+            [
+              p.id, p.communication_id, p.school_id, p.recipient_user_id, p.recipient_type,
+              p.delivery_channel, p.delivery_status, p.read_status, p.acknowledgement_status,
+              p.sent_at || now, p.delivered_at || now, p.read_at || null, p.acknowledged_at || null, p.failure_reason || null,
+            ]
+          );
+        }
+      });
+      return prepared.length;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { error } = await getSupabaseClient()!
@@ -437,7 +582,17 @@ export class CommunicationRepository {
     let list: CommunicationRecipient[] = [];
     let total = 0;
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (this.pg) {
+      const res = await this.pg.query<CommunicationRecipient & { _total?: number }>(
+        `SELECT *, COUNT(*) OVER()::int AS _total
+         FROM communication_recipients
+         WHERE school_id = $1 AND communication_id = $2
+         ORDER BY created_at ASC LIMIT $3 OFFSET $4`,
+        [schoolId, communicationId, limit, offset]
+      );
+      total = res.rows[0]?._total || 0;
+      list = res.rows.map(({ _total, ...r }) => r as CommunicationRecipient);
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error, count } = await getSupabaseClient()!
           .from('communication_recipients')
@@ -456,7 +611,7 @@ export class CommunicationRepository {
       }
     }
 
-    if (list.length === 0) {
+    if (!this.pg && list.length === 0) {
       const allMem = this.mem.findAll('communication_recipients', (r: CommunicationRecipient) => {
         return r.school_id === schoolId && r.communication_id === communicationId;
       });
@@ -487,7 +642,37 @@ export class CommunicationRepository {
     let total = 0;
     let unreadCount = 0;
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (this.pg) {
+      const params: any[] = [schoolId, userId];
+      let where = 'school_id = $1 AND recipient_user_id = $2';
+      if (filters?.readStatus) {
+        params.push(filters.readStatus);
+        where += ` AND read_status = $${params.length}`;
+      }
+      if (filters?.acknowledgementStatus) {
+        params.push(filters.acknowledgementStatus);
+        where += ` AND acknowledgement_status = $${params.length}`;
+      }
+      const limitIdx = params.length + 1;
+      const offsetIdx = params.length + 2;
+      params.push(limit, offset);
+      const [listRes, unreadRes] = await Promise.all([
+        this.pg.query<CommunicationRecipient & { _total?: number }>(
+          `SELECT *, COUNT(*) OVER()::int AS _total
+           FROM communication_recipients
+           WHERE ${where}
+           ORDER BY sent_at DESC LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+          params
+        ),
+        this.pg.queryOne<{ cnt: number }>(
+          "SELECT COUNT(*)::int AS cnt FROM communication_recipients WHERE school_id = $1 AND recipient_user_id = $2 AND read_status = 'UNREAD'",
+          [schoolId, userId]
+        ),
+      ]);
+      total = listRes.rows[0]?._total || 0;
+      unreadCount = unreadRes?.cnt || 0;
+      list = listRes.rows.map(({ _total, ...r }) => r as CommunicationRecipient);
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
           .from('communication_recipients')
@@ -524,7 +709,7 @@ export class CommunicationRepository {
       }
     }
 
-    if (list.length === 0) {
+    if (!this.pg && list.length === 0) {
       const allMem = this.mem.findAll('communication_recipients', (r: CommunicationRecipient) => {
         if (r.school_id !== schoolId || r.recipient_user_id !== userId) return false;
         if (filters?.readStatus && r.read_status !== filters.readStatus) return false;
@@ -557,6 +742,15 @@ export class CommunicationRepository {
 
   async markRecipientRead(schoolId: string, recipientRecordId: string, userId: string): Promise<CommunicationRecipient | null> {
     const now = new Date().toISOString();
+
+    if (this.pg) {
+      return this.pg.updateWhere<CommunicationRecipient>(
+        'communication_recipients',
+        { read_status: 'READ', read_at: now },
+        'school_id = $1 AND id = $2 AND recipient_user_id = $3',
+        [schoolId, recipientRecordId, userId]
+      );
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -593,6 +787,15 @@ export class CommunicationRepository {
 
   async markRecipientAcknowledged(schoolId: string, recipientRecordId: string, userId: string): Promise<CommunicationRecipient | null> {
     const now = new Date().toISOString();
+
+    if (this.pg) {
+      return this.pg.updateWhere<CommunicationRecipient>(
+        'communication_recipients',
+        { acknowledgement_status: 'ACKNOWLEDGED', acknowledged_at: now },
+        'school_id = $1 AND id = $2 AND recipient_user_id = $3',
+        [schoolId, recipientRecordId, userId]
+      );
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -643,6 +846,38 @@ export class CommunicationRepository {
       unacknowledged_count: 0,
       delivery_rate: 100,
     };
+
+    if (this.pg) {
+      const cParams: any[] = [schoolId];
+      let cWhere = 'school_id = $1 AND deleted_at IS NULL';
+      if (locationId) {
+        cParams.push(locationId);
+        cWhere += ` AND location_id = $${cParams.length}`;
+      }
+      const [commRes, recRow] = await Promise.all([
+        this.pg.query<{ status: string }>(`SELECT status FROM communications WHERE ${cWhere}`, cParams),
+        this.pg.queryOne<{ total: number; unread: number; unack: number; delivered: number }>(
+          `SELECT COUNT(*)::int AS total,
+                  COUNT(*) FILTER (WHERE read_status = 'UNREAD')::int AS unread,
+                  COUNT(*) FILTER (WHERE acknowledgement_status = 'PENDING')::int AS unack,
+                  COUNT(*) FILTER (WHERE delivery_status = 'DELIVERED')::int AS delivered
+           FROM communication_recipients WHERE school_id = $1`,
+          [schoolId]
+        ),
+      ]);
+      const comms = commRes.rows;
+      defaultStats.total_communications = comms.length;
+      defaultStats.draft_count = comms.filter((c) => c.status === 'DRAFT').length;
+      defaultStats.scheduled_count = comms.filter((c) => c.status === 'SCHEDULED').length;
+      defaultStats.published_count = comms.filter((c) => c.status === 'DELIVERED' || c.status === 'SENT' || c.status === 'PARTIALLY_DELIVERED').length;
+      defaultStats.failed_count = comms.filter((c) => c.status === 'FAILED').length;
+      const totalRec = recRow?.total || 0;
+      defaultStats.total_recipients = totalRec;
+      defaultStats.unread_count = recRow?.unread || 0;
+      defaultStats.unacknowledged_count = recRow?.unack || 0;
+      defaultStats.delivery_rate = totalRec > 0 ? Math.round(((recRow?.delivered || 0) / totalRec) * 100) : 100;
+      return defaultStats;
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -746,6 +981,29 @@ export class CommunicationRepository {
     schoolId: string,
     filters?: { communicationType?: string; status?: string; search?: string }
   ): Promise<CommunicationTemplate[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.communicationType) {
+        params.push(filters.communicationType);
+        where += ` AND communication_type = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (template_name ILIKE $${idx} OR subject ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<CommunicationTemplate>(
+        `SELECT * FROM communication_templates WHERE ${where} ORDER BY template_name ASC`,
+        params
+      );
+      return res.rows;
+    }
+
     let list: CommunicationTemplate[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -796,6 +1054,12 @@ export class CommunicationRepository {
   }
 
   async findTemplateById(schoolId: string, id: string): Promise<CommunicationTemplate | null> {
+    if (this.pg) {
+      return this.pg.queryOne<CommunicationTemplate>(
+        'SELECT * FROM communication_templates WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL LIMIT 1',
+        [schoolId, id]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -832,6 +1096,16 @@ export class CommunicationRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      return this.pg.insert<CommunicationTemplate>(
+        'communication_templates',
+        pickCommCols(record as Record<string, any>, [
+          'id', 'school_id', 'template_name', 'communication_type', 'subject', 'message_body',
+          'priority', 'requires_acknowledgement', 'status', 'created_by', 'updated_by',
+        ])
+      );
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: inserted, error } = await getSupabaseClient()!
@@ -861,6 +1135,14 @@ export class CommunicationRepository {
     const now = new Date().toISOString();
     const payload = { ...updates, updated_at: now };
 
+    if (this.pg) {
+      const allowed = pickCommCols(updates as Record<string, any>, [
+        'template_name', 'communication_type', 'subject', 'message_body',
+        'priority', 'requires_acknowledgement', 'status', 'updated_by',
+      ]);
+      return this.pg.updateWhere<CommunicationTemplate>('communication_templates', allowed, 'id = $1 AND school_id = $2', [id, schoolId]);
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: updated, error } = await getSupabaseClient()!
@@ -884,6 +1166,12 @@ export class CommunicationRepository {
   }
 
   async deleteTemplate(schoolId: string, id: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE communication_templates SET deleted_at = NOW(), updated_at = NOW() WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      )) > 0;
+    }
     const now = new Date().toISOString();
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -931,7 +1219,20 @@ export class CommunicationRepository {
     let readCount = 0;
     let acknowledgedCount = 0;
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ total: number; delivered: number; read: number; ack: number }>(
+        `SELECT COUNT(*)::int AS total,
+                COUNT(*) FILTER (WHERE delivery_status = 'DELIVERED')::int AS delivered,
+                COUNT(*) FILTER (WHERE read_status = 'READ')::int AS read,
+                COUNT(*) FILTER (WHERE acknowledgement_status = 'ACKNOWLEDGED')::int AS ack
+         FROM communication_recipients WHERE communication_id = $1`,
+        [comm.id]
+      );
+      recipientCount = row?.total || 0;
+      deliveredCount = row?.delivered || 0;
+      readCount = row?.read || 0;
+      acknowledgedCount = row?.ack || 0;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: recs } = await getSupabaseClient()!
           .from('communication_recipients')
@@ -949,7 +1250,7 @@ export class CommunicationRepository {
       }
     }
 
-    if (recipientCount === 0) {
+    if (!this.pg && recipientCount === 0) {
       const memRecs = this.mem.findAll('communication_recipients', (r: CommunicationRecipient) => r.communication_id === comm.id);
       recipientCount = memRecs.length;
       deliveredCount = memRecs.filter((r: CommunicationRecipient) => r.delivery_status === 'DELIVERED').length;
@@ -971,6 +1272,14 @@ export class CommunicationRepository {
 
   private async fetchUsersByIds(schoolId: string, userIds: string[]): Promise<User[]> {
     if (userIds.length === 0) return [];
+
+    if (this.pg) {
+      const res = await this.pg.query<User>(
+        'SELECT * FROM users WHERE school_id = $1 AND id = ANY($2::uuid[]) AND deleted_at IS NULL',
+        [schoolId, userIds]
+      );
+      return res.rows;
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1008,6 +1317,20 @@ export class CommunicationRepository {
     studentIds: string[]
   ): Promise<Array<{ parent: User; student_name?: string }>> {
     const results: Array<{ parent: User; student_name?: string }> = [];
+
+    if (this.pg) {
+      if (studentIds.length === 0) return [];
+      const res = await this.pg.query<any>(
+        `SELECT row_to_json(p.*) AS parent,
+                TRIM(COALESCE(s.first_name, '') || ' ' || COALESCE(s.last_name, '')) AS student_name
+         FROM parent_student_relationships psr
+         JOIN users p ON p.id = psr.parent_user_id AND p.deleted_at IS NULL
+         LEFT JOIN users s ON s.id = psr.student_user_id
+         WHERE psr.school_id = $1 AND psr.student_user_id = ANY($2::uuid[])`,
+        [schoolId, studentIds]
+      );
+      return res.rows.map((r) => ({ parent: r.parent, student_name: r.student_name || undefined }));
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1056,6 +1379,32 @@ export class CommunicationRepository {
   }
 
   private async fetchStaffUsers(schoolId: string, locationId?: string, onlyTeachers?: boolean): Promise<any[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = "u.school_id = $1 AND u.deleted_at IS NULL AND u.status = 'ACTIVE'";
+      if (onlyTeachers) {
+        where += " AND UPPER(COALESCE(ut.code, '')) IN ('TEACHER', 'FACULTY')";
+      } else {
+        where += " AND UPPER(COALESCE(ut.code, '')) IN ('STAFF', 'TEACHER', 'FACULTY', 'ADMIN', 'PRINCIPAL', 'ACCOUNTANT', 'SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN')";
+      }
+      if (locationId) {
+        params.push(locationId);
+        where += ` AND (u.primary_location_id = $${params.length} OR EXISTS (SELECT 1 FROM user_location_access ula WHERE ula.user_id = u.id AND ula.location_id = $${params.length}))`;
+      }
+      const res = await this.pg.query<any>(
+        `SELECT u.id, u.first_name, u.last_name, u.email, u.phone,
+                json_build_object('code', ut.code, 'name', ut.name) AS user_type,
+                d.name AS designation
+         FROM users u
+         LEFT JOIN user_types ut ON ut.id = u.user_type_id
+         LEFT JOIN staff_profiles sp ON sp.user_id = u.id
+         LEFT JOIN designations d ON d.id = sp.designation_id
+         WHERE ${where}`,
+        params
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -1098,6 +1447,23 @@ export class CommunicationRepository {
   }
 
   private async fetchAllSchoolUsers(schoolId: string, locationId?: string): Promise<any[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'u.school_id = $1 AND u.deleted_at IS NULL';
+      if (locationId) {
+        params.push(locationId);
+        where += ` AND (u.primary_location_id = $${params.length} OR EXISTS (SELECT 1 FROM user_location_access ula WHERE ula.user_id = u.id AND ula.location_id = $${params.length}))`;
+      }
+      const res = await this.pg.query<any>(
+        `SELECT u.id, u.first_name, u.last_name, u.email, u.phone, ut.code AS user_type_code
+         FROM users u
+         LEFT JOIN user_types ut ON ut.id = u.user_type_id
+         WHERE ${where}`,
+        params
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!

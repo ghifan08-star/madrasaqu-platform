@@ -33,8 +33,20 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [availableStaff, setAvailableStaff] = useState<any[]>([]);
+  const [schoolStaff, setSchoolStaff] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState<boolean>(false);
+  const [isCertifyModalOpen, setIsCertifyModalOpen] = useState<boolean>(false);
+  const [certifyForm, setCertifyForm] = useState({
+    user_id: '',
+    license_number: '',
+    license_type: 'SIM_B1',
+    license_expiry: '',
+    contact_number: '',
+    notes: '',
+  });
+  const [certifyError, setCertifyError] = useState<string>('');
+  const [certifying, setCertifying] = useState<boolean>(false);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [assignmentHistory, setAssignmentHistory] = useState<VehicleDriverAssignment[]>([]);
   const [historyVehicle, setHistoryVehicle] = useState<Vehicle | null>(null);
@@ -54,17 +66,59 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
   const loadData = async () => {
     try {
       setLoading(true);
-      const [vRes, staffRes] = await Promise.all([
+      const [vRes, staffRes, directoryStaffRes] = await Promise.all([
         api.get<any>('/transport/vehicles', { status: 'ACTIVE', limit: 100 }),
         api.get<any[]>('/transport/drivers/available'),
+        canAssignDriver ? api.get<User[]>('/people/staff').catch(() => []) : Promise.resolve([]),
       ]);
       const vList: Vehicle[] = Array.isArray(vRes) ? vRes : (vRes?.data || []);
       setVehicles(vList);
       if (staffRes) setAvailableStaff(staffRes);
+      if (Array.isArray(directoryStaffRes)) setSchoolStaff(directoryStaffRes);
     } catch (err) {
       console.error('Error loading driver data:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenCertify = () => {
+    setCertifyForm({
+      user_id: schoolStaff[0]?.id || '',
+      license_number: '',
+      license_type: 'SIM_B1',
+      license_expiry: '',
+      contact_number: '',
+      notes: '',
+    });
+    setCertifyError('');
+    setIsCertifyModalOpen(true);
+  };
+
+  const handleCertifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!certifyForm.user_id || !certifyForm.license_number.trim() || certifyForm.license_number.trim().length < 3) {
+      setCertifyError('Pilih pegawai dan masukkan nomor SIM minimal 3 karakter.');
+      return;
+    }
+    try {
+      setCertifying(true);
+      setCertifyError('');
+      await api.post('/transport/drivers/profile', {
+        user_id: certifyForm.user_id,
+        license_number: certifyForm.license_number.trim(),
+        license_type: certifyForm.license_type,
+        license_expiry: certifyForm.license_expiry || undefined,
+        contact_number: certifyForm.contact_number || undefined,
+        notes: certifyForm.notes || undefined,
+        status: 'ACTIVE',
+      });
+      setIsCertifyModalOpen(false);
+      await loadData();
+    } catch (err: any) {
+      setCertifyError(err.message || 'Gagal mendaftarkan profil pengemudi tersertifikasi.');
+    } finally {
+      setCertifying(false);
     }
   };
 
@@ -140,6 +194,16 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
             </p>
           </div>
         </div>
+        {canAssignDriver && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleOpenCertify}
+            icon={<Plus className="w-4 h-4" />}
+          >
+            Certify Transport Driver
+          </Button>
+        )}
       </div>
 
       {/* Fleet Driver Assignments Table */}
@@ -254,6 +318,110 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
         </div>
       </Card>
 
+      {/* Certify Transport Driver Modal */}
+      {isCertifyModalOpen && (
+        <Modal
+          isOpen={true}
+          onClose={() => !certifying && setIsCertifyModalOpen(false)}
+          title="Register Certified Transport Driver"
+        >
+          <form onSubmit={handleCertifySubmit} className="space-y-4">
+            {certifyError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{certifyError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+                Staff Member *
+              </label>
+              <select
+                value={certifyForm.user_id}
+                onChange={(e) => setCertifyForm({ ...certifyForm, user_id: e.target.value })}
+                className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+                required
+              >
+                <option value="">-- Select Staff Member --</option>
+                {schoolStaff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {`${s.first_name || ''} ${s.last_name || ''}`.trim() || s.username} ({s.staff_profile?.employee_code || s.email})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+                  Driving License Number *
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  placeholder="e.g. SIM-B1-2026-001"
+                  value={certifyForm.license_number}
+                  onChange={(e) => setCertifyForm({ ...certifyForm, license_number: e.target.value })}
+                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+                  License Type
+                </label>
+                <select
+                  value={certifyForm.license_type}
+                  onChange={(e) => setCertifyForm({ ...certifyForm, license_type: e.target.value })}
+                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+                >
+                  <option value="SIM_B1">SIM B1 (Bus / Commercial)</option>
+                  <option value="SIM_B2">SIM B2 (Heavy Vehicle)</option>
+                  <option value="SIM_A">SIM A (Light Vehicle)</option>
+                  <option value="COMMERCIAL_HEAVY">Commercial Heavy</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+                  License Expiry Date
+                </label>
+                <input
+                  type="date"
+                  value={certifyForm.license_expiry}
+                  onChange={(e) => setCertifyForm({ ...certifyForm, license_expiry: e.target.value })}
+                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+                />
+              </div>
+              <div>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+                  Contact Phone
+                </label>
+                <input
+                  type="text"
+                  placeholder="08..."
+                  value={certifyForm.contact_number}
+                  onChange={(e) => setCertifyForm({ ...certifyForm, contact_number: e.target.value })}
+                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <Button variant="secondary" size="sm" type="button" onClick={() => setIsCertifyModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" size="sm" type="submit" disabled={certifying}>
+                {certifying ? 'Saving...' : 'Save Certified Driver'}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
       {/* Driver Assignment Modal */}
       {isAssignModalOpen && selectedVehicle && (
         <Modal
@@ -302,9 +470,23 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                 )}
               </select>
               {availableStaff.length === 0 && (
-                <p className="text-2xs text-amber-600 mt-1">
-                  No eligible transport drivers found. Drivers must have a certified transport driver profile.
-                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-2xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
+                  <span>
+                    No eligible transport drivers found. Drivers must have a certified transport driver profile.
+                  </span>
+                  {canAssignDriver && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAssignModalOpen(false);
+                        handleOpenCertify();
+                      }}
+                      className="font-semibold underline shrink-0"
+                    >
+                      Register Driver
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 

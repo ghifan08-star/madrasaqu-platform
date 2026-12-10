@@ -25,12 +25,16 @@ export function SchoolSetupWizard() {
   const { hasPermission } = usePermission();
   const [step, setStep] = useState(0);
   const [counts, setCounts] = useState<Counts>(empty);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState('');
   const [unknown, setUnknown] = useState<string[]>([]);
   const can = (code: string) => hasPermission(code);
   const load = useCallback(async () => {
-    if (!userContext?.school_id) return;
+    if (!userContext?.school_id) {
+      setLoading(false);
+      return;
+    }
     setLoading(true); setError('');
     const requests: [keyof Counts, string, string][] = [
       ['sessions', '/academics/sessions?includeInactive=true', 'academic_sessions.view'],
@@ -46,7 +50,7 @@ export function SchoolSetupWizard() {
       try { const data = await api.get<unknown>(endpoint); next[key] = Array.isArray(data) ? data.filter((item: any) => item.status !== 'INACTIVE').length : 0; }
       catch { failed.push(key); }
     }));
-    setCounts(next); setUnknown(failed);
+    setCounts(next); setUnknown(failed); setHasLoaded(true);
     if (failed.length) setError('Sebagian data belum dapat dibaca. Coba segarkan ringkasan.');
     setLoading(false);
   }, [userContext?.school_id, branches, userContext?.permissions]);
@@ -61,7 +65,7 @@ export function SchoolSetupWizard() {
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Panduan Persiapan Sekolah</h1><p className="mt-1 text-sm text-slate-500">Panduan opsional. Status dihitung dari data sekolah saat ini.</p></div><Button type="button" variant="outline" onClick={() => void load()} disabled={loading}>Segarkan status</Button></div>
     {isDemoMode && <p className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950">Mode Demo hanya simulasi. Uji penyimpanan memerlukan akun operasional non-Demo.</p>}
     {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950">{error}</p>}
-    <Card className="p-5"><div className="flex items-center justify-between gap-3"><strong className="text-sm">Progres data</strong><span role="status" className="text-sm">{ready} dari {accessible.filter(Boolean).length} tahap terisi</span></div><progress aria-label="Progres persiapan sekolah" value={ready} max={Math.max(1, accessible.filter(Boolean).length)} className="mt-3 w-full accent-blue-600"/><p className="mt-2 text-xs text-slate-500">Tahap tanpa izin tidak dihitung. Segarkan setelah mengubah data di modul lain.</p></Card>
+    <Card className="p-5"><div className="flex items-center justify-between gap-3"><strong className="text-sm">Progres data</strong><span role="status" className="text-sm">{loading || !hasLoaded ? 'Memuat status data sekolah...' : `${ready} dari ${accessible.filter(Boolean).length} tahap terisi`}</span></div><progress aria-label="Progres persiapan sekolah" value={hasLoaded ? ready : undefined} max={Math.max(1, accessible.filter(Boolean).length)} className="mt-3 w-full accent-blue-600"/><p className="mt-2 text-xs text-slate-500">Tahap tanpa izin tidak dihitung. Segarkan setelah mengubah data di modul lain.</p></Card>
     <div className="grid gap-4 lg:grid-cols-[15rem_1fr]"><nav aria-label="Tahapan persiapan sekolah" className="space-y-1">{stages.map((item, index) => <button key={item.title} type="button" onClick={() => setStep(index)} aria-current={step === index ? 'step' : undefined} className={`w-full rounded-lg px-3 py-3 text-left text-sm ${step === index ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-100'}`}><span className="mr-2 font-semibold">{index + 1}.</span>{item.title}<span className="ml-2 text-xs">{index < 6 ? accessible[index] ? complete[index] ? '✓ Terisi' : 'Perlu diisi' : 'Tanpa akses' : ''}</span></button>)}</nav>
       <Card className="p-5"><h2 className="text-lg font-semibold">{stage.title}</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{stage.description}</p>
         {step === 0 && <p className="mt-4 text-sm">Sekolah: <strong>{userContext?.school_name || 'Belum tersedia'}</strong> · Cabang aktif: <strong>{counts.locations}</strong></p>}

@@ -148,6 +148,10 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
     setErrorMessage(null);
 
     if (parentForm.create_login_access) {
+      if (!parentForm.login_username || parentForm.login_username.trim().length < 3) {
+        setErrorMessage('Username must be at least 3 characters when login access is enabled.');
+        return;
+      }
       if (!parentForm.login_password || parentForm.login_password.length < 6) {
         setErrorMessage('Password must be at least 6 characters long.');
         return;
@@ -168,6 +172,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
         phone: parentForm.phone || undefined,
         location_id: parentForm.location_id || activeBranch?.id || locations[0]?.id,
         create_login_access: parentForm.create_login_access,
+        username: parentForm.create_login_access ? parentForm.login_username.trim() : undefined,
         login_password: parentForm.create_login_access ? parentForm.login_password : undefined,
         login_status: parentForm.create_login_access ? parentForm.login_status : undefined,
       };
@@ -675,8 +680,18 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 <div className="flex items-center justify-between text-[11px] text-slate-500 bg-white p-2 rounded border border-indigo-100">
                   <span>School ID Context:</span>
                   <span className="font-mono font-bold text-indigo-700">
-                    {userContext?.school_id_code || 'MAK-ALH-001'}
+                    {userContext?.school_id_code || activeBranch?.school_id_code || '-'}
                   </span>
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Username / Login ID *</label>
+                  <Input
+                    required={parentForm.create_login_access}
+                    value={parentForm.login_username}
+                    onChange={e => setParentForm({ ...parentForm, login_username: e.target.value.toLowerCase() })}
+                    placeholder="Min. 3 karakter, contoh: wali.ahmad"
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

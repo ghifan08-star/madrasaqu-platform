@@ -766,7 +766,7 @@ peopleRouter.get('/parents', requirePermission(['users.view', 'parents.view']), 
 peopleRouter.post('/parents', requirePermission(['users.create', 'parents.manage']), async (req: Request, res: Response): Promise<void> => {
   try {
     const schema = z.object({
-      username: z.string().min(3).max(100),
+      username: z.string().min(3).max(100).optional(),
       email: z.string().email(),
       phone: z.string().optional(),
       first_name: z.string().min(1).max(100),
@@ -774,6 +774,11 @@ peopleRouter.post('/parents', requirePermission(['users.create', 'parents.manage
       last_name: z.string().optional(),
       location_id: z.string().uuid().optional(),
       student_ids: z.array(z.string().uuid()).optional(),
+      student_links: z.array(z.object({
+        student_user_id: z.string().uuid(),
+        relationship_type: z.string().optional(),
+        is_emergency_contact: z.boolean().optional(),
+      })).optional(),
       relationship_type: z.string().optional(),
       is_emergency_contact: z.boolean().optional(),
       create_login_access: z.boolean().optional(),
@@ -783,6 +788,23 @@ peopleRouter.post('/parents', requirePermission(['users.create', 'parents.manage
       subcategory_ids: z.array(z.string().uuid()).optional(),
       tag_ids: z.array(z.string().uuid()).optional(),
       label_ids: z.array(z.string().uuid()).optional(),
+    }).superRefine((val, ctx) => {
+      if (val.create_login_access) {
+        if (!val.username || val.username.trim().length < 3) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Username minimal 3 karakter wajib diisi jika akses login dipilih',
+            path: ['username'],
+          });
+        }
+        if (!val.login_password || val.login_password.length < 6) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Password minimal 6 karakter wajib diisi jika akses login dipilih',
+            path: ['login_password'],
+          });
+        }
+      }
     });
     const parsed = schema.parse(req.body);
     const created = await peopleService.createParent(req.userContext!.school_id!, parsed, req.userContext!.user_id);

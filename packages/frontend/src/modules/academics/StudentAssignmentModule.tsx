@@ -4,7 +4,7 @@
 // Governed by students.class_assign permission and data scopes
 // ========================================================================
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   GraduationCap,
   Plus,
@@ -66,6 +66,8 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [selectedClassId, setSelectedClassId] = useState<string>('');
   const [selectedSectionId, setSelectedSectionId] = useState<string>('');
+  const [loadingSections, setLoadingSections] = useState(false);
+  const sectionReqSeqRef = useRef(0);
 
   // Enrolled Students
   const [enrollments, setEnrollments] = useState<StudentAcademicEnrollment[]>([]);
@@ -143,16 +145,24 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
   // 2. Load configured sections for the selected session and class
   // ----------------------------------------------------------------------
   const loadConfiguredSections = async () => {
+    const seq = ++sectionReqSeqRef.current;
     if (!selectedSessionId || !selectedClassId) {
       setAvailableClassSections([]);
       setSelectedSectionId('');
+      setLoadingSections(false);
       return;
     }
+    setLoadingSections(true);
     try {
       const offerings = await api.get<AcademicClassSection[]>(
         `/academics/class-sections?sessionId=${selectedSessionId}&classId=${selectedClassId}`
       );
-      const validOfferings = offerings || [];
+      if (seq !== sectionReqSeqRef.current) return;
+      const validOfferings = [...(offerings || [])].sort((a, b) => {
+        const aName = (a.section?.name || (a as any).section_name || '').trim();
+        const bName = (b.section?.name || (b as any).section_name || '').trim();
+        return aName.localeCompare(bName, undefined, { numeric: true });
+      });
       setAvailableClassSections(validOfferings);
 
       if (validOfferings.length > 0) {
@@ -168,11 +178,16 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
         setSelectedStudentIds(new Set());
       }
     } catch (err) {
+      if (seq !== sectionReqSeqRef.current) return;
       console.error('Failed to load class sections:', err);
       setAvailableClassSections([]);
       setSelectedSectionId('');
       setEnrollments([]);
       setAvailableStudents([]);
+    } finally {
+      if (seq === sectionReqSeqRef.current) {
+        setLoadingSections(false);
+      }
     }
   };
 
@@ -241,7 +256,8 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
   }, [selectedSessionId, selectedClassId]);
 
   useEffect(() => {
-    if (selectedSessionId && selectedLocationId && selectedClassId && selectedSectionId) {
+    const sectionMatchesClass = availableClassSections.some(cs => cs.section_id === selectedSectionId);
+    if (!loadingSections && selectedSessionId && selectedLocationId && selectedClassId && selectedSectionId && sectionMatchesClass) {
       loadEnrollments();
       loadAvailableStudents();
     } else {
@@ -249,7 +265,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
       setAvailableStudents([]);
       setSelectedStudentIds(new Set());
     }
-  }, [selectedSessionId, selectedLocationId, selectedClassId, selectedSectionId]);
+  }, [selectedSessionId, selectedLocationId, selectedClassId, selectedSectionId, loadingSections, availableClassSections]);
 
   // Debounced search for available students
   useEffect(() => {
@@ -492,6 +508,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               value={selectedSessionId}
               onChange={e => {
                 setSelectedSessionId(e.target.value);
+                setAvailableClassSections([]);
                 setSelectedSectionId('');
                 setEnrollments([]);
                 setAvailableStudents([]);
@@ -541,6 +558,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               value={selectedClassId}
               onChange={e => {
                 setSelectedClassId(e.target.value);
+                setAvailableClassSections([]);
                 setSelectedSectionId('');
                 setEnrollments([]);
                 setAvailableStudents([]);
@@ -569,7 +587,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
                 setSelectedStudentIds(new Set());
               }}
               className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-800 font-medium focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-              disabled={availableClassSections.length === 0}
+              disabled={loadingSections || availableClassSections.length === 0}
             >
               {availableClassSections.length === 0 ? (
                 <option value="">No sections configured for this class</option>
@@ -627,6 +645,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               disabled={
                 selectedStudentIds.size === 0 ||
                 !selectedSectionId ||
+                loadingSections ||
                 enrolling ||
                 availableClassSections.length === 0
               }

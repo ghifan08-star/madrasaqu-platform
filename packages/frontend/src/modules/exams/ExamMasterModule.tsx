@@ -22,8 +22,10 @@ import {
   Edit3,
   Award,
   ArrowRight,
+  ShieldAlert,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
+import { usePermission } from '../../hooks/usePermission.js';
 import { api } from '../../api/client.js';
 import {
   ExamMaster,
@@ -54,6 +56,10 @@ const EXAM_STATUSES = ['DRAFT', 'SCHEDULED', 'ONGOING', 'COMPLETED', 'RESULTS_RE
 
 export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
   const { openTab } = useWorkspace();
+  const { hasPermission } = usePermission();
+  const canCreateExam = hasPermission('exams.create');
+  const canUpdateExam = hasPermission('exams.update');
+  const canDeleteExam = hasPermission('exams.delete');
   const [exams, setExams] = useState<ExamMaster[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
@@ -218,6 +224,8 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           <Button
             variant="primary"
             onClick={handleOpenCreateModal}
+            disabled={!canCreateExam}
+            title={!canCreateExam ? 'Memerlukan izin exams.create' : undefined}
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Plus className="w-4 h-4" />
@@ -225,6 +233,15 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           </Button>
         </div>
       </div>
+
+      {!canCreateExam && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            Mode lihat-saja: akun Anda belum memiliki izin <span className="font-mono font-semibold">exams.create</span> untuk membuat agenda ujian. Hubungi Admin Sekolah / gunakan role <strong>SCHOOL_ADMIN</strong> atau operator kurikulum yang berwenang.
+          </span>
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
@@ -350,8 +367,9 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                         <select
                           value={ex.status}
                           onChange={(e) => handleUpdateStatus(ex.id, e.target.value)}
-                          className="text-[10px] bg-transparent border border-slate-200 rounded px-1 py-0.5 text-slate-500 hover:text-slate-900 focus:outline-hidden"
-                          title="Change Exam Status"
+                          disabled={!canUpdateExam}
+                          className="text-[10px] bg-transparent border border-slate-200 rounded px-1 py-0.5 text-slate-500 hover:text-slate-900 focus:outline-hidden disabled:opacity-50"
+                          title={!canUpdateExam ? 'Memerlukan izin exams.update' : 'Change Exam Status'}
                         >
                           {EXAM_STATUSES.map((st) => (
                             <option key={st} value={st}>{st}</option>
@@ -459,6 +477,8 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenEditModal(ex)}
+                          disabled={!canUpdateExam}
+                          title={!canUpdateExam ? 'Memerlukan izin exams.update' : 'Edit Exam'}
                           className="h-7 w-7 p-0 text-slate-500 hover:text-slate-900"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -467,6 +487,8 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDelete(ex.id, ex.exam_name)}
+                          disabled={!canDeleteExam}
+                          title={!canDeleteExam ? 'Memerlukan izin exams.delete' : 'Delete Exam'}
                           className="h-7 w-7 p-0 text-slate-400 hover:text-rose-600"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

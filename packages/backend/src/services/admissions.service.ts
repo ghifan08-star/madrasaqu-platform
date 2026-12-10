@@ -271,7 +271,7 @@ export class AdmissionsService {
     if (!userContext.is_super_admin && userContext.school_id !== schoolId) {
       throw new Error('Unauthorized tenant conversion attempt');
     }
-    if (isSupabaseDatabaseActive()) {
+    if (isSupabaseDatabaseActive() || isPostgresDatabaseActive()) {
       const locationId = conversionData.location_id || userContext.active_location_id;
       if (!locationId) throw new Error('Branch is required for conversion');
       const { login_password, ...safeData } = conversionData;

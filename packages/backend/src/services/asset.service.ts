@@ -255,7 +255,7 @@ export class AssetService {
     schoolId: string,
     data: Partial<Asset> & { updated_by?: string }, insideMemory = false): Promise<Asset> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.updateAsset(id, schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('EDIT', schoolId, id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('EDIT', schoolId, id, data);
     const existing = await this.getAssetById(id, schoolId);
 
     // If location changed, log movement
@@ -283,7 +283,7 @@ export class AssetService {
 
   async deleteAsset(id: string, schoolId: string, insideMemory = false): Promise<boolean> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.deleteAsset(id, schoolId, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('DELETE', schoolId, id, {});
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('DELETE', schoolId, id, {});
     const asset = await this.getAssetById(id, schoolId);
     if (asset.status === 'ASSIGNED') {
       throw new Error('Cannot delete an asset that is currently assigned to a user/custodian. Please return it first.');
@@ -315,7 +315,7 @@ export class AssetService {
       assigned_by?: string;
     }, insideMemory = false): Promise<AssetAssignment> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.assignAsset(schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('ASSIGN', schoolId, data.asset_id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('ASSIGN', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 
     if (asset.status === 'ASSIGNED') {
@@ -363,7 +363,7 @@ export class AssetService {
       remarks?: string;
     }, insideMemory = false): Promise<AssetAssignment> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.returnAsset(assignmentId, schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('RETURN', schoolId, assignmentId, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('RETURN', schoolId, assignmentId, data);
     const assignment = await this.repo.getAssignmentById(assignmentId, schoolId);
     if (!assignment) throw new Error('Assignment record not found.');
     if (!assignment.is_active && assignment.actual_return_date) {
@@ -417,7 +417,7 @@ export class AssetService {
       moved_by?: string;
     }, insideMemory = false): Promise<AssetMovement> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.transferAsset(schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('TRANSFER', schoolId, data.asset_id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('TRANSFER', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 
     const movement = await this.repo.createMovement({
@@ -476,7 +476,7 @@ export class AssetService {
     }, insideMemory = false
   ): Promise<AssetMaintenance> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.scheduleMaintenance(schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_START', schoolId, data.asset_id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_START', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 
     const record = await this.repo.createMaintenanceRecord({
@@ -519,7 +519,7 @@ export class AssetService {
     }, insideMemory = false
   ): Promise<AssetMaintenance> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.completeMaintenance(id, schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_COMPLETE', schoolId, id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_COMPLETE', schoolId, id, data);
     const maint = await this.repo.getMaintenanceById(id, schoolId);
     if (!maint) throw new Error('Maintenance record not found.');
 
@@ -568,7 +568,7 @@ export class AssetService {
       created_by?: string;
     }, insideMemory = false): Promise<AssetDisposal> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.disposeAsset(schoolId, data, true));
-    if (isSupabaseDatabaseActive()) return this.repo.executeLifecycle('DISPOSE', schoolId, data.asset_id, data);
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('DISPOSE', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 
     if (asset.status === 'ASSIGNED') {

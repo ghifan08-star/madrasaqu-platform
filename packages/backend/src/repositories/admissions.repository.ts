@@ -12,15 +12,34 @@ import {
   AdmissionApplication,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
+  isPostgresDatabaseActive,
   isSupabaseDatabaseActive,
+  PostgresDatabaseClient,
 } from '../db/client.js';
 
 export class AdmissionsRepository {
   private mem = getMemoryDbClient();
 
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
+
   async convertApplicationAtomic(schoolId: string, applicationId: string, actorId: string, payload: Record<string, unknown>): Promise<any> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ result: any }>(
+        'SELECT admissions_convert_atomic($1::uuid, $2::uuid, $3::uuid, $4::jsonb) AS result',
+        [schoolId, applicationId, actorId, JSON.stringify(payload)]
+      );
+      if (!row || !row.result) throw new Error('Application conversion rejected');
+      return row.result;
+    }
     const client = getSupabaseClient();
     if (!isSupabaseDatabaseActive() || !client) throw new Error('Admissions database unavailable');
     const { data, error } = await client.rpc('admissions_convert_atomic', {
@@ -34,6 +53,9 @@ export class AdmissionsRepository {
   // 1. Admission Lead Sources
   // ======================================================================
   async getSources(schoolId: string): Promise<AdmissionSource[]> {
+    if (this.pg) {
+      return this.pg.findAll<AdmissionSource>('admission_sources', 'school_id = $1 ORDER BY name ASC', [schoolId]);
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -61,6 +83,16 @@ export class AdmissionsRepository {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
+
+    if (this.pg) {
+      return this.pg.insert<AdmissionSource>('admission_sources', {
+        id: record.id,
+        school_id: record.school_id,
+        name: record.name,
+        code: record.code,
+        is_active: record.is_active,
+      });
+    }
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -90,6 +122,39 @@ export class AdmissionsRepository {
       search?: string;
     }
   ): Promise<AdmissionEnquiry[]> {
+    if (this.pg) {
+      let sql = `SELECT e.*,
+           TO_CHAR(e.enquiry_date, 'YYYY-MM-DD') AS enquiry_date,
+           TO_CHAR(e.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+           CASE WHEN c.id IS NOT NULL THEN jsonb_build_object('id', c.id, 'name', c.name) ELSE NULL END AS seeking_class,
+           CASE WHEN src.id IS NOT NULL THEN jsonb_build_object('id', src.id, 'name', src.name, 'code', src.code) ELSE NULL END AS source
+         FROM admission_enquiries e
+         LEFT JOIN classes c ON c.id = e.seeking_class_id
+         LEFT JOIN admission_sources src ON src.id = e.source_id
+         WHERE e.school_id = $1 AND e.deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (filters?.status && filters.status !== 'ALL') {
+        params.push(filters.status);
+        sql += ` AND e.status = $${params.length}`;
+      }
+      if (filters?.source_type) {
+        params.push(filters.source_type);
+        sql += ` AND e.source_type = $${params.length}`;
+      }
+      if (filters?.sessionId) {
+        params.push(filters.sessionId);
+        sql += ` AND e.academic_session_id = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(e.enquiry_number) LIKE $${idx} OR LOWER(e.student_first_name) LIKE $${idx} OR LOWER(COALESCE(e.student_last_name,'')) LIKE $${idx} OR LOWER(e.parent_name) LIKE $${idx} OR e.primary_phone LIKE $${idx})`;
+      }
+      sql += ` ORDER BY e.created_at DESC`;
+      const res = await this.pg.query<AdmissionEnquiry>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -144,6 +209,22 @@ export class AdmissionsRepository {
   }
 
   async getEnquiryById(schoolId: string, id: string): Promise<AdmissionEnquiry | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AdmissionEnquiry>(
+        `SELECT e.*,
+           TO_CHAR(e.enquiry_date, 'YYYY-MM-DD') AS enquiry_date,
+           TO_CHAR(e.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+           CASE WHEN c.id IS NOT NULL THEN jsonb_build_object('id', c.id, 'name', c.name) ELSE NULL END AS seeking_class,
+           CASE WHEN src.id IS NOT NULL THEN jsonb_build_object('id', src.id, 'name', src.name, 'code', src.code) ELSE NULL END AS source
+         FROM admission_enquiries e
+         LEFT JOIN classes c ON c.id = e.seeking_class_id
+         LEFT JOIN admission_sources src ON src.id = e.source_id
+         WHERE e.school_id = $1 AND e.id = $2 AND e.deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, id]
+      );
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -167,10 +248,13 @@ export class AdmissionsRepository {
   async createEnquiry(enquiry: Partial<AdmissionEnquiry>): Promise<AdmissionEnquiry> {
     const id = enquiry.id || crypto.randomUUID();
     const year = new Date().getFullYear();
-    const count = this.mem.findAll('admission_enquiries', () => true).length + 1;
+    const count = this.pg
+      ? Number((await this.pg.queryOne<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM admission_enquiries WHERE school_id = $1', [enquiry.school_id!]))?.cnt || 0) + 1
+      : this.mem.findAll('admission_enquiries', () => true).length + 1;
+    const randomSuffix = crypto.randomBytes(2).toString('hex').toUpperCase();
     const enquiryNumber =
       enquiry.enquiry_number ||
-      `ENQ-${year}-${String(count).padStart(4, '0')}`;
+      `ENQ-${year}-${String(count).padStart(4, '0')}-${randomSuffix}`;
 
     const record: AdmissionEnquiry = {
       id,
@@ -199,6 +283,33 @@ export class AdmissionsRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      const inserted = await this.pg.insert<AdmissionEnquiry>('admission_enquiries', {
+        id: record.id,
+        school_id: record.school_id,
+        academic_session_id: record.academic_session_id || null,
+        enquiry_number: record.enquiry_number,
+        enquiry_date: record.enquiry_date,
+        source_id: record.source_id || null,
+        source_type: record.source_type,
+        student_first_name: record.student_first_name,
+        student_last_name: record.student_last_name || null,
+        date_of_birth: record.date_of_birth || null,
+        gender: record.gender || null,
+        seeking_class_id: record.seeking_class_id || null,
+        previous_school: record.previous_school || null,
+        parent_name: record.parent_name,
+        parent_relation: record.parent_relation,
+        primary_phone: record.primary_phone,
+        alternate_phone: record.alternate_phone || null,
+        email: record.email || null,
+        address: record.address || null,
+        status: record.status,
+        notes: record.notes || null,
+      });
+      return (await this.getEnquiryById(record.school_id, inserted.id)) || inserted;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -220,6 +331,13 @@ export class AdmissionsRepository {
     id: string,
     updates: Partial<AdmissionEnquiry>
   ): Promise<AdmissionEnquiry | null> {
+    if (this.pg) {
+      const existing = await this.getEnquiryById(schoolId, id);
+      if (!existing) return null;
+      await this.pg.update('admission_enquiries', id, updates);
+      return this.getEnquiryById(schoolId, id);
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -244,6 +362,21 @@ export class AdmissionsRepository {
   // 3. Follow-ups
   // ======================================================================
   async getFollowups(schoolId: string, enquiryId: string): Promise<AdmissionFollowup[]> {
+    if (this.pg) {
+      const res = await this.pg.query<AdmissionFollowup>(
+        `SELECT f.*,
+           TO_CHAR(f.followup_date, 'YYYY-MM-DD') AS followup_date,
+           TO_CHAR(f.next_followup_date, 'YYYY-MM-DD') AS next_followup_date,
+           CASE WHEN u.id IS NOT NULL THEN jsonb_build_object('first_name', u.first_name, 'last_name', u.last_name) ELSE NULL END AS handled_by_user
+         FROM admission_followups f
+         LEFT JOIN users u ON u.id = f.handled_by
+         WHERE f.school_id = $1 AND f.enquiry_id = $2
+         ORDER BY f.followup_date DESC, f.created_at DESC`,
+        [schoolId, enquiryId]
+      );
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -277,6 +410,20 @@ export class AdmissionsRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      return this.pg.insert<AdmissionFollowup>('admission_followups', {
+        id: record.id,
+        school_id: record.school_id,
+        enquiry_id: record.enquiry_id,
+        followup_date: record.followup_date,
+        next_followup_date: record.next_followup_date || null,
+        contacted_via: record.contacted_via,
+        response_notes: record.response_notes,
+        status: record.status,
+        handled_by: record.handled_by || null,
+      });
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -305,6 +452,39 @@ export class AdmissionsRepository {
       search?: string;
     }
   ): Promise<AdmissionApplication[]> {
+    if (this.pg) {
+      let sql = `SELECT a.*,
+           TO_CHAR(a.application_date, 'YYYY-MM-DD') AS application_date,
+           TO_CHAR(a.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+           CASE WHEN c.id IS NOT NULL THEN jsonb_build_object('id', c.id, 'name', c.name) ELSE NULL END AS class,
+           CASE WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name) ELSE NULL END AS section
+         FROM admission_applications a
+         LEFT JOIN classes c ON c.id = a.class_id
+         LEFT JOIN sections s ON s.id = a.section_id
+         WHERE a.school_id = $1 AND a.deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (filters?.status && filters.status !== 'ALL') {
+        params.push(filters.status);
+        sql += ` AND a.status = $${params.length}`;
+      }
+      if (filters?.classId) {
+        params.push(filters.classId);
+        sql += ` AND a.class_id = $${params.length}`;
+      }
+      if (filters?.sessionId) {
+        params.push(filters.sessionId);
+        sql += ` AND a.academic_session_id = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(a.application_number) LIKE $${idx} OR LOWER(a.student_first_name) LIKE $${idx} OR LOWER(COALESCE(a.student_last_name,'')) LIKE $${idx} OR LOWER(a.primary_contact_name) LIKE $${idx} OR a.primary_contact_phone LIKE $${idx})`;
+      }
+      sql += ` ORDER BY a.created_at DESC`;
+      const res = await this.pg.query<AdmissionApplication>(sql, params);
+      return res.rows;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let query = getSupabaseClient()!
@@ -359,6 +539,22 @@ export class AdmissionsRepository {
   }
 
   async getApplicationById(schoolId: string, id: string): Promise<AdmissionApplication | null> {
+    if (this.pg) {
+      return this.pg.queryOne<AdmissionApplication>(
+        `SELECT a.*,
+           TO_CHAR(a.application_date, 'YYYY-MM-DD') AS application_date,
+           TO_CHAR(a.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+           CASE WHEN c.id IS NOT NULL THEN jsonb_build_object('id', c.id, 'name', c.name) ELSE NULL END AS class,
+           CASE WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name) ELSE NULL END AS section
+         FROM admission_applications a
+         LEFT JOIN classes c ON c.id = a.class_id
+         LEFT JOIN sections s ON s.id = a.section_id
+         WHERE a.school_id = $1 AND a.id = $2 AND a.deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, id]
+      );
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -382,10 +578,13 @@ export class AdmissionsRepository {
   async createApplication(app: Partial<AdmissionApplication>): Promise<AdmissionApplication> {
     const id = app.id || crypto.randomUUID();
     const year = new Date().getFullYear();
-    const count = this.mem.findAll('admission_applications', () => true).length + 1;
+    const count = this.pg
+      ? Number((await this.pg.queryOne<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM admission_applications WHERE school_id = $1', [app.school_id!]))?.cnt || 0) + 1
+      : this.mem.findAll('admission_applications', () => true).length + 1;
+    const randomSuffix = crypto.randomBytes(2).toString('hex').toUpperCase();
     const appNumber =
       app.application_number ||
-      `APP-${year}-${String(count).padStart(4, '0')}`;
+      `APP-${year}-${String(count).padStart(4, '0')}-${randomSuffix}`;
 
     const record: AdmissionApplication = {
       id,
@@ -419,6 +618,36 @@ export class AdmissionsRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      const inserted = await this.pg.insert<AdmissionApplication>('admission_applications', {
+        id: record.id,
+        school_id: record.school_id,
+        enquiry_id: record.enquiry_id || null,
+        academic_session_id: record.academic_session_id,
+        application_number: record.application_number,
+        application_date: record.application_date,
+        class_id: record.class_id,
+        section_id: record.section_id || null,
+        student_first_name: record.student_first_name,
+        student_middle_name: record.student_middle_name || null,
+        student_last_name: record.student_last_name || null,
+        date_of_birth: record.date_of_birth,
+        gender: record.gender,
+        blood_group: record.blood_group || null,
+        nationality: record.nationality || 'Indonesian',
+        religion: record.religion || null,
+        category: record.category || null,
+        primary_contact_name: record.primary_contact_name,
+        primary_contact_phone: record.primary_contact_phone,
+        primary_contact_email: record.primary_contact_email || null,
+        primary_contact_relation: record.primary_contact_relation,
+        address: record.address || null,
+        documents: JSON.stringify(record.documents || []),
+        status: record.status,
+      });
+      return (await this.getApplicationById(record.school_id, inserted.id)) || inserted;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -440,6 +669,15 @@ export class AdmissionsRepository {
     id: string,
     updates: Partial<AdmissionApplication>
   ): Promise<AdmissionApplication | null> {
+    if (this.pg) {
+      const existing = await this.getApplicationById(schoolId, id);
+      if (!existing) return null;
+      const clean = { ...updates } as Record<string, any>;
+      if (clean.documents !== undefined) clean.documents = JSON.stringify(clean.documents);
+      await this.pg.update('admission_applications', id, clean);
+      return this.getApplicationById(schoolId, id);
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!

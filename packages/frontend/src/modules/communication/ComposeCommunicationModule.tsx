@@ -16,8 +16,10 @@ import {
   BookmarkCheck,
   Building2,
   RefreshCw,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
+import { usePermission } from '../../hooks/usePermission.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
 import {
@@ -47,7 +49,11 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
   initialTemplateId,
 }) => {
   const { activeBranch, branches } = useAuth();
+  const { hasPermission } = usePermission();
   const { openTab } = useWorkspace();
+  const canCreateNotice = hasPermission('communication.create');
+  const canPublishNotice = hasPermission('communication.publish');
+  const canScheduleNotice = hasPermission('communication.schedule');
 
   // Wizard Step (1: Details, 2: Audience, 3: Message, 4: Delivery, 5: Preview)
   const [currentStep, setCurrentStep] = useState<number>(1);
@@ -304,7 +310,8 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             variant="secondary"
             size="sm"
             onClick={handleSaveDraft}
-            disabled={saving || publishing}
+            disabled={saving || publishing || !canCreateNotice}
+            title={!canCreateNotice ? 'Memerlukan izin communication.create' : undefined}
             icon={<Save className="w-4 h-4" />}
           >
             {saving ? 'Saving...' : 'Save Draft'}
@@ -320,6 +327,18 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
           </Button>
         </div>
       </div>
+
+      {!canCreateNotice && (
+        <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            Izin terbatas: menyimpan draf pengumuman memerlukan <span className="font-mono font-semibold">communication.create</span>.
+            {canPublishNotice || canScheduleNotice
+              ? ' Akun Anda hanya memiliki izin publish/schedule tanpa create draft.'
+              : ' Tetapkan role SCHOOL_ADMIN atau role komunikasi yang sesuai bila diperlukan.'}
+          </span>
+        </div>
+      )}
 
       {/* Notifications */}
       {successMessage && (
@@ -927,7 +946,8 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 variant="secondary"
                 size="sm"
                 onClick={handleSaveDraft}
-                disabled={saving || publishing}
+                disabled={saving || publishing || !canCreateNotice}
+                title={!canCreateNotice ? 'Memerlukan izin communication.create' : undefined}
                 icon={<Save className="w-4 h-4" />}
               >
                 Save Draft
@@ -937,7 +957,18 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 variant="primary"
                 size="sm"
                 onClick={handlePublish}
-                disabled={saving || publishing}
+                disabled={
+                  saving ||
+                  publishing ||
+                  (deliveryMode === 'SCHEDULE' ? !canScheduleNotice : !canPublishNotice)
+                }
+                title={
+                  deliveryMode === 'SCHEDULE' && !canScheduleNotice
+                    ? 'Memerlukan izin communication.schedule'
+                    : deliveryMode !== 'SCHEDULE' && !canPublishNotice
+                    ? 'Memerlukan izin communication.publish'
+                    : undefined
+                }
                 icon={<Send className="w-4 h-4" />}
               >
                 {publishing

@@ -23,12 +23,23 @@ import {
   User,
 } from '../types/index.js';
 import {
+  getDatabaseClient,
+  isPostgresDatabaseActive,
+  PostgresDatabaseClient,
   getMemoryDbClient,
   getSupabaseClient,
   isSupabaseDatabaseActive,
 } from '../db/client.js';
 import { academicRepository } from './academic.repository.js';
 import { locationRepository } from './location.repository.js';
+
+function pickExamCols(record: Record<string, any>, allowed: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const col of allowed) {
+    if (record[col] !== undefined) out[col] = record[col];
+  }
+  return out;
+}
 
 export interface ExamMasterFilters {
   academicSessionId?: string;
@@ -80,10 +91,45 @@ export interface ExamResultFilters {
 export class ExamsRepository {
   private mem = getMemoryDbClient();
 
+  private get pg(): PostgresDatabaseClient | null {
+    if (isPostgresDatabaseActive()) {
+      const client = getDatabaseClient();
+      if (client instanceof PostgresDatabaseClient) return client;
+    }
+    return null;
+  }
+
   // ======================================================================
   // 1. Exam Master
   // ======================================================================
   async findExams(schoolId: string, filters?: ExamMasterFilters): Promise<ExamMaster[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search}%`);
+        const idx = params.length;
+        where += ` AND (exam_name ILIKE $${idx} OR exam_code ILIKE $${idx})`;
+      }
+      const res = await this.pg.query<ExamMaster>(
+        `SELECT id, school_id, academic_session_id, exam_name, exam_code, exam_type, description,
+                TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+                TO_CHAR(end_date, 'YYYY-MM-DD') AS end_date,
+                status, created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_master WHERE ${where} ORDER BY start_date DESC`,
+        params
+      );
+      return this.enrichExams(schoolId, res.rows);
+    }
+
     let rawList: ExamMaster[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -129,6 +175,17 @@ export class ExamsRepository {
   }
 
   async findExamById(schoolId: string, id: string): Promise<ExamMaster | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<ExamMaster>(
+        `SELECT id, school_id, academic_session_id, exam_name, exam_code, exam_type, description,
+                TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+                TO_CHAR(end_date, 'YYYY-MM-DD') AS end_date,
+                status, created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_master WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL LIMIT 1`,
+        [schoolId, id]
+      );
+      return row ? (await this.enrichExams(schoolId, [row]))[0] || null : null;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -158,6 +215,19 @@ export class ExamsRepository {
 
   async findExamByCode(schoolId: string, academicSessionId: string, code: string): Promise<ExamMaster | null> {
     const formattedCode = code.trim().toUpperCase();
+    if (this.pg) {
+      const row = await this.pg.queryOne<ExamMaster>(
+        `SELECT id, school_id, academic_session_id, exam_name, exam_code, exam_type, description,
+                TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+                TO_CHAR(end_date, 'YYYY-MM-DD') AS end_date,
+                status, created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_master
+         WHERE school_id = $1 AND academic_session_id = $2 AND UPPER(exam_code) = $3 AND deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, academicSessionId, formattedCode]
+      );
+      return row ? (await this.enrichExams(schoolId, [row]))[0] || null : null;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -209,6 +279,17 @@ export class ExamsRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      const inserted = await this.pg.insert<ExamMaster>(
+        'exam_master',
+        pickExamCols(record as Record<string, any>, [
+          'id', 'school_id', 'academic_session_id', 'exam_name', 'exam_code', 'exam_type',
+          'description', 'start_date', 'end_date', 'status', 'created_by', 'updated_by',
+        ])
+      );
+      return (await this.findExamById(schoolId, inserted.id)) || inserted;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: dbData, error } = await getSupabaseClient()!
@@ -245,6 +326,16 @@ export class ExamsRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      const payload = pickExamCols(updates as Record<string, any>, [
+        'academic_session_id', 'exam_name', 'exam_code', 'exam_type', 'description',
+        'start_date', 'end_date', 'status', 'updated_by',
+      ]);
+      const row = await this.pg.updateWhere<ExamMaster>('exam_master', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      if (!row) return null;
+      return this.findExamById(schoolId, id);
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: dbData, error } = await getSupabaseClient()!
@@ -275,6 +366,12 @@ export class ExamsRepository {
   }
 
   async deleteExam(schoolId: string, id: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE exam_master SET deleted_at = NOW(), updated_at = NOW() WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -302,6 +399,44 @@ export class ExamsRepository {
   // 2. Exam Structures & Subject Mappings
   // ======================================================================
   async findStructures(schoolId: string, filters?: ExamStructureFilters): Promise<ExamStructure[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.examId) {
+        params.push(filters.examId);
+        where += ` AND exam_id = $${params.length}`;
+      }
+      if (filters?.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      if (filters?.classId) {
+        params.push(filters.classId);
+        where += ` AND class_id = $${params.length}`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      if (filters?.sectionId) {
+        params.push(filters.sectionId);
+        if (filters.exactSection) {
+          where += ` AND section_id = $${params.length}`;
+        } else {
+          where += ` AND (section_id = $${params.length} OR section_id IS NULL)`;
+        }
+      }
+      const res = await this.pg.query<ExamStructure>(
+        `SELECT * FROM exam_structures WHERE ${where} ORDER BY created_at DESC`,
+        params
+      );
+      return this.enrichStructures(schoolId, res.rows);
+    }
+
     let rawStructures: ExamStructure[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -387,6 +522,24 @@ export class ExamsRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      await this.pg.withTransaction(async (tx) => {
+        await tx.query(
+          `INSERT INTO exam_structures (id, school_id, exam_id, academic_session_id, location_id, class_id, section_id, status, created_by, updated_by)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [record.id, record.school_id, record.exam_id, record.academic_session_id, record.location_id, record.class_id, record.section_id, record.status, record.created_by, record.updated_by]
+        );
+        for (const subj of subjects) {
+          await tx.query(
+            `INSERT INTO exam_structure_subjects (id, school_id, exam_structure_id, subject_id, maximum_marks, passing_marks, grade_applicable, weightage, created_by, updated_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+            [crypto.randomUUID(), schoolId, id, subj.subject_id, Number(subj.maximum_marks), Number(subj.passing_marks), subj.grade_applicable ?? true, subj.weightage ?? 100, data.created_by || null, data.updated_by || null]
+          );
+        }
+      });
+      return (await this.findStructureById(schoolId, id))!;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: dbData, error } = await getSupabaseClient()!
@@ -466,6 +619,31 @@ export class ExamsRepository {
       updated_at: now,
     };
 
+    if (this.pg) {
+      await this.pg.withTransaction(async (tx) => {
+        const payload = pickExamCols(updates as Record<string, any>, ['exam_id', 'academic_session_id', 'location_id', 'class_id', 'section_id', 'status', 'updated_by']);
+        const keys = Object.keys(payload);
+        if (keys.length > 0) {
+          const setClauses = keys.map((k, idx) => `${k} = $${idx + 1}`).join(', ');
+          await tx.query(
+            `UPDATE exam_structures SET ${setClauses}, updated_at = NOW() WHERE id = $${keys.length + 1} AND school_id = $${keys.length + 2}`,
+            [...keys.map((k) => payload[k]), id, schoolId]
+          );
+        }
+        if (subjects) {
+          await tx.query('DELETE FROM exam_structure_subjects WHERE exam_structure_id = $1 AND school_id = $2', [id, schoolId]);
+          for (const subj of subjects) {
+            await tx.query(
+              `INSERT INTO exam_structure_subjects (id, school_id, exam_structure_id, subject_id, maximum_marks, passing_marks, grade_applicable, weightage, created_by, updated_by)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+              [crypto.randomUUID(), schoolId, id, subj.subject_id, Number(subj.maximum_marks), Number(subj.passing_marks), subj.grade_applicable ?? true, subj.weightage ?? 100, data.updated_by || null, data.updated_by || null]
+            );
+          }
+        }
+      });
+      return this.findStructureById(schoolId, id);
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { error } = await getSupabaseClient()!
@@ -542,6 +720,12 @@ export class ExamsRepository {
   }
 
   async deleteStructure(schoolId: string, id: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE exam_structures SET deleted_at = NOW(), updated_at = NOW() WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -568,6 +752,52 @@ export class ExamsRepository {
   // 3. Exam Schedules
   // ======================================================================
   async findSchedules(schoolId: string, filters?: ExamScheduleFilters): Promise<ExamSchedule[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.examId) {
+        params.push(filters.examId);
+        where += ` AND exam_id = $${params.length}`;
+      }
+      if (filters?.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      if (filters?.classId) {
+        params.push(filters.classId);
+        where += ` AND class_id = $${params.length}`;
+      }
+      if (filters?.subjectId) {
+        params.push(filters.subjectId);
+        where += ` AND subject_id = $${params.length}`;
+      }
+      if (filters?.examDate) {
+        params.push(filters.examDate);
+        where += ` AND exam_date = $${params.length}::date`;
+      }
+      if (filters?.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      if (filters?.sectionId) {
+        params.push(filters.sectionId);
+        where += ` AND (section_id = $${params.length} OR section_id IS NULL)`;
+      }
+      const res = await this.pg.query<ExamSchedule>(
+        `SELECT id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                subject_id, TO_CHAR(exam_date, 'YYYY-MM-DD') AS exam_date, start_time, end_time,
+                venue, COALESCE(maximum_marks, 100)::float8 AS maximum_marks, instructions, status,
+                created_by, created_at, updated_at, deleted_at
+         FROM exam_schedules WHERE ${where} ORDER BY exam_date ASC, start_time ASC`,
+        params
+      );
+      return this.enrichSchedules(schoolId, res.rows);
+    }
+
     let rawList: ExamSchedule[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -621,6 +851,17 @@ export class ExamsRepository {
   }
 
   async findScheduleById(schoolId: string, id: string): Promise<ExamSchedule | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<ExamSchedule>(
+        `SELECT id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                subject_id, TO_CHAR(exam_date, 'YYYY-MM-DD') AS exam_date, start_time, end_time,
+                venue, COALESCE(maximum_marks, 100)::float8 AS maximum_marks, instructions, status,
+                created_by, created_at, updated_at, deleted_at
+         FROM exam_schedules WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL LIMIT 1`,
+        [schoolId, id]
+      );
+      return row ? (await this.enrichSchedules(schoolId, [row]))[0] || null : null;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -691,6 +932,18 @@ export class ExamsRepository {
       deleted_at: null,
     };
 
+    if (this.pg) {
+      const inserted = await this.pg.insert<ExamSchedule>(
+        'exam_schedules',
+        pickExamCols(record as Record<string, any>, [
+          'id', 'school_id', 'exam_id', 'academic_session_id', 'location_id', 'class_id',
+          'section_id', 'subject_id', 'exam_date', 'start_time', 'end_time', 'venue',
+          'maximum_marks', 'instructions', 'status', 'created_by',
+        ])
+      );
+      return (await this.findScheduleById(schoolId, inserted.id)) || inserted;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: dbData, error } = await getSupabaseClient()!
@@ -726,6 +979,16 @@ export class ExamsRepository {
       updated_at: new Date().toISOString(),
     };
 
+    if (this.pg) {
+      const payload = pickExamCols(updates as Record<string, any>, [
+        'exam_id', 'academic_session_id', 'location_id', 'class_id', 'section_id',
+        'subject_id', 'exam_date', 'start_time', 'end_time', 'venue',
+        'maximum_marks', 'instructions', 'status',
+      ]);
+      const row = await this.pg.updateWhere<ExamSchedule>('exam_schedules', payload, 'id = $1 AND school_id = $2', [id, schoolId]);
+      return row ? this.findScheduleById(schoolId, id) : null;
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data: dbData, error } = await getSupabaseClient()!
@@ -756,6 +1019,12 @@ export class ExamsRepository {
   }
 
   async deleteSchedule(schoolId: string, id: string): Promise<boolean> {
+    if (this.pg) {
+      return (await this.pg.execute(
+        'UPDATE exam_schedules SET deleted_at = NOW(), updated_at = NOW() WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      )) > 0;
+    }
     const now = new Date().toISOString();
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -782,6 +1051,17 @@ export class ExamsRepository {
   // 4. Grade Rules
   // ======================================================================
   async findGradeRules(schoolId: string): Promise<GradeRule[]> {
+    if (this.pg) {
+      const res = await this.pg.query<GradeRule>(
+        `SELECT id, school_id, grade_name, min_percentage::float8 AS min_percentage,
+                max_percentage::float8 AS max_percentage, grade_point::float8 AS grade_point,
+                description, status, created_at, updated_at
+         FROM grade_rules WHERE school_id = $1 AND status = 'ACTIVE'
+         ORDER BY min_percentage DESC`,
+        [schoolId]
+      );
+      if (res.rows.length > 0) return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -824,6 +1104,40 @@ export class ExamsRepository {
   // 5. Exam Marks
   // ======================================================================
   async findMarks(schoolId: string, filters: ExamMarksFilters): Promise<ExamMark[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId, filters.examId, filters.classId];
+      let where = 'school_id = $1 AND exam_id = $2 AND class_id = $3 AND deleted_at IS NULL';
+      if (filters.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      if (filters.sectionId) {
+        params.push(filters.sectionId);
+        where += ` AND section_id = $${params.length}`;
+      }
+      if (filters.subjectId) {
+        params.push(filters.subjectId);
+        where += ` AND subject_id = $${params.length}`;
+      }
+      if (filters.studentUserId) {
+        params.push(filters.studentUserId);
+        where += ` AND student_user_id = $${params.length}`;
+      }
+      const res = await this.pg.query<ExamMark>(
+        `SELECT id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                student_user_id, subject_id, maximum_marks::float8 AS maximum_marks,
+                passing_marks::float8 AS passing_marks, obtained_marks::float8 AS obtained_marks,
+                attendance_status, remarks, status, created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_marks WHERE ${where}`,
+        params
+      );
+      return this.enrichMarks(schoolId, res.rows);
+    }
+
     let rawMarks: ExamMark[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -870,6 +1184,62 @@ export class ExamsRepository {
   }
 
   async upsertMarks(schoolId: string, marksData: Array<Partial<ExamMark>>): Promise<ExamMark[]> {
+    if (this.pg) {
+      const savedPg: ExamMark[] = [];
+      for (const item of marksData) {
+        const obtained = item.attendance_status === 'PRESENT' && item.obtained_marks !== undefined && item.obtained_marks !== null
+          ? Number(item.obtained_marks)
+          : null;
+        const row = await this.pg.queryOne<ExamMark>(
+          `INSERT INTO exam_marks (
+             id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+             student_user_id, subject_id, maximum_marks, passing_marks, obtained_marks,
+             attendance_status, remarks, status, created_by, updated_by
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+           ON CONFLICT (school_id, exam_id, student_user_id, subject_id)
+           DO UPDATE SET
+             academic_session_id = EXCLUDED.academic_session_id,
+             location_id = EXCLUDED.location_id,
+             class_id = EXCLUDED.class_id,
+             section_id = EXCLUDED.section_id,
+             maximum_marks = EXCLUDED.maximum_marks,
+             passing_marks = EXCLUDED.passing_marks,
+             obtained_marks = EXCLUDED.obtained_marks,
+             attendance_status = EXCLUDED.attendance_status,
+             remarks = EXCLUDED.remarks,
+             status = EXCLUDED.status,
+             updated_by = EXCLUDED.updated_by,
+             updated_at = NOW(),
+             deleted_at = NULL
+           RETURNING id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                     student_user_id, subject_id, maximum_marks::float8 AS maximum_marks,
+                     passing_marks::float8 AS passing_marks, obtained_marks::float8 AS obtained_marks,
+                     attendance_status, remarks, status, created_by, updated_by, created_at, updated_at, deleted_at`,
+          [
+            item.id || crypto.randomUUID(),
+            schoolId,
+            item.exam_id!,
+            item.academic_session_id!,
+            item.location_id!,
+            item.class_id!,
+            item.section_id!,
+            item.student_user_id!,
+            item.subject_id!,
+            Number(item.maximum_marks),
+            Number(item.passing_marks),
+            obtained,
+            item.attendance_status || 'PRESENT',
+            item.remarks || null,
+            item.status || 'ENTERED',
+            item.created_by || null,
+            item.updated_by || null,
+          ]
+        );
+        if (row) savedPg.push(row);
+      }
+      return this.enrichMarks(schoolId, savedPg);
+    }
+
     const savedList: ExamMark[] = [];
     const now = new Date().toISOString();
 
@@ -939,6 +1309,45 @@ export class ExamsRepository {
   // 6. Exam Results & Publication Snapshots
   // ======================================================================
   async findResults(schoolId: string, filters: ExamResultFilters): Promise<ExamResult[]> {
+    if (this.pg) {
+      const params: any[] = [schoolId, filters.examId];
+      let where = 'school_id = $1 AND exam_id = $2 AND deleted_at IS NULL';
+      if (filters.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      if (filters.classId) {
+        params.push(filters.classId);
+        where += ` AND class_id = $${params.length}`;
+      }
+      if (filters.sectionId) {
+        params.push(filters.sectionId);
+        where += ` AND section_id = $${params.length}`;
+      }
+      if (filters.studentUserId) {
+        params.push(filters.studentUserId);
+        where += ` AND student_user_id = $${params.length}`;
+      }
+      if (filters.status) {
+        params.push(filters.status);
+        where += ` AND status = $${params.length}`;
+      }
+      const res = await this.pg.query<ExamResult>(
+        `SELECT id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                student_user_id, total_obtained_marks::float8 AS total_obtained_marks,
+                total_maximum_marks::float8 AS total_maximum_marks,
+                percentage::float8 AS percentage, grade, result_status, status,
+                published_at, published_by, created_at, updated_at, deleted_at
+         FROM exam_results WHERE ${where}`,
+        params
+      );
+      return this.enrichResults(schoolId, res.rows);
+    }
+
     let rawResults: ExamResult[] = [];
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -988,6 +1397,86 @@ export class ExamsRepository {
     schoolId: string,
     payloads: Array<{ result: Partial<ExamResult>; details: Array<Partial<ExamResultDetail>> }>
   ): Promise<ExamResult[]> {
+    if (this.pg) {
+      const savedPg: ExamResult[] = [];
+      await this.pg.withTransaction(async (tx) => {
+        for (const item of payloads) {
+          const rowRes = await tx.query<ExamResult>(
+            `INSERT INTO exam_results (
+               id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+               student_user_id, total_obtained_marks, total_maximum_marks, percentage,
+               grade, result_status, status, published_at, published_by
+             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+             ON CONFLICT (school_id, exam_id, student_user_id)
+             DO UPDATE SET
+               academic_session_id = EXCLUDED.academic_session_id,
+               location_id = EXCLUDED.location_id,
+               class_id = EXCLUDED.class_id,
+               section_id = EXCLUDED.section_id,
+               total_obtained_marks = EXCLUDED.total_obtained_marks,
+               total_maximum_marks = EXCLUDED.total_maximum_marks,
+               percentage = EXCLUDED.percentage,
+               grade = EXCLUDED.grade,
+               result_status = EXCLUDED.result_status,
+               status = EXCLUDED.status,
+               published_at = EXCLUDED.published_at,
+               published_by = EXCLUDED.published_by,
+               updated_at = NOW(),
+               deleted_at = NULL
+             RETURNING id, school_id, exam_id, academic_session_id, location_id, class_id, section_id,
+                       student_user_id, total_obtained_marks::float8 AS total_obtained_marks,
+                       total_maximum_marks::float8 AS total_maximum_marks,
+                       percentage::float8 AS percentage, grade, result_status, status,
+                       published_at, published_by, created_at, updated_at, deleted_at`,
+            [
+              item.result.id || crypto.randomUUID(),
+              schoolId,
+              item.result.exam_id!,
+              item.result.academic_session_id!,
+              item.result.location_id!,
+              item.result.class_id!,
+              item.result.section_id!,
+              item.result.student_user_id!,
+              Number(item.result.total_obtained_marks) || 0,
+              Number(item.result.total_maximum_marks) || 0,
+              Number(item.result.percentage) || 0,
+              item.result.grade || 'F',
+              item.result.result_status || 'PASS',
+              item.result.status || 'DRAFT',
+              item.result.published_at || null,
+              item.result.published_by || null,
+            ]
+          );
+          const savedRow = rowRes.rows[0];
+          if (!savedRow) continue;
+          await tx.query('DELETE FROM exam_result_details WHERE exam_result_id = $1 AND school_id = $2', [savedRow.id, schoolId]);
+          for (const d of item.details) {
+            await tx.query(
+              `INSERT INTO exam_result_details (
+                 id, school_id, exam_result_id, subject_id, subject_name,
+                 maximum_marks, passing_marks, obtained_marks, attendance_status, grade, is_pass
+               ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+              [
+                crypto.randomUUID(),
+                schoolId,
+                savedRow.id,
+                d.subject_id!,
+                d.subject_name!,
+                Number(d.maximum_marks),
+                Number(d.passing_marks),
+                d.obtained_marks !== undefined && d.obtained_marks !== null ? Number(d.obtained_marks) : null,
+                d.attendance_status || 'PRESENT',
+                d.grade || '',
+                d.is_pass ?? true,
+              ]
+            );
+          }
+          savedPg.push(savedRow);
+        }
+      });
+      return this.enrichResults(schoolId, savedPg);
+    }
+
     const savedResults: ExamResult[] = [];
     const now = new Date().toISOString();
 
@@ -1112,7 +1601,23 @@ export class ExamsRepository {
     const publishedExams = exams.filter((e) => e.status === 'PUBLISHED').length;
 
     let allResults: ExamResult[] = [];
-    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+    if (this.pg) {
+      const params: any[] = [schoolId];
+      let where = 'school_id = $1 AND deleted_at IS NULL';
+      if (filters?.academicSessionId) {
+        params.push(filters.academicSessionId);
+        where += ` AND academic_session_id = $${params.length}`;
+      }
+      if (filters?.locationId) {
+        params.push(filters.locationId);
+        where += ` AND location_id = $${params.length}`;
+      }
+      const res = await this.pg.query<ExamResult>(
+        `SELECT percentage::float8 AS percentage, status FROM exam_results WHERE ${where}`,
+        params
+      );
+      allResults = res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
           .from('exam_results')
@@ -1132,7 +1637,7 @@ export class ExamsRepository {
       }
     }
 
-    if (allResults.length === 0) {
+    if (!this.pg && allResults.length === 0) {
       allResults = this.mem.findAll('exam_results', (r: ExamResult) => {
         if (r.school_id !== schoolId) return false;
         if (r.deleted_at) return false;
@@ -1185,6 +1690,17 @@ export class ExamsRepository {
   }
 
   private async findRawExams(schoolId: string): Promise<ExamMaster[]> {
+    if (this.pg) {
+      const res = await this.pg.query<ExamMaster>(
+        `SELECT id, school_id, academic_session_id, exam_name, exam_code, exam_type, description,
+                TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+                TO_CHAR(end_date, 'YYYY-MM-DD') AS end_date,
+                status, created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_master WHERE school_id = $1 AND deleted_at IS NULL`,
+        [schoolId]
+      );
+      return res.rows;
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -1216,7 +1732,19 @@ export class ExamsRepository {
     const structIds = structures.map((s) => s.id);
     let structureSubjects: ExamStructureSubject[] = [];
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient() && structIds.length > 0) {
+    if (this.pg && structIds.length > 0) {
+      const res = await this.pg.query<ExamStructureSubject>(
+        `SELECT id, school_id, exam_structure_id, subject_id,
+                maximum_marks::float8 AS maximum_marks,
+                passing_marks::float8 AS passing_marks,
+                grade_applicable, weightage::float8 AS weightage,
+                created_by, updated_by, created_at, updated_at, deleted_at
+         FROM exam_structure_subjects
+         WHERE exam_structure_id = ANY($1::uuid[]) AND deleted_at IS NULL`,
+        [structIds]
+      );
+      structureSubjects = res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient() && structIds.length > 0) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('exam_structure_subjects')
@@ -1232,7 +1760,7 @@ export class ExamsRepository {
       }
     }
 
-    if (structureSubjects.length === 0 && structIds.length > 0) {
+    if (!this.pg && structureSubjects.length === 0 && structIds.length > 0) {
       structureSubjects = this.mem.findAll('exam_structure_subjects', (s: ExamStructureSubject) => (
         structIds.includes(s.exam_structure_id) && !s.deleted_at
       )) as ExamStructureSubject[];
@@ -1301,7 +1829,14 @@ export class ExamsRepository {
     const studentUserIds = Array.from(new Set(marks.map((m) => m.student_user_id)));
     const studentMap = new Map<string, any>();
 
-    if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
+    if (this.pg && studentUserIds.length > 0) {
+      const res = await this.pg.query<any>(
+        `SELECT id, first_name, last_name, email, phone, avatar_url, user_type_id, status
+         FROM users WHERE id = ANY($1::uuid[])`,
+        [studentUserIds]
+      );
+      res.rows.forEach((u: any) => studentMap.set(u.id, u));
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('users')
@@ -1315,10 +1850,12 @@ export class ExamsRepository {
       }
     }
 
-    for (const uid of studentUserIds) {
-      if (!studentMap.has(uid)) {
-        const u = this.mem.findById('users', uid) as User | null;
-        if (u) studentMap.set(uid, { ...u, password_hash: undefined });
+    if (!this.pg) {
+      for (const uid of studentUserIds) {
+        if (!studentMap.has(uid)) {
+          const u = this.mem.findById('users', uid) as User | null;
+          if (u) studentMap.set(uid, { ...u, password_hash: undefined });
+        }
       }
     }
 
@@ -1346,7 +1883,19 @@ export class ExamsRepository {
 
     // Load Result Details
     let detailsList: ExamResultDetail[] = [];
-    if (isSupabaseDatabaseActive() && getSupabaseClient() && resultIds.length > 0) {
+    if (this.pg && resultIds.length > 0) {
+      const res = await this.pg.query<ExamResultDetail>(
+        `SELECT id, school_id, exam_result_id, subject_id, subject_name,
+                maximum_marks::float8 AS maximum_marks,
+                passing_marks::float8 AS passing_marks,
+                obtained_marks::float8 AS obtained_marks,
+                attendance_status, grade, is_pass, created_at
+         FROM exam_result_details
+         WHERE exam_result_id = ANY($1::uuid[])`,
+        [resultIds]
+      );
+      detailsList = res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient() && resultIds.length > 0) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('exam_result_details')
@@ -1357,7 +1906,7 @@ export class ExamsRepository {
         console.error('[ExamsRepository] Supabase load result details error:', err);
       }
     }
-    if (detailsList.length === 0 && resultIds.length > 0) {
+    if (!this.pg && detailsList.length === 0 && resultIds.length > 0) {
       detailsList = this.mem.findAll('exam_result_details', (d: ExamResultDetail) =>
         resultIds.includes(d.exam_result_id)
       ) as ExamResultDetail[];
@@ -1365,7 +1914,14 @@ export class ExamsRepository {
 
     // Load Student Users
     const studentMap = new Map<string, any>();
-    if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
+    if (this.pg && studentUserIds.length > 0) {
+      const res = await this.pg.query<any>(
+        `SELECT id, first_name, last_name, email, phone, avatar_url, user_type_id, status
+         FROM users WHERE id = ANY($1::uuid[])`,
+        [studentUserIds]
+      );
+      res.rows.forEach((u: any) => studentMap.set(u.id, u));
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('users')
@@ -1378,16 +1934,26 @@ export class ExamsRepository {
         console.error('[ExamsRepository] Supabase load result student users error:', err);
       }
     }
-    for (const uid of studentUserIds) {
-      if (!studentMap.has(uid)) {
-        const u = this.mem.findById('users', uid) as User | null;
-        if (u) studentMap.set(uid, { ...u, password_hash: undefined });
+    if (!this.pg) {
+      for (const uid of studentUserIds) {
+        if (!studentMap.has(uid)) {
+          const u = this.mem.findById('users', uid) as User | null;
+          if (u) studentMap.set(uid, { ...u, password_hash: undefined });
+        }
       }
     }
 
     // Load enrollments for roll_number / admission_number
     let enrollments: any[] = [];
-    if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
+    if (this.pg && studentUserIds.length > 0) {
+      const res = await this.pg.query<any>(
+        `SELECT student_user_id, academic_session_id, admission_number, roll_number
+         FROM student_academic_enrollments
+         WHERE school_id = $1 AND student_user_id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+        [schoolId, studentUserIds]
+      );
+      enrollments = res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
       try {
         const { data, error } = await getSupabaseClient()!
           .from('student_academic_enrollments')
@@ -1400,7 +1966,7 @@ export class ExamsRepository {
         console.error('[ExamsRepository] Supabase load enrollments error:', err);
       }
     }
-    if (enrollments.length === 0) {
+    if (!this.pg && enrollments.length === 0) {
       enrollments = this.mem.findAll('student_academic_enrollments', (e: any) =>
         e.school_id === schoolId && studentUserIds.includes(e.student_user_id) && !e.deleted_at
       );

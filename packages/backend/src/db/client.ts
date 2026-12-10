@@ -147,6 +147,33 @@ export class PostgresDatabaseClient implements ICloudDatabaseClient {
     return res.rows[0] || null;
   }
 
+  async updateWhere<T = any>(
+    tableName: string,
+    updates: Record<string, any>,
+    whereClause: string,
+    whereParams: any[] = []
+  ): Promise<T | null> {
+    const keys = Object.keys(updates).filter((k) => k !== 'id' && k !== 'created_at' && k !== 'updated_at');
+    if (keys.length === 0) {
+      return this.queryOne<T>(`SELECT * FROM "${tableName}" WHERE ${whereClause} LIMIT 1`, whereParams);
+    }
+    const offset = whereParams.length;
+    const setClauses = keys.map((k, i) => `"${k}" = $${offset + i + 1}`).join(', ');
+    const values = [
+      ...whereParams,
+      ...keys.map((k) => {
+        const v = updates[k];
+        if (v !== null && typeof v === 'object' && !(v instanceof Date)) {
+          return JSON.stringify(v);
+        }
+        return v;
+      }),
+    ];
+    const sql = `UPDATE "${tableName}" SET ${setClauses}, updated_at = NOW() WHERE ${whereClause} RETURNING *`;
+    const res = await this.query<T>(sql, values);
+    return res.rows[0] || null;
+  }
+
   async delete(tableName: string, id: string): Promise<boolean> {
     const count = await this.execute(`DELETE FROM "${tableName}" WHERE id = $1`, [id]);
     return count > 0;

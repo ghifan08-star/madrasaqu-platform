@@ -105,8 +105,8 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
     setTitle('');
     setSubtitle('');
     setCategoryId(categories.length > 0 ? categories[0].id : '');
-    setPublisherId(publishers.length > 0 ? publishers[0].id : '');
-    setSelectedAuthorIds(authors.length > 0 ? [authors[0].id] : []);
+    setPublisherId('');
+    setSelectedAuthorIds([]);
     setIsbn('');
     setAccessionRef('');
     setSubject('');
@@ -529,7 +529,10 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Category *</label>
               <Select
-                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                options={[
+                  { value: '', label: 'Select Category' },
+                  ...categories.map((c) => ({ value: c.id, label: c.name })),
+                ]}
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 required

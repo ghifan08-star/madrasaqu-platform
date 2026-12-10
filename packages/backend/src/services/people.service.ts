@@ -11,6 +11,7 @@ import { accessControlRepository } from '../repositories/access-control.reposito
 import { auditRepository } from '../repositories/audit.repository.js';
 import { credentialsRepository } from '../repositories/credentials.repository.js';
 import { locationRepository } from '../repositories/location.repository.js';
+import { schoolRepository } from '../repositories/school.repository.js';
 import { extendedRecordsRepository } from '../repositories/extended-records.repository.js';
 import { hashPassword } from '../utils/password.js';
 import { academicService } from './academic.service.js';
@@ -154,15 +155,22 @@ export interface CreateStaffInput {
   label_ids?: string[];
 }
 
+export interface ParentStudentLinkInput {
+  student_user_id: string;
+  relationship_type?: string;
+  is_emergency_contact?: boolean;
+}
+
 export interface CreateParentInput {
   first_name: string;
   middle_name?: string;
   last_name?: string;
-  username: string;
+  username?: string;
   email: string;
   phone?: string;
   location_id?: string;
   student_ids?: string[];
+  student_links?: ParentStudentLinkInput[];
   relationship_type?: string;
   is_emergency_contact?: boolean;
   create_login_access?: boolean;
@@ -650,8 +658,14 @@ export class PeopleService {
 
     // Optional Login Access Credentials
     if (input.create_login_access && input.location_id) {
-      const loc = await locationRepository.findById(input.location_id);
-      const schoolIdCode = loc?.school_id_code || 'DEFAULT';
+      const [loc, school] = await Promise.all([
+        locationRepository.findById(input.location_id),
+        schoolRepository.findById(schoolId),
+      ]);
+      const schoolIdCode = loc?.school_id_code || school?.school_code;
+      if (!schoolIdCode) {
+        throw new Error('Selected location is missing a configured School ID.');
+      }
       await credentialsRepository.create({
         user_id: user.id,
         school_id: schoolId,
@@ -952,8 +966,14 @@ export class PeopleService {
     // Optional Login Access Credentials
     if (input.create_login_access && input.location_ids && input.location_ids.length > 0) {
       const locId = input.primary_location_id || input.location_ids[0];
-      const loc = await locationRepository.findById(locId);
-      const schoolIdCode = loc?.school_id_code || 'DEFAULT';
+      const [loc, school] = await Promise.all([
+        locationRepository.findById(locId),
+        schoolRepository.findById(schoolId),
+      ]);
+      const schoolIdCode = loc?.school_id_code || school?.school_code;
+      if (!schoolIdCode) {
+        throw new Error('Selected location is missing a configured School ID.');
+      }
       const password = input.login_password || input.password || 'password123';
       await credentialsRepository.create({
         user_id: user.id,
@@ -1116,13 +1136,32 @@ export class PeopleService {
   }
 
   async createParent(schoolId: string, input: CreateParentInput, actorId: string): Promise<User> {
+    if (input.create_login_access && (!input.login_password || input.login_password.length < 6)) {
+      throw new Error('Password must be at least 6 characters when login access is enabled');
+    }
+
     // 1. Validate parent classification
     const parentUserType = await accessControlRepository.getUserTypeByCode('PARENT', schoolId);
     if (!parentUserType) throw new Error('PARENT user type not configured in system');
 
-    // 2. Validate username & email uniqueness
-    const existingUser = await userRepository.findByUsername(input.username);
-    if (existingUser) throw new Error(`Username '${input.username}' is already taken`);
+    // 2. Resolve & validate username + email uniqueness
+    let effectiveUsername = input.username?.trim();
+    if (!effectiveUsername) {
+      if (input.create_login_access) {
+        throw new Error('Username is required when portal login access is enabled');
+      }
+      const cleanFirst = input.first_name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'wali';
+      const cleanLast = (input.last_name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const baseUsername = cleanLast ? `wali.${cleanFirst}.${cleanLast}` : `wali.${cleanFirst}`;
+      effectiveUsername = baseUsername.slice(0, 50);
+      let counter = 1;
+      while (await userRepository.findByUsername(effectiveUsername)) {
+        effectiveUsername = `${baseUsername.slice(0, 42)}.${++counter}`;
+      }
+    } else {
+      const existingUser = await userRepository.findByUsername(effectiveUsername);
+      if (existingUser) throw new Error(`Username '${effectiveUsername}' is already taken`);
+    }
 
     const existingEmail = await userRepository.findByEmail(input.email);
     if (existingEmail) throw new Error(`Email '${input.email}' is already registered`);
@@ -1131,7 +1170,7 @@ export class PeopleService {
     const user = await userRepository.create({
       school_id: schoolId,
       user_type_id: parentUserType.id,
-      username: input.username,
+      username: effectiveUsername,
       email: input.email,
       phone: input.phone,
       first_name: input.first_name,
@@ -1151,32 +1190,60 @@ export class PeopleService {
       await accessControlRepository.assignLocationToUser(user.id, input.location_id, schoolId, true, actorId);
     }
 
-    // 6. Link to student(s) if provided
-    const relationshipType = input.relationship_type || 'GUARDIAN';
-    const isEmergency = input.is_emergency_contact !== undefined ? input.is_emergency_contact : true;
+    // 6. Link to student(s) if provided (supports both student_links and student_ids)
+    const defaultRelType = input.relationship_type || 'GUARDIAN';
+    const defaultEmergency = input.is_emergency_contact !== undefined ? input.is_emergency_contact : true;
+    const linksToCreate: Array<{ student_user_id: string; relationship_type: string; is_emergency_contact: boolean }> = [];
+    if (input.student_links && input.student_links.length > 0) {
+      for (const link of input.student_links) {
+        linksToCreate.push({
+          student_user_id: link.student_user_id,
+          relationship_type: link.relationship_type || defaultRelType,
+          is_emergency_contact: link.is_emergency_contact !== undefined ? link.is_emergency_contact : defaultEmergency,
+        });
+      }
+    }
     if (input.student_ids && input.student_ids.length > 0) {
       for (const studentId of input.student_ids) {
-        await profileRepository.linkParentStudent(
-          schoolId,
-          user.id,
-          studentId,
-          relationshipType,
-          isEmergency
-        );
+        if (!linksToCreate.some(l => l.student_user_id === studentId)) {
+          linksToCreate.push({
+            student_user_id: studentId,
+            relationship_type: defaultRelType,
+            is_emergency_contact: defaultEmergency,
+          });
+        }
       }
+    }
+    for (const link of linksToCreate) {
+      await profileRepository.linkParentStudent(
+        schoolId,
+        user.id,
+        link.student_user_id,
+        link.relationship_type,
+        link.is_emergency_contact
+      );
     }
 
     // 7. Optional Login Access
-    if (input.create_login_access && input.location_id) {
-      const loc = await locationRepository.findById(input.location_id);
-      const schoolIdCode = loc?.school_id_code || 'DEFAULT';
-      const password = input.login_password || 'password123';
+    if (input.create_login_access) {
+      if (!input.location_id) {
+        throw new Error('A branch location is required when portal login access is enabled.');
+      }
+      const [loc, school] = await Promise.all([
+        locationRepository.findById(input.location_id),
+        schoolRepository.findById(schoolId),
+      ]);
+      const schoolIdCode = loc?.school_id_code || school?.school_code;
+      if (!loc || !schoolIdCode) {
+        throw new Error('Selected location is missing a configured School ID.');
+      }
+      const password = input.login_password!;
       await credentialsRepository.create({
         user_id: user.id,
         school_id: schoolId,
         location_id: input.location_id,
         school_id_code: schoolIdCode,
-        username: input.username,
+        username: effectiveUsername,
         password_hash: hashPassword(password),
         login_status: input.login_status || 'ACTIVE',
         is_super_admin: false,
@@ -1201,8 +1268,8 @@ export class PeopleService {
       record_id: user.id,
       new_values: {
         username: user.username,
-        relationship_type: relationshipType,
-        student_count: input.student_ids?.length || 0,
+        relationship_type: input.student_links?.[0]?.relationship_type || input.relationship_type || 'GUARDIAN',
+        student_count: input.student_ids?.length || input.student_links?.length || 0,
       },
     });
 

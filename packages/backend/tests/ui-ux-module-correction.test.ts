@@ -70,7 +70,7 @@ test('UI/UX + Existing Module Correction Acceptance Tests', async (t) => {
     // Dashboard card references 10 tabs
     const dashboardPath = path.join(frontendSrcDir, 'modules/dashboard/DashboardModule.tsx');
     const dashboardContent = fs.readFileSync(dashboardPath, 'utf8');
-    assert.match(dashboardContent, /Up to 10 Open Tabs/);
+    assert.match(dashboardContent, /Maks\. 10 Tab Aktif|Up to 10 Open Tabs/);
   });
 
   await t.test('TEST 4: WorkspaceTabBar layout persistence and non-blocking hierarchy', () => {

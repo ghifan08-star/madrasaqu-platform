@@ -29,7 +29,11 @@ export class AccessControlService {
   // User Types
   // ----------------------------------------------------------------------
   async listUserTypes(userContext: UserContext): Promise<UserType[]> {
-    return accessControlRepository.getUserTypes(userContext.school_id);
+    const types = await accessControlRepository.getUserTypes(userContext.school_id);
+    if (!userContext.is_super_admin) {
+      return types.filter(ut => ut.code !== 'SUPER_ADMIN');
+    }
+    return types;
   }
 
   async createUserType(
@@ -351,9 +355,31 @@ export class AccessControlService {
   }
 
   async getUserRoleAssignments(schoolId: string): Promise<Array<{ user: any; roles: Role[]; location_ids: string[] }>> {
-    const { getMemoryDbClient } = await import('../db/client.js');
-    const mem = getMemoryDbClient();
-    const users = mem.findAll('users', (u: any) => u.school_id === schoolId && !u.deleted_at);
+    const { getDatabaseClient, getMemoryDbClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive, PostgresDatabaseClient } = await import('../db/client.js');
+    let users: any[] = [];
+    if (isPostgresDatabaseActive()) {
+      const db = getDatabaseClient() as InstanceType<typeof PostgresDatabaseClient>;
+      const res = await db.query<any>(
+        `SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.status, ut.code AS user_type_code
+         FROM users u
+         LEFT JOIN user_types ut ON ut.id = u.user_type_id
+         WHERE u.school_id = $1 AND u.deleted_at IS NULL
+         ORDER BY u.first_name ASC, u.last_name ASC`,
+        [schoolId]
+      );
+      users = res.rows;
+    } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { data } = await getSupabaseClient()!
+        .from('users')
+        .select('id, username, email, first_name, last_name, status')
+        .eq('school_id', schoolId)
+        .is('deleted_at', null);
+      users = data || [];
+    } else {
+      const mem = getMemoryDbClient();
+      users = mem.findAll('users', (u: any) => u.school_id === schoolId && !u.deleted_at);
+    }
+
     const result = [];
     for (const u of users) {
       const roles = await accessControlRepository.getUserRoles(u.id);

@@ -5,7 +5,7 @@
 // and Teacher Subject Assignments. All entities strictly tenant-scoped.
 // ========================================================================
 
-import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
+import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive, PostgresDatabaseClient } from '../db/client.js';
 import {
   AcademicSession,
   ClassItem,
@@ -322,13 +322,20 @@ export class AcademicRepository {
   ): Promise<AcademicClassSection[]> {
     if (isPostgresDatabaseActive()) {
       const result = await this.pg!.query<AcademicClassSection>(
-        `SELECT acs.*, c.name AS class_name, sec.name AS section_name
+        `SELECT acs.*,
+           c.name AS class_name,
+           sec.name AS section_name,
+           to_jsonb(c) AS class,
+           to_jsonb(sec) AS section,
+           to_jsonb(sess) AS session
          FROM academic_class_sections acs
          JOIN classes c ON c.id = acs.class_id AND c.school_id = acs.school_id
          JOIN sections sec ON sec.id = acs.section_id AND sec.school_id = acs.school_id
+         JOIN academic_sessions sess ON sess.id = acs.academic_session_id AND sess.school_id = acs.school_id
          WHERE acs.school_id=$1 AND acs.academic_session_id=$2 AND acs.deleted_at IS NULL
            AND ($3::uuid IS NULL OR acs.class_id=$3::uuid)
-         ORDER BY acs.created_at DESC`, [schoolId, sessionId, classId || null]
+         ORDER BY c.numeric_order ASC, sec.name ASC, acs.created_at ASC`,
+        [schoolId, sessionId, classId || null]
       );
       return result.rows;
     }
@@ -377,7 +384,11 @@ export class AcademicRepository {
               session: sess,
               section_name: sec?.name || '',
             };
-          }).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+          }).sort((a, b) =>
+            ((a.class as any)?.display_order ?? 0) - ((b.class as any)?.display_order ?? 0) ||
+            ((a.section as any)?.display_order ?? 0) - ((b.section as any)?.display_order ?? 0) ||
+            (a.section?.name || '').localeCompare(b.section?.name || '', undefined, { numeric: true })
+          );
         }
       } catch (err) {
         console.warn('[AcademicRepository.findClassSections] Supabase query failed, falling back to memory:', err);
@@ -414,11 +425,30 @@ export class AcademicRepository {
         session: sess,
         section_name: sec?.name || '',
       };
-    }).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    }).sort((a, b) =>
+      (a.class?.display_order ?? 0) - (b.class?.display_order ?? 0) ||
+      (a.section?.display_order ?? 0) - (b.section?.display_order ?? 0) ||
+      (a.section?.name || '').localeCompare(b.section?.name || '', undefined, { numeric: true })
+    );
   }
 
   async findClassSectionById(id: string): Promise<AcademicClassSection | null> {
-    if (isPostgresDatabaseActive()) return this.pg!.queryOne<AcademicClassSection>('SELECT * FROM academic_class_sections WHERE id=$1 AND deleted_at IS NULL', [id]);
+    if (isPostgresDatabaseActive()) {
+      return this.pg!.queryOne<AcademicClassSection>(
+        `SELECT acs.*,
+           c.name AS class_name,
+           sec.name AS section_name,
+           to_jsonb(c) AS class,
+           to_jsonb(sec) AS section,
+           to_jsonb(sess) AS session
+         FROM academic_class_sections acs
+         LEFT JOIN classes c ON c.id = acs.class_id
+         LEFT JOIN sections sec ON sec.id = acs.section_id
+         LEFT JOIN academic_sessions sess ON sess.id = acs.academic_session_id
+         WHERE acs.id=$1 AND acs.deleted_at IS NULL`,
+        [id]
+      );
+    }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         const { data, error } = await getSupabaseClient()!
@@ -678,6 +708,24 @@ export class AcademicRepository {
   // 6. Subject Groups Master & Relational Items
   // ----------------------------------------------------------------------
   async findSubjectGroups(schoolId: string): Promise<SubjectGroup[]> {
+    if (isPostgresDatabaseActive()) {
+      const res = await this.pg!.query<SubjectGroup>(
+        `SELECT sg.*,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.name ASC)
+              FROM subject_group_items sgi
+              JOIN subjects s ON s.id = sgi.subject_id AND s.deleted_at IS NULL
+              WHERE sgi.subject_group_id = sg.id),
+             '[]'::jsonb
+           ) AS subjects
+         FROM subject_groups sg
+         WHERE sg.school_id = $1 AND sg.deleted_at IS NULL
+         ORDER BY sg.created_at DESC`,
+        [schoolId]
+      );
+      return res.rows;
+    }
+
     const groups = (this.mem.findAll('subject_groups', (row: SubjectGroup) =>
       row.school_id === schoolId && !row.deleted_at
     ) as SubjectGroup[]).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
@@ -692,6 +740,24 @@ export class AcademicRepository {
   }
 
   async findSubjectGroupById(id: string, schoolId?: string): Promise<SubjectGroup | null> {
+    if (isPostgresDatabaseActive()) {
+      return this.pg!.queryOne<SubjectGroup>(
+        `SELECT sg.*,
+           COALESCE(
+             (SELECT jsonb_agg(to_jsonb(s) ORDER BY s.name ASC)
+              FROM subject_group_items sgi
+              JOIN subjects s ON s.id = sgi.subject_id AND s.deleted_at IS NULL
+              WHERE sgi.subject_group_id = sg.id),
+             '[]'::jsonb
+           ) AS subjects
+         FROM subject_groups sg
+         WHERE sg.id = $1 AND sg.deleted_at IS NULL
+           AND ($2::uuid IS NULL OR sg.school_id = $2::uuid)
+         LIMIT 1`,
+        [id, schoolId || null]
+      );
+    }
+
     const grp = this.mem.findById('subject_groups', id) as SubjectGroup | null;
     if (!grp || grp.deleted_at) return null;
     if (schoolId && grp.school_id !== schoolId) return null;
@@ -707,6 +773,27 @@ export class AcademicRepository {
     data: Omit<SubjectGroup, 'id' | 'created_at' | 'updated_at'>,
     subjectIds: string[] = []
   ): Promise<SubjectGroup> {
+    if (isPostgresDatabaseActive()) {
+      return (this.pg as PostgresDatabaseClient).withTransaction(async (client) => {
+        const res = await client.query<SubjectGroup>(
+          `INSERT INTO subject_groups (school_id, code, name, description, status)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING *`,
+          [data.school_id, data.code.toUpperCase(), data.name, data.description || null, data.status || 'ACTIVE']
+        );
+        const grp = res.rows[0];
+        for (const subjId of subjectIds) {
+          await client.query(
+            `INSERT INTO subject_group_items (school_id, subject_group_id, subject_id)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (subject_group_id, subject_id) DO NOTHING`,
+            [data.school_id, grp.id, subjId]
+          );
+        }
+        return (await this.findSubjectGroupById(grp.id, data.school_id)) || grp;
+      });
+    }
+
     const grp = this.mem.insert('subject_groups', {
       ...data,
       code: data.code.toUpperCase(),
@@ -730,6 +817,39 @@ export class AcademicRepository {
     updates: Partial<SubjectGroup>,
     subjectIds?: string[]
   ): Promise<SubjectGroup | null> {
+    if (isPostgresDatabaseActive()) {
+      return (this.pg as PostgresDatabaseClient).withTransaction(async (client) => {
+        const cleanUpdates: Record<string, any> = {};
+        if (updates.name !== undefined) cleanUpdates.name = updates.name;
+        if (updates.code !== undefined) cleanUpdates.code = updates.code.toUpperCase();
+        if (updates.description !== undefined) cleanUpdates.description = updates.description;
+        if (updates.status !== undefined) cleanUpdates.status = updates.status;
+
+        const existingRes = await client.query<SubjectGroup>('SELECT * FROM subject_groups WHERE id = $1 AND deleted_at IS NULL', [id]);
+        const existing = existingRes.rows[0];
+        if (!existing) return null;
+
+        if (Object.keys(cleanUpdates).length > 0) {
+          const keys = Object.keys(cleanUpdates);
+          const setClause = keys.map((k, idx) => `${k} = $${idx + 2}`).join(', ') + ', updated_at = NOW()';
+          await client.query(`UPDATE subject_groups SET ${setClause} WHERE id = $1`, [id, ...keys.map(k => cleanUpdates[k])]);
+        }
+
+        if (subjectIds) {
+          await client.query('DELETE FROM subject_group_items WHERE subject_group_id = $1', [id]);
+          for (const subjId of subjectIds) {
+            await client.query(
+              `INSERT INTO subject_group_items (school_id, subject_group_id, subject_id)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (subject_group_id, subject_id) DO NOTHING`,
+              [existing.school_id, id, subjId]
+            );
+          }
+        }
+        return this.findSubjectGroupById(id, existing.school_id);
+      });
+    }
+
     const updated = this.mem.update('subject_groups', id, updates) as SubjectGroup | null;
     if (!updated) return null;
 
@@ -754,6 +874,7 @@ export class AcademicRepository {
   }
 
   async deleteSubjectGroup(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return this.pg!.softDelete('subject_groups', id);
     return this.mem.softDelete('subject_groups', id);
   }
 
@@ -765,6 +886,26 @@ export class AcademicRepository {
     sessionId: string,
     classId?: string
   ): Promise<AcademicClassSubject[]> {
+    if (isPostgresDatabaseActive()) {
+      const res = await this.pg!.query<AcademicClassSubject>(
+        `SELECT acs.*,
+           to_jsonb(subj) AS subject,
+           to_jsonb(sg) AS subject_group,
+           to_jsonb(c) AS class,
+           to_jsonb(sess) AS session
+         FROM academic_class_subjects acs
+         JOIN subjects subj ON subj.id = acs.subject_id
+         LEFT JOIN subject_groups sg ON sg.id = acs.subject_group_id
+         JOIN classes c ON c.id = acs.class_id
+         JOIN academic_sessions sess ON sess.id = acs.academic_session_id
+         WHERE acs.school_id = $1 AND acs.academic_session_id = $2 AND acs.deleted_at IS NULL
+           AND ($3::uuid IS NULL OR acs.class_id = $3::uuid)
+         ORDER BY subj.name ASC, acs.created_at DESC`,
+        [schoolId, sessionId, classId || null]
+      );
+      return res.rows;
+    }
+
     const rawList = this.mem.findAll('academic_class_subjects', (row: AcademicClassSubject) => {
       if (row.school_id !== schoolId) return false;
       if (row.academic_session_id !== sessionId) return false;
@@ -783,6 +924,24 @@ export class AcademicRepository {
   }
 
   async findClassSubjectById(id: string): Promise<AcademicClassSubject | null> {
+    if (isPostgresDatabaseActive()) {
+      return this.pg!.queryOne<AcademicClassSubject>(
+        `SELECT acs.*,
+           to_jsonb(subj) AS subject,
+           to_jsonb(sg) AS subject_group,
+           to_jsonb(c) AS class,
+           to_jsonb(sess) AS session
+         FROM academic_class_subjects acs
+         LEFT JOIN subjects subj ON subj.id = acs.subject_id
+         LEFT JOIN subject_groups sg ON sg.id = acs.subject_group_id
+         LEFT JOIN classes c ON c.id = acs.class_id
+         LEFT JOIN academic_sessions sess ON sess.id = acs.academic_session_id
+         WHERE acs.id = $1 AND acs.deleted_at IS NULL
+         LIMIT 1`,
+        [id]
+      );
+    }
+
     const item = this.mem.findById('academic_class_subjects', id) as AcademicClassSubject | null;
     if (!item || item.deleted_at) return null;
     return {
@@ -800,6 +959,15 @@ export class AcademicRepository {
     classId: string,
     subjectId: string
   ): Promise<AcademicClassSubject | null> {
+    if (isPostgresDatabaseActive()) {
+      return this.pg!.queryOne<AcademicClassSubject>(
+        `SELECT * FROM academic_class_subjects
+         WHERE school_id = $1 AND academic_session_id = $2 AND class_id = $3 AND subject_id = $4 AND deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, sessionId, classId, subjectId]
+      );
+    }
+
     const list = this.mem.findAll('academic_class_subjects', (row: AcademicClassSubject) =>
       row.school_id === schoolId &&
       row.academic_session_id === sessionId &&
@@ -811,14 +979,35 @@ export class AcademicRepository {
   }
 
   async createClassSubject(data: Omit<AcademicClassSubject, 'id' | 'created_at' | 'updated_at'>): Promise<AcademicClassSubject> {
+    if (isPostgresDatabaseActive()) {
+      const inserted = await this.pg!.insert<AcademicClassSubject>('academic_class_subjects', {
+        school_id: data.school_id,
+        academic_session_id: data.academic_session_id,
+        class_id: data.class_id,
+        subject_group_id: data.subject_group_id || null,
+        subject_id: data.subject_id,
+        is_required: data.is_required ?? true,
+        subject_type: data.subject_type || 'THEORY',
+        status: data.status || 'ACTIVE',
+        credits: data.credits ?? null,
+        max_marks: data.max_marks ?? null,
+      });
+      return (await this.findClassSubjectById(inserted.id)) || inserted;
+    }
     return this.mem.insert('academic_class_subjects', data) as AcademicClassSubject;
   }
 
   async updateClassSubject(id: string, updates: Partial<AcademicClassSubject>): Promise<AcademicClassSubject | null> {
+    if (isPostgresDatabaseActive()) {
+      const updated = await this.pg!.update<AcademicClassSubject>('academic_class_subjects', id, updates);
+      if (!updated) return null;
+      return this.findClassSubjectById(updated.id);
+    }
     return this.mem.update('academic_class_subjects', id, updates) as AcademicClassSubject | null;
   }
 
   async deleteClassSubject(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return this.pg!.softDelete('academic_class_subjects', id);
     return this.mem.softDelete('academic_class_subjects', id);
   }
 
@@ -837,6 +1026,66 @@ export class AcademicRepository {
       search?: string;
     }
   ): Promise<StudentAcademicEnrollment[]> {
+    if (isPostgresDatabaseActive()) {
+      let sql = `SELECT e.*,
+           (to_jsonb(u) - 'password_hash') AS student,
+           to_jsonb(sess) AS session,
+           to_jsonb(loc) AS location,
+           to_jsonb(cls) AS class,
+           to_jsonb(sec) AS section
+         FROM student_academic_enrollments e
+         LEFT JOIN users u ON u.id = e.student_user_id
+         LEFT JOIN academic_sessions sess ON sess.id = e.academic_session_id
+         LEFT JOIN locations loc ON loc.id = e.location_id
+         LEFT JOIN classes cls ON cls.id = e.class_id
+         LEFT JOIN sections sec ON sec.id = e.section_id
+         WHERE e.school_id = $1 AND e.deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (filters.sessionId) {
+        params.push(filters.sessionId);
+        sql += ` AND e.academic_session_id = $${params.length}`;
+      }
+      if (filters.locationId) {
+        params.push(filters.locationId);
+        sql += ` AND e.location_id = $${params.length}`;
+      }
+      if (filters.classId) {
+        params.push(filters.classId);
+        sql += ` AND e.class_id = $${params.length}`;
+      }
+      if (filters.sectionId) {
+        params.push(filters.sectionId);
+        sql += ` AND e.section_id = $${params.length}`;
+      }
+      if (filters.studentId) {
+        params.push(filters.studentId);
+        sql += ` AND e.student_user_id = $${params.length}`;
+      }
+      if (filters.status) {
+        if (filters.status === 'ACTIVE') {
+          sql += ` AND e.enrollment_status IN ('ENROLLED', 'ACTIVE')`;
+        } else {
+          params.push(filters.status);
+          sql += ` AND e.enrollment_status = $${params.length}`;
+        }
+      }
+      if (filters.search) {
+        params.push(`%${filters.search.toLowerCase()}%`);
+        const idx = params.length;
+        sql += ` AND (LOWER(COALESCE(e.admission_number,'')) LIKE $${idx} OR LOWER(COALESCE(e.roll_number,'')) LIKE $${idx} OR LOWER(COALESCE(u.first_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.last_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.username,'')) LIKE $${idx})`;
+      }
+      sql += ` ORDER BY NULLIF(regexp_replace(COALESCE(e.roll_number,''), '[^0-9]', '', 'g'), '')::int NULLS LAST, u.first_name ASC, e.admission_number ASC`;
+      const res = await this.pg!.query<StudentAcademicEnrollment>(sql, params);
+      return res.rows.map(row => ({
+        ...row,
+        student: row.student || undefined,
+        session: row.session || undefined,
+        location: row.location || undefined,
+        class: row.class || undefined,
+        section: row.section || undefined,
+      }));
+    }
+
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
         let q = getSupabaseClient()!
@@ -1030,6 +1279,35 @@ export class AcademicRepository {
   }
 
   async findEnrollmentById(id: string): Promise<StudentAcademicEnrollment | null> {
+    if (isPostgresDatabaseActive()) {
+      const row = await this.pg!.queryOne<StudentAcademicEnrollment>(
+        `SELECT e.*,
+           (to_jsonb(u) - 'password_hash') AS student,
+           to_jsonb(sess) AS session,
+           to_jsonb(loc) AS location,
+           to_jsonb(cls) AS class,
+           to_jsonb(sec) AS section
+         FROM student_academic_enrollments e
+         LEFT JOIN users u ON u.id = e.student_user_id
+         LEFT JOIN academic_sessions sess ON sess.id = e.academic_session_id
+         LEFT JOIN locations loc ON loc.id = e.location_id
+         LEFT JOIN classes cls ON cls.id = e.class_id
+         LEFT JOIN sections sec ON sec.id = e.section_id
+         WHERE e.id = $1 AND e.deleted_at IS NULL
+         LIMIT 1`,
+        [id]
+      );
+      if (!row) return null;
+      return {
+        ...row,
+        student: row.student || undefined,
+        session: row.session || undefined,
+        location: row.location || undefined,
+        class: row.class || undefined,
+        section: row.section || undefined,
+      };
+    }
+
     const e = this.mem.findById('student_academic_enrollments', id) as StudentAcademicEnrollment | null;
     if (!e || e.deleted_at) {
       if (isSupabaseDatabaseActive() && getSupabaseClient()) {
@@ -1079,6 +1357,31 @@ export class AcademicRepository {
     schoolId: string,
     studentUserId: string
   ): Promise<StudentAcademicEnrollment[]> {
+    if (isPostgresDatabaseActive()) {
+      const res = await this.pg!.query<StudentAcademicEnrollment>(
+        `SELECT e.*,
+           to_jsonb(sess) AS session,
+           to_jsonb(loc) AS location,
+           to_jsonb(cls) AS class,
+           to_jsonb(sec) AS section
+         FROM student_academic_enrollments e
+         LEFT JOIN academic_sessions sess ON sess.id = e.academic_session_id
+         LEFT JOIN locations loc ON loc.id = e.location_id
+         LEFT JOIN classes cls ON cls.id = e.class_id
+         LEFT JOIN sections sec ON sec.id = e.section_id
+         WHERE e.school_id = $1 AND e.student_user_id = $2 AND e.deleted_at IS NULL
+         ORDER BY e.start_date DESC, e.created_at DESC`,
+        [schoolId, studentUserId]
+      );
+      return res.rows.map(row => ({
+        ...row,
+        session: row.session || undefined,
+        location: row.location || undefined,
+        class: row.class || undefined,
+        section: row.section || undefined,
+      }));
+    }
+
     const rawList = this.mem.findAll('student_academic_enrollments', (row: StudentAcademicEnrollment) =>
       row.school_id === schoolId &&
       row.student_user_id === studentUserId &&
@@ -1095,6 +1398,29 @@ export class AcademicRepository {
   }
 
   async createEnrollment(data: Omit<StudentAcademicEnrollment, 'id' | 'created_at' | 'updated_at'>): Promise<StudentAcademicEnrollment> {
+    if (isPostgresDatabaseActive()) {
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const payload: Record<string, any> = {
+        school_id: data.school_id,
+        student_user_id: data.student_user_id,
+        academic_session_id: data.academic_session_id,
+        location_id: data.location_id,
+        class_id: data.class_id,
+        section_id: data.section_id,
+        academic_class_section_id: data.academic_class_section_id || null,
+        admission_number: data.admission_number,
+        roll_number: data.roll_number || null,
+        enrollment_status: data.enrollment_status || 'ENROLLED',
+        start_date: data.start_date || new Date().toISOString().split('T')[0],
+        end_date: data.end_date || null,
+      };
+      if (data.created_by && uuidRe.test(data.created_by)) payload.created_by = data.created_by;
+      if (data.updated_by && uuidRe.test(data.updated_by)) payload.updated_by = data.updated_by;
+
+      const inserted = await this.pg!.insert<StudentAcademicEnrollment>('student_academic_enrollments', payload);
+      return (await this.findEnrollmentById(inserted.id)) || inserted;
+    }
+
     const memRecord = this.mem.insert('student_academic_enrollments', data) as StudentAcademicEnrollment;
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1139,6 +1465,23 @@ export class AcademicRepository {
   }
 
   async updateEnrollment(id: string, updates: Partial<StudentAcademicEnrollment>): Promise<StudentAcademicEnrollment | null> {
+    if (isPostgresDatabaseActive()) {
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const clean: Record<string, any> = {};
+      const allowed = [
+        'location_id', 'class_id', 'section_id', 'academic_class_section_id',
+        'admission_number', 'roll_number', 'enrollment_status', 'start_date', 'end_date',
+      ] as const;
+      for (const k of allowed) {
+        if ((updates as any)[k] !== undefined) clean[k] = (updates as any)[k];
+      }
+      if (updates.updated_by && uuidRe.test(updates.updated_by)) clean.updated_by = updates.updated_by;
+      if (Object.keys(clean).length === 0) return this.findEnrollmentById(id);
+      const updated = await this.pg!.update<StudentAcademicEnrollment>('student_academic_enrollments', id, clean);
+      if (!updated) return null;
+      return this.findEnrollmentById(updated.id);
+    }
+
     const memUpdated = this.mem.update('student_academic_enrollments', id, updates) as StudentAcademicEnrollment | null;
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
@@ -1176,6 +1519,64 @@ export class AcademicRepository {
       status?: string;
     }
   ): Promise<TeacherSubjectAssignment[]> {
+    if (isPostgresDatabaseActive()) {
+      let sql = `SELECT tsa.*,
+           (to_jsonb(u) - 'password_hash') AS teacher,
+           to_jsonb(sess) AS session,
+           to_jsonb(loc) AS location,
+           to_jsonb(cls) AS class,
+           to_jsonb(sec) AS section,
+           to_jsonb(subj) AS subject
+         FROM teacher_subject_assignments tsa
+         LEFT JOIN users u ON u.id = tsa.teacher_user_id
+         LEFT JOIN academic_sessions sess ON sess.id = tsa.academic_session_id
+         LEFT JOIN locations loc ON loc.id = tsa.location_id
+         LEFT JOIN classes cls ON cls.id = tsa.class_id
+         LEFT JOIN sections sec ON sec.id = tsa.section_id
+         LEFT JOIN subjects subj ON subj.id = tsa.subject_id
+         WHERE tsa.school_id = $1 AND tsa.deleted_at IS NULL`;
+      const params: any[] = [schoolId];
+      if (filters.sessionId) {
+        params.push(filters.sessionId);
+        sql += ` AND tsa.academic_session_id = $${params.length}`;
+      }
+      if (filters.locationId) {
+        params.push(filters.locationId);
+        sql += ` AND tsa.location_id = $${params.length}`;
+      }
+      if (filters.classId) {
+        params.push(filters.classId);
+        sql += ` AND tsa.class_id = $${params.length}`;
+      }
+      if (filters.sectionId) {
+        params.push(filters.sectionId);
+        sql += ` AND tsa.section_id = $${params.length}`;
+      }
+      if (filters.subjectId) {
+        params.push(filters.subjectId);
+        sql += ` AND tsa.subject_id = $${params.length}`;
+      }
+      if (filters.teacherId) {
+        params.push(filters.teacherId);
+        sql += ` AND tsa.teacher_user_id = $${params.length}`;
+      }
+      if (filters.status) {
+        params.push(filters.status);
+        sql += ` AND tsa.status = $${params.length}`;
+      }
+      sql += ` ORDER BY cls.numeric_order ASC, sec.name ASC, subj.name ASC, tsa.created_at DESC`;
+      const res = await this.pg!.query<TeacherSubjectAssignment>(sql, params);
+      return res.rows.map(row => ({
+        ...row,
+        teacher: row.teacher || undefined,
+        session: row.session || undefined,
+        location: row.location || undefined,
+        class: row.class || undefined,
+        section: row.section || undefined,
+        subject: row.subject || undefined,
+      }));
+    }
+
     const rawList = this.mem.findAll('teacher_subject_assignments', (row: TeacherSubjectAssignment) => {
       if (row.school_id !== schoolId) return false;
       if (row.deleted_at) return false;
@@ -1204,6 +1605,38 @@ export class AcademicRepository {
   }
 
   async findTeacherAssignmentById(id: string): Promise<TeacherSubjectAssignment | null> {
+    if (isPostgresDatabaseActive()) {
+      const row = await this.pg!.queryOne<TeacherSubjectAssignment>(
+        `SELECT tsa.*,
+           (to_jsonb(u) - 'password_hash') AS teacher,
+           to_jsonb(sess) AS session,
+           to_jsonb(loc) AS location,
+           to_jsonb(cls) AS class,
+           to_jsonb(sec) AS section,
+           to_jsonb(subj) AS subject
+         FROM teacher_subject_assignments tsa
+         LEFT JOIN users u ON u.id = tsa.teacher_user_id
+         LEFT JOIN academic_sessions sess ON sess.id = tsa.academic_session_id
+         LEFT JOIN locations loc ON loc.id = tsa.location_id
+         LEFT JOIN classes cls ON cls.id = tsa.class_id
+         LEFT JOIN sections sec ON sec.id = tsa.section_id
+         LEFT JOIN subjects subj ON subj.id = tsa.subject_id
+         WHERE tsa.id = $1 AND tsa.deleted_at IS NULL
+         LIMIT 1`,
+        [id]
+      );
+      if (!row) return null;
+      return {
+        ...row,
+        teacher: row.teacher || undefined,
+        session: row.session || undefined,
+        location: row.location || undefined,
+        class: row.class || undefined,
+        section: row.section || undefined,
+        subject: row.subject || undefined,
+      };
+    }
+
     const a = this.mem.findById('teacher_subject_assignments', id) as TeacherSubjectAssignment | null;
     if (!a || a.deleted_at) return null;
     const teacherUser = this.mem.findById('users', a.teacher_user_id) as User | null;
@@ -1227,6 +1660,17 @@ export class AcademicRepository {
     subjectId: string,
     teacherUserId: string
   ): Promise<TeacherSubjectAssignment | null> {
+    if (isPostgresDatabaseActive()) {
+      return this.pg!.queryOne<TeacherSubjectAssignment>(
+        `SELECT * FROM teacher_subject_assignments
+         WHERE school_id = $1 AND academic_session_id = $2 AND location_id = $3
+           AND class_id = $4 AND section_id = $5 AND subject_id = $6 AND teacher_user_id = $7
+           AND deleted_at IS NULL
+         LIMIT 1`,
+        [schoolId, sessionId, locationId, classId, sectionId, subjectId, teacherUserId]
+      );
+    }
+
     const list = this.mem.findAll('teacher_subject_assignments', (row: TeacherSubjectAssignment) =>
       row.school_id === schoolId &&
       row.academic_session_id === sessionId &&
@@ -1241,14 +1685,40 @@ export class AcademicRepository {
   }
 
   async createTeacherAssignment(data: Omit<TeacherSubjectAssignment, 'id' | 'created_at' | 'updated_at'>): Promise<TeacherSubjectAssignment> {
+    if (isPostgresDatabaseActive()) {
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const payload: Record<string, any> = {
+        school_id: data.school_id,
+        teacher_user_id: data.teacher_user_id,
+        academic_session_id: data.academic_session_id,
+        location_id: data.location_id,
+        class_id: data.class_id,
+        section_id: data.section_id,
+        subject_id: data.subject_id,
+        academic_class_section_id: data.academic_class_section_id || null,
+        academic_class_subject_id: data.academic_class_subject_id || null,
+        is_primary_teacher: data.is_primary_teacher ?? false,
+        status: data.status || 'ACTIVE',
+        effective_date: data.effective_date || new Date().toISOString().split('T')[0],
+      };
+      if (data.created_by && uuidRe.test(data.created_by)) payload.created_by = data.created_by;
+      const inserted = await this.pg!.insert<TeacherSubjectAssignment>('teacher_subject_assignments', payload);
+      return (await this.findTeacherAssignmentById(inserted.id)) || inserted;
+    }
     return this.mem.insert('teacher_subject_assignments', data) as TeacherSubjectAssignment;
   }
 
   async updateTeacherAssignment(id: string, updates: Partial<TeacherSubjectAssignment>): Promise<TeacherSubjectAssignment | null> {
+    if (isPostgresDatabaseActive()) {
+      const updated = await this.pg!.update<TeacherSubjectAssignment>('teacher_subject_assignments', id, updates);
+      if (!updated) return null;
+      return this.findTeacherAssignmentById(updated.id);
+    }
     return this.mem.update('teacher_subject_assignments', id, updates) as TeacherSubjectAssignment | null;
   }
 
   async deleteTeacherAssignment(id: string): Promise<boolean> {
+    if (isPostgresDatabaseActive()) return this.pg!.softDelete('teacher_subject_assignments', id);
     return this.mem.softDelete('teacher_subject_assignments', id);
   }
 
@@ -1256,6 +1726,39 @@ export class AcademicRepository {
     teacherUserId: string,
     sessionId?: string
   ): Promise<TeacherResponsibility[]> {
+    if (isPostgresDatabaseActive()) {
+      const res = await this.pg!.query<TeacherResponsibility>(
+        `SELECT tsa.id AS assignment_id,
+           tsa.academic_session_id AS session_id,
+           COALESCE(sess.name, 'Unknown Session') AS session_name,
+           tsa.location_id,
+           COALESCE(loc.location_name, 'Main Campus') AS location_name,
+           tsa.class_id,
+           COALESCE(cls.display_name, cls.name, 'Unknown Class') AS class_name,
+           tsa.section_id,
+           COALESCE(sec.name, 'Unknown Section') AS section_name,
+           tsa.subject_id,
+           COALESCE(subj.name, 'Unknown Subject') AS subject_name,
+           COALESCE(subj.code, '') AS subject_code,
+           tsa.is_primary_teacher,
+           tsa.effective_date,
+           tsa.status
+         FROM teacher_subject_assignments tsa
+         LEFT JOIN academic_sessions sess ON sess.id = tsa.academic_session_id
+         LEFT JOIN locations loc ON loc.id = tsa.location_id
+         LEFT JOIN classes cls ON cls.id = tsa.class_id
+         LEFT JOIN sections sec ON sec.id = tsa.section_id
+         LEFT JOIN subjects subj ON subj.id = tsa.subject_id
+         WHERE tsa.teacher_user_id = $1
+           AND ($2::uuid IS NULL OR tsa.academic_session_id = $2::uuid)
+           AND tsa.deleted_at IS NULL
+           AND tsa.status = 'ACTIVE'
+         ORDER BY cls.numeric_order ASC, sec.name ASC, subj.name ASC`,
+        [teacherUserId, sessionId || null]
+      );
+      return res.rows;
+    }
+
     const rawList = this.mem.findAll('teacher_subject_assignments', (row: TeacherSubjectAssignment) => {
       if (row.teacher_user_id !== teacherUserId) return false;
       if (sessionId && row.academic_session_id !== sessionId) return false;

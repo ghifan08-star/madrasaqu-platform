@@ -100,7 +100,10 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
       setSessions(sessData);
       setLocations(locData);
       setClasses(clsData);
-      setTeachers(staffData);
+      const eligibleTeachers = (staffData || []).filter(
+        t => t.user_type?.code?.toUpperCase() === 'TEACHER' || Boolean(t.roles?.some(r => r.code?.toUpperCase() === 'TEACHER'))
+      );
+      setTeachers(eligibleTeachers);
 
       const currentSess = sessData.find(s => s.is_current) || sessData[0];
       if (currentSess && !selectedSessionId) setSelectedSessionId(currentSess.id);
@@ -531,12 +534,17 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               onChange={e => setAssignForm({ ...assignForm, teacher_user_id: e.target.value })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
               required
+              disabled={teachers.length === 0}
             >
-              {teachers.map(t => (
-                <option key={t.id} value={t.id}>
-                  {t.first_name} {t.last_name || ''} (@{t.username})
-                </option>
-              ))}
+              {teachers.length === 0 ? (
+                <option value="">No eligible teachers found</option>
+              ) : (
+                teachers.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {t.first_name} {t.last_name || ''} (@{t.username})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -569,11 +577,16 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 {modalConfiguredSections.length === 0 ? (
                   <option value="">No sections configured</option>
                 ) : (
-                  modalConfiguredSections.map(cs => (
-                    <option key={cs.section_id} value={cs.section_id}>
-                      Section {cs.section?.name}
-                    </option>
-                  ))
+                  modalConfiguredSections.map(cs => {
+                    const secName = (cs.section?.name || (cs as any).section_name || '').trim();
+                    const clsName = (cs.class?.display_name || cs.class?.name || (cs as any).class_name || '').trim();
+                    const secLabel = secName ? (/^(section|rombel)\b/i.test(secName) ? secName : `Section ${secName}`) : 'Section';
+                    return (
+                      <option key={cs.section_id} value={cs.section_id}>
+                        {clsName ? `${clsName} — ${secLabel}` : secLabel}
+                      </option>
+                    );
+                  })
                 )}
               </select>
             </div>
@@ -592,7 +605,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 ) : (
                   modalConfiguredSubjects.map(cs => (
                     <option key={cs.subject_id} value={cs.subject_id}>
-                      {cs.subject?.name} ({cs.subject?.code})
+                      {cs.subject?.name || 'Unnamed Subject'}{cs.subject?.code ? ` (${cs.subject.code})` : ''}
                     </option>
                   ))
                 )}
