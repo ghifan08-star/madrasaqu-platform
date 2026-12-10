@@ -18,7 +18,7 @@ Tanggal: 10 Desember 2026. Baseline `f3c4896` pada branch lokal `fix/first-custo
 | `77d5e0c` | Hasil QA akhir dan pembaruan matriks cakupan. |
 | `94c3df5` | Dua label pendaftaran siswa yang tertinggal dari batch terjemahan. |
 
-`git diff --name-only f3c4896..HEAD` adalah daftar otoritatif seluruh file yang berubah; sebelum dokumentasi akhir terdapat 116 file source/test berubah (2.495 baris tambah, 2.324 baris hapus), lalu tiga komponen profil/tab kerja diperhalus. Perubahan tampilan adalah penggantian teks statis terarah, bukan perubahan struktur kartu/sidebar/animasi.
+Daftar 121 file yang berubah tersedia pada `docs/product/LOCALIZATION_CHANGED_FILES.md`; sebelum dokumentasi akhir terdapat 116 file source/test berubah (2.495 baris tambah, 2.324 baris hapus), lalu komponen profil/tab kerja dan header diperhalus. `git diff --name-only f3c4896..HEAD` tetap daftar otoritatif. Perubahan tampilan adalah penggantian teks statis terarah, bukan perubahan struktur kartu/sidebar/animasi.
 
 ## Cakupan dan hasil
 
