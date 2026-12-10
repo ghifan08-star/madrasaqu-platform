@@ -15,6 +15,8 @@ Tanggal: 10 Desember 2026. Baseline `f3c4896` pada branch lokal `fix/first-custo
 | `f120430` | Standar, glosarium, register audit, matriks cakupan, dan handover. |
 | `a605277` | Teks profil pengguna, fallback tampilan, dan batas tab kerja. |
 | `88ad90a` | Perbaikan kecil nama produk pada header 320 px dan ekspektasi teks tes dialog tab. |
+| `77d5e0c` | Hasil QA akhir dan pembaruan matriks cakupan. |
+| `94c3df5` | Dua label pendaftaran siswa yang tertinggal dari batch terjemahan. |
 
 `git diff --name-only f3c4896..HEAD` adalah daftar otoritatif seluruh file yang berubah; sebelum dokumentasi akhir terdapat 116 file source/test berubah (2.495 baris tambah, 2.324 baris hapus), lalu tiga komponen profil/tab kerja diperhalus. Perubahan tampilan adalah penggantian teks statis terarah, bukan perubahan struktur kartu/sidebar/animasi.
 
