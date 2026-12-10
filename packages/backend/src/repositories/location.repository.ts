@@ -156,7 +156,11 @@ export class LocationRepository {
     const clean = code.trim().toUpperCase();
     if (this.pg) {
       return this.pg.queryOne<Location>(
-        'SELECT * FROM locations WHERE UPPER(school_id_code) = UPPER($1) AND deleted_at IS NULL',
+        `SELECT l.* FROM locations l
+         JOIN schools s ON s.id = l.school_id
+         WHERE (UPPER(l.school_id_code) = UPPER($1) OR (l.school_id_code IS NULL AND UPPER(s.school_code) = UPPER($1)))
+           AND l.deleted_at IS NULL AND s.deleted_at IS NULL
+         LIMIT 1`,
         [clean]
       );
     }
