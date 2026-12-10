@@ -366,6 +366,12 @@ export class ProfileRepository {
     isEmergencyContact = true
   ): Promise<ParentStudentRelationship> {
     if (this.pg) {
+      const members = await this.pg.queryOne<{ count: number }>(
+        `SELECT count(*)::int AS count FROM users
+         WHERE school_id = $1 AND id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+        [schoolId, [parentUserId, studentUserId]]
+      );
+      if (members?.count !== 2) throw new Error('Parent and student must belong to the same school');
       const row = await this.pg.queryOne<ParentStudentRelationship>(
         `INSERT INTO parent_student_relationships (school_id, parent_user_id, student_user_id, relationship_type, is_emergency_contact)
          VALUES ($1, $2, $3, $4, $5)
@@ -376,6 +382,26 @@ export class ProfileRepository {
         [schoolId, parentUserId, studentUserId, relationshipType, isEmergencyContact]
       );
       return row!;
+    }
+
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Parent relationship storage unavailable');
+      const { data: members, error: memberError } = await client.from('users')
+        .select('id').eq('school_id', schoolId).in('id', [parentUserId, studentUserId]).is('deleted_at', null);
+      if (memberError || members?.length !== 2) throw new Error('Parent and student must belong to the same school');
+      const { data, error } = await client.from('parent_student_relationships').upsert({
+        school_id: schoolId, parent_user_id: parentUserId, student_user_id: studentUserId,
+        relationship_type: relationshipType, is_emergency_contact: isEmergencyContact,
+      }, { onConflict: 'parent_user_id,student_user_id' }).select().single();
+      if (error || !data) throw new Error(error?.message || 'Parent relationship storage unavailable');
+      return data as ParentStudentRelationship;
+    }
+
+    const parent = this.mem.findById('users', parentUserId) as User | null;
+    const student = this.mem.findById('users', studentUserId) as User | null;
+    if (!parent || !student || parent.school_id !== schoolId || student.school_id !== schoolId || parent.deleted_at || student.deleted_at) {
+      throw new Error('Parent and student must belong to the same school');
     }
 
     const existing = this.mem.findAll(

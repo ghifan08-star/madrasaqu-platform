@@ -66,8 +66,11 @@ export const isDatabaseConfigured = (): boolean => {
     return false;
   }
   if (process.env.NODE_ENV === 'test') {
-    if (process.env.MADRASAQU_LOCAL_PG_TEST !== '1') return false;
     const parsed = new URL(url);
+    if (process.env.MADRASAQU_UAT_PG_TEST === '1') {
+      return parsed.hostname === '127.0.0.1' && parsed.port === '55435' && parsed.pathname === '/madrasaqu_uat_handover_46';
+    }
+    if (process.env.MADRASAQU_LOCAL_PG_TEST !== '1') return false;
     return parsed.hostname === '127.0.0.1' && ((parsed.port === '55432' && /^\/madrasaqu_(rbac|04b)_test$/.test(parsed.pathname)) || (parsed.port === '55433' && /^\/madrasaqu_06_(test|acl_test)$/.test(parsed.pathname)));
   }
   return true;

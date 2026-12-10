@@ -157,6 +157,9 @@ export class UserService {
         }
 
         const loc = await locationRepository.findById(targetLocationId);
+        if (!loc || (effectiveSchoolId && loc.school_id !== effectiveSchoolId)) {
+          throw new Error('Selected location does not belong to this school.');
+        }
         const targetSchoolId = effectiveSchoolId || loc?.school_id || null;
         const school = targetSchoolId ? await schoolRepository.findById(targetSchoolId) : null;
         const resolvedSchoolCode = loc?.school_id_code || school?.school_code;
@@ -419,6 +422,9 @@ export class UserService {
     }
 
     const loc = await locationRepository.findById(targetLocId);
+    if (!loc || (user.school_id && loc.school_id !== user.school_id)) {
+      throw new Error('Selected location does not belong to this school.');
+    }
     const targetSchoolId = user.school_id || loc?.school_id;
     const school = targetSchoolId ? await schoolRepository.findById(targetSchoolId) : null;
     const resolvedSchoolCode = loc?.school_id_code || school?.school_code;

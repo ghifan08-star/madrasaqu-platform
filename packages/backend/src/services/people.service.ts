@@ -591,6 +591,10 @@ export class PeopleService {
   }
 
   async createStudent(schoolId: string, input: CreateStudentInput, actorId: string, options?: { skipAcademicEnrollment?: boolean }): Promise<User> {
+    if (input.create_login_access && input.location_id) {
+      const location = await locationRepository.findById(input.location_id);
+      if (!location || location.school_id !== schoolId) throw new Error('Selected location does not belong to this school.');
+    }
     const loginPassword = input.login_password || input.password;
     if (input.create_login_access && (!loginPassword || loginPassword.length < 6)) {
       throw new Error('Password must be at least 6 characters when login access is enabled');
@@ -663,7 +667,7 @@ export class PeopleService {
         schoolRepository.findById(schoolId),
       ]);
       const schoolIdCode = loc?.school_id_code || school?.school_code;
-      if (!schoolIdCode) {
+      if (!loc || loc.school_id !== schoolId || !schoolIdCode) {
         throw new Error('Selected location is missing a configured School ID.');
       }
       await credentialsRepository.create({
@@ -908,6 +912,15 @@ export class PeopleService {
   }
 
   async createStaff(schoolId: string, input: CreateStaffInput, actorId: string): Promise<User> {
+    if (input.location_ids?.length) {
+      for (const locationId of input.location_ids) {
+        const location = await locationRepository.findById(locationId);
+        if (!location || location.school_id !== schoolId) throw new Error('Selected location does not belong to this school.');
+      }
+      if (input.primary_location_id && !input.location_ids.includes(input.primary_location_id)) {
+        throw new Error('Primary location must be one of the assigned school locations.');
+      }
+    }
     const userTypeCode = input.user_type_code || 'TEACHER';
     const staffUserType = await accessControlRepository.getUserTypeByCode(userTypeCode, schoolId);
     if (!staffUserType) throw new Error(`User type '${userTypeCode}' not found`);
@@ -971,7 +984,7 @@ export class PeopleService {
         schoolRepository.findById(schoolId),
       ]);
       const schoolIdCode = loc?.school_id_code || school?.school_code;
-      if (!schoolIdCode) {
+      if (!loc || loc.school_id !== schoolId || !schoolIdCode) {
         throw new Error('Selected location is missing a configured School ID.');
       }
       const password = input.login_password || input.password || 'password123';
@@ -1136,6 +1149,13 @@ export class PeopleService {
   }
 
   async createParent(schoolId: string, input: CreateParentInput, actorId: string): Promise<User> {
+    if (input.create_login_access && input.location_id) {
+      const location = await locationRepository.findById(input.location_id);
+      if (!location || location.school_id !== schoolId) throw new Error('Selected location does not belong to this school.');
+    }
+    for (const studentId of new Set([...(input.student_ids || []), ...(input.student_links || []).map(link => link.student_user_id)])) {
+      if (!await userRepository.findById(studentId, schoolId)) throw new Error('Student does not belong to this school.');
+    }
     if (input.create_login_access && (!input.login_password || input.login_password.length < 6)) {
       throw new Error('Password must be at least 6 characters when login access is enabled');
     }
@@ -1234,7 +1254,7 @@ export class PeopleService {
         schoolRepository.findById(schoolId),
       ]);
       const schoolIdCode = loc?.school_id_code || school?.school_code;
-      if (!loc || !schoolIdCode) {
+      if (!loc || loc.school_id !== schoolId || !schoolIdCode) {
         throw new Error('Selected location is missing a configured School ID.');
       }
       const password = input.login_password!;
