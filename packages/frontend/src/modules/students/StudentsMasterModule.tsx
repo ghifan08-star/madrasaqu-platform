@@ -1153,7 +1153,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Roll Number</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nomor Absen</label>
                   <Input
                     value={enrollForm.roll_number}
                     onChange={e => setEnrollForm({ ...enrollForm, roll_number: e.target.value })}
@@ -1173,7 +1173,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* House, Stream, Medium */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">House</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Asrama</label>
                   <select
                     value={enrollForm.house}
                     onChange={e => setEnrollForm({ ...enrollForm, house: e.target.value })}
