@@ -347,14 +347,14 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Account Created</span>
+                      <span className="text-slate-400 font-medium block">Akun Dibuat</span>
                       <span className="text-slate-800 font-medium flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
                         {formatIndonesianDate(user.created_at)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Universal ID</span>
+                      <span className="text-slate-400 font-medium block">ID Universal</span>
                       <span className="text-slate-600 font-mono text-[11px] truncate block mt-0.5">
                         {user.id}
                       </span>
@@ -369,8 +369,8 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                           <KeyRound className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-slate-900">Login Access & Credentials</h4>
-                          <p className="text-[11px] text-slate-500">School ID-scoped authentication context</p>
+                          <h4 className="text-xs font-bold text-slate-900">Akses Login dan Kredensial</h4>
+                          <p className="text-[11px] text-slate-500">Autentikasi sesuai ID Sekolah</p>
                         </div>
                       </div>
                       <div>
@@ -476,7 +476,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                   <div>
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
                       <Shield className="w-3.5 h-3.5 text-teal-600" />
-                      Dynamic RBAC Role Assignments ({user.roles?.length || 0})
+                      Penetapan Peran RBAC ({user.roles?.length || 0})
                     </h4>
                     <div className="space-y-2">
                       {user.roles && user.roles.length > 0 ? (
@@ -487,7 +487,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               <span className="text-[11px] text-slate-400 block">{role.code}</span>
                             </div>
                             <Badge variant={role.is_system ? 'slate' : 'indigo'}>
-                              {role.is_system ? 'System Role' : 'Custom Role'}
+                              {role.is_system ? 'Peran Sistem' : 'Peran Kustom'}
                             </Badge>
                           </div>
                         ))
@@ -543,31 +543,31 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Admission Number</span>
+                      <span className="text-slate-400 font-medium block">Nomor Pendaftaran</span>
                       <span className="text-slate-900 font-semibold text-sm mt-0.5 block font-mono">
                         {profile.student_profile.admission_number}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Roll Number</span>
+                      <span className="text-slate-400 font-medium block">Nomor Absen</span>
                       <span className="text-slate-900 font-semibold text-sm mt-0.5 block">
                         {profile.student_profile.roll_number || 'N/A'}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">House</span>
+                      <span className="text-slate-400 font-medium block">Asrama</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.student_profile.house || 'N/A'}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Stream & Medium</span>
+                      <span className="text-slate-400 font-medium block">Peminatan dan Bahasa Pengantar</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.student_profile.stream || 'General'} ({profile.student_profile.medium || 'English'})
+                        {profile.student_profile.stream || 'Umum'} ({profile.student_profile.medium || 'Bahasa Inggris'})
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Blood Group & Gender</span>
+                      <span className="text-slate-400 font-medium block">Golongan Darah dan Jenis Kelamin</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.student_profile.blood_group || 'N/A'} • {profile.student_profile.gender || 'N/A'}
                       </span>
@@ -575,22 +575,22 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
                       <span className="text-slate-400 font-medium block">Tanggal Pendaftaran</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.student_profile.admission_date || 'N/A'}
+                        {formatIndonesianDate(profile.student_profile.admission_date)}
                       </span>
                     </div>
                   </div>
 
                   {/* Emergency Contact */}
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <h5 className="text-xs font-semibold text-slate-700 mb-2">Emergency Contact Details</h5>
+                    <h5 className="text-xs font-semibold text-slate-700 mb-2">Detail Kontak Darurat</h5>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-slate-400 font-medium">Contact Person:</span>
-                        <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_name || 'Not specified'}</span>
+                        <span className="text-slate-400 font-medium">Nama Kontak:</span>
+                        <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_name || 'Belum diisi'}</span>
                       </div>
                       <div>
                         <span className="text-slate-400 font-medium">Nomor Telepon Kontak:</span>
-                        <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_phone || 'Not specified'}</span>
+                        <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_phone || 'Belum diisi'}</span>
                       </div>
                     </div>
                   </div>
@@ -610,10 +610,10 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               <Badge variant="slate" size="sm">{rec.academic_year || 'N/A'}</Badge>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-600 text-[11px]">
-                              <div><span className="text-slate-400">Board:</span> {rec.board || 'N/A'}</div>
+                              <div><span className="text-slate-400">Kurikulum:</span> {rec.board || 'N/A'}</div>
                               <div><span className="text-slate-400">Kelas:</span> {rec.class_name || 'N/A'}</div>
-                              <div><span className="text-slate-400">Marks/Grade:</span> {rec.marks_grade || 'N/A'}</div>
-                              <div><span className="text-slate-400">Result:</span> {rec.result || 'N/A'}</div>
+                              <div><span className="text-slate-400">Nilai:</span> {rec.marks_grade || 'N/A'}</div>
+                              <div><span className="text-slate-400">Hasil:</span> {rec.result || 'N/A'}</div>
                             </div>
                             {rec.remarks && <p className="text-[11px] text-slate-500 mt-1 italic">{rec.remarks}</p>}
                           </div>
@@ -686,18 +686,18 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                   <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-semibold text-indigo-900">Faculty & Staff Profile</span>
+                        <span className="text-xs font-semibold text-indigo-900">Profil Guru dan Pegawai</span>
                         <div className="text-lg font-bold text-indigo-950">
-                          {profile.staff_profile.designation?.name || 'Staff Member'}
+                          {profile.staff_profile.designation?.name || 'Pegawai'}
                         </div>
                       </div>
-                      <Badge variant="indigo">{profile.staff_profile.department || 'General'}</Badge>
+                      <Badge variant="indigo">{profile.staff_profile.department || 'Umum'}</Badge>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Employee Code</span>
+                      <span className="text-slate-400 font-medium block">Kode Pegawai</span>
                       <span className="text-slate-900 font-semibold text-sm mt-0.5 block font-mono">
                         {profile.staff_profile.employee_code}
                       </span>
@@ -709,25 +709,25 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Qualification</span>
+                      <span className="text-slate-400 font-medium block">Kualifikasi</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.staff_profile.qualification || 'Not recorded'}
+                        {profile.staff_profile.qualification || 'Belum dicatat'}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Experience</span>
+                      <span className="text-slate-400 font-medium block">Pengalaman</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.staff_profile.experience_years !== undefined ? `${profile.staff_profile.experience_years} Years` : 'N/A'}
+                        {profile.staff_profile.experience_years !== undefined ? `${profile.staff_profile.experience_years} tahun` : '—'}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
                       <span className="text-slate-400 font-medium block">Tanggal Bergabung</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.staff_profile.joining_date || 'N/A'}
+                        {formatIndonesianDate(profile.staff_profile.joining_date)}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Emergency Contact</span>
+                      <span className="text-slate-400 font-medium block">Kontak Darurat</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.staff_profile.emergency_contact_name || 'N/A'}
                       </span>
@@ -749,10 +749,10 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               <Badge variant="indigo" size="sm">{q.passing_year || 'N/A'}</Badge>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-slate-600 text-[11px]">
-                              <div><span className="text-slate-400">Institution:</span> {q.institution}</div>
-                              {q.board_university && <div><span className="text-slate-400">Board/Univ:</span> {q.board_university}</div>}
-                              {q.marks_grade && <div><span className="text-slate-400">Grade:</span> {q.marks_grade}</div>}
-                              {q.specialization && <div><span className="text-slate-400">Major:</span> {q.specialization}</div>}
+                              <div><span className="text-slate-400">Lembaga:</span> {q.institution}</div>
+                              {q.board_university && <div><span className="text-slate-400">Kurikulum/Universitas:</span> {q.board_university}</div>}
+                              {q.marks_grade && <div><span className="text-slate-400">Nilai:</span> {q.marks_grade}</div>}
+                              {q.specialization && <div><span className="text-slate-400">Jurusan:</span> {q.specialization}</div>}
                             </div>
                           </div>
                         ))}
@@ -804,7 +804,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               {cert.credential_number && <Badge variant="slate" size="sm">{cert.credential_number}</Badge>}
                             </div>
                             <div className="text-[11px] text-slate-500">
-                              <span>Authority: {cert.issuing_organization || 'N/A'}</span>
+                              <span>Penerbit: {cert.issuing_organization || '—'}</span>
                               {cert.issue_date && <span className="ml-3">Issued: {cert.issue_date}</span>}
                             </div>
                           </div>
@@ -857,7 +857,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                   {/* Active Tags Summary */}
                   <div>
-                    <h5 className="text-xs font-semibold text-slate-700 mb-2">Assigned Category & Subcategory</h5>
+                    <h5 className="text-xs font-semibold text-slate-700 mb-2">Kategori dan Subkategori yang Ditetapkan</h5>
                     <div className="flex flex-wrap gap-1.5">
                       {user.categories && user.categories.length > 0 ? (
                         user.categories.map(c => (
@@ -871,11 +871,11 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                   {/* Taxonomy Multi-Select Configuration */}
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4 text-xs">
-                    <h5 className="font-semibold text-slate-800">Edit Classification & Tags</h5>
+                    <h5 className="font-semibold text-slate-800">Ubah Klasifikasi dan Tag</h5>
 
                     {/* Categories Checkboxes */}
                     <div>
-                      <label className="text-slate-500 font-medium block mb-1.5">Categories:</label>
+                      <label className="text-slate-500 font-medium block mb-1.5">Kategori:</label>
                       <div className="grid grid-cols-2 gap-2">
                         {categories.map(cat => {
                           const isChecked = selectedCategoryIds.includes(cat.id);
@@ -902,7 +902,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                     {/* Tags Checkboxes */}
                     <div>
-                      <label className="text-slate-500 font-medium block mb-1.5">User Tags:</label>
+                      <label className="text-slate-500 font-medium block mb-1.5">Tag Pengguna:</label>
                       <div className="flex flex-wrap gap-2">
                         {tags.map(tag => {
                           const isChecked = selectedTagIds.includes(tag.id);

@@ -91,7 +91,7 @@ export const WorkspaceTabBar: React.FC = () => {
           ref={triggerRef}
           type="button"
           onClick={() => setIsDropdownOpen(prev => !prev)}
-          aria-label="Open Workspaces"
+          aria-label="Daftar tab kerja terbuka"
           className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg text-xs font-medium transition-colors border shadow-2xs ${
             isDropdownOpen
               ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-semibold'

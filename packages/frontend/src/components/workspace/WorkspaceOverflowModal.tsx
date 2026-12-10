@@ -27,24 +27,24 @@ export const WorkspaceOverflowModal: React.FC = () => {
     <Modal
       isOpen={isOverflowModalOpen}
       onClose={cancelOverflow}
-      title="Workspace Limit Reached"
-      subtitle={`Maximum limit of ${maxTabs} open tabs reached. Select a module to replace or cancel.`}
+      title="Batas Tab Kerja Tercapai"
+      subtitle={`Batas ${maxTabs} tab terbuka tercapai. Pilih modul yang akan diganti atau batalkan.`}
       maxWidth="md"
     >
       <div className="space-y-4">
         <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-800 text-xs flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-amber-950 block mb-0.5">Maximum limit of 10 open tabs reached.</span>
-            <span>You are attempting to open </span>
+            <span className="font-semibold text-amber-950 block mb-0.5">Batas 10 tab terbuka tercapai.</span>
+            <span>Anda akan membuka </span>
             <strong className="font-semibold text-amber-950">"{pendingTab.title}"</strong>
-            <span>. Please select an existing module to close and replace, or cancel.</span>
+            <span>. Pilih modul yang akan diganti atau batalkan.</span>
           </div>
         </div>
 
         <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-            Select a module to replace:
+            Pilih modul yang akan diganti:
           </div>
           {tabs.map(tab => {
             const isActive = tab.id === activeTabId;
@@ -75,7 +75,7 @@ export const WorkspaceOverflowModal: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1 text-xs text-teal-600 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span>Replace</span>
+                  <span>Ganti</span>
                   <ArrowRight className="w-3 h-3" />
                 </div>
               </div>
@@ -92,7 +92,7 @@ export const WorkspaceOverflowModal: React.FC = () => {
             size="sm"
             onClick={() => resolveOverflowReplace(activeTabId)}
           >
-            Replace Current Active Tab
+            Ganti Tab Aktif Saat Ini
           </Button>
         </div>
       </div>
