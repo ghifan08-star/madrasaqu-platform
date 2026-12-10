@@ -376,7 +376,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
 
                 <div className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-slate-400" />
-                  <label className="text-xs font-semibold text-slate-700">Class:</label>
+                  <label className="text-xs font-semibold text-slate-700">Kelas:</label>
                   <select
                     value={selectedClassId}
                     onChange={e => setSelectedClassId(e.target.value)}
@@ -406,7 +406,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th className="py-3 px-4">Subject Name</th>
+                    <th className="py-3 px-4">Nama Mata Pelajaran</th>
                     <th className="py-3 px-4">Subject Code</th>
                     <th className="py-3 px-4">Subject Group</th>
                     <th className="py-3 px-4">Requirement</th>
@@ -488,10 +488,10 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th className="py-3 px-4">Subject Name</th>
-                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Nama Mata Pelajaran</th>
+                    <th className="py-3 px-4">Kode</th>
                     <th className="py-3 px-4">Short Name</th>
-                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4">Deskripsi</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -625,14 +625,14 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               required
               value={subjectForm.name}
               onChange={e => setSubjectForm({ ...subjectForm, name: e.target.value })}
-              placeholder="e.g. Mathematics"
+              placeholder="contoh: Matematika"
             />
             <Input
               label="Subject Code"
               required
               value={subjectForm.code}
               onChange={e => setSubjectForm({ ...subjectForm, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. SUB-MATH"
+              placeholder="contoh: SUB-MATH"
             />
           </div>
 
@@ -641,7 +641,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               label="Short Name / Acronym"
               value={subjectForm.short_name}
               onChange={e => setSubjectForm({ ...subjectForm, short_name: e.target.value })}
-              placeholder="e.g. MATH"
+              placeholder="contoh: MATH"
             />
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
@@ -650,26 +650,26 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
                 onChange={e => setSubjectForm({ ...subjectForm, status: e.target.value as any })}
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
               >
-                <option value="ACTIVE">ACTIVE</option>
+                <option value="ACTIVE">AKTIF</option>
                 <option value="INACTIVE">INACTIVE</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
             <textarea
               rows={2}
               value={subjectForm.description}
               onChange={e => setSubjectForm({ ...subjectForm, description: e.target.value })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-              placeholder="Curriculum summary..."
+              placeholder="Ringkasan kurikulum..."
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsSubjectModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : editingSubjectId ? 'Update Subject' : 'Create Subject'}
@@ -698,25 +698,25 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               required
               value={groupForm.name}
               onChange={e => setGroupForm({ ...groupForm, name: e.target.value })}
-              placeholder="e.g. Core STEM"
+              placeholder="contoh: Sains dan Teknologi"
             />
             <Input
               label="Group Code"
               required
               value={groupForm.code}
               onChange={e => setGroupForm({ ...groupForm, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. GRP-STEM"
+              placeholder="contoh: GRP-STEM"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
             <input
               type="text"
               value={groupForm.description}
               onChange={e => setGroupForm({ ...groupForm, description: e.target.value })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
-              placeholder="e.g. Foundation science disciplines"
+              placeholder="contoh: Mata pelajaran dasar sains"
             />
           </div>
 
@@ -747,7 +747,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsGroupModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : editingGroupId ? 'Update Group' : 'Create Group'}
@@ -771,7 +771,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
             <select
               value={offeringForm.subject_id}
               onChange={e => setOfferingForm({ ...offeringForm, subject_id: e.target.value })}
@@ -846,7 +846,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsOfferingModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : 'Add Offering'}

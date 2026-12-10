@@ -273,7 +273,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <Input
-              placeholder="Search by title, barcode, accession number, or description..."
+              placeholder="Cari judul, kode batang, nomor inventaris, atau deskripsi..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -303,7 +303,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-3 px-4">Book & Copy</th>
                 <th className="py-3 px-4">Event Type</th>
-                <th className="py-3 px-4">Incident Date</th>
+                <th className="py-3 px-4">Tanggal Kejadian</th>
                 <th className="py-3 px-4">Responsible Borrower</th>
                 <th className="py-3 px-4">Description / Findings</th>
                 <th className="py-3 px-4 text-right">Cost Charged</th>
@@ -492,7 +492,7 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
               onClick={() => setActiveModal(null)}
               disabled={saving}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

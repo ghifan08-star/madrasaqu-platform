@@ -229,7 +229,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Plus className="w-4 h-4" />
-            Create Exam
+            Buat Ujian
           </Button>
         </div>
       </div>
@@ -269,7 +269,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium focus:outline-hidden"
           >
-            <option value="">All Statuses</option>
+            <option value="">Semua Status</option>
             {EXAM_STATUSES.map((st) => (
               <option key={st} value={st}>
                 {st}
@@ -283,7 +283,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search exam name or code..."
+            placeholder="Cari nama atau kode ujian..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500 bg-slate-50"
@@ -312,13 +312,13 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Exam Name</th>
-                  <th className="py-3 px-4">Code</th>
+                  <th className="py-3 px-4">Nama Ujian</th>
+                  <th className="py-3 px-4">Kode</th>
                   <th className="py-3 px-4">Exam Type</th>
                   <th className="py-3 px-4">Date Range</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Workflow Actions</th>
-                  <th className="py-3 px-4 text-right">Manage</th>
+                  <th className="py-3 px-4 text-right">Kelola</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -457,7 +457,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                               onClick={() => openTab('report-cards', 'Report Cards', 'FileText')}
                               className="h-7 text-[11px] text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 whitespace-nowrap"
                             >
-                              Report Cards
+                              Rapor
                             </Button>
                             <Button
                               variant="ghost"
@@ -534,10 +534,10 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Exam Name</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Ujian</label>
             <Input
               type="text"
-              placeholder="e.g. Half Yearly Examination"
+              placeholder="contoh: Ujian Tengah Semester"
               value={formData.exam_name}
               onChange={(e) => setFormData({ ...formData, exam_name: e.target.value })}
               required
@@ -549,7 +549,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Exam Code</label>
               <Input
                 type="text"
-                placeholder="e.g. HY-2026"
+                placeholder="contoh: UTS-2026"
                 value={formData.exam_code}
                 onChange={(e) => setFormData({ ...formData, exam_code: e.target.value.toUpperCase() })}
                 required
@@ -573,7 +573,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mulai</label>
               <Input
                 type="date"
                 value={formData.start_date}
@@ -620,7 +620,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" loading={saving}>
               {editingExam ? 'Update Exam' : 'Create Exam'}

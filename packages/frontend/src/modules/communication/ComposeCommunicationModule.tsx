@@ -416,7 +416,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 <option value="ANNOUNCEMENT">School Announcement</option>
                 <option value="GENERAL_MESSAGE">General Message</option>
                 <option value="ACADEMIC">Academic Circular</option>
-                <option value="FEE">Fee Advisory</option>
+                <option value="FEE">Informasi Biaya</option>
                 <option value="ATTENDANCE">Attendance Alert</option>
                 <option value="EXAM">Examination Notice</option>
                 <option value="EVENT">Event / Extracurricular</option>
@@ -483,7 +483,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Invitation to Upcoming Parent-Teacher Meeting (PTM)"
+              placeholder="contoh: Undangan Pertemuan Orang Tua dan Guru"
               className="text-xs"
             />
           </div>
@@ -542,14 +542,14 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               <>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Select Class
+                    Pilih Kelas
                   </label>
                   <select
                     value={classId}
                     onChange={(e) => setClassId(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
                   >
-                    <option value="">All Classes</option>
+                    <option value="">Semua Kelas</option>
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -560,17 +560,17 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Select Section
+                    Pilih Rombel
                   </label>
                   <select
                     value={sectionId}
                     onChange={(e) => setSectionId(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
                   >
-                    <option value="">All Sections</option>
+                    <option value="">Semua Rombel</option>
                     {sections.map((s) => (
                       <option key={s.id} value={s.id}>
-                        Section {s.name}
+                        Rombel {s.name}
                       </option>
                     ))}
                   </select>
@@ -694,7 +694,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Subject..."
+              placeholder="Subjek..."
               className="text-xs font-semibold"
             />
           </div>
@@ -707,7 +707,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               rows={8}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write the full communication message here..."
+              placeholder="Tulis isi pesan lengkap di sini..."
               className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 leading-relaxed"
             />
           </div>
@@ -715,7 +715,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
             <div>
               <div className="text-xs font-semibold text-slate-800">
-                Acknowledgement Required
+                Wajib Dikonfirmasi
               </div>
               <div className="text-2xs text-slate-500">
                 Require recipients to click an "Acknowledge" button upon reading this notice
@@ -839,17 +839,17 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
                 <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-65">
                   <div className="text-xs font-bold text-slate-700">EMAIL</div>
-                  <div className="text-2xs text-slate-400">Coming Soon / Not Configured</div>
+                  <div className="text-2xs text-slate-400">Belum Tersedia / Belum Dikonfigurasi</div>
                 </div>
 
                 <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-65">
                   <div className="text-xs font-bold text-slate-700">SMS GATEWAY</div>
-                  <div className="text-2xs text-slate-400">Coming Soon / Not Configured</div>
+                  <div className="text-2xs text-slate-400">Belum Tersedia / Belum Dikonfigurasi</div>
                 </div>
 
                 <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-65">
                   <div className="text-xs font-bold text-slate-700">WHATSAPP</div>
-                  <div className="text-2xs text-slate-400">Coming Soon / Not Configured</div>
+                  <div className="text-2xs text-slate-400">Belum Tersedia / Belum Dikonfigurasi</div>
                 </div>
               </div>
             </div>
@@ -950,7 +950,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 title={!canCreateNotice ? 'Memerlukan izin communication.create' : undefined}
                 icon={<Save className="w-4 h-4" />}
               >
-                Save Draft
+                Simpan Draf
               </Button>
 
               <Button

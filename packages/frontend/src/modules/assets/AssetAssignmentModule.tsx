@@ -209,7 +209,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by asset code, title, or custodian..."
+            placeholder="Cari kode aset, nama, atau penanggung jawab..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -256,11 +256,11 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Asset Details</th>
+                <th className="py-3 px-4">Rincian Aset</th>
                 <th className="py-3 px-4">Custodian / Issued To</th>
-                <th className="py-3 px-4">Branch Placement</th>
-                <th className="py-3 px-4">Issue Date</th>
-                <th className="py-3 px-4">Expected Return</th>
+                <th className="py-3 px-4">Penempatan Cabang</th>
+                <th className="py-3 px-4">Tanggal Pengeluaran</th>
+                <th className="py-3 px-4">Perkiraan Pengembalian</th>
                 <th className="py-3 px-4">Condition</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -320,7 +320,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
                             title="Check-in and Return Asset"
                           >
                             <RotateCcw className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                            Return
+                            Kembalikan
                           </Button>
                         )}
                       </td>
@@ -411,13 +411,13 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={assignRemarks}
               onChange={(e) => setAssignRemarks(e.target.value)}
-              placeholder="e.g. Handed over with charger, carry bag, and wireless mouse"
+              placeholder="contoh: Diserahkan bersama pengisi daya, tas, dan tetikus"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsAssignModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={assigning || availableAssets.length === 0}>
               {assigning ? 'Issuing...' : 'Issue Asset'}
@@ -474,13 +474,13 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={returnRemarks}
               onChange={(e) => setReturnRemarks(e.target.value)}
-              placeholder="e.g. Inspected by IT administrator, all components operational"
+              placeholder="contoh: Diperiksa petugas TI, seluruh komponen berfungsi"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsReturnModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={returning}>
               {returning ? 'Processing Return...' : 'Confirm Return Check-In'}

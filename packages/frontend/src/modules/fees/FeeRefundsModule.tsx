@@ -172,11 +172,11 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Refund #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Student Name</th>
+                <th className="px-4 py-3">Tanggal</th>
+                <th className="px-4 py-3">Nama Siswa</th>
                 <th className="px-4 py-3">Payment Ref #</th>
                 <th className="px-4 py-3">Mode</th>
-                <th className="px-4 py-3 text-right">Refund Amount ({symbol})</th>
+                <th className="px-4 py-3 text-right">Jumlah Pengembalian ({symbol})</th>
                 <th className="px-4 py-3">Reason</th>
                 <th className="px-4 py-3 text-center">Status</th>
               </tr>
@@ -243,7 +243,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search payment # or student name..."
+                placeholder="Cari nomor pembayaran atau nama siswa..."
                 value={paymentSearch}
                 onChange={(e) => setPaymentSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200"
@@ -297,12 +297,12 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Refund Amount ({symbol}) *</label>
+              <label className="block font-semibold text-slate-700 mb-1">Jumlah Pengembalian ({symbol}) *</label>
               <Input
                 type="number"
                 min="1"
                 step="0.01"
-                placeholder="e.g. 500"
+                placeholder="contoh: 500"
                 value={formData.refund_amount}
                 onChange={(e) => setFormData({ ...formData, refund_amount: Number(e.target.value) })}
                 required
@@ -328,7 +328,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
             <label className="block font-semibold text-slate-700 mb-1">Transaction Ref / Cheque #</label>
             <Input
               type="text"
-              placeholder="e.g. REF-AXIS-99128"
+              placeholder="contoh: REF-BANK-99128"
               value={formData.reference_no}
               onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })}
             />
@@ -338,7 +338,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
             <label className="block font-semibold text-slate-700 mb-1">Refund Justification / Reason *</label>
             <textarea
               rows={2}
-              placeholder="State reason for reversal/refund..."
+              placeholder="Tuliskan alasan pembatalan atau pengembalian dana..."
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -348,7 +348,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Processing...' : 'Submit Refund'}

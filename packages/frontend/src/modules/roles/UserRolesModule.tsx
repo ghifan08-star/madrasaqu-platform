@@ -127,7 +127,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
           <Input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search users by name, username, email, or classification..."
+            placeholder="Cari pengguna berdasarkan nama, nama pengguna, email, atau klasifikasi..."
             className="pl-9"
           />
         </div>
@@ -139,7 +139,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">User</th>
+                <th className="py-3 px-4">Pengguna</th>
                 <th className="py-3 px-4">Classification</th>
                 <th className="py-3 px-4">Assigned Roles</th>
                 <th className="py-3 px-4">Status</th>
@@ -156,7 +156,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-400">
-                    No users found.
+                    Belum ada pengguna.
                   </td>
                 </tr>
               ) : (
@@ -182,7 +182,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400 italic">No roles assigned</span>
+                          <span className="text-slate-400 italic">Belum ada role yang ditetapkan</span>
                         )}
                       </div>
                     </td>
@@ -266,7 +266,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

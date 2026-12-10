@@ -240,7 +240,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by title, author, or ISBN..."
+            placeholder="Cari judul, penulis, atau ISBN..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -265,11 +265,11 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Book Details</th>
+                <th className="py-3 px-4">Rincian Buku</th>
                 <th className="py-3 px-4">Authors</th>
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Publisher / Year</th>
-                <th className="py-3 px-4">Price</th>
+                <th className="py-3 px-4">Harga</th>
                 <th className="py-3 px-4">Holdings / Copies</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -332,7 +332,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                             (b.available_copies_count ?? 0) > 0 ? 'success' : 'slate'
                           }
                         >
-                          {b.available_copies_count ?? 0} / {b.total_copies_count ?? 0} Available
+                          {b.available_copies_count ?? 0} / {b.total_copies_count ?? 0} Tersedia
                         </Badge>
                       </div>
                     </td>
@@ -345,7 +345,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                           title="View Copies & Details"
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
-                          View
+                          Lihat
                         </Button>
                         <Button
                           variant="outline"
@@ -488,7 +488,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             {/* Drawer Footer */}
             <div className="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end">
               <Button variant="outline" onClick={() => setSelectedBook(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>
@@ -511,7 +511,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Mathematics for Class 10"
+              placeholder="contoh: Matematika Kelas X"
               required
             />
           </div>
@@ -521,7 +521,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="e.g. CBSE Textbook with Practice Papers"
+              placeholder="contoh: Buku pelajaran dan latihan soal"
             />
           </div>
 
@@ -578,7 +578,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={isbn}
                 onChange={(e) => setIsbn(e.target.value)}
-                placeholder="e.g. 978-8174507006"
+                placeholder="contoh: 978-602-0000-00-0"
               />
             </div>
 
@@ -587,7 +587,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={accessionRef}
                 onChange={(e) => setAccessionRef(e.target.value)}
-                placeholder="e.g. REF-MTH-10"
+                placeholder="contoh: REF-MTH-10"
               />
             </div>
           </div>
@@ -609,7 +609,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={classLevel}
                 onChange={(e) => setClassLevel(e.target.value)}
-                placeholder="e.g. Class 10"
+                placeholder="contoh: Kelas X"
               />
             </div>
 
@@ -618,7 +618,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                placeholder="e.g. English"
+                placeholder="contoh: Bahasa Indonesia"
               />
             </div>
           </div>
@@ -628,13 +628,13 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Standard secondary board curriculum"
+              placeholder="contoh: Kurikulum jenjang menengah"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingBookId ? 'Save Changes' : 'Create Book'}

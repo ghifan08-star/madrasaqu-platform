@@ -245,7 +245,7 @@ export const LibraryDashboardModule: React.FC<{ tabId?: string }> = () => {
               size="sm"
               onClick={() => openTab('library_categories', 'Categories', 'FolderTree')}
             >
-              Manage
+              Kelola
             </Button>
           </div>
 

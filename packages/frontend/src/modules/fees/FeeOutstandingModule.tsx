@@ -317,7 +317,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by student name or admission no..."
+            placeholder="Cari nama siswa atau NIS..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
@@ -344,7 +344,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
           }}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-medium"
         >
-          <option value="">All Classes</option>
+          <option value="">Semua Kelas</option>
           {classes.map((c) => (
             <option key={c.id} value={c.id}>
               {c.display_name || (c as any).display_label || c.name}
@@ -358,10 +358,10 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
           disabled={!selectedClassId}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 disabled:opacity-50"
         >
-          <option value="">All Sections</option>
+          <option value="">Semua Rombel</option>
           {sections.map((s) => (
             <option key={s.id} value={s.id}>
-              Section {s.name}
+              Rombel {s.name}
             </option>
           ))}
         </select>
@@ -383,9 +383,9 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Student Name</th>
+                <th className="px-4 py-3">Nama Siswa</th>
                 <th className="px-4 py-3">Adm #</th>
-                <th className="px-4 py-3">Class & Sec</th>
+                <th className="px-4 py-3">Kelas dan Rombel</th>
                 <th className="px-4 py-3 text-right">Invoiced ({symbol})</th>
                 <th className="px-4 py-3 text-right">Paid ({symbol})</th>
                 <th className="px-4 py-3 text-right">Outstanding ({symbol})</th>
@@ -432,7 +432,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                         </Badge>
                       ) : (
                         <Badge variant="warning" size="sm">
-                          PENDING
+                          MENUNGGU
                         </Badge>
                       )}
                     </td>
@@ -464,13 +464,13 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
             {/* Student Context Header */}
             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg grid grid-cols-3 gap-2">
               <div>
-                <span className="text-[11px] text-slate-400">Class & Section:</span>
+                <span className="text-[11px] text-slate-400">Kelas dan Rombel:</span>
                 <p className="font-semibold text-slate-800">
                   {selectedStudentForLedger.class_name} ({selectedStudentForLedger.section_name})
                 </p>
               </div>
               <div>
-                <span className="text-[11px] text-slate-400">Admission No:</span>
+                <span className="text-[11px] text-slate-400">NIS:</span>
                 <p className="font-semibold font-mono text-slate-800">
                   {selectedStudentForLedger.admission_number || '—'}
                 </p>
@@ -488,10 +488,10 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
               <table className="w-full text-left text-xs text-slate-700">
                 <thead className="bg-slate-100 font-semibold text-slate-600 uppercase text-[10px] sticky top-0">
                   <tr>
-                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2">Tanggal</th>
                     <th className="px-3 py-2">Type</th>
                     <th className="px-3 py-2">Ref #</th>
-                    <th className="px-3 py-2">Description</th>
+                    <th className="px-3 py-2">Deskripsi</th>
                     <th className="px-3 py-2 text-right">Debit ({symbol})</th>
                     <th className="px-3 py-2 text-right">Credit ({symbol})</th>
                     <th className="px-3 py-2 text-right">Balance ({symbol})</th>
@@ -550,7 +550,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                 Audited ledger powered by double-entry relational accounting.
               </span>
               <Button onClick={() => setIsLedgerOpen(false)} className="text-xs">
-                Close
+                Tutup
               </Button>
             </div>
           </div>

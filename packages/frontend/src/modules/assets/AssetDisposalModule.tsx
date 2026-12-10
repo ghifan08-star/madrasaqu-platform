@@ -170,7 +170,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by asset code, title, or reason..."
+            placeholder="Cari kode aset, nama, atau alasan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -259,7 +259,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Select Asset *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Pilih Aset *</label>
             <Select
               options={
                 eligibleAssets.length > 0
@@ -331,7 +331,7 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={disposalReason}
               onChange={(e) => setDisposalReason(e.target.value)}
-              placeholder="e.g. Motherboard burnt beyond economic repair; CBSE audit write-off approved"
+              placeholder="contoh: Papan utama rusak; penghapusan aset disetujui"
               required
             />
           </div>
@@ -341,13 +341,13 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              placeholder="e.g. Scrapped under e-waste disposal certificate #EW-2026-99"
+              placeholder="contoh: Dihapus sesuai berita acara No. 99/2026"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsDisposeModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={disposing || eligibleAssets.length === 0}>
               {disposing ? 'Writing Off...' : 'Confirm Write-Off'}

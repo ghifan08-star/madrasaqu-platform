@@ -169,7 +169,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           className="flex items-center gap-1.5 text-xs"
         >
           <Plus className="w-4 h-4" />
-          Add Fee Head
+          Tambah Jenis Biaya
         </Button>
       </div>
 
@@ -188,7 +188,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by name or code..."
+            placeholder="Cari nama atau kode..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
@@ -200,7 +200,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
         >
-          <option value="">All Categories</option>
+          <option value="">Semua Kategori</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -213,8 +213,8 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
         >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">Aktif</option>
           <option value="INACTIVE">Inactive</option>
         </select>
 
@@ -231,11 +231,11 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Code</th>
+                <th className="px-4 py-3">Kode</th>
                 <th className="px-4 py-3">Head Name</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Tax Details</th>
-                <th className="px-4 py-3">Description</th>
+                <th className="px-4 py-3">Deskripsi</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -321,10 +321,10 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Code *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kode *</label>
               <Input
                 type="text"
-                placeholder="e.g. TUI-FEE"
+                placeholder="contoh: SPP-BULANAN"
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                 required
@@ -351,7 +351,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
             <label className="block text-xs font-semibold text-slate-700 mb-1">Head Name *</label>
             <Input
               type="text"
-              placeholder="e.g. Tuition Fee"
+              placeholder="contoh: SPP Bulanan"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
@@ -359,7 +359,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
             <textarea
               rows={2}
               placeholder="Short explanation of this fee head..."
@@ -417,14 +417,14 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
               onChange={(e) => setFormData({ ...formData, status: e.target.value as FeeHeadStatus })}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
             >
-              <option value="ACTIVE">ACTIVE</option>
+              <option value="ACTIVE">AKTIF</option>
               <option value="INACTIVE">INACTIVE</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingHead ? 'Save Changes' : 'Create Fee Head'}

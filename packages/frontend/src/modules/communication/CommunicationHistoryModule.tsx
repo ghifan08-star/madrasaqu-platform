@@ -128,7 +128,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
       case 'CANCELLED':
         return <Badge variant="amber">Cancelled</Badge>;
       case 'FAILED':
-        return <Badge variant="rose">Failed</Badge>;
+        return <Badge variant="rose">Gagal</Badge>;
       default:
         return <Badge variant="slate">{st}</Badge>;
     }
@@ -188,7 +188,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadHistory(1)}
-              placeholder="Search title/message (Enter)..."
+              placeholder="Cari judul atau pesan (tekan Enter)..."
               className="pl-9 text-xs"
             />
           </div>
@@ -199,7 +199,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               onChange={(e) => setStatus(e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800"
             >
-              <option value="">All Statuses</option>
+              <option value="">Semua Status</option>
               <option value="DELIVERED">Published / Delivered</option>
               <option value="DRAFT">Draft</option>
               <option value="SCHEDULED">Scheduled</option>
@@ -213,11 +213,11 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               onChange={(e) => setCommunicationType(e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800"
             >
-              <option value="">All Types</option>
+              <option value="">Semua Jenis</option>
               <option value="NOTICE">Notice</option>
               <option value="ANNOUNCEMENT">Announcement</option>
               <option value="ACADEMIC">Academic</option>
-              <option value="FEE">Fee</option>
+              <option value="FEE">Biaya</option>
               <option value="EXAM">Exam</option>
               <option value="ATTENDANCE">Attendance</option>
               <option value="URGENT">Urgent</option>
@@ -284,7 +284,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                 <th className="px-4 py-3">Notice Title</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Audience Target</th>
-                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-center">Recipients</th>
                 <th className="px-4 py-3 text-center">Interactions</th>
@@ -296,7 +296,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading communications...
+                    Memuat komunikasi...
                   </td>
                 </tr>
               ) : communications.length === 0 ? (
@@ -345,7 +345,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                           onClick={() => setViewingComm(comm)}
                           icon={<Eye className="w-3.5 h-3.5" />}
                         >
-                          View
+                          Lihat
                         </Button>
 
                         {comm.status === 'SCHEDULED' && (
@@ -355,7 +355,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                             onClick={() => handleCancelScheduled(comm.id)}
                             icon={<XCircle className="w-3.5 h-3.5 text-amber-600" />}
                           >
-                            Cancel
+                            Batal
                           </Button>
                         )}
 
@@ -387,7 +387,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                           }
                           icon={<TrendingUp className="w-3.5 h-3.5" />}
                         >
-                          Report
+                          Laporan
                         </Button>
                       </div>
                     </td>
@@ -465,7 +465,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
 
             <div className="flex justify-end pt-3">
               <Button variant="secondary" size="sm" onClick={() => setViewingComm(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

@@ -213,11 +213,11 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
             <>
               <Button variant="secondary" onClick={() => setIsSubcatModalOpen(true)}>
                 <Plus className="w-4 h-4 mr-1.5" />
-                Add Subcategory
+                Tambah Subkategori
               </Button>
               <Button variant="primary" onClick={() => setIsCatModalOpen(true)}>
                 <Plus className="w-4 h-4 mr-1.5" />
-                Create Category
+                Buat Kategori
               </Button>
             </>
           )}
@@ -225,14 +225,14 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           {activeSubTab === 'tags' && hasPermission('users.create') && (
             <Button variant="primary" onClick={() => setIsTagModalOpen(true)}>
               <Plus className="w-4 h-4 mr-1.5" />
-              Create Tag
+              Buat Tag
             </Button>
           )}
 
           {activeSubTab === 'labels' && hasPermission('users.create') && (
             <Button variant="primary" onClick={() => setIsLabelModalOpen(true)}>
               <Plus className="w-4 h-4 mr-1.5" />
-              Create Status Label
+              Buat Label Status
             </Button>
           )}
         </div>
@@ -410,27 +410,27 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Nama Kategori *</label>
             <Input
               required
               value={catFormData.name}
               onChange={e => setCatFormData({ ...catFormData, name: e.target.value })}
-              placeholder="e.g. Teaching Faculty"
+              placeholder="contoh: Tenaga Pendidik"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
               <Input
                 required
                 value={catFormData.code}
                 onChange={e => setCatFormData({ ...catFormData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. CAT-TEACH"
+                placeholder="contoh: CAT-TEACH"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Applicable User Type</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Jenis Pengguna yang Berlaku</label>
               <select
                 value={catFormData.applicable_user_type}
                 onChange={e => setCatFormData({ ...catFormData, applicable_user_type: e.target.value })}
@@ -445,20 +445,20 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deskripsi</label>
             <Input
               value={catFormData.description}
               onChange={e => setCatFormData({ ...catFormData, description: e.target.value })}
-              placeholder="Optional description"
+              placeholder="Deskripsi (opsional)"
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsCatModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" loading={submitting}>
-              Create Category
+              Buat Kategori
             </Button>
           </div>
         </form>
@@ -472,7 +472,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateSubcategory} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Parent Category *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kategori Induk *</label>
             <select
               value={subcatFormData.category_id}
               onChange={e => setSubcatFormData({ ...subcatFormData, category_id: e.target.value })}
@@ -485,28 +485,28 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Subcategory Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Nama Subkategori *</label>
             <Input
               required
               value={subcatFormData.name}
               onChange={e => setSubcatFormData({ ...subcatFormData, name: e.target.value })}
-              placeholder="e.g. Senior Secondary Faculty"
+              placeholder="contoh: Guru Jenjang Menengah Atas"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
             <Input
               required
               value={subcatFormData.code}
               onChange={e => setSubcatFormData({ ...subcatFormData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. SUB-SR"
+              placeholder="contoh: SUB-SR"
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsSubcatModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" loading={submitting}>
               Create Subcategory
@@ -528,18 +528,18 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               required
               value={tagFormData.name}
               onChange={e => setTagFormData({ ...tagFormData, name: e.target.value })}
-              placeholder="e.g. Class Teacher"
+              placeholder="contoh: Wali Kelas"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
               <Input
                 required
                 value={tagFormData.code}
                 onChange={e => setTagFormData({ ...tagFormData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. TAG-CT"
+                placeholder="contoh: TAG-CT"
               />
             </div>
             <div>
@@ -561,10 +561,10 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsTagModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" loading={submitting}>
-              Create Tag
+              Buat Tag
             </Button>
           </div>
         </form>
@@ -574,7 +574,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       <Modal
         isOpen={isLabelModalOpen}
         onClose={() => setIsLabelModalOpen(false)}
-        title="Create Status Label"
+        title="Buat Label Status"
       >
         <form onSubmit={handleCreateLabel} className="space-y-4">
           <div>
@@ -583,18 +583,18 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               required
               value={labelFormData.name}
               onChange={e => setLabelFormData({ ...labelFormData, name: e.target.value })}
-              placeholder="e.g. Fee Due Alert"
+              placeholder="contoh: Pengingat Jatuh Tempo Tagihan"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
               <Input
                 required
                 value={labelFormData.code}
                 onChange={e => setLabelFormData({ ...labelFormData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. LBL-DUE"
+                placeholder="contoh: LBL-DUE"
               />
             </div>
             <div>
@@ -616,10 +616,10 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
             <Button variant="secondary" type="button" onClick={() => setIsLabelModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" loading={submitting}>
-              Create Status Label
+              Buat Label Status
             </Button>
           </div>
         </form>

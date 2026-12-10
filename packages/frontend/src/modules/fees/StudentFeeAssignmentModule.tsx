@@ -338,7 +338,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Class</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
             <select
               value={selectedClassId}
               onChange={(e) => {
@@ -356,16 +356,16 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Section</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Rombel</label>
             <select
               value={selectedSectionId}
               onChange={(e) => setSelectedSectionId(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="">All Sections</option>
+              <option value="">Semua Rombel</option>
               {sections.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Section {s.name}
+                  Rombel {s.name}
                 </option>
               ))}
             </select>
@@ -375,7 +375,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
             <label className="block text-xs font-semibold text-slate-600 mb-1">Billing Period</label>
             <Input
               type="text"
-              placeholder="e.g. April 2026"
+              placeholder="contoh: April 2026"
               value={billingPeriod}
               onChange={(e) => setBillingPeriod(e.target.value)}
               required
@@ -383,7 +383,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Due Date</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Tanggal Jatuh Tempo</label>
             <Input
               type="date"
               value={dueDate}
@@ -521,11 +521,11 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Demand #</th>
-                <th className="px-4 py-3">Student Name</th>
+                <th className="px-4 py-3">Nama Siswa</th>
                 <th className="px-4 py-3">Adm #</th>
-                <th className="px-4 py-3">Fee Head</th>
+                <th className="px-4 py-3">Jenis Biaya</th>
                 <th className="px-4 py-3">Period</th>
-                <th className="px-4 py-3">Due Date</th>
+                <th className="px-4 py-3">Tanggal Jatuh Tempo</th>
                 <th className="px-4 py-3 text-right">Net Amount ({symbol})</th>
                 <th className="px-4 py-3 text-right">Paid ({symbol})</th>
                 <th className="px-4 py-3 text-right">Outstanding ({symbol})</th>

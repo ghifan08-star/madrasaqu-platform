@@ -795,7 +795,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                       </td>
                       <td className="py-3 px-4">
                         {enquiry.seeking_class?.name || (
-                          <span className="text-slate-400 italic">Not specified</span>
+                          <span className="text-slate-400 italic">Belum ditentukan</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
@@ -979,7 +979,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Student First Name *
+                  Nama Depan Siswa *
                 </label>
                 <input
                   type="text"
@@ -993,7 +993,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Student Last Name
+                  Nama Belakang Siswa
                 </label>
                 <input
                   type="text"
@@ -1009,7 +1009,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Parent / Guardian Name *
+                  Nama Orang Tua / Wali *
                 </label>
                 <input
                   type="text"
@@ -1039,7 +1039,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Parent Email
+                Email Orang Tua
               </label>
               <input
                 type="email"
@@ -1090,7 +1090,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Student First Name *
+                  Nama Depan Siswa *
                 </label>
                 <input
                   type="text"
@@ -1104,7 +1104,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Student Last Name
+                  Nama Belakang Siswa
                 </label>
                 <input
                   type="text"
@@ -1120,7 +1120,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Parent / Guardian Name *
+                  Nama Orang Tua / Wali *
                 </label>
                 <input
                   type="text"
@@ -1185,7 +1185,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Parent Email
+                Email Orang Tua
               </label>
               <input
                 type="email"
@@ -1204,16 +1204,16 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 value={enquiryForm.notes}
                 onChange={e => setEnquiryForm(p => ({ ...p, notes: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
-                placeholder="Parent questions, previous school details, special interests..."
+                placeholder="Pertanyaan orang tua, riwayat sekolah, atau minat khusus..."
               />
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t">
               <Button type="button" variant="outline" onClick={() => setShowEnquiryModal(false)}>
-                Cancel
+                Batal
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>
-                Save Enquiry
+                Simpan Pertanyaan
               </Button>
             </div>
           </form>
@@ -1294,7 +1294,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     setFollowupForm(p => ({ ...p, response_notes: e.target.value }))
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
-                  placeholder="Detail discussion, fee structure shared, scheduled school tour..."
+                  placeholder="Ringkasan pembicaraan, informasi biaya, atau jadwal kunjungan sekolah..."
                 />
               </div>
 
@@ -1334,7 +1334,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
               <div className="flex justify-end gap-3 pt-3 border-t">
                 <Button type="button" variant="outline" onClick={() => setShowFollowupModal(false)}>
-                  Cancel
+                  Batal
                 </Button>
                 <Button type="submit" variant="primary" disabled={loading}>
                   Save Follow-up
@@ -1358,7 +1358,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             </h4>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">First Name *</label>
+                <label className="block text-xs font-medium mb-1">Nama Depan *</label>
                 <input
                   type="text"
                   required
@@ -1370,7 +1370,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Middle Name</label>
+                <label className="block text-xs font-medium mb-1">Nama Tengah</label>
                 <input
                   type="text"
                   value={applicationForm.student_middle_name}
@@ -1381,7 +1381,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Last Name</label>
+                <label className="block text-xs font-medium mb-1">Nama Belakang</label>
                 <input
                   type="text"
                   value={applicationForm.student_last_name}
@@ -1586,7 +1586,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                 variant="outline"
                 onClick={() => setShowApplicationModal(false)}
               >
-                Cancel
+                Batal
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>
                 Submit Application
@@ -1637,7 +1637,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   <option value="">No Section Yet</option>
                   {sections.map(s => (
                     <option key={s.id} value={s.id}>
-                      Section {s.name}
+                      Rombel {s.name}
                     </option>
                   ))}
                 </select>
@@ -1689,7 +1689,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div className="flex justify-end gap-3 pt-3 border-t">
               <Button type="button" variant="outline" onClick={() => { setShowConvertModal(false); setConvertForm(p => ({ ...p, login_password: '' })); }}>
-                Cancel
+                Batal
               </Button>
               <Button type="submit" variant="primary" disabled={loading}>
                 Finalize Admission & Provision Student

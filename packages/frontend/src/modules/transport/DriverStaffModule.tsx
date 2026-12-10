@@ -212,7 +212,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                <th className="p-3">Vehicle</th>
+                <th className="p-3">Kendaraan</th>
                 <th className="p-3">Assigned Route</th>
                 <th className="p-3">Current Driver</th>
                 <th className="p-3">Driving License</th>
@@ -271,7 +271,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                     </td>
                     <td className="p-3 font-mono text-slate-700">
                       {v.current_driver_assignment?.license_number || (
-                        <span className="text-slate-400 italic text-2xs">Not specified</span>
+                        <span className="text-slate-400 italic text-2xs">Belum ditentukan</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -361,7 +361,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                   type="text"
                   required
                   minLength={3}
-                  placeholder="e.g. SIM-B1-2026-001"
+                  placeholder="contoh: SIM-B1-2026-001"
                   value={certifyForm.license_number}
                   onChange={(e) => setCertifyForm({ ...certifyForm, license_number: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -387,7 +387,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                  License Expiry Date
+                  Masa Berlaku SIM
                 </label>
                 <input
                   type="date"
@@ -412,7 +412,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={() => setIsCertifyModalOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={certifying}>
                 {certifying ? 'Saving...' : 'Save Certified Driver'}
@@ -459,7 +459,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
               >
                 <option value="">-- Select Driver --</option>
                 {availableStaff.length === 0 ? (
-                  <option value="" disabled>No eligible transport drivers found.</option>
+                  <option value="" disabled>Belum ada pengemudi yang memenuhi syarat.</option>
                 ) : (
                   availableStaff.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -497,7 +497,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. DL-0420110012345"
+                  placeholder="contoh: nomor SIM sesuai dokumen"
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -506,7 +506,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
               <div>
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                  License Expiry Date
+                  Masa Berlaku SIM
                 </label>
                 <input
                   type="date"
@@ -532,7 +532,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Assigning...' : 'Save Assignment'}
@@ -579,7 +579,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
             )}
             <div className="flex justify-end pt-2">
               <Button variant="secondary" size="sm" onClick={() => setHistoryVehicle(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

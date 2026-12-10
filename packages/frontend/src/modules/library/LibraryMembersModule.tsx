@@ -175,7 +175,7 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by member #, name, or email..."
+            placeholder="Cari nomor anggota, nama, atau email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -309,7 +309,7 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
                     <td className="py-3 px-4 text-right">
                       <Button variant="outline" size="sm" onClick={() => handleOpenEdit(m)}>
                         <Edit2 className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                        Edit
+                        Ubah
                       </Button>
                     </td>
                   </tr>
@@ -405,13 +405,13 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              placeholder="e.g. CBSE board student special book privilege"
+              placeholder="contoh: Hak pinjam tambahan untuk siswa tertentu"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingMemberId ? 'Save Changes' : 'Enroll Member'}

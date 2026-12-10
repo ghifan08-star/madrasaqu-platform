@@ -268,7 +268,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
             <Printer className="w-4 h-4" />
-            Print Report
+            Cetak Laporan
           </Button>
         </div>
       </div>
@@ -315,7 +315,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
             <select
               value={selectedClassId}
               onChange={(e) => {
@@ -334,17 +334,17 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Section (Optional)
+              Rombel (Opsional)
             </label>
             <select
               value={selectedSectionId}
               onChange={(e) => setSelectedSectionId(e.target.value)}
               className="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="">All Sections</option>
+              <option value="">Semua Rombel</option>
               {sections.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Section {s.name}
+                  Rombel {s.name}
                 </option>
               ))}
             </select>
@@ -456,7 +456,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search student or roll..."
+              placeholder="Cari siswa atau nomor absen..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="text-xs pl-8 pr-3 py-1 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -473,8 +473,8 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">Roll</th>
-                  <th className="py-3 px-4">Student Name</th>
-                  <th className="py-3 px-4">Admission No</th>
+                  <th className="py-3 px-4">Nama Siswa</th>
+                  <th className="py-3 px-4">NIS</th>
                   <th className="py-3 px-4">Total Max</th>
                   <th className="py-3 px-4">Total Obtained</th>
                   <th className="py-3 px-4">Percentage</th>
@@ -556,7 +556,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Subject</th>
+                  <th className="py-3 px-4">Mata Pelajaran</th>
                   <th className="py-3 px-4">Enrolled</th>
                   <th className="py-3 px-4">Appeared</th>
                   <th className="py-3 px-4">Absent</th>
@@ -630,12 +630,12 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Subject</th>
+                  <th className="py-3 px-4">Mata Pelajaran</th>
                   <th className="py-3 px-4">Max Marks</th>
                   <th className="py-3 px-4">Passing Marks</th>
                   <th className="py-3 px-4">Total Students</th>
                   <th className="py-3 px-4">Marks Entered</th>
-                  <th className="py-3 px-4">Pending</th>
+                  <th className="py-3 px-4">Menunggu</th>
                   <th className="py-3 px-4">Progress</th>
                   <th className="py-3 px-4">Evaluation Status</th>
                 </tr>

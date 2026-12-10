@@ -64,7 +64,7 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
-        return <Badge variant="emerald">Active</Badge>;
+        return <Badge variant="emerald">Aktif</Badge>;
       case 'INACTIVE':
         return <Badge variant="slate">Inactive</Badge>;
       case 'MAINTENANCE':
@@ -155,7 +155,7 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
             {loading ? '—' : stats?.active_routes ?? 0}
           </div>
           <div className="mt-1 text-2xs text-slate-500">
-            Total {stats?.total_routes ?? 0} rute terdata
+            Jumlah {stats?.total_routes ?? 0} rute terdata
           </div>
         </Card>
 
@@ -281,7 +281,7 @@ export const TransportDashboardModule: React.FC<TransportDashboardModuleProps> =
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Primary Driver</span>
+                    <span className="text-slate-400 block">Pengemudi Utama</span>
                     <span className="font-semibold text-slate-700">
                       {v.current_driver
                         ? `${v.current_driver.first_name || ''} ${v.current_driver.last_name || ''}`.trim() || v.current_driver.username

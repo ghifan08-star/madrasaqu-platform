@@ -229,7 +229,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
 
         {selectedRouteId && canManageStops && (
           <Button variant="primary" size="sm" onClick={handleOpenCreate} icon={<Plus className="w-3.5 h-3.5" />}>
-            Add Route Stop
+            Tambah Halte Rute
           </Button>
         )}
       </div>
@@ -311,7 +311,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                           icon={<Plus className="w-3.5 h-3.5" />}
                           className="mt-2"
                         >
-                          Add Route Stop
+                          Tambah Halte Rute
                         </Button>
                       )}
                     </div>
@@ -330,7 +330,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                       {s.stop_code && <div className="text-2xs font-mono text-slate-400">{s.stop_code}</div>}
                     </td>
                     <td className="p-3 text-slate-600">
-                      {s.address_landmark || <span className="text-slate-400 italic text-2xs">Not specified</span>}
+                      {s.address_landmark || <span className="text-slate-400 italic text-2xs">Belum ditentukan</span>}
                     </td>
                     <td className="p-3 font-mono font-medium text-emerald-700">
                       {s.pickup_time || '07:30'}
@@ -374,7 +374,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                             onClick={() => handleOpenEdit(s)}
                             icon={<Edit2 className="w-3.5 h-3.5" />}
                           >
-                            Edit
+                            Ubah
                           </Button>
                           <Button
                             variant="ghost"
@@ -429,7 +429,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Stop Code</label>
                 <input
                   type="text"
-                  placeholder="e.g. STP-DW-12"
+                  placeholder="contoh: HLT-12"
                   value={formData.stop_code}
                   onChange={(e) => setFormData({ ...formData, stop_code: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -461,7 +461,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                 <input
                   type="number"
                   step="any"
-                  placeholder="e.g. 28.5921"
+                  placeholder="contoh: -6.2088"
                   value={formData.latitude}
                   onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -473,7 +473,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
                 <input
                   type="number"
                   step="any"
-                  placeholder="e.g. 77.0460"
+                  placeholder="contoh: 106.8456"
                   value={formData.longitude}
                   onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -485,7 +485,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Address Landmark</label>
               <input
                 type="text"
-                placeholder="e.g. Near Metro Station Gate 2"
+                placeholder="contoh: Dekat gerbang utama sekolah"
                 value={formData.address_landmark}
                 onChange={(e) => setFormData({ ...formData, address_landmark: e.target.value })}
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -494,7 +494,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Saving...' : editingStop ? 'Update Stop' : 'Save Stop'}

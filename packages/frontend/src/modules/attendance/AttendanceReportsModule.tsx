@@ -394,7 +394,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
               className="flex items-center gap-1.5 text-brand-700 border-brand-200 bg-brand-50/50 hover:bg-brand-100/50"
             >
               <Download className="w-3.5 h-3.5 text-brand-600" />
-              Export CSV
+              Ekspor CSV
             </Button>
           </div>
         </div>
@@ -485,14 +485,14 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           {activeReport !== 'STAFF_PUNCTUALITY' && (
             <div>
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Class
+                Kelas
               </label>
               <select
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
                 className="w-full text-xs font-medium border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 outline-hidden"
               >
-                {activeReport === 'ABSENTEE_LIST' && <option value="ALL">All Classes</option>}
+                {activeReport === 'ABSENTEE_LIST' && <option value="ALL">Semua Kelas</option>}
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -506,7 +506,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           {(activeReport === 'DAILY_REGISTER' || activeReport === 'MONTHLY_MATRIX') && (
             <div>
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Section
+                Rombel
               </label>
               <select
                 value={selectedSectionId}
@@ -526,7 +526,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           {activeReport !== 'MONTHLY_MATRIX' && (
             <div>
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                Date
+                Tanggal
               </label>
               <input
                 type="date"
@@ -626,7 +626,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
                       <th className="py-2.5 px-4">Roll No</th>
-                      <th className="py-2.5 px-4">Student Name</th>
+                      <th className="py-2.5 px-4">Nama Siswa</th>
                       <th className="py-2.5 px-4 text-center">Status</th>
                       <th className="py-2.5 px-4">Remarks</th>
                       <th className="py-2.5 px-4">Recorded By</th>
@@ -693,7 +693,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 <table className="w-full text-left text-[11px] border-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                      <th className="py-2 px-3 sticky left-0 bg-slate-50 z-10">Student</th>
+                      <th className="py-2 px-3 sticky left-0 bg-slate-50 z-10">Siswa</th>
                       <th className="py-2 px-2 text-center">Roll</th>
                       {monthlyMatrixData.days.map((d) => (
                         <th key={d} className="py-2 px-1 text-center w-6 font-mono text-[10px]">
@@ -775,10 +775,10 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
-                      <th className="py-2.5 px-4">Name</th>
+                      <th className="py-2.5 px-4">Nama</th>
                       <th className="py-2.5 px-4">Type</th>
                       <th className="py-2.5 px-4">Class / Department</th>
-                      <th className="py-2.5 px-4">Date</th>
+                      <th className="py-2.5 px-4">Tanggal</th>
                       <th className="py-2.5 px-4">Status</th>
                       <th className="py-2.5 px-4">Reason / Remarks</th>
                     </tr>

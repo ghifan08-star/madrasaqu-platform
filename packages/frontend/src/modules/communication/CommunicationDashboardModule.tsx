@@ -88,7 +88,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
       case 'CANCELLED':
         return <Badge variant="amber">Cancelled</Badge>;
       case 'FAILED':
-        return <Badge variant="rose">Failed</Badge>;
+        return <Badge variant="rose">Gagal</Badge>;
       default:
         return <Badge variant="slate">{status}</Badge>;
     }
@@ -103,7 +103,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
       case 'ANNOUNCEMENT':
         return <Badge variant="primary">Announcement</Badge>;
       case 'FEE':
-        return <Badge variant="amber">Fee</Badge>;
+        return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
         return <Badge variant="purple">Exam</Badge>;
       case 'ATTENDANCE':
@@ -359,7 +359,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading communications...
+                    Memuat komunikasi...
                   </td>
                 </tr>
               ) : recentCommunications.length === 0 ? (

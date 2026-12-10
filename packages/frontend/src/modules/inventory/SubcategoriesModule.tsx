@@ -155,7 +155,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button size="sm" variant="primary" onClick={openCreate} className="gap-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Add Subcategory
+            Tambah Subkategori
           </Button>
         </div>
       </div>
@@ -166,7 +166,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search subcategory code or name..."
+              placeholder="Cari kode atau nama subkategori..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500"
@@ -195,10 +195,10 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Subcategory Name</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Nama Subkategori</th>
                 <th className="py-3 px-4">Parent Category</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -227,7 +227,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
                     <td className="py-3 px-4 text-slate-500">{sub.description || '—'}</td>
                     <td className="py-3 px-4">
                       {sub.status === 'ACTIVE' ? (
-                        <Badge variant="emerald">Active</Badge>
+                        <Badge variant="emerald">Aktif</Badge>
                       ) : (
                         <Badge variant="slate">Inactive</Badge>
                       )}
@@ -236,7 +236,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
                       <button
                         onClick={() => openEdit(sub)}
                         className="p-1 rounded text-slate-400 hover:text-brand-600 hover:bg-brand-50"
-                        title="Edit"
+                        title="Ubah"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -270,7 +270,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Parent Category *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kategori Induk *</label>
             <select
               disabled={!!editingItem}
               required
@@ -288,12 +288,12 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Subcategory Code *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Subkategori *</label>
             <input
               type="text"
               disabled={!!editingItem}
               required
-              placeholder="e.g. SUBCAT-NB"
+              placeholder="contoh: SUBCAT-NB"
               value={formCode}
               onChange={(e) => setFormCode(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono uppercase disabled:bg-slate-50 disabled:text-slate-400"
@@ -301,11 +301,11 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Subcategory Name *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Subkategori *</label>
             <input
               type="text"
               required
-              placeholder="e.g. Notebooks & Registers"
+              placeholder="contoh: Buku Tulis dan Buku Induk"
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -313,7 +313,7 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
             <textarea
               rows={2}
               placeholder="Details on what belongs to this subcategory..."
@@ -330,14 +330,14 @@ export const SubcategoriesModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setFormStatus(e.target.value as any)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="ACTIVE">Active</option>
+              <option value="ACTIVE">Aktif</option>
               <option value="INACTIVE">Inactive</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={saving}>
               {saving ? 'Saving...' : editingItem ? 'Update' : 'Create'}

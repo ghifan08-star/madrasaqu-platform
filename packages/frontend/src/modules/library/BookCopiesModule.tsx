@@ -243,7 +243,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Scan barcode or search copy code..."
+            placeholder="Pindai kode batang atau cari kode eksemplar..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
@@ -284,8 +284,8 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="py-3 px-4">Copy Code & Barcode</th>
-                <th className="py-3 px-4">Book Title</th>
-                <th className="py-3 px-4">Branch Placement</th>
+                <th className="py-3 px-4">Judul Buku</th>
+                <th className="py-3 px-4">Penempatan Cabang</th>
                 <th className="py-3 px-4">Shelf / Rack</th>
                 <th className="py-3 px-4">Condition</th>
                 <th className="py-3 px-4">Status</th>
@@ -370,7 +370,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
                         title="Edit Copy Details"
                       >
                         <Edit2 className="w-3.5 h-3.5 text-blue-600 mr-1" />
-                        Edit
+                        Ubah
                       </Button>
                     </td>
                   </tr>
@@ -438,7 +438,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={room}
                 onChange={(e) => setRoom(e.target.value)}
-                placeholder="e.g. Central Library"
+                placeholder="contoh: Perpustakaan Pusat"
               />
             </div>
             <div>
@@ -446,7 +446,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={rack}
                 onChange={(e) => setRack(e.target.value)}
-                placeholder="e.g. M1"
+                placeholder="contoh: M1"
               />
             </div>
             <div>
@@ -454,7 +454,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={shelf}
                 onChange={(e) => setShelf(e.target.value)}
-                placeholder="e.g. S2"
+                placeholder="contoh: S2"
               />
             </div>
           </div>
@@ -506,7 +506,7 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Purchase Date</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Pembelian</label>
               <Input
                 type="date"
                 value={purchaseDate}
@@ -520,13 +520,13 @@ export const BookCopiesModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              placeholder="e.g. CBSE 2026 inspection reference copy"
+              placeholder="contoh: Koleksi referensi untuk akreditasi 2026"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingCopyId ? 'Update Copy' : `Create ${batchCount} Copy(s)`}

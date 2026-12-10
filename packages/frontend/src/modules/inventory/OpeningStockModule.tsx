@@ -185,7 +185,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 border-slate-200">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Stock Units</div>
+          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Stok</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{totalUnits.toLocaleString()}</div>
           <div className="text-[11px] text-slate-400 mt-1">Across all matching balances</div>
         </Card>
@@ -211,7 +211,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
             <Input
-              placeholder="Search by SKU code, product title, barcode, or location..."
+              placeholder="Cari kode barang, nama produk, kode batang, atau lokasi..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -234,12 +234,12 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">SKU Code</th>
-                <th className="px-4 py-3">Product Name</th>
+                <th className="px-4 py-3">Nama Produk</th>
                 <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Branch Location</th>
+                <th className="px-4 py-3">Lokasi Cabang</th>
                 <th className="px-4 py-3 text-right">On Hand Qty</th>
                 <th className="px-4 py-3 text-right">Reserved</th>
-                <th className="px-4 py-3 text-right">Available</th>
+                <th className="px-4 py-3 text-right">Tersedia</th>
                 <th className="px-4 py-3 text-right">Unit Cost</th>
                 <th className="px-4 py-3 text-right">Total Valuation</th>
                 <th className="px-4 py-3 text-center">Status</th>
@@ -400,7 +400,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)} disabled={saving}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Recording Stock...' : 'Save Opening Stock'}

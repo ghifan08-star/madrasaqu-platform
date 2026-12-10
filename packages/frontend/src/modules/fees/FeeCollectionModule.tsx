@@ -466,7 +466,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                       </label>
                       <Input
                         type="text"
-                        placeholder="e.g. UPI-998811 or CHQ-0012"
+                        placeholder="contoh: TRF-2026-001 atau CEK-0012"
                         value={transactionRef}
                         onChange={(e) => setTransactionRef(e.target.value)}
                       />
@@ -477,7 +477,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                     <label className="block text-xs font-semibold text-slate-700 mb-1">Remarks (Optional)</label>
                     <Input
                       type="text"
-                      placeholder="e.g. Paid by father via Google Pay"
+                      placeholder="contoh: Dibayar oleh wali melalui transfer bank"
                       value={remarks}
                       onChange={(e) => setRemarks(e.target.value)}
                     />
@@ -526,9 +526,9 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 flex items-center gap-3">
               <CheckCircle className="w-6 h-6 text-emerald-600 flex-shrink-0" />
               <div>
-                <p className="font-bold text-sm">Payment Successful!</p>
+                <p className="font-bold text-sm">Pembayaran Berhasil!</p>
                 <p className="text-xs text-emerald-700">
-                  Voucher #{completedReceipt.receipt_number} has been recorded permanently.
+                  Bukti pembayaran #{completedReceipt.receipt_number} telah tersimpan.
                 </p>
               </div>
             </div>
@@ -537,9 +537,9 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
             <div className="p-5 border border-slate-300 rounded-xl bg-white space-y-4 print:border-none">
               <div className="text-center border-b pb-3 border-slate-200">
                 <h3 className="text-base font-bold text-slate-900 uppercase">
-                  {completedReceipt.school?.name || 'School Management System'}
+                  {completedReceipt.school?.name || 'Madrasaqu'}
                 </h3>
-                <p className="text-[11px] text-slate-500">Official Fee Receipt Voucher</p>
+                <p className="text-[11px] text-slate-500">Bukti Pembayaran Biaya Pendidikan</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -548,7 +548,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   <p className="font-bold font-mono text-slate-900">{completedReceipt.receipt_number}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Date:</span>
+                  <span className="text-slate-400">Tanggal:</span>
                   <p className="font-bold text-slate-900">{completedReceipt.receipt_date}</p>
                 </div>
                 <div>
@@ -558,13 +558,13 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Admission No:</span>
+                  <span className="text-slate-400">NIS:</span>
                   <p className="font-bold font-mono text-slate-900">
                     {completedReceipt.admission_number || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Class & Section:</span>
+                  <span className="text-slate-400">Kelas dan Rombel:</span>
                   <p className="font-bold text-slate-900">
                     {completedReceipt.class_name || 'Class'} ({completedReceipt.section_name || 'A'})
                   </p>
@@ -597,7 +597,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 className="flex items-center gap-1.5 text-xs"
               >
                 <Printer className="w-3.5 h-3.5" />
-                Print Voucher
+                Cetak Bukti Pembayaran
               </Button>
               <Button onClick={() => setIsReceiptModalOpen(false)} className="text-xs">
                 Done

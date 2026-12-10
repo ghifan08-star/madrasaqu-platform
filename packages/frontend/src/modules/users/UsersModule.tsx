@@ -224,7 +224,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
             icon={<Plus className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            Add New User
+            Tambah Pengguna
           </Button>
         )}
       </div>
@@ -235,7 +235,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
           {/* Search Box */}
           <div className="sm:col-span-1">
             <Input
-              placeholder="Search by name, email, username..."
+              placeholder="Cari nama, email, atau nama pengguna..."
               value={search}
               onChange={e => handleSearchChange(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}
@@ -274,10 +274,10 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <th className="py-3 px-4">User</th>
+                <th className="py-3 px-4">Pengguna</th>
                 <th className="py-3 px-4">Classification</th>
                 <th className="py-3 px-4">Assigned Roles</th>
-                <th className="py-3 px-4">Branch Access</th>
+                <th className="py-3 px-4">Akses Cabang</th>
                 <th className="py-3 px-4">Login Access</th>
                 <th className="py-3 px-4">Taxonomy & Tags</th>
                 <th className="py-3 px-4">Status</th>
@@ -331,7 +331,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400 italic">No roles assigned</span>
+                          <span className="text-slate-400 italic">Belum ada role yang ditetapkan</span>
                         )}
                       </div>
                     </td>
@@ -363,7 +363,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                          Not Created
+                          Belum Dibuat
                         </span>
                       )}
                     </td>
@@ -460,13 +460,13 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               required
               value={createForm.first_name}
               onChange={e => setCreateForm({ ...createForm, first_name: e.target.value })}
-              placeholder="e.g. Ramesh"
+              placeholder="contoh: Ahmad"
             />
             <Input
               label="Last Name"
               value={createForm.last_name}
               onChange={e => setCreateForm({ ...createForm, last_name: e.target.value })}
-              placeholder="e.g. Gupta"
+              placeholder="contoh: Hidayat"
             />
           </div>
 
@@ -476,7 +476,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               required
               value={createForm.username}
               onChange={e => setCreateForm({ ...createForm, username: e.target.value.toLowerCase() })}
-              placeholder="e.g. ramesh.gupta"
+              placeholder="contoh: ahmad.fauzan"
             />
             <Input
               label="Email Address"
@@ -484,7 +484,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               required
               value={createForm.email}
               onChange={e => setCreateForm({ ...createForm, email: e.target.value })}
-              placeholder="ramesh@dpa.edu"
+              placeholder="ahmad@example.com"
             />
           </div>
 
@@ -493,7 +493,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               label="Phone Number"
               value={createForm.phone}
               onChange={e => setCreateForm({ ...createForm, phone: e.target.value })}
-              placeholder="+91 98765 43210"
+              placeholder="081234567890"
             />
 
             <Select
@@ -541,7 +541,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
           {/* Branch Location Assignment */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Branch Access
+              Akses Cabang
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg max-h-32 overflow-y-auto">
               {locations.map(loc => {
@@ -586,7 +586,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
               />
               <div>
                 <span className="text-xs font-bold text-slate-800">
-                  Create Login Access for this User
+                  Buat Akses Login untuk Pengguna Ini
                 </span>
                 <p className="text-[11px] text-slate-500">
                   Leave unchecked if creating profile-only record (e.g. young student, external contact).
@@ -605,13 +605,13 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
                       required
                       value={createForm.login_username}
                       onChange={e => setCreateForm({ ...createForm, login_username: e.target.value.toLowerCase() })}
-                      placeholder="e.g. ramesh.gupta"
+                      placeholder="contoh: ahmad.fauzan"
                     />
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
-                      Login Status
+                      Status Login
                     </label>
                     <Select
                       value={createForm.login_status}
@@ -675,7 +675,7 @@ export const UsersModule: React.FC<UsersModuleProps> = ({ tabId }) => {
 
           <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={createSubmitting}>
               Create User

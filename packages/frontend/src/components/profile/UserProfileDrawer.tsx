@@ -384,7 +384,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                           </Badge>
                         ) : (
                           <Badge variant="slate" size="sm">
-                            Not Created
+                            Belum Dibuat
                           </Badge>
                         )}
                       </div>
@@ -464,7 +464,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                             loading={actionLoading}
                             onClick={() => setShowResetModal(true)}
                           >
-                            Reset Password
+                            Atur Ulang Kata Sandi
                           </Button>
                         </>
                       )}
@@ -572,7 +572,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Admission Date</span>
+                      <span className="text-slate-400 font-medium block">Tanggal Pendaftaran</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.student_profile.admission_date || 'N/A'}
                       </span>
@@ -610,7 +610,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-600 text-[11px]">
                               <div><span className="text-slate-400">Board:</span> {rec.board || 'N/A'}</div>
-                              <div><span className="text-slate-400">Class:</span> {rec.class_name || 'N/A'}</div>
+                              <div><span className="text-slate-400">Kelas:</span> {rec.class_name || 'N/A'}</div>
                               <div><span className="text-slate-400">Marks/Grade:</span> {rec.marks_grade || 'N/A'}</div>
                               <div><span className="text-slate-400">Result:</span> {rec.result || 'N/A'}</div>
                             </div>
@@ -637,7 +637,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                             </div>
                             <div className="text-[11px] text-slate-500 flex items-center gap-3">
                               <span>Category: {ach.category}</span>
-                              {ach.achievement_date && <span>Date: {ach.achievement_date}</span>}
+                              {ach.achievement_date && <span>Tanggal: {ach.achievement_date}</span>}
                               {ach.award_position && <span>Position: {ach.award_position}</span>}
                             </div>
                             {ach.description && <p className="text-[11px] text-slate-600 mt-1">{ach.description}</p>}
@@ -668,7 +668,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                                 rel="noreferrer"
                                 className="text-teal-600 hover:text-teal-800 text-xs font-semibold flex items-center gap-1"
                               >
-                                View <ExternalLink className="w-3 h-3" />
+                                Lihat <ExternalLink className="w-3 h-3" />
                               </a>
                             )}
                           </div>
@@ -833,7 +833,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                                 rel="noreferrer"
                                 className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold flex items-center gap-1"
                               >
-                                View <ExternalLink className="w-3 h-3" />
+                                Lihat <ExternalLink className="w-3 h-3" />
                               </a>
                             )}
                           </div>
@@ -1037,7 +1037,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
             label="New Password"
             type="password"
             autoComplete="new-password"
-            placeholder="Enter at least 6 characters"
+            placeholder="Masukkan minimal 6 karakter"
             value={resetPassword}
             onChange={(e) => setResetPassword(e.target.value)}
             required
@@ -1053,7 +1053,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                 setResetPassword('');
               }}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
@@ -1062,7 +1062,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
               loading={actionLoading}
               disabled={!resetPassword || resetPassword.length < 6}
             >
-              Reset Password
+              Atur Ulang Kata Sandi
             </Button>
           </div>
         </form>
@@ -1084,7 +1084,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
             label="Password"
             type="password"
             autoComplete="new-password"
-            placeholder="Enter at least 6 characters"
+            placeholder="Masukkan minimal 6 karakter"
             value={createPassword}
             onChange={(e) => setCreatePassword(e.target.value)}
             required
@@ -1100,7 +1100,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                 setCreatePassword('');
               }}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

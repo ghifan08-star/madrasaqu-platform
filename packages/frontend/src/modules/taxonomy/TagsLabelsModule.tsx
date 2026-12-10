@@ -188,10 +188,10 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
             <thead className="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 uppercase font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="py-3 px-4">Preview Badge</th>
-                <th className="py-3 px-4">Name</th>
-                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Nama</th>
+                <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Color Hex</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -276,17 +276,17 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Class Teacher or Bus Incharge"
+              placeholder="contoh: Wali Kelas atau Penanggung Jawab Bus"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
             <Input
               required
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. TAG-CT"
+              placeholder="contoh: TAG-CT"
             />
           </div>
 
@@ -319,11 +319,11 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deskripsi</label>
             <Input
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Operational context or usage purpose"
+              placeholder="Konteks operasional atau tujuan penggunaan"
             />
           </div>
 
@@ -333,7 +333,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

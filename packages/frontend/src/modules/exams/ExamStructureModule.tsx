@@ -399,7 +399,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
             onChange={(e) => setSelectedExamId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Exams</option>
+            <option value="">Semua Ujian</option>
             {exams.map((ex) => (
               <option key={ex.id} value={ex.id}>
                 {ex.exam_name} ({ex.exam_code})
@@ -410,13 +410,13 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
 
         {/* Class */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Class</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Kelas</label>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Classes</option>
+            <option value="">Semua Kelas</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.display_name || c.name}
@@ -427,16 +427,16 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
 
         {/* Section */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Section</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Rombel</label>
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Sections</option>
+            <option value="">Semua Rombel</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
-                Section {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -464,8 +464,8 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Exam Name</th>
-                  <th className="py-3 px-4">Class & Section</th>
+                  <th className="py-3 px-4">Nama Ujian</th>
+                  <th className="py-3 px-4">Kelas dan Rombel</th>
                   <th className="py-3 px-4">Configured Subjects & Marks</th>
                   <th className="py-3 px-4">Total Max Marks</th>
                   <th className="py-3 px-4">Status</th>
@@ -574,7 +574,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
               <select
                 value={modalClassId}
                 onChange={(e) => handleModalClassChange(e.target.value)}
@@ -590,16 +590,16 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Section</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel</label>
               <select
                 value={modalSectionId}
                 onChange={(e) => setModalSectionId(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white"
               >
-                <option value="">All Sections</option>
+                <option value="">Semua Rombel</option>
                 {sections.map((s) => (
                   <option key={s.id} value={s.id}>
-                    Section {s.name}
+                    Rombel {s.name}
                   </option>
                 ))}
               </select>
@@ -625,7 +625,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
                   <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                     <tr>
                       <th className="py-2 px-3 w-10 text-center">Include</th>
-                      <th className="py-2 px-3">Subject Name</th>
+                      <th className="py-2 px-3">Nama Mata Pelajaran</th>
                       <th className="py-2 px-3 w-32">Maximum Marks</th>
                       <th className="py-2 px-3 w-32">Passing Marks</th>
                       <th className="py-2 px-3 w-28">Grade Scale</th>
@@ -691,7 +691,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" loading={saving}>
               {editingStructure ? 'Update Structure' : 'Save Structure'}

@@ -228,7 +228,7 @@ export const ClassSectionSetupModule: React.FC<ClassSectionSetupModuleProps> = (
                         {cls?.display_name || cls?.name || '—'}
                       </td>
                       <td className="py-3 px-4 font-semibold text-teal-700">
-                        Section {sec?.name || '—'}
+                        Rombel {sec?.name || '—'}
                       </td>
                       <td className="py-3 px-4 font-mono text-slate-500">
                         {cls?.code}-{sec?.code}

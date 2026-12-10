@@ -144,7 +144,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search brand code or name..."
+            placeholder="Cari kode atau nama merek..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500"
@@ -157,9 +157,9 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
-                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Brand Name</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -185,7 +185,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
                     <td className="py-3 px-4 text-slate-500">{b.description || '—'}</td>
                     <td className="py-3 px-4">
                       {b.status === 'ACTIVE' ? (
-                        <Badge variant="emerald">Active</Badge>
+                        <Badge variant="emerald">Aktif</Badge>
                       ) : (
                         <Badge variant="slate">Inactive</Badge>
                       )}
@@ -194,7 +194,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
                       <button
                         onClick={() => openEdit(b)}
                         className="p-1 rounded text-slate-400 hover:text-brand-600 hover:bg-brand-50"
-                        title="Edit"
+                        title="Ubah"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -233,7 +233,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
               type="text"
               disabled={!!editingItem}
               required
-              placeholder="e.g. BR-CLASS"
+              placeholder="contoh: BR-CLASS"
               value={formCode}
               onChange={(e) => setFormCode(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono uppercase disabled:bg-slate-50 disabled:text-slate-400"
@@ -245,7 +245,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
             <input
               type="text"
               required
-              placeholder="e.g. Classmate ITC"
+              placeholder="contoh: Sinar Dunia"
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -253,7 +253,7 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label>
             <textarea
               rows={2}
               placeholder="Brand details..."
@@ -270,14 +270,14 @@ export const BrandsModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setFormStatus(e.target.value as any)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="ACTIVE">Active</option>
+              <option value="ACTIVE">Aktif</option>
               <option value="INACTIVE">Inactive</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={saving}>
               {saving ? 'Saving...' : editingItem ? 'Update' : 'Create'}

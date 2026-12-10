@@ -41,51 +41,51 @@ interface CategorizedSettingsModuleProps {
 }
 
 const MONTHS = [
-  { value: '1', label: 'January' },
-  { value: '2', label: 'February' },
-  { value: '3', label: 'March' },
+  { value: '1', label: 'Januari' },
+  { value: '2', label: 'Februari' },
+  { value: '3', label: 'Maret' },
   { value: '4', label: 'April' },
-  { value: '5', label: 'May' },
-  { value: '6', label: 'June' },
-  { value: '7', label: 'July' },
-  { value: '8', label: 'August' },
+  { value: '5', label: 'Mei' },
+  { value: '6', label: 'Juni' },
+  { value: '7', label: 'Juli' },
+  { value: '8', label: 'Agustus' },
   { value: '9', label: 'September' },
-  { value: '10', label: 'October' },
+  { value: '10', label: 'Oktober' },
   { value: '11', label: 'November' },
-  { value: '12', label: 'December' },
+  { value: '12', label: 'Desember' },
 ];
 
 const CURRENCY_PRESETS = [
-  { code: 'IDR', symbol: 'Rp ', position: 'BEFORE' as const, decimals: 0, locale: 'id-ID', label: 'IDR - Rupiah Indonesia (Rp )' },
-  { code: 'USD', symbol: '$', position: 'BEFORE' as const, decimals: 2, locale: 'en-US', label: 'USD - US Dollar ($)' },
+  { code: 'IDR', symbol: 'Rp ', position: 'BEFORE' as const, decimals: 0, locale: 'id-ID', label: 'IDR - Rupiah Indonesia (Rp)' },
+  { code: 'USD', symbol: '$', position: 'BEFORE' as const, decimals: 2, locale: 'en-US', label: 'USD - Dolar Amerika Serikat ($)' },
   { code: 'EUR', symbol: '€', position: 'AFTER' as const, decimals: 2, locale: 'de-DE', label: 'EUR - Euro (€)' },
-  { code: 'GBP', symbol: '£', position: 'BEFORE' as const, decimals: 2, locale: 'en-GB', label: 'GBP - British Pound (£)' },
-  { code: 'SAR', symbol: 'SR', position: 'BEFORE' as const, decimals: 2, locale: 'ar-SA', label: 'SAR - Saudi Riyal (SR)' },
-  { code: 'MYR', symbol: 'RM', position: 'BEFORE' as const, decimals: 2, locale: 'ms-MY', label: 'MYR - Malaysian Ringgit (RM)' },
-  { code: 'SGD', symbol: 'S$', position: 'BEFORE' as const, decimals: 2, locale: 'en-SG', label: 'SGD - Singapore Dollar (S$)' },
-  { code: 'INR', symbol: '₹', position: 'BEFORE' as const, decimals: 2, locale: 'en-IN', label: 'INR - Indian Rupee (₹)' },
+  { code: 'GBP', symbol: '£', position: 'BEFORE' as const, decimals: 2, locale: 'en-GB', label: 'GBP - Pound Inggris (£)' },
+  { code: 'SAR', symbol: 'SR', position: 'BEFORE' as const, decimals: 2, locale: 'ar-SA', label: 'SAR - Riyal Arab Saudi (SR)' },
+  { code: 'MYR', symbol: 'RM', position: 'BEFORE' as const, decimals: 2, locale: 'ms-MY', label: 'MYR - Ringgit Malaysia (RM)' },
+  { code: 'SGD', symbol: 'S$', position: 'BEFORE' as const, decimals: 2, locale: 'en-SG', label: 'SGD - Dolar Singapura (S$)' },
+  { code: 'INR', symbol: '₹', position: 'BEFORE' as const, decimals: 2, locale: 'en-IN', label: 'INR - Rupee India (₹)' },
 ];
 
 const TIMEZONES = [
   { value: 'Asia/Jakarta', label: 'Asia/Jakarta (WIB +07:00)' },
   { value: 'Asia/Makassar', label: 'Asia/Makassar (WITA +08:00)' },
   { value: 'Asia/Jayapura', label: 'Asia/Jayapura (WIT +09:00)' },
-  { value: 'UTC', label: 'UTC (Coordinated Universal Time)' },
+  { value: 'UTC', label: 'UTC (Waktu Universal Terkoordinasi)' },
   { value: 'Asia/Riyadh', label: 'Asia/Riyadh (AST +03:00)' },
   { value: 'Asia/Singapore', label: 'Asia/Singapore (SGT +08:00)' },
   { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST +05:30)' },
 ];
 
 const DATE_FORMATS = [
-  { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY (e.g., 26/09/2026)' },
-  { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY (e.g., 09/26/2026)' },
-  { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (ISO 8601 e.g., 2026-09-26)' },
-  { value: 'DD-MM-YYYY', label: 'DD-MM-YYYY (e.g., 26-09-2026)' },
+  { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY (contoh: 26/09/2026)' },
+  { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY (contoh: 09/26/2026)' },
+  { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (ISO 8601, contoh: 2026-09-26)' },
+  { value: 'DD-MM-YYYY', label: 'DD-MM-YYYY (contoh: 26-09-2026)' },
 ];
 
 const TIME_FORMATS = [
-  { value: '12h', label: '12-Hour (e.g., 02:30 PM)' },
-  { value: '24h', label: '24-Hour (e.g., 14:30)' },
+  { value: '12h', label: '12 jam (contoh: 02.30 PM)' },
+  { value: '24h', label: '24 jam (contoh: 14.30)' },
 ];
 
 export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps> = () => {
@@ -745,7 +745,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
           <Input
             value={formValues[s.setting_key] ?? ''}
             onChange={e => setFormValues({ ...formValues, [s.setting_key]: e.target.value })}
-            placeholder="Configuration value"
+            placeholder="Nilai pengaturan"
             className="flex-1"
           />
           <Button

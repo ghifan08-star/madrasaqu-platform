@@ -888,7 +888,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <div className="flex items-center gap-2 pt-1">
                     <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-xs">
                       <Upload className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Upload Photo</span>
+                      <span>Unggah Foto</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -912,28 +912,28 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Names */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">First Name *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Depan *</label>
                   <Input
                     required
                     value={enrollForm.first_name}
                     onChange={e => setEnrollForm({ ...enrollForm, first_name: e.target.value })}
-                    placeholder="e.g. Aarav"
+                    placeholder="contoh: Fikri"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Middle Name</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Tengah</label>
                   <Input
                     value={enrollForm.middle_name}
                     onChange={e => setEnrollForm({ ...enrollForm, middle_name: e.target.value })}
-                    placeholder="e.g. Kumar"
+                    placeholder="contoh: Ahmad"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Last Name</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Belakang</label>
                   <Input
                     value={enrollForm.last_name}
                     onChange={e => setEnrollForm({ ...enrollForm, last_name: e.target.value })}
-                    placeholder="e.g. Sharma"
+                    placeholder="contoh: Rahman"
                   />
                 </div>
               </div>
@@ -953,7 +953,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Date of Birth</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tanggal Lahir</label>
                   <Input
                     type="date"
                     value={enrollForm.date_of_birth}
@@ -986,7 +986,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <Input
                     value={enrollForm.nationality}
                     onChange={e => setEnrollForm({ ...enrollForm, nationality: e.target.value })}
-                    placeholder="e.g. Indian"
+                    placeholder="contoh: Indonesia"
                   />
                 </div>
                 <div>
@@ -994,7 +994,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <Input
                     value={enrollForm.religion}
                     onChange={e => setEnrollForm({ ...enrollForm, religion: e.target.value })}
-                    placeholder="e.g. Hindu / Muslim / Christian"
+                    placeholder="contoh: Islam / Kristen / Hindu"
                   />
                 </div>
                 <div>
@@ -1002,7 +1002,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <Input
                     value={enrollForm.category_name}
                     onChange={e => setEnrollForm({ ...enrollForm, category_name: e.target.value })}
-                    placeholder="e.g. General, OBC, SC, ST"
+                    placeholder="contoh: Umum"
                   />
                 </div>
               </div>
@@ -1014,7 +1014,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <Input
                     value={enrollForm.phone}
                     onChange={e => setEnrollForm({ ...enrollForm, phone: e.target.value })}
-                    placeholder="e.g. +91 98111 22334"
+                    placeholder="contoh: 081234567890"
                   />
                 </div>
                 <div>
@@ -1023,7 +1023,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     type="email"
                     value={enrollForm.email}
                     onChange={e => setEnrollForm({ ...enrollForm, email: e.target.value })}
-                    placeholder="e.g. student@school.edu"
+                    placeholder="contoh: siswa@example.com"
                   />
                 </div>
               </div>
@@ -1034,7 +1034,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   rows={2}
                   value={enrollForm.address}
                   onChange={e => setEnrollForm({ ...enrollForm, address: e.target.value })}
-                  placeholder="Street Address, City, State, Postal Code"
+                  placeholder="Jl. Diponegoro No. 15, Semarang 50241"
                   className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
               </div>
@@ -1048,7 +1048,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     <Input
                       value={enrollForm.emergency_contact_name}
                       onChange={e => setEnrollForm({ ...enrollForm, emergency_contact_name: e.target.value })}
-                      placeholder="e.g. Rajesh Sharma (Father)"
+                      placeholder="contoh: Abdul Rahman (Ayah)"
                     />
                   </div>
                   <div>
@@ -1056,7 +1056,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     <Input
                       value={enrollForm.emergency_contact_phone}
                       onChange={e => setEnrollForm({ ...enrollForm, emergency_contact_phone: e.target.value })}
-                      placeholder="e.g. +91 98222 33445"
+                      placeholder="contoh: 081234567890"
                     />
                   </div>
                 </div>
@@ -1105,18 +1105,18 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     required
                     value={enrollForm.academic_session}
                     onChange={e => setEnrollForm({ ...enrollForm, academic_session: e.target.value })}
-                    placeholder="e.g. 2026-2027"
+                    placeholder="contoh: 2026/2027"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Class *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Kelas *</label>
                   <select
                     required
                     value={enrollForm.class_name}
                     onChange={e => setEnrollForm({ ...enrollForm, class_name: e.target.value })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   >
-                    <option value="">Select Class</option>
+                    <option value="">Pilih Kelas</option>
                     {classesList.map(c => (
                       <option key={c.id} value={c.display_name || c.name}>
                         {c.display_name || c.name}
@@ -1125,13 +1125,13 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Section</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Rombel</label>
                   <select
                     value={enrollForm.section_name}
                     onChange={e => setEnrollForm({ ...enrollForm, section_name: e.target.value })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   >
-                    <option value="">Select Section</option>
+                    <option value="">Pilih Rombel</option>
                     {sectionsList.map(s => (
                       <option key={s.id} value={s.name}>
                         {s.name}
@@ -1149,7 +1149,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     required
                     value={enrollForm.admission_number}
                     onChange={e => setEnrollForm({ ...enrollForm, admission_number: e.target.value })}
-                    placeholder="e.g. ADM-2026-105"
+                    placeholder="contoh: NIS-2026-105"
                   />
                 </div>
                 <div>
@@ -1157,11 +1157,11 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                   <Input
                     value={enrollForm.roll_number}
                     onChange={e => setEnrollForm({ ...enrollForm, roll_number: e.target.value })}
-                    placeholder="e.g. 105"
+                    placeholder="contoh: 105"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Admission Date</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tanggal Pendaftaran</label>
                   <Input
                     type="date"
                     value={enrollForm.admission_date}
@@ -1192,7 +1192,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                     onChange={e => setEnrollForm({ ...enrollForm, stream: e.target.value })}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   >
-                    <option value="General">General</option>
+                    <option value="General">Umum</option>
                     <option value="Science">Science</option>
                     <option value="Commerce">Commerce</option>
                     <option value="Arts">Arts</option>
@@ -1252,7 +1252,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.previous_school_name}
                             onChange={e => updatePreviousSchoolRow(idx, 'previous_school_name', e.target.value)}
-                            placeholder="e.g. St. Xavier's High School"
+                            placeholder="contoh: SMP Al-Hikmah"
                           />
                         </div>
                         <div>
@@ -1260,7 +1260,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.board}
                             onChange={e => updatePreviousSchoolRow(idx, 'board', e.target.value)}
-                            placeholder="e.g. CBSE / ICSE / State Board"
+                            placeholder="contoh: Kurikulum Merdeka"
                           />
                         </div>
                         <div>
@@ -1268,7 +1268,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.class_name}
                             onChange={e => updatePreviousSchoolRow(idx, 'class_name', e.target.value)}
-                            placeholder="e.g. Class 8"
+                            placeholder="contoh: Kelas VIII"
                           />
                         </div>
                       </div>
@@ -1278,7 +1278,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.academic_year}
                             onChange={e => updatePreviousSchoolRow(idx, 'academic_year', e.target.value)}
-                            placeholder="e.g. 2024-2025"
+                            placeholder="contoh: 2024/2025"
                           />
                         </div>
                         <div>
@@ -1286,7 +1286,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.marks_grade}
                             onChange={e => updatePreviousSchoolRow(idx, 'marks_grade', e.target.value)}
-                            placeholder="e.g. 88.5% or A1"
+                            placeholder="contoh: 88,5 atau A"
                           />
                         </div>
                         <div>
@@ -1294,7 +1294,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={row.result}
                             onChange={e => updatePreviousSchoolRow(idx, 'result', e.target.value)}
-                            placeholder="e.g. Passed / Transferred"
+                            placeholder="contoh: Lulus / Pindah"
                           />
                         </div>
                       </div>
@@ -1303,7 +1303,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         <Input
                           value={row.remarks}
                           onChange={e => updatePreviousSchoolRow(idx, 'remarks', e.target.value)}
-                          placeholder="e.g. TC No. 5421 issued on 15 March 2025"
+                          placeholder="contoh: Surat pindah No. 5421, 15 Maret 2025"
                         />
                       </div>
                     </div>
@@ -1351,7 +1351,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={ach.title}
                             onChange={e => updateAchievementRow(idx, 'title', e.target.value)}
-                            placeholder="e.g. State Science Olympiad"
+                            placeholder="contoh: Olimpiade Sains Provinsi"
                           />
                         </div>
                         <div>
@@ -1391,7 +1391,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={ach.award_position}
                             onChange={e => updateAchievementRow(idx, 'award_position', e.target.value)}
-                            placeholder="e.g. 1st Place / Gold Medal"
+                            placeholder="contoh: Juara 1 / Medali Emas"
                           />
                         </div>
                         <div>
@@ -1408,7 +1408,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         <Input
                           value={ach.description}
                           onChange={e => updateAchievementRow(idx, 'description', e.target.value)}
-                          placeholder="Brief description of the event or certificate number"
+                          placeholder="Deskripsi kegiatan atau nomor sertifikat"
                         />
                       </div>
                     </div>
@@ -1428,7 +1428,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                 </div>
                 <Button type="button" size="sm" variant="secondary" onClick={addDocumentRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Document
+                  Tambah Dokumen
                 </Button>
               </div>
 
@@ -1472,7 +1472,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={doc.document_name}
                             onChange={e => updateDocumentRow(idx, 'document_name', e.target.value)}
-                            placeholder="e.g. Official Birth Certificate"
+                            placeholder="contoh: Akta kelahiran"
                           />
                         </div>
                         <div>
@@ -1480,7 +1480,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={doc.document_number}
                             onChange={e => updateDocumentRow(idx, 'document_number', e.target.value)}
-                            placeholder="e.g. BC-2024-8891"
+                            placeholder="contoh: AK-2024-8891"
                           />
                         </div>
                       </div>
@@ -1490,7 +1490,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={doc.file_url}
                             onChange={e => updateDocumentRow(idx, 'file_url', e.target.value)}
-                            placeholder="e.g. https://storage.sms.internal/docs/birth_cert.pdf"
+                            placeholder="contoh: https://example.com/akta-kelahiran.pdf"
                           />
                         </div>
                         <div>
@@ -1498,7 +1498,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           <Input
                             value={doc.remarks}
                             onChange={e => updateDocumentRow(idx, 'remarks', e.target.value)}
-                            placeholder="e.g. Verified against original"
+                            placeholder="contoh: Sudah dicocokkan dengan dokumen asli"
                           />
                         </div>
                       </div>
@@ -1554,7 +1554,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           required={enrollForm.create_login_access}
                           value={enrollForm.username}
                           onChange={e => setEnrollForm({ ...enrollForm, username: e.target.value })}
-                          placeholder="e.g. aarav.sharma"
+                          placeholder="contoh: fikri.rahman"
                         />
                       </div>
                       <div>
@@ -1588,7 +1588,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           required={enrollForm.create_login_access}
                           value={enrollForm.login_password}
                           onChange={e => setEnrollForm({ ...enrollForm, login_password: e.target.value })}
-                          placeholder="Min. 6 characters"
+                          placeholder="Minimal 6 karakter"
                         />
                       </div>
                       <div>
@@ -1599,7 +1599,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                           required={enrollForm.create_login_access}
                           value={enrollForm.confirm_password}
                           onChange={e => setEnrollForm({ ...enrollForm, confirm_password: e.target.value })}
-                          placeholder="Re-enter password"
+                          placeholder="Masukkan ulang kata sandi"
                         />
                       </div>
                     </div>
@@ -1642,7 +1642,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" type="button" onClick={() => setIsEnrollOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" type="submit" loading={enrollSubmitting}>
                 Complete Enrollment

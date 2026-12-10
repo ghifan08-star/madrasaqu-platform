@@ -88,7 +88,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
       case 'ANNOUNCEMENT':
         return <Badge variant="primary">Announcement</Badge>;
       case 'FEE':
-        return <Badge variant="amber">Fee</Badge>;
+        return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
         return <Badge variant="purple">Exam</Badge>;
       case 'ATTENDANCE':
@@ -151,7 +151,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadData()}
-            placeholder="Search notices by title or content (press Enter)..."
+            placeholder="Cari judul atau isi pengumuman (tekan Enter)..."
             className="pl-9 text-xs"
           />
         </div>
@@ -166,7 +166,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             <option value="ANNOUNCEMENT">Announcement</option>
             <option value="NOTICE">Official Notice</option>
             <option value="ACADEMIC">Academic</option>
-            <option value="FEE">Fee Advisory</option>
+            <option value="FEE">Informasi Biaya</option>
             <option value="EXAM">Examination</option>
             <option value="ATTENDANCE">Attendance</option>
             <option value="URGENT">Urgent</option>
@@ -183,7 +183,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                 <th className="px-4 py-3">Notice Title</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Audience</th>
-                <th className="px-4 py-3">Branch</th>
+                <th className="px-4 py-3">Cabang</th>
                 <th className="px-4 py-3">Published Date</th>
                 <th className="px-4 py-3 text-center">Recipients</th>
                 <th className="px-4 py-3 text-center">Status</th>
@@ -237,7 +237,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                           onClick={() => setViewingComm(comm)}
                           icon={<Eye className="w-3.5 h-3.5" />}
                         >
-                          View
+                          Lihat
                         </Button>
                         <Button
                           variant="ghost"
@@ -253,7 +253,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                           onClick={() => navigateTo('delivery_reports', 'Delivery Reports', 'TrendingUp')}
                           icon={<TrendingUp className="w-3.5 h-3.5" />}
                         >
-                          Report
+                          Laporan
                         </Button>
                       </div>
                     </td>
@@ -317,7 +317,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
 
             <div className="flex justify-end pt-3">
               <Button variant="secondary" size="sm" onClick={() => setViewingComm(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

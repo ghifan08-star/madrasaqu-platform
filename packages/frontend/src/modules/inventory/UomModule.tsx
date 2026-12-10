@@ -149,7 +149,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search code, name or symbol..."
+            placeholder="Cari kode, nama, atau simbol..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500"
@@ -162,7 +162,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
-                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Unit Name</th>
                 <th className="py-3 px-4">Symbol</th>
                 <th className="py-3 px-4">Fractional?</th>
@@ -198,7 +198,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
                     </td>
                     <td className="py-3 px-4">
                       {uom.status === 'ACTIVE' ? (
-                        <Badge variant="emerald">Active</Badge>
+                        <Badge variant="emerald">Aktif</Badge>
                       ) : (
                         <Badge variant="slate">Inactive</Badge>
                       )}
@@ -207,7 +207,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
                       <button
                         onClick={() => openEdit(uom)}
                         className="p-1 rounded text-slate-400 hover:text-brand-600 hover:bg-brand-50"
-                        title="Edit"
+                        title="Ubah"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -243,7 +243,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
                 type="text"
                 disabled={!!editingItem}
                 required
-                placeholder="e.g. UOM-PCS"
+                placeholder="contoh: UOM-PCS"
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono uppercase disabled:bg-slate-50 disabled:text-slate-400"
@@ -255,7 +255,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
               <input
                 type="text"
                 required
-                placeholder="e.g. pcs, box, kg"
+                placeholder="contoh: buah, kotak, kg"
                 value={formSymbol}
                 onChange={(e) => setFormSymbol(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono"
@@ -268,7 +268,7 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
             <input
               type="text"
               required
-              placeholder="e.g. Pieces, Kilograms, Metres"
+              placeholder="contoh: Buah, Kilogram, Meter"
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -295,14 +295,14 @@ export const UomModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setFormStatus(e.target.value as any)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="ACTIVE">Active</option>
+              <option value="ACTIVE">Aktif</option>
               <option value="INACTIVE">Inactive</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={saving}>
               {saving ? 'Saving...' : editingItem ? 'Update' : 'Create'}

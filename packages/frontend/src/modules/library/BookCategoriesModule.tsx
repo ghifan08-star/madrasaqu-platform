@@ -147,7 +147,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={handleOpenAdd}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Category
+            Tambah Kategori
           </Button>
         </div>
       </div>
@@ -158,7 +158,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search category name, code, or description..."
+            placeholder="Cari nama, kode, atau deskripsi kategori..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -172,9 +172,9 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Category Name</th>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Nama Kategori</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Titles Count</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -185,14 +185,14 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-                    Loading categories...
+                    Memuat kategori...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-gray-500">
                     <FolderTree className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-                    No categories found.
+                    Belum ada kategori.
                   </td>
                 </tr>
               ) : (
@@ -217,7 +217,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <Button variant="outline" size="sm" onClick={() => handleOpenEdit(c)}>
                           <Edit2 className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                          Edit
+                          Ubah
                         </Button>
                         <Button
                           variant="outline"
@@ -250,11 +250,11 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Category Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Kategori *</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Science & Technology"
+              placeholder="contoh: Sains dan Teknologi"
               required
             />
           </div>
@@ -264,16 +264,16 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="e.g. SCI"
+              placeholder="contoh: SCI"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Description</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Deskripsi</label>
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Physics, Chemistry, Biology and Computer Science"
+              placeholder="contoh: Fisika, Kimia, Biologi, dan Informatika"
             />
           </div>
 
@@ -291,7 +291,7 @@ export const BookCategoriesModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingCategoryId ? 'Save Changes' : 'Create Category'}

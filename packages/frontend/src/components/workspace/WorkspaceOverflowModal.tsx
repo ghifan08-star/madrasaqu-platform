@@ -85,7 +85,7 @@ export const WorkspaceOverflowModal: React.FC = () => {
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
           <Button variant="outline" size="sm" onClick={cancelOverflow}>
-            Cancel
+            Batal
           </Button>
           <Button
             variant="primary"

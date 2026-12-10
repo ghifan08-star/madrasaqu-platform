@@ -120,7 +120,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
       case 'PARTIALLY_RECEIVED':
         return <Badge variant="warning">Partially Received</Badge>;
       case 'RECEIVED':
-        return <Badge variant="success">Fully Received</Badge>;
+        return <Badge variant="success">Diterima Sepenuhnya</Badge>;
       case 'CANCELLED':
         return <Badge variant="danger">Cancelled</Badge>;
       default:
@@ -365,7 +365,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="sm:col-span-2">
             <Input
-              placeholder="Search by PO number, vendor, or destination branch..."
+              placeholder="Cari nomor pesanan, pemasok, atau cabang tujuan..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -401,12 +401,12 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">PO Number</th>
-                <th className="px-4 py-3">Order Date</th>
+                <th className="px-4 py-3">Tanggal Pesanan</th>
                 <th className="px-4 py-3">Supplier / Vendor</th>
                 <th className="px-4 py-3">Delivery Branch</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Items</th>
-                <th className="px-4 py-3 text-right">Total Amount</th>
+                <th className="px-4 py-3 text-right">Jumlah Total</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -518,7 +518,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Receiving Branch / Warehouse <span className="text-rose-500">*</span>
+                Cabang / Gudang Penerima <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formLocationId}
@@ -543,7 +543,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Order Date <span className="text-rose-500">*</span>
+                Tanggal Pesanan <span className="text-rose-500">*</span>
               </label>
               <Input
                 type="date"
@@ -569,7 +569,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
               Order Notes / Delivery Instructions
             </label>
             <Input
-              placeholder="e.g. Deliver to Gate 2 warehouse during business hours"
+              placeholder="contoh: Kirim ke gudang gerbang 2 pada jam kerja"
               value={formNotes}
               onChange={e => setFormNotes(e.target.value)}
             />
@@ -583,7 +583,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
               </span>
               <Button type="button" variant="outline" size="sm" onClick={addLine}>
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Add Item
+                Tambah Barang
               </Button>
             </div>
 
@@ -664,7 +664,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                   </div>
 
                   <div className="text-right text-[11px] font-mono text-slate-600">
-                    Line Total: {formatCurrency(line.quantity_ordered * line.unit_price * (1 + (line.tax_rate || 0) / 100))}
+                    Jumlah Baris: {formatCurrency(line.quantity_ordered * line.unit_price * (1 + (line.tax_rate || 0) / 100))}
                   </div>
                 </div>
               ))}
@@ -688,7 +688,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
             <Button variant="outline" type="button" onClick={() => setIsCreateOpen(false)} disabled={saving}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Placing Order...' : 'Submit Purchase Order'}
@@ -733,8 +733,8 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                   <tr>
                     <th className="px-3 py-2">Item</th>
                     <th className="px-3 py-2 text-right">Ordered</th>
-                    <th className="px-3 py-2 text-right">Received</th>
-                    <th className="px-3 py-2 text-right">Pending</th>
+                    <th className="px-3 py-2 text-right">Diterima</th>
+                    <th className="px-3 py-2 text-right">Menunggu</th>
                     <th className="px-3 py-2 text-right w-32">Receive Now</th>
                     <th className="px-3 py-2 text-right w-28">Unit Cost ({symbol})</th>
                   </tr>
@@ -762,7 +762,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                         <td className="px-3 py-2 text-right">
                           {isFullyReceived ? (
                             <span className="inline-flex items-center justify-end w-full">
-                              <Badge variant="success">Fully Received</Badge>
+                              <Badge variant="success">Diterima Sepenuhnya</Badge>
                             </span>
                           ) : (
                             <input
@@ -810,7 +810,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
               <Button variant="outline" type="button" onClick={() => setReceivingPO(null)} disabled={saving}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" type="submit" disabled={saving}>
                 {saving ? 'Processing Receipt...' : 'Confirm Goods Receipt'}
@@ -838,7 +838,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(viewingPO.location)}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Order Date:</span>
+                <span className="text-slate-400 block">Tanggal Pesanan:</span>
                 <span className="font-semibold text-slate-900">{new Date(viewingPO.order_date).toLocaleDateString()}</span>
               </div>
               <div>
@@ -857,10 +857,10 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
                     <tr>
                       <th className="px-3 py-2">Item</th>
                       <th className="px-3 py-2 text-right">Ordered</th>
-                      <th className="px-3 py-2 text-right">Received</th>
-                      <th className="px-3 py-2 text-right">Unit Price</th>
+                      <th className="px-3 py-2 text-right">Diterima</th>
+                      <th className="px-3 py-2 text-right">Harga Satuan</th>
                       <th className="px-3 py-2 text-right">Tax</th>
-                      <th className="px-3 py-2 text-right">Total</th>
+                      <th className="px-3 py-2 text-right">Jumlah</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
@@ -900,7 +900,7 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
 
             <div className="flex justify-end pt-2">
               <Button variant="outline" size="sm" onClick={() => setViewingPO(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

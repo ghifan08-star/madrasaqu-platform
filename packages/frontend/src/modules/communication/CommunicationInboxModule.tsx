@@ -111,7 +111,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
       case 'ANNOUNCEMENT':
         return <Badge variant="primary">Announcement</Badge>;
       case 'FEE':
-        return <Badge variant="amber">Fee</Badge>;
+        return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
         return <Badge variant="purple">Exam</Badge>;
       case 'ATTENDANCE':
@@ -341,7 +341,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
 
             <div className="flex justify-end pt-3">
               <Button variant="secondary" size="sm" onClick={() => setSelectedNotice(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

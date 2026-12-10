@@ -172,7 +172,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
         </div>
 
         <Button variant="secondary" size="sm" onClick={handleExportCSV} icon={<Download className="w-3.5 h-3.5" />}>
-          Export CSV
+          Ekspor CSV
         </Button>
       </div>
 
@@ -238,7 +238,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                  <th className="p-3">Vehicle</th>
+                  <th className="p-3">Kendaraan</th>
                   <th className="p-3">Assigned Route</th>
                   <th className="p-3">Total Capacity</th>
                   <th className="p-3">Assigned Students</th>
@@ -290,13 +290,13 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                  <th className="p-3">Student Name</th>
-                  <th className="p-3">Admission No</th>
+                  <th className="p-3">Nama Siswa</th>
+                  <th className="p-3">NIS</th>
                   <th className="p-3">Academic Placement</th>
                   <th className="p-3">Route</th>
                   <th className="p-3">Pickup Stop</th>
                   <th className="p-3">Drop Stop</th>
-                  <th className="p-3">Vehicle</th>
+                  <th className="p-3">Kendaraan</th>
                   <th className="p-3">Status</th>
                 </tr>
               </thead>
@@ -329,7 +329,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                  <th className="p-3">Vehicle</th>
+                  <th className="p-3">Kendaraan</th>
                   <th className="p-3">Registration</th>
                   <th className="p-3">Insurance Expiry</th>
                   <th className="p-3">Fitness Expiry</th>
@@ -368,11 +368,11 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                  <th className="p-3">Date</th>
+                  <th className="p-3">Tanggal</th>
                   <th className="p-3">Trip Type</th>
                   <th className="p-3">Route</th>
-                  <th className="p-3">Vehicle</th>
-                  <th className="p-3">Driver</th>
+                  <th className="p-3">Kendaraan</th>
+                  <th className="p-3">Pengemudi</th>
                   <th className="p-3">Scheduled</th>
                   <th className="p-3">Status</th>
                 </tr>

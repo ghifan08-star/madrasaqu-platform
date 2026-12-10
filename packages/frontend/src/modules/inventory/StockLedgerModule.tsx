@@ -175,7 +175,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={exportToCsv} disabled={entries.length === 0}>
             <Download className="w-4 h-4 mr-1 text-brand-600" />
-            Export CSV
+            Ekspor CSV
           </Button>
           <Button variant="outline" size="sm" onClick={loadLedger} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} />
@@ -190,14 +190,14 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
           <div className="lg:col-span-2">
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">Search</label>
             <Input
-              placeholder="Search SKU code, product, notes..."
+              placeholder="Cari kode barang, produk, atau catatan..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Branch / Location</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Cabang / Lokasi</label>
             <Select
               value={selectedLocation}
               onChange={e => {
@@ -229,7 +229,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 mb-1">From Date</label>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Dari Tanggal</label>
               <Input
                 type="date"
                 value={startDate}
@@ -240,7 +240,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 mb-1">To Date</label>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Sampai Tanggal</label>
               <Input
                 type="date"
                 value={endDate}
@@ -263,10 +263,10 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Movement Type</th>
                 <th className="px-4 py-3">SKU & Item</th>
-                <th className="px-4 py-3">Branch Location</th>
+                <th className="px-4 py-3">Lokasi Cabang</th>
                 <th className="px-4 py-3 text-right">Qty Change</th>
                 <th className="px-4 py-3 text-right">Prev Balance</th>
-                <th className="px-4 py-3 text-right">New Balance</th>
+                <th className="px-4 py-3 text-right">Saldo Baru</th>
                 <th className="px-4 py-3 text-right">Unit Cost</th>
                 <th className="px-4 py-3 text-right">Txn Value</th>
                 <th className="px-4 py-3">Reference / Notes</th>

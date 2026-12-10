@@ -199,7 +199,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadTemplates()}
-            placeholder="Search templates by name or subject (press Enter)..."
+            placeholder="Cari templat berdasarkan nama atau subjek (tekan Enter)..."
             className="pl-9 text-xs"
           />
         </div>
@@ -233,7 +233,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
 
                 {t.requires_acknowledgement && (
                   <span className="inline-block text-2xs px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-bold border border-purple-200">
-                    Acknowledgement Required
+                    Wajib Dikonfirmasi
                   </span>
                 )}
               </div>
@@ -246,7 +246,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
                     onClick={() => openEditModal(t)}
                     icon={<Edit2 className="w-3.5 h-3.5 text-slate-600" />}
                   >
-                    Edit
+                    Ubah
                   </Button>
                   <Button
                     variant="ghost"
@@ -287,7 +287,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
               <Input
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="e.g. Term Fee Reminder Template"
+                placeholder="contoh: Pengingat Tagihan Semester"
                 className="text-xs"
                 required
               />
@@ -305,7 +305,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
                 >
                   <option value="NOTICE">Notice</option>
                   <option value="ANNOUNCEMENT">Announcement</option>
-                  <option value="FEE">Fee Advisory</option>
+                  <option value="FEE">Informasi Biaya</option>
                   <option value="EXAM">Examination</option>
                   <option value="ATTENDANCE">Attendance</option>
                   <option value="URGENT">Urgent</option>
@@ -349,7 +349,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
                 rows={6}
                 value={messageBody}
                 onChange={(e) => setMessageBody(e.target.value)}
-                placeholder="Type the message template body..."
+                placeholder="Tulis isi templat pesan..."
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
                 required
               />
@@ -369,7 +369,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
 
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Saving...' : 'Save Template'}

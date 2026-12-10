@@ -309,7 +309,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search assigned student name or admission number..."
+            placeholder="Cari nama atau NIS siswa yang ditugaskan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadAssignments()}
@@ -347,8 +347,8 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
           onChange={(e) => setStatusFilter(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">Aktif</option>
           <option value="COMPLETED">Completed</option>
           <option value="SUSPENDED">Suspended</option>
         </select>
@@ -364,12 +364,12 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                <th className="p-3">Student</th>
+                <th className="p-3">Siswa</th>
                 <th className="p-3">Academic Placement</th>
                 <th className="p-3">Route</th>
                 <th className="p-3">Pickup Stop</th>
                 <th className="p-3">Drop Stop</th>
-                <th className="p-3">Vehicle</th>
+                <th className="p-3">Kendaraan</th>
                 <th className="p-3">Status</th>
                 <th className="p-3 text-right">Actions</th>
               </tr>
@@ -495,7 +495,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                     className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-500"
                     required
                   >
-                    <option value="">-- Choose Student --</option>
+                    <option value="">-- Pilih Siswa --</option>
                     {enrolledStudents.length === 0 ? (
                       <option value="" disabled>No eligible enrolled students found.</option>
                     ) : (
@@ -544,7 +544,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                     })()}
                   </div>
                   <div className="text-2xs text-teal-600 mt-0.5">
-                    Admission No: {selectedStudentEnrollment.admission_number || 'N/A'}
+                    NIS: {selectedStudentEnrollment.admission_number || 'N/A'}
                     {selectedStudentEnrollment.roll_number ? ` • Roll No: ${selectedStudentEnrollment.roll_number}` : ''}
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Start Date</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Tanggal Mulai</label>
                 <input
                   type="date"
                   value={startDate}
@@ -657,7 +657,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Remarks</label>
               <input
                 type="text"
-                placeholder="Parent pickup notes or special instructions..."
+                placeholder="Catatan penjemputan atau instruksi khusus..."
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -666,7 +666,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button
                 variant="primary"

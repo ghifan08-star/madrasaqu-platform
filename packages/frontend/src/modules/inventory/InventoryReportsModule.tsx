@@ -197,7 +197,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
             disabled={activeTab === 'valuation' ? valuationData.length === 0 : lowStockData.length === 0}
           >
             <Download className="w-4 h-4 mr-1 text-brand-600" />
-            Export CSV
+            Ekspor CSV
           </Button>
           <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} />
@@ -237,7 +237,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
             <Input
-              placeholder="Search by SKU code, product title, category, or branch..."
+              placeholder="Cari kode barang, nama produk, kategori, atau cabang..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -259,7 +259,7 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
           {/* Summary KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="p-4 border-slate-200">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Stock Units</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Stok</div>
               <div className="text-2xl font-bold text-slate-900 mt-1">{totalValuationUnits.toLocaleString()}</div>
               <div className="text-[11px] text-slate-400 mt-1">Across {filteredValuation.length} line items</div>
             </Card>
@@ -297,12 +297,12 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                 <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-3">SKU Code</th>
-                    <th className="px-4 py-3">Product Name</th>
+                    <th className="px-4 py-3">Nama Produk</th>
                     <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Branch Location</th>
+                    <th className="px-4 py-3">Lokasi Cabang</th>
                     <th className="px-4 py-3 text-right">On Hand Qty</th>
-                    <th className="px-4 py-3 text-right">Cost Price</th>
-                    <th className="px-4 py-3 text-right">Selling Price</th>
+                    <th className="px-4 py-3 text-right">Harga Pokok</th>
+                    <th className="px-4 py-3 text-right">Harga Jual</th>
                     <th className="px-4 py-3 text-right">Total Cost Value</th>
                     <th className="px-4 py-3 text-right">Total Retail Value</th>
                     <th className="px-4 py-3 text-center">Status</th>
@@ -410,8 +410,8 @@ export const InventoryReportsModule: React.FC<{ tabId?: string }> = () => {
                 <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-3">SKU Code</th>
-                    <th className="px-4 py-3">Product Name</th>
-                    <th className="px-4 py-3">Branch Location</th>
+                    <th className="px-4 py-3">Nama Produk</th>
+                    <th className="px-4 py-3">Lokasi Cabang</th>
                     <th className="px-4 py-3 text-right">Current Stock</th>
                     <th className="px-4 py-3 text-right">Reorder Point</th>
                     <th className="px-4 py-3 text-right">Min Order Qty</th>

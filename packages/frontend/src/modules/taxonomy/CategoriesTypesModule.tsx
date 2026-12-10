@@ -178,7 +178,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           className="self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          Add Category
+          Tambah Kategori
         </Button>
       </div>
 
@@ -190,7 +190,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search categories by name, code, or user type..."
+              placeholder="Cari kategori berdasarkan nama, kode, atau jenis pengguna..."
               className="pl-9"
             />
           </div>
@@ -211,7 +211,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       ) : filtered.length === 0 ? (
         <Card>
           <div className="text-center py-12 text-slate-400 dark:text-slate-500 text-xs">
-            No categories found.
+            Belum ada kategori.
           </div>
         </Card>
       ) : (
@@ -245,7 +245,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                     onClick={() => handleOpenCreateSubcategory(cat.id)}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add Subcategory</span>
+                    <span>Tambah Subkategori</span>
                   </Button>
                   <Button
                     size="sm"
@@ -310,28 +310,28 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Nama Kategori *</label>
             <Input
               required
               value={catFormData.name}
               onChange={e => setCatFormData({ ...catFormData, name: e.target.value })}
-              placeholder="e.g. Teaching Faculty"
+              placeholder="contoh: Tenaga Pendidik"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
               <Input
                 required
                 disabled={!!editingCatId}
                 value={catFormData.code}
                 onChange={e => setCatFormData({ ...catFormData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. CAT-TEACH"
+                placeholder="contoh: CAT-TEACH"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Applicable User Type</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Jenis Pengguna yang Berlaku</label>
               <Select
                 value={catFormData.applicable_user_type}
                 onChange={e => setCatFormData({ ...catFormData, applicable_user_type: e.target.value })}
@@ -346,7 +346,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deskripsi</label>
             <Input
               value={catFormData.description}
               onChange={e => setCatFormData({ ...catFormData, description: e.target.value })}
@@ -360,7 +360,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
               variant="secondary"
               onClick={() => setIsCatModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
@@ -377,7 +377,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       <Modal
         isOpen={isSubModalOpen}
         onClose={() => setIsSubModalOpen(false)}
-        title="Add Subcategory"
+        title="Tambah Subkategori"
       >
         <form onSubmit={handleSubSubmit} className="space-y-4">
           {errorMessage && (
@@ -387,27 +387,27 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Subcategory Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Nama Subkategori *</label>
             <Input
               required
               value={subFormData.name}
               onChange={e => setSubFormData({ ...subFormData, name: e.target.value })}
-              placeholder="e.g. Senior Secondary Faculty"
+              placeholder="contoh: Guru Jenjang Menengah Atas"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
             <Input
               required
               value={subFormData.code}
               onChange={e => setSubFormData({ ...subFormData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. SUB-SR"
+              placeholder="contoh: SUB-SR"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deskripsi</label>
             <Input
               value={subFormData.description}
               onChange={e => setSubFormData({ ...subFormData, description: e.target.value })}
@@ -421,7 +421,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
               variant="secondary"
               onClick={() => setIsSubModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

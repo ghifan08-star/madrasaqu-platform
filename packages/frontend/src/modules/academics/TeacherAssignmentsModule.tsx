@@ -307,7 +307,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
 
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-slate-400" />
-                  <label className="text-xs font-semibold text-slate-700">Branch:</label>
+                  <label className="text-xs font-semibold text-slate-700">Cabang:</label>
                   <select
                     value={selectedLocationId}
                     onChange={e => setSelectedLocationId(e.target.value)}
@@ -323,13 +323,13 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
 
                 <div className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-slate-400" />
-                  <label className="text-xs font-semibold text-slate-700">Class:</label>
+                  <label className="text-xs font-semibold text-slate-700">Kelas:</label>
                   <select
                     value={selectedClassId}
                     onChange={e => setSelectedClassId(e.target.value)}
                     className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white text-slate-800 font-medium focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   >
-                    <option value="ALL">All Classes</option>
+                    <option value="ALL">Semua Kelas</option>
                     {classes.map(c => (
                       <option key={c.id} value={c.id}>
                         {c.display_name}
@@ -358,7 +358,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Filter allocations..."
+                  placeholder="Saring penempatan..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="w-full pl-8 pr-2.5 py-1 text-xs border border-slate-200 rounded focus:outline-none"
@@ -371,7 +371,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Faculty / Teacher</th>
-                    <th className="py-3 px-4">Class & Section</th>
+                    <th className="py-3 px-4">Kelas dan Rombel</th>
                     <th className="py-3 px-4">Assigned Subject</th>
                     <th className="py-3 px-4">Role</th>
                     <th className="py-3 px-4">Campus</th>
@@ -404,7 +404,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                           </span>
                         </td>
                         <td className="py-3 px-4 font-semibold text-slate-800">
-                          {a.class?.display_name} — Section {a.section?.name}
+                          {a.class?.display_name} — Rombel {a.section?.name}
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-bold text-teal-700">{a.subject?.name}</span>
@@ -483,7 +483,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               {myResponsibilities.map(r => (
                 <Card key={r.assignment_id} className="p-4 bg-white border-slate-200 shadow-sm hover:border-teal-300 transition-all">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-900">{r.class_name} — Section {r.section_name}</span>
+                    <span className="text-xs font-bold text-slate-900">{r.class_name} — Rombel {r.section_name}</span>
                     <Badge variant={r.is_primary_teacher ? 'purple' : 'teal'}>
                       {r.is_primary_teacher ? 'Primary' : 'Subject Faculty'}
                     </Badge>
@@ -549,7 +549,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Target Class</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas Tujuan</label>
             <select
               value={modalClassId}
               onChange={e => handleModalClassChange(e.target.value)}
@@ -629,7 +629,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsAssignModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

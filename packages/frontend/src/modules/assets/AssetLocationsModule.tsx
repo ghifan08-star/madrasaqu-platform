@@ -198,7 +198,7 @@ export const AssetLocationsModule: React.FC<{ tabId?: string }> = () => {
                 <table className="w-full text-left text-sm text-gray-600">
                   <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
                     <tr>
-                      <th className="py-2.5 px-3">Asset Code & Name</th>
+                      <th className="py-2.5 px-3">Kode dan Nama Aset</th>
                       <th className="py-2.5 px-3">Category</th>
                       <th className="py-2.5 px-3">Custodian</th>
                       <th className="py-2.5 px-3">Status</th>

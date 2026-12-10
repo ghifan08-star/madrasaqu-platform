@@ -282,7 +282,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
   const getStatusBadge = (status: AssetStatus) => {
     switch (status) {
       case 'AVAILABLE':
-        return <Badge variant="success">Available</Badge>;
+        return <Badge variant="success">Tersedia</Badge>;
       case 'ASSIGNED':
         return <Badge variant="indigo">Assigned</Badge>;
       case 'UNDER_MAINTENANCE':
@@ -361,7 +361,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
             <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
             <input
               type="text"
-              placeholder="Search code, name, serial..."
+              placeholder="Cari kode, nama, atau nomor seri..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadAssets()}
@@ -414,7 +414,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Asset Code & Name</th>
+                <th className="py-3 px-4">Kode dan Nama Aset</th>
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Placement / Branch</th>
                 <th className="py-3 px-4">Custodian</th>
@@ -535,7 +535,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
-              placeholder="e.g. Dell Latitude 5440 Core i7 Laptop"
+              placeholder="contoh: Laptop Dell Latitude 5440"
               required
             />
           </div>
@@ -581,7 +581,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formBuilding}
                 onChange={(e) => setFormBuilding(e.target.value)}
-                placeholder="e.g. Block A, 2nd Floor"
+                placeholder="contoh: Gedung A, lantai 2"
               />
             </div>
 
@@ -590,7 +590,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formRoom}
                 onChange={(e) => setFormRoom(e.target.value)}
-                placeholder="e.g. Room 102 / Physics Lab"
+                placeholder="contoh: Ruang 102 / Laboratorium Fisika"
               />
             </div>
           </div>
@@ -601,7 +601,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formBrand}
                 onChange={(e) => setFormBrand(e.target.value)}
-                placeholder="e.g. Dell / Epson / Godrej"
+                placeholder="contoh: Dell / Epson / Krisbow"
               />
             </div>
 
@@ -610,7 +610,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formModel}
                 onChange={(e) => setFormModel(e.target.value)}
-                placeholder="e.g. EB-E01 / Latitude 5440"
+                placeholder="contoh: EB-E01 / Latitude 5440"
               />
             </div>
 
@@ -619,7 +619,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formSerial}
                 onChange={(e) => setFormSerial(e.target.value)}
-                placeholder="e.g. SN-884912"
+                placeholder="contoh: SN-884912"
               />
             </div>
           </div>
@@ -630,7 +630,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={formBarcode}
                 onChange={(e) => setFormBarcode(e.target.value)}
-                placeholder="e.g. 890100100001"
+                placeholder="contoh: 890100100001"
               />
             </div>
 
@@ -648,7 +648,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Purchase Date</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tanggal Pembelian</label>
               <Input
                 type="date"
                 value={formPurchaseDate}
@@ -659,7 +659,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Warranty End Date</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Akhir Masa Garansi</label>
               <Input
                 type="date"
                 value={formWarrantyEnd}
@@ -704,13 +704,13 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={formRemarks}
               onChange={(e) => setFormRemarks(e.target.value)}
-              placeholder="e.g. Dedicated lab workstation, asset tag DPA-IT-001"
+              placeholder="contoh: Komputer laboratorium, kode aset LAB-IT-001"
             />
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingAsset ? 'Update Asset' : 'Register Asset'}
@@ -780,7 +780,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                     <span className="font-semibold text-gray-900">{format(selectedAssetDetail.purchase_price)}</span>
                   </div>
                   <div>
-                    <span className="text-xs text-gray-500 block">Branch</span>
+                    <span className="text-xs text-gray-500 block">Cabang</span>
                     <span className="font-medium text-gray-900">{formatLocationDisplay(selectedAssetDetail.location)}</span>
                   </div>
                   <div>
@@ -861,7 +861,7 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
                         </Badge>
                       </div>
                       <div className="text-xs text-gray-500 flex items-center justify-between">
-                        <span>Date: {m.service_date}</span>
+                        <span>Tanggal: {m.service_date}</span>
                         <span className="font-medium text-gray-800">Cost: {format(m.cost)}</span>
                       </div>
                       {m.work_performed && (

@@ -227,7 +227,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
-        return <Badge variant="emerald">Active</Badge>;
+        return <Badge variant="emerald">Aktif</Badge>;
       case 'INACTIVE':
         return <Badge variant="slate">Inactive</Badge>;
       case 'MAINTENANCE':
@@ -268,7 +268,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search by vehicle no, registration, make, model..."
+            placeholder="Cari nomor kendaraan, nomor polisi, merek, atau model..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadVehicles()}
@@ -281,8 +281,8 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
           onChange={(e) => setStatusFilter(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">Aktif</option>
           <option value="INACTIVE">Inactive</option>
           <option value="MAINTENANCE">Maintenance</option>
           <option value="RETIRED">Retired</option>
@@ -293,8 +293,8 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
           onChange={(e) => setTypeFilter(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Types</option>
-          <option value="SCHOOL_BUS">School Bus</option>
+          <option value="">Semua Jenis</option>
+          <option value="SCHOOL_BUS">Bus Sekolah</option>
           <option value="VAN">Van</option>
           <option value="MINI_BUS">Mini Bus</option>
           <option value="OTHER">Other</option>
@@ -306,7 +306,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
             onChange={(e) => setSelectedLocation(e.target.value)}
             className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
           >
-            <option value="">All Campuses</option>
+            <option value="">Semua Cabang</option>
             {locations.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.location_name}
@@ -331,7 +331,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <th className="p-3">Type</th>
                 <th className="p-3">Capacity / Seating</th>
                 <th className="p-3">Assigned Route</th>
-                <th className="p-3">Driver</th>
+                <th className="p-3">Pengemudi</th>
                 <th className="p-3">Compliance</th>
                 <th className="p-3">Status</th>
                 <th className="p-3 text-right">Actions</th>
@@ -419,7 +419,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                           onClick={() => setViewingVehicle(v)}
                           icon={<Eye className="w-3.5 h-3.5" />}
                         >
-                          View
+                          Lihat
                         </Button>
                         {canUpdateVehicle && (
                           <Button
@@ -428,7 +428,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                             onClick={() => handleOpenEdit(v)}
                             icon={<Edit2 className="w-3.5 h-3.5" />}
                           >
-                            Edit
+                            Ubah
                           </Button>
                         )}
                       </div>
@@ -476,7 +476,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. BUS-01"
+                  placeholder="contoh: BUS-01"
                   value={formData.vehicle_number}
                   onChange={(e) => setFormData({ ...formData, vehicle_number: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-500"
@@ -490,7 +490,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. UP14AB1234"
+                  placeholder="contoh: B 1234 ABC"
                   value={formData.registration_number}
                   onChange={(e) => setFormData({ ...formData, registration_number: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono focus:ring-1 focus:ring-teal-500"
@@ -507,7 +507,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                   onChange={(e) => setFormData({ ...formData, vehicle_type: e.target.value as VehicleType })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 >
-                  <option value="SCHOOL_BUS">School Bus</option>
+                  <option value="SCHOOL_BUS">Bus Sekolah</option>
                   <option value="VAN">Van</option>
                   <option value="MINI_BUS">Mini Bus</option>
                   <option value="OTHER">Other</option>
@@ -533,7 +533,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Make / Manufacturer</label>
                 <input
                   type="text"
-                  placeholder="e.g. Tata Motors, Force"
+                  placeholder="contoh: Isuzu / Mitsubishi"
                   value={formData.make}
                   onChange={(e) => setFormData({ ...formData, make: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -544,7 +544,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Model</label>
                 <input
                   type="text"
-                  placeholder="e.g. Starbus 40"
+                  placeholder="contoh: Elf NLR 20 kursi"
                   value={formData.model}
                   onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -572,7 +572,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as VehicleStatus })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
                 >
-                  <option value="ACTIVE">Active</option>
+                  <option value="ACTIVE">Aktif</option>
                   <option value="INACTIVE">Inactive</option>
                   <option value="MAINTENANCE">Maintenance</option>
                   <option value="RETIRED">Retired</option>
@@ -603,7 +603,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">GPS Device ID</label>
                 <input
                   type="text"
-                  placeholder="Optional GPS IMEI / ID"
+                  placeholder="IMEI atau ID GPS (opsional)"
                   value={formData.gps_device_id}
                   onChange={(e) => setFormData({ ...formData, gps_device_id: e.target.value })}
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md font-mono"
@@ -625,7 +625,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Remarks / Notes</label>
               <textarea
                 rows={2}
-                placeholder="Additional vehicle notes..."
+                placeholder="Catatan tambahan kendaraan..."
                 value={formData.remarks}
                 onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -634,7 +634,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Saving...' : editingVehicle ? 'Update Vehicle' : 'Register Vehicle'}
@@ -685,7 +685,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg">
-                <span className="text-2xs text-slate-400 block font-semibold">Assigned Driver</span>
+                <span className="text-2xs text-slate-400 block font-semibold">Pengemudi yang Ditugaskan</span>
                 <span className="text-slate-800 font-medium">
                   {viewingVehicle.current_driver
                     ? `${viewingVehicle.current_driver.first_name || ''} ${viewingVehicle.current_driver.last_name || ''}`.trim() ||
@@ -727,7 +727,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
 
             <div className="flex justify-end pt-2">
               <Button variant="secondary" size="sm" onClick={() => setViewingVehicle(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

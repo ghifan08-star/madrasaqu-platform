@@ -233,7 +233,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
           onChange={(e) => setStatusFilter(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Statuses</option>
+          <option value="">Semua Status</option>
           <option value="SCHEDULED">Scheduled</option>
           <option value="STARTED">In Transit</option>
           <option value="COMPLETED">Completed</option>
@@ -253,8 +253,8 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3">Trip Type</th>
                 <th className="p-3">Route</th>
-                <th className="p-3">Vehicle</th>
-                <th className="p-3">Driver</th>
+                <th className="p-3">Kendaraan</th>
+                <th className="p-3">Pengemudi</th>
                 <th className="p-3">Scheduled Window</th>
                 <th className="p-3">Actual Movement</th>
                 <th className="p-3">Status</th>
@@ -345,7 +345,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
                             onClick={() => handleCancelTrip(t.id)}
                             icon={<XCircle className="w-3.5 h-3.5 text-rose-500" />}
                           >
-                            Cancel
+                            Batal
                           </Button>
                         )}
                       </div>
@@ -400,7 +400,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Assigned Vehicle</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Kendaraan yang Ditugaskan</label>
                 <select
                   value={formVehicleId}
                   onChange={(e) => setFormVehicleId(e.target.value)}
@@ -416,7 +416,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Assigned Driver</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Pengemudi yang Ditugaskan</label>
                 <select
                   value={formDriverUserId}
                   onChange={(e) => setFormDriverUserId(e.target.value)}
@@ -458,7 +458,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Trip Instructions / Notes</label>
               <textarea
                 rows={2}
-                placeholder="Driver notes, escort details, or traffic deviations..."
+                placeholder="Catatan pengemudi, pendamping, atau perubahan rute..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md"
@@ -467,7 +467,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Scheduling...' : 'Dispatch Trip'}

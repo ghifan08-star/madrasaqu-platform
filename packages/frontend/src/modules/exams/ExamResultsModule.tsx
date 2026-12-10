@@ -331,7 +331,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
         {/* Class */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Class</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Kelas</label>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
@@ -347,16 +347,16 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
         {/* Section */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Section</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Rombel</label>
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            <option value="">All Sections</option>
+            <option value="">Semua Rombel</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
-                Section {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -389,7 +389,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
           <p className="text-lg font-bold text-emerald-700">{passedStudents}</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
-          <span className="text-[11px] text-rose-600 font-medium">Failed</span>
+          <span className="text-[11px] text-rose-600 font-medium">Gagal</span>
           <p className="text-lg font-bold text-rose-700">{failedStudents}</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
@@ -512,10 +512,10 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4 w-12">Roll</th>
-                  <th className="py-3 px-4 w-28">Admission No</th>
-                  <th className="py-3 px-4">Student Name</th>
-                  <th className="py-3 px-4">Class & Section</th>
-                  <th className="py-3 px-4 text-center">Total Marks</th>
+                  <th className="py-3 px-4 w-28">NIS</th>
+                  <th className="py-3 px-4">Nama Siswa</th>
+                  <th className="py-3 px-4">Kelas dan Rombel</th>
+                  <th className="py-3 px-4 text-center">Total Nilai</th>
                   <th className="py-3 px-4 text-center">Percentage</th>
                   <th className="py-3 px-4 text-center">Grade</th>
                   <th className="py-3 px-4 text-center">Result</th>
@@ -590,7 +590,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
                           className="h-7 text-xs flex items-center gap-1"
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-500" />
-                          View
+                          Lihat
                         </Button>
                       </td>
                     </tr>
@@ -647,7 +647,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
               <table className="w-full text-left text-xs text-slate-600">
                 <thead className="bg-slate-50 font-semibold border-b border-slate-200">
                   <tr>
-                    <th className="py-2.5 px-3">Subject Name</th>
+                    <th className="py-2.5 px-3">Nama Mata Pelajaran</th>
                     <th className="py-2.5 px-3 text-center">Max Marks</th>
                     <th className="py-2.5 px-3 text-center">Pass Marks</th>
                     <th className="py-2.5 px-3 text-center">Scored</th>
@@ -684,7 +684,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
             <div className="flex justify-end pt-2">
               <Button variant="outline" onClick={() => setIsDetailModalOpen(false)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>
@@ -709,7 +709,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
               <span className="font-bold text-slate-900">{exams.find((e) => e.id === selectedExamId)?.exam_name || 'Selected Exam'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500 font-medium">Class:</span>
+              <span className="text-slate-500 font-medium">Kelas:</span>
               <span className="font-bold text-slate-900">{classes.find((c) => c.id === selectedClassId)?.display_name || 'Class'}</span>
             </div>
             <div className="flex justify-between">
@@ -733,7 +733,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <Button variant="outline" size="sm" onClick={() => setIsPublishModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button
               variant="primary"

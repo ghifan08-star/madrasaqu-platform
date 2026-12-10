@@ -147,7 +147,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search roles by name, code, or description..."
+              placeholder="Cari role berdasarkan nama, kode, atau deskripsi..."
               className="pl-9"
             />
           </div>
@@ -164,9 +164,9 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
                 <th className="py-3 px-4">Role Name</th>
-                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Classification</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Assigned Rights</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -255,27 +255,27 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Academic Exam Coordinator"
+              placeholder="contoh: Koordinator Ujian"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Kode *</label>
             <Input
               required
               disabled={!!editingId}
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase().replace(/\s+/g, '_') })}
-              placeholder="e.g. ROLE_EXAM_COORD"
+              placeholder="contoh: ROLE_EXAM_COORD"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Deskripsi</label>
             <Input
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Brief summary of duties or authorization scope"
+              placeholder="Ringkasan tugas atau cakupan kewenangan"
             />
           </div>
 
@@ -285,7 +285,7 @@ export const RolesMasterModule: React.FC<RolesMasterModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

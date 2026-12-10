@@ -182,7 +182,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search vendor code, name, phone, or email..."
+              placeholder="Cari kode pemasok, nama, telepon, atau email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500"
@@ -195,8 +195,8 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
             >
-              <option value="">All Statuses</option>
-              <option value="ACTIVE">Active</option>
+              <option value="">Semua Status</option>
+              <option value="ACTIVE">Aktif</option>
               <option value="INACTIVE">Inactive</option>
             </select>
           </div>
@@ -212,11 +212,11 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase text-[10px]">
               <tr>
-                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Vendor Name</th>
                 <th className="py-3 px-4">Contact Info</th>
                 <th className="py-3 px-4">GSTIN / Tax ID</th>
-                <th className="py-3 px-4">Payment Terms</th>
+                <th className="py-3 px-4">Ketentuan Pembayaran</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -266,7 +266,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
                     <td className="py-3 px-4 text-slate-600 font-medium">{v.payment_terms || 'Net 30'}</td>
                     <td className="py-3 px-4">
                       {v.status === 'ACTIVE' ? (
-                        <Badge variant="emerald">Active</Badge>
+                        <Badge variant="emerald">Aktif</Badge>
                       ) : (
                         <Badge variant="slate">Inactive</Badge>
                       )}
@@ -275,7 +275,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
                       <button
                         onClick={() => openEdit(v)}
                         className="p-1 rounded text-slate-400 hover:text-brand-600 hover:bg-brand-50"
-                        title="Edit"
+                        title="Ubah"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -315,7 +315,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
                 type="text"
                 disabled={!!editingItem}
                 required
-                placeholder="e.g. VEND-ABC"
+                placeholder="contoh: VEND-ABC"
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono uppercase disabled:bg-slate-50 disabled:text-slate-400"
@@ -329,7 +329,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
                 onChange={(e) => setFormStatus(e.target.value as any)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"
               >
-                <option value="ACTIVE">Active</option>
+                <option value="ACTIVE">Aktif</option>
                 <option value="INACTIVE">Inactive</option>
               </select>
             </div>
@@ -340,7 +340,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             <input
               type="text"
               required
-              placeholder="e.g. ABC Educational Supplies Ltd."
+              placeholder="contoh: CV Sumber Pendidikan"
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -352,7 +352,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Contact Person</label>
               <input
                 type="text"
-                placeholder="e.g. Virendra Sachdeva"
+                placeholder="contoh: Ahmad Fauzan"
                 value={formContactPerson}
                 onChange={(e) => setFormContactPerson(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -363,7 +363,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
               <input
                 type="text"
-                placeholder="e.g. +91 98110 54321"
+                placeholder="contoh: 081234567890"
                 value={formPhone}
                 onChange={(e) => setFormPhone(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -376,7 +376,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
               <input
                 type="email"
-                placeholder="e.g. sales@abcsupplies.com"
+                placeholder="contoh: penjualan@example.com"
                 value={formEmail}
                 onChange={(e) => setFormEmail(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -387,7 +387,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">GSTIN / Tax ID</label>
               <input
                 type="text"
-                placeholder="e.g. 07AAAAA0000A1Z5"
+                placeholder="contoh: NPWP sesuai dokumen"
                 value={formTaxId}
                 onChange={(e) => setFormTaxId(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono"
@@ -397,10 +397,10 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Terms</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Ketentuan Pembayaran</label>
               <input
                 type="text"
-                placeholder="e.g. Net 30, COD, Advance"
+                placeholder="contoh: Tempo 30 hari / bayar di muka"
                 value={formPaymentTerms}
                 onChange={(e) => setFormPaymentTerms(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -421,7 +421,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={saving}>
               {saving ? 'Saving...' : editingItem ? 'Update' : 'Create'}

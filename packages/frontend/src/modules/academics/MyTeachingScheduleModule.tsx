@@ -575,10 +575,10 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                   <div className="flex items-center justify-between text-slate-600">
                     <span className="flex items-center gap-1.5 text-slate-400">
                       <Layers className="w-3.5 h-3.5" />
-                      Class & Section:
+                      Kelas dan Rombel:
                     </span>
                     <span className="font-semibold text-slate-800">
-                      {r.class_name} - Section {r.section_name}
+                      {r.class_name} - Rombel {r.section_name}
                     </span>
                   </div>
 

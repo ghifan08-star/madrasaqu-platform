@@ -169,7 +169,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search subject groups by name or code..."
+              placeholder="Cari kelompok mata pelajaran berdasarkan nama atau kode..."
               className="pl-9"
             />
           </div>
@@ -186,8 +186,8 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
                 <th className="py-3 px-4">Group Name</th>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Kode</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Included Subjects</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -285,27 +285,27 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
               required
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Core Foundation Subjects"
+              placeholder="contoh: Mata Pelajaran Inti"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Code *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Kode *</label>
             <Input
               required
               disabled={!!editingId}
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. GRP-CORE"
+              placeholder="contoh: GRP-CORE"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Deskripsi</label>
             <Input
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Group notes or purpose"
+              placeholder="Catatan atau tujuan kelompok"
             />
           </div>
 
@@ -343,7 +343,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"

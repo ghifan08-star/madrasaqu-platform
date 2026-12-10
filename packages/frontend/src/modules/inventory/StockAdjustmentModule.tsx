@@ -243,7 +243,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
             <Input
-              placeholder="Search by adjustment #, reason, or location..."
+              placeholder="Cari nomor penyesuaian, alasan, atau lokasi..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -266,11 +266,11 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">Adjustment #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Branch Location</th>
+                <th className="px-4 py-3">Tanggal</th>
+                <th className="px-4 py-3">Lokasi Cabang</th>
                 <th className="px-4 py-3">Reason / Category</th>
                 <th className="px-4 py-3 text-center">Items Count</th>
-                <th className="px-4 py-3">Notes</th>
+                <th className="px-4 py-3">Catatan</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -320,7 +320,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                         title="View Adjustment Details"
                       >
                         <Eye className="w-3.5 h-3.5 mr-1" />
-                        Details
+                        Rincian
                       </Button>
                     </td>
                   </tr>
@@ -392,7 +392,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                 Audit Reference / Notes
               </label>
               <Input
-                placeholder="e.g. Q3 annual physical inventory count"
+                placeholder="contoh: Pemeriksaan fisik inventaris triwulan III"
                 value={formNotes}
                 onChange={e => setFormNotes(e.target.value)}
               />
@@ -407,7 +407,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
               </span>
               <Button type="button" variant="outline" size="sm" onClick={addLine}>
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Add Item
+                Tambah Barang
               </Button>
             </div>
 
@@ -502,7 +502,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
             <Button variant="outline" type="button" onClick={() => setIsCreateOpen(false)} disabled={saving}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Applying Adjustments...' : 'Apply Stock Adjustment'}
@@ -521,7 +521,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
               <div>
-                <span className="text-slate-400 block">Branch:</span>
+                <span className="text-slate-400 block">Cabang:</span>
                 <span className="font-semibold text-slate-900">{formatLocationDisplay(viewingAdj.location)}</span>
               </div>
               <div>
@@ -529,11 +529,11 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                 <span className="font-semibold text-slate-900">{viewingAdj.reason}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Date:</span>
+                <span className="text-slate-400 block">Tanggal:</span>
                 <span className="font-semibold text-slate-900">{new Date(viewingAdj.adjustment_date).toLocaleDateString()}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Notes:</span>
+                <span className="text-slate-400 block">Catatan:</span>
                 <span className="font-medium text-slate-800">{viewingAdj.notes || '—'}</span>
               </div>
             </div>
@@ -590,7 +590,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
 
             <div className="flex justify-end pt-2">
               <Button variant="outline" size="sm" onClick={() => setViewingAdj(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

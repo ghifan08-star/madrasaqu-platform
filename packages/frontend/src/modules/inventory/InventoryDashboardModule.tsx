@@ -273,9 +273,9 @@ export const InventoryDashboardModule: React.FC<InventoryDashboardModuleProps> =
                     <th className="py-2.5">Date & Time</th>
                     <th className="py-2.5">SKU / Item</th>
                     <th className="py-2.5">Type</th>
-                    <th className="py-2.5 text-right">Quantity</th>
-                    <th className="py-2.5 text-right">New Balance</th>
-                    <th className="py-2.5">Notes</th>
+                    <th className="py-2.5 text-right">Jumlah</th>
+                    <th className="py-2.5 text-right">Saldo Baru</th>
+                    <th className="py-2.5">Catatan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

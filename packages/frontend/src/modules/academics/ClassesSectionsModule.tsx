@@ -375,7 +375,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                             key={o.id}
                             className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100/80 border border-slate-200 rounded-md text-xs font-semibold text-slate-800"
                           >
-                            <span>Section {o.section?.name}</span>
+                            <span>Rombel {o.section?.name}</span>
                             {o.capacity && (
                               <span className="text-[10px] text-slate-400 font-normal">
                                 ({o.capacity} cap)
@@ -426,7 +426,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Numeric Order</th>
                     <th className="py-3 px-4">Display Name</th>
-                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Kode</th>
                     <th className="py-3 px-4">Raw Name</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -492,7 +492,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Section Name</th>
-                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Kode</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -552,14 +552,14 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               required
               value={classForm.name}
               onChange={e => setClassForm({ ...classForm, name: e.target.value })}
-              placeholder="e.g. 10 or Kindergarten"
+              placeholder="contoh: 10 atau TK B"
             />
             <Input
               label="Code"
               required
               value={classForm.code}
               onChange={e => setClassForm({ ...classForm, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. CLS-10"
+              placeholder="contoh: CLS-10"
             />
           </div>
 
@@ -569,7 +569,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               required
               value={classForm.display_name}
               onChange={e => setClassForm({ ...classForm, display_name: e.target.value })}
-              placeholder="e.g. Class 10"
+              placeholder="contoh: Kelas X"
             />
             <Input
               type="number"
@@ -586,14 +586,14 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               onChange={e => setClassForm({ ...classForm, status: e.target.value as any })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
             >
-              <option value="ACTIVE">ACTIVE</option>
+              <option value="ACTIVE">AKTIF</option>
               <option value="INACTIVE">INACTIVE</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsClassModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : editingClassId ? 'Update Class' : 'Create Class'}
@@ -622,14 +622,14 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               required
               value={sectionForm.name}
               onChange={e => setSectionForm({ ...sectionForm, name: e.target.value })}
-              placeholder="e.g. A or Blue"
+              placeholder="contoh: A atau Tahfidz"
             />
             <Input
               label="Code"
               required
               value={sectionForm.code}
               onChange={e => setSectionForm({ ...sectionForm, code: e.target.value.toUpperCase() })}
-              placeholder="e.g. SEC-A"
+              placeholder="contoh: SEC-A"
             />
           </div>
 
@@ -640,14 +640,14 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               onChange={e => setSectionForm({ ...sectionForm, status: e.target.value as any })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
             >
-              <option value="ACTIVE">ACTIVE</option>
+              <option value="ACTIVE">AKTIF</option>
               <option value="INACTIVE">INACTIVE</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsSectionModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : editingSectionId ? 'Update Section' : 'Create Section'}
@@ -671,7 +671,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Target Class</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas Tujuan</label>
             <select
               value={offeringForm.class_id}
               onChange={e => setOfferingForm({ ...offeringForm, class_id: e.target.value })}
@@ -687,7 +687,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Section</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel</label>
             <select
               value={offeringForm.section_id}
               onChange={e => setOfferingForm({ ...offeringForm, section_id: e.target.value })}
@@ -696,7 +696,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
             >
               {sections.map(s => (
                 <option key={s.id} value={s.id}>
-                  Section {s.name} ({s.code})
+                  Rombel {s.name} ({s.code})
                 </option>
               ))}
             </select>
@@ -711,7 +711,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="ghost" type="button" onClick={() => setIsOfferingModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Saving...' : 'Add Configuration'}

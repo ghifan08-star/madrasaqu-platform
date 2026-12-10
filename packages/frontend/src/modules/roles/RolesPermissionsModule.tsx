@@ -300,7 +300,7 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
           <Input
             label="Role Code (Identifier)"
             required
-            placeholder="e.g. ADMISSION_OFFICER"
+            placeholder="contoh: ADMISSION_OFFICER"
             value={newRoleForm.code}
             onChange={e => setNewRoleForm({ ...newRoleForm, code: e.target.value.toUpperCase() })}
             helperText="Uppercase alphanumeric string"
@@ -308,20 +308,20 @@ export const RolesPermissionsModule: React.FC<RolesPermissionsModuleProps> = ({ 
           <Input
             label="Role Display Name"
             required
-            placeholder="e.g. Admission Officer"
+            placeholder="contoh: Petugas PPDB"
             value={newRoleForm.name}
             onChange={e => setNewRoleForm({ ...newRoleForm, name: e.target.value })}
           />
           <Input
             label="Description"
-            placeholder="e.g. Handles student onboarding, document verification, and seat allocation."
+            placeholder="contoh: Mengelola pendaftaran siswa, verifikasi dokumen, dan penempatan kelas."
             value={newRoleForm.description}
             onChange={e => setNewRoleForm({ ...newRoleForm, description: e.target.value })}
           />
 
           <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" loading={createSubmitting}>
               Create Role

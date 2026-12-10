@@ -555,22 +555,22 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">First Name *</label>
+              <label className="block font-medium text-slate-700 mb-1">Nama Depan *</label>
               <Input
                 type="text"
                 required
                 value={parentForm.first_name}
                 onChange={e => setParentForm({ ...parentForm, first_name: e.target.value })}
-                placeholder="e.g. Rajesh"
+                placeholder="contoh: Abdul"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Last Name</label>
+              <label className="block font-medium text-slate-700 mb-1">Nama Belakang</label>
               <Input
                 type="text"
                 value={parentForm.last_name}
                 onChange={e => setParentForm({ ...parentForm, last_name: e.target.value })}
-                placeholder="e.g. Sharma"
+                placeholder="contoh: Rahman"
               />
             </div>
           </div>
@@ -592,13 +592,13 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 type="tel"
                 value={parentForm.phone}
                 onChange={e => setParentForm({ ...parentForm, phone: e.target.value })}
-                placeholder="e.g. +91 9876543210"
+                placeholder="contoh: 081234567890"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Branch / Location</label>
+            <label className="block font-medium text-slate-700 mb-1">Cabang / Lokasi</label>
             <select
               value={parentForm.location_id}
               onChange={e => setParentForm({ ...parentForm, location_id: e.target.value })}
@@ -622,7 +622,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Student</label>
+                <label className="block font-medium text-slate-700 mb-1">Siswa</label>
                 <select
                   value={parentForm.link_student_id}
                   onChange={e => setParentForm({ ...parentForm, link_student_id: e.target.value })}
@@ -672,7 +672,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 onChange={e => setParentForm({ ...parentForm, create_login_access: e.target.checked })}
                 className="w-4 h-4 text-indigo-600 rounded"
               />
-              <span>Create Login Access for this User</span>
+              <span>Buat Akses Login untuk Pengguna Ini</span>
             </label>
 
             {parentForm.create_login_access && (
@@ -703,7 +703,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                       required={parentForm.create_login_access}
                       value={parentForm.login_password}
                       onChange={e => setParentForm({ ...parentForm, login_password: e.target.value })}
-                      placeholder="Min. 6 characters"
+                      placeholder="Minimal 6 karakter"
                     />
                   </div>
                   <div>
@@ -714,7 +714,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                       required={parentForm.create_login_access}
                       value={parentForm.confirm_password}
                       onChange={e => setParentForm({ ...parentForm, confirm_password: e.target.value })}
-                      placeholder="Re-enter password"
+                      placeholder="Masukkan ulang kata sandi"
                     />
                   </div>
                 </div>
@@ -726,7 +726,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                     onChange={e => setParentForm({ ...parentForm, login_status: e.target.value as any })}
                     className="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
                   >
-                    <option value="ACTIVE">ACTIVE (Can log in immediately)</option>
+                    <option value="ACTIVE">AKTIF (dapat langsung masuk)</option>
                     <option value="DISABLED">DISABLED (Login suspended)</option>
                   </select>
                 </div>
@@ -736,7 +736,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
           <div className="flex justify-end space-x-2 pt-3 border-t border-slate-200">
             <Button variant="ghost" size="sm" onClick={() => setIsAddOpen(false)} type="button">
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" disabled={addSubmitting}>
               {addSubmitting ? 'Saving...' : 'Register Parent'}
@@ -760,7 +760,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               onChange={e => setLinkStudentId(e.target.value)}
               className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
             >
-              <option value="">-- Choose Student --</option>
+              <option value="">-- Pilih Siswa --</option>
               {studentsList.map(s => (
                 <option key={s.id} value={s.id}>
                   {s.first_name} {s.last_name || ''} ({s.student_profile?.admission_number} - {s.student_profile?.class_name})
@@ -795,7 +795,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
           <div className="flex justify-end space-x-2 pt-3 border-t border-slate-200">
             <Button variant="ghost" size="sm" onClick={() => setIsLinkOpen(false)} type="button">
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" size="sm" type="submit" disabled={linkSubmitting}>
               {linkSubmitting ? 'Linking...' : 'Confirm Link'}

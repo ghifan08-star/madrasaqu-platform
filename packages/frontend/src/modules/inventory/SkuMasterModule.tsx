@@ -282,7 +282,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search by SKU code, item name, barcode..."
+              placeholder="Cari kode barang, nama barang, atau kode batang..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-indigo-500"
@@ -295,7 +295,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:outline-hidden focus:border-indigo-500"
             >
-              <option value="">All Categories</option>
+              <option value="">Semua Kategori</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
@@ -319,8 +319,8 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4">SKU Code</th>
                 <th className="py-3 px-4">Item Name & Taxonomy</th>
                 <th className="py-3 px-4">Barcode(s)</th>
-                <th className="py-3 px-4 text-right">Cost Price</th>
-                <th className="py-3 px-4 text-right">Selling Price</th>
+                <th className="py-3 px-4 text-right">Harga Pokok</th>
+                <th className="py-3 px-4 text-right">Harga Jual</th>
                 <th className="py-3 px-4 text-center">Total Stock</th>
                 <th className="py-3 px-4 text-center">Reorder Level</th>
                 <th className="py-3 px-4 text-center">Status</th>
@@ -398,7 +398,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                       </td>
                       <td className="py-3 px-4 text-center">
                         {s.status === 'ACTIVE' ? (
-                          <Badge variant="success">Active</Badge>
+                          <Badge variant="success">Aktif</Badge>
                         ) : (
                           <Badge variant="slate">Inactive</Badge>
                         )}
@@ -452,7 +452,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                 type="text"
                 disabled={!!editingSku}
                 required
-                placeholder="e.g. UNIF-SHIRT-M-BLU"
+                placeholder="contoh: UNIF-SHIRT-M-BLU"
                 value={formSkuCode}
                 onChange={(e) => setFormSkuCode(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono uppercase disabled:bg-slate-50 disabled:text-slate-400"
@@ -464,7 +464,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
               <input
                 type="text"
                 required
-                placeholder="e.g. Boys Uniform Shirt - M (Navy Blue)"
+                placeholder="contoh: Kemeja seragam putra ukuran M (biru tua)"
                 value={formSkuName}
                 onChange={(e) => setFormSkuName(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200"
@@ -478,7 +478,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Primary Barcode (EAN / UPC)</label>
               <input
                 type="text"
-                placeholder="e.g. 8901234000101"
+                placeholder="contoh: 8901234000101"
                 value={formBarcode}
                 onChange={(e) => setFormBarcode(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono"
@@ -489,7 +489,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Alternate / Internal Barcode</label>
               <input
                 type="text"
-                placeholder="Optional secondary barcode"
+                placeholder="Kode batang tambahan (opsional)"
                 value={formAlternateBarcode}
                 onChange={(e) => setFormAlternateBarcode(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono"
@@ -611,7 +611,7 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
               <input
                 type="number"
                 min="0"
-                placeholder="Unlimited"
+                placeholder="Tanpa batas"
                 value={formMaxStock}
                 onChange={(e) => setFormMaxStock(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 font-mono"
@@ -647,14 +647,14 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                   <div key={idx} className="flex items-center gap-2">
                     <input
                       type="text"
-                      placeholder="Attribute (e.g. Size, Color)"
+                      placeholder="Atribut (contoh: Ukuran, Warna)"
                       value={row.key}
                       onChange={(e) => handleAttributeChange(idx, 'key', e.target.value)}
                       className="w-1/2 px-2.5 py-1 text-xs rounded border border-slate-300 bg-white"
                     />
                     <input
                       type="text"
-                      placeholder="Value (e.g. XL, Blue)"
+                      placeholder="Nilai (contoh: XL, Biru)"
                       value={row.value}
                       onChange={(e) => handleAttributeChange(idx, 'value', e.target.value)}
                       className="w-1/2 px-2.5 py-1 text-xs rounded border border-slate-300 bg-white"
@@ -680,14 +680,14 @@ export const SkuMasterModule: React.FC<{ tabId?: string }> = () => {
                 onChange={(e) => setFormStatus(e.target.value as any)}
                 className="px-2 py-1 text-xs rounded border border-slate-200 bg-white font-medium"
               >
-                <option value="ACTIVE">Active</option>
+                <option value="ACTIVE">Aktif</option>
                 <option value="INACTIVE">Inactive</option>
               </select>
             </div>
 
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button type="submit" variant="primary" size="sm" disabled={saving}>
                 {saving ? 'Saving...' : editingSku ? 'Update SKU' : 'Create SKU'}

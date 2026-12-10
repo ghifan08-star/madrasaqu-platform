@@ -118,11 +118,11 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={handleExportCSV} className="flex items-center gap-1.5 text-xs">
             <Download className="w-3.5 h-3.5" />
-            Export CSV
+            Ekspor CSV
           </Button>
           <Button variant="secondary" size="sm" onClick={() => window.print()} className="flex items-center gap-1.5 text-xs">
             <Printer className="w-3.5 h-3.5" />
-            Print Report
+            Cetak Laporan
           </Button>
         </div>
       </div>
@@ -310,8 +310,8 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                 <tr>
-                  <th className="px-4 py-3">Fee Head</th>
-                  <th className="px-4 py-3">Code</th>
+                  <th className="px-4 py-3">Jenis Biaya</th>
+                  <th className="px-4 py-3">Kode</th>
                   <th className="px-4 py-3 text-right">Demanded ({symbol})</th>
                   <th className="px-4 py-3 text-right">Collected ({symbol})</th>
                   <th className="px-4 py-3 text-right font-bold text-amber-700">Outstanding ({symbol})</th>

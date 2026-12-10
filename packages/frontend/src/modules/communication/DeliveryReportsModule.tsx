@@ -247,7 +247,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
             <Input
               value={recipientSearch}
               onChange={(e) => setRecipientSearch(e.target.value)}
-              placeholder="Search recipient name..."
+              placeholder="Cari nama penerima..."
               className="pl-9 text-xs"
             />
           </div>
@@ -317,7 +317,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
                       {rec.acknowledgement_status === 'ACKNOWLEDGED' ? (
                         <Badge variant="purple">ACKNOWLEDGED</Badge>
                       ) : rec.acknowledgement_status === 'PENDING' ? (
-                        <Badge variant="amber">PENDING</Badge>
+                        <Badge variant="amber">MENUNGGU</Badge>
                       ) : (
                         <span className="text-slate-400">Not Required</span>
                       )}

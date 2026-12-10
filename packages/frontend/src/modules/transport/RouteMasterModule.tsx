@@ -248,7 +248,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search routes by name, code, origin, or destination..."
+            placeholder="Cari rute berdasarkan nama, kode, asal, atau tujuan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadRoutes()}
@@ -261,8 +261,8 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
           onChange={(e) => setStatusFilter(e.target.value)}
           className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 w-full md:w-auto"
         >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">Aktif</option>
           <option value="INACTIVE">Inactive</option>
           <option value="SUSPENDED">Suspended</option>
         </select>
@@ -281,7 +281,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 <th className="p-3">Route Code</th>
                 <th className="p-3">Route Name</th>
                 <th className="p-3">Origin → Destination</th>
-                <th className="p-3">Vehicle</th>
+                <th className="p-3">Kendaraan</th>
                 <th className="p-3">Stops</th>
                 <th className="p-3">Assigned Students</th>
                 <th className="p-3">Status</th>
@@ -357,7 +357,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                           onClick={() => setViewingRoute(r)}
                           icon={<Eye className="w-3.5 h-3.5" />}
                         >
-                          View
+                          Lihat
                         </Button>
                         {canUpdateRoute && (
                           <Button
@@ -366,7 +366,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                             onClick={() => handleOpenEdit(r)}
                             icon={<Edit2 className="w-3.5 h-3.5" />}
                           >
-                            Edit
+                            Ubah
                           </Button>
                         )}
                       </div>
@@ -444,7 +444,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Assigned Vehicle</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Kendaraan yang Ditugaskan</label>
                 <select
                   value={formData.assigned_vehicle_id}
                   onChange={(e) => setFormData({ ...formData, assigned_vehicle_id: e.target.value })}
@@ -460,7 +460,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Primary Driver</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Pengemudi Utama</label>
                 <select
                   value={formData.primary_driver_user_id}
                   onChange={(e) => setFormData({ ...formData, primary_driver_user_id: e.target.value })}
@@ -471,7 +471,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                   {loadingDrivers ? (
                     <option value="" disabled>Loading eligible drivers...</option>
                   ) : availableStaff.length === 0 ? (
-                    <option value="" disabled>No eligible transport drivers found.</option>
+                    <option value="" disabled>Belum ada pengemudi yang memenuhi syarat.</option>
                   ) : (
                     availableStaff.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -483,7 +483,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 </select>
                 {availableStaff.length === 0 && !loadingDrivers && (
                   <p className="text-2xs text-amber-600 mt-1">
-                    No eligible transport drivers found.
+                    Belum ada pengemudi yang memenuhi syarat.
                   </p>
                 )}
               </div>
@@ -523,7 +523,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button variant="secondary" size="sm" type="button" onClick={handleCloseModal}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={saving}>
                 {saving ? 'Saving...' : editingRoute ? 'Update Route' : 'Create Route'}
@@ -583,7 +583,7 @@ export const RouteMasterModule: React.FC<RouteMasterModuleProps> = ({ tabId }) =
                 Open Route Stops Editor
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setViewingRoute(null)}>
-                Close
+                Tutup
               </Button>
             </div>
           </div>

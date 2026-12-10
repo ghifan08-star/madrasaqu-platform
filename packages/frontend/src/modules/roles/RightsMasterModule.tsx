@@ -89,7 +89,7 @@ export const RightsMasterModule: React.FC<RightsMasterModuleProps> = () => {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search rights by code, name, action or description..."
+              placeholder="Cari hak akses berdasarkan kode, nama, tindakan, atau deskripsi..."
               className="pl-9"
             />
           </div>
@@ -122,7 +122,7 @@ export const RightsMasterModule: React.FC<RightsMasterModuleProps> = () => {
                 <th className="py-3 px-4">Right Name</th>
                 <th className="py-3 px-4">Right Code</th>
                 <th className="py-3 px-4">Action</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Default Scope</th>
               </tr>
             </thead>

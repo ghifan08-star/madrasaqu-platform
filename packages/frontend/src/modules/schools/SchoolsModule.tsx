@@ -1356,7 +1356,7 @@ const ActivationEditor: React.FC<{ tenant: TenantData; onClose: () => void; onSa
   };
   return <Modal isOpen onClose={onClose} title={`Aktifkan ${tenant.school_name}`} subtitle="Preview perubahan status sekolah">
     <div className="space-y-3 text-sm text-slate-700 dark:text-slate-200">
-      <p>Status: <strong>{preview?.before || tenant.status}</strong> → <strong>ACTIVE</strong>. Aktivasi memulihkan status sekolah; riwayatnya dicatat untuk pemulihan.</p>
+      <p>Status: <strong>{preview?.before || tenant.status}</strong> → <strong>AKTIF</strong>. Aktivasi memulihkan status sekolah; riwayatnya dicatat untuk pemulihan.</p>
       <label className="block">Alasan aktivasi<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={reason} onChange={e => setReason(e.target.value)} /></label>
       <label className="block">Ketik kode sekolah {tenant.school_code}<input className="block w-full min-h-11 rounded-lg border px-3 bg-white dark:bg-slate-800" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></label>
       {error && <p role="alert" className="text-rose-600">{error}</p>}

@@ -227,7 +227,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by book, copy code, or borrower..."
+            placeholder="Cari buku, kode eksemplar, atau peminjam..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -259,8 +259,8 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
               <tr>
                 <th className="py-3 px-4">Book Title & Copy</th>
                 <th className="py-3 px-4">Borrower / Member</th>
-                <th className="py-3 px-4">Issue Date</th>
-                <th className="py-3 px-4">Due Date</th>
+                <th className="py-3 px-4">Tanggal Pengeluaran</th>
+                <th className="py-3 px-4">Tanggal Jatuh Tempo</th>
                 <th className="py-3 px-4">Renewals</th>
                 <th className="py-3 px-4">Circulation Status</th>
                 <th className="py-3 px-4 text-right">Counter Actions</th>
@@ -350,7 +350,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
                               title="Process Return & Check-In"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                              Return
+                              Kembalikan
                             </Button>
                           </div>
                         )}
@@ -434,13 +434,13 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={issueRemarks}
               onChange={(e) => setIssueRemarks(e.target.value)}
-              placeholder="e.g. Issued for board examination preparation"
+              placeholder="contoh: Dipinjam untuk persiapan ujian"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsIssueModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={issuing || availableCopies.length === 0}>
               {issuing ? 'Issuing...' : 'Confirm Issue'}
@@ -502,13 +502,13 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={returnRemarks}
               onChange={(e) => setReturnRemarks(e.target.value)}
-              placeholder="e.g. Returned on time, pages intact"
+              placeholder="contoh: Dikembalikan tepat waktu, kondisi baik"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsReturnModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={returning}>
               {returning ? 'Processing...' : 'Complete Return Check-In'}

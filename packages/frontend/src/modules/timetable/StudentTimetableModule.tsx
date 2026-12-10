@@ -558,7 +558,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
 
         <div>
           <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-            Branch / Location
+            Cabang / Lokasi
           </label>
           <select
             value={selectedLocationId}
@@ -574,7 +574,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Class</label>
+          <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Kelas</label>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
@@ -589,7 +589,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Section</label>
+          <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Rombel</label>
           <select
             value={selectedSectionId}
             onChange={(e) => setSelectedSectionId(e.target.value)}
@@ -597,7 +597,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
           >
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
-                Section {s.name}
+                Rombel {s.name}
               </option>
             ))}
           </select>
@@ -660,7 +660,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
               {currentViewingMaster.status}
             </span>
             <span className="text-xs text-slate-500">
-              Schedule for: <strong className="text-slate-800">Class {currentClassName} - Section {currentSectionName}</strong>
+              Schedule for: <strong className="text-slate-800">Kelas {currentClassName} - Rombel {currentSectionName}</strong>
             </span>
           </div>
 
@@ -862,7 +862,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
               <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-700">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Target Class & Section:</span>
-                  <strong className="text-slate-900">Class {currentClassName} - Section {currentSectionName}</strong>
+                  <strong className="text-slate-900">Kelas {currentClassName} - Rombel {currentSectionName}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Scheduled Time Slot:</span>
@@ -935,7 +935,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                 )}
                 {modalSubjectId && !loadingTeachers && eligibleTeachers.length === 0 && (
                   <div className="p-2 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-800 mt-1">
-                    ⚠️ No teacher is allocated to teach this subject for Class {currentClassName} - Section {currentSectionName}. Please assign a teacher in Teacher Class Assignment.
+                    ⚠️ No teacher is allocated to teach this subject for Class {currentClassName} - Rombel {currentSectionName}. Please assign a teacher in Teacher Class Assignment.
                   </div>
                 )}
               </div>
@@ -948,7 +948,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                     type="text"
                     value={modalRoom}
                     onChange={(e) => setModalRoom(e.target.value)}
-                    placeholder="e.g. Room 102"
+                    placeholder="contoh: Ruang 102"
                     className="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
@@ -958,7 +958,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                     type="text"
                     value={modalRemarks}
                     onChange={(e) => setModalRemarks(e.target.value)}
-                    placeholder="e.g. Lab Session"
+                    placeholder="contoh: Praktik Laboratorium"
                     className="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
@@ -977,7 +977,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                   onClick={() => setAssignModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                 >
-                  Cancel
+                  Batal
                 </button>
                 <button
                   type="submit"

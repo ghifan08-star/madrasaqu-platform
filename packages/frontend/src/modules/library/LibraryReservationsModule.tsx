@@ -132,7 +132,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
   const getStatusBadge = (status: LibraryReservationStatus) => {
     switch (status) {
       case 'ACTIVE':
-        return <Badge variant="indigo">Active Queue</Badge>;
+        return <Badge variant="indigo">Antrean Aktif</Badge>;
       case 'FULFILLED':
         return <Badge variant="emerald">Fulfilled</Badge>;
       case 'CANCELLED':
@@ -185,7 +185,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
         <Card className="p-4 border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs uppercase font-medium text-slate-500">Active Queue</p>
+              <p className="text-xs uppercase font-medium text-slate-500">Antrean Aktif</p>
               <h3 className="text-2xl font-bold text-indigo-600 mt-1">{activeCount}</h3>
             </div>
             <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
@@ -223,7 +223,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <Input
-              placeholder="Search by book title, ISBN, or borrower name..."
+              placeholder="Cari judul buku, ISBN, atau peminjam..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -252,7 +252,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                <th className="py-3 px-4">Book Details</th>
+                <th className="py-3 px-4">Rincian Buku</th>
                 <th className="py-3 px-4">Borrower</th>
                 <th className="py-3 px-4">Queue Pos.</th>
                 <th className="py-3 px-4">Reservation Date</th>
@@ -327,7 +327,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
                           onClick={() => handleCancelReservation(resv.id)}
                         >
                           <XCircle className="w-3.5 h-3.5 mr-1" />
-                          Cancel
+                          Batal
                         </Button>
                       )}
                     </td>
@@ -402,7 +402,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
               Remarks / Justification
             </label>
             <Input
-              placeholder="e.g. Recommended reading for semester exams"
+              placeholder="contoh: Bacaan pendukung ujian semester"
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
             />
@@ -415,7 +415,7 @@ export const LibraryReservationsModule: React.FC<{ tabId?: string }> = () => {
               onClick={() => setIsModalOpen(false)}
               disabled={saving}
             >
-              Cancel
+              Batal
             </Button>
             <Button type="submit" variant="primary" disabled={saving}>
               {saving ? 'Placing...' : 'Confirm Reservation'}

@@ -544,7 +544,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
                         <Badge variant="primary" className="text-[10px]">Leave</Badge>
                       )}
                       {member.status === 'NOT_MARKED' && (
-                        <span className="text-[10px] text-slate-400 italic">Not Marked</span>
+                        <span className="text-[10px] text-slate-400 italic">Belum Dicatat</span>
                       )}
                     </td>
 
@@ -594,7 +594,7 @@ export const StaffAttendanceModule: React.FC<StaffAttendanceModuleProps> = () =>
                       <input
                         type="text"
                         value={member.remarks || ''}
-                        placeholder="Remarks..."
+                        placeholder="Catatan..."
                         onChange={(e) => handleRemarksChange(member.user_id, e.target.value)}
                         className="w-full text-xs px-2 py-1 border border-slate-200 rounded text-slate-700 bg-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                       />

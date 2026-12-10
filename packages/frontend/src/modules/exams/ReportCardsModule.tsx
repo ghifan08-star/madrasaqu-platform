@@ -443,11 +443,11 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs mb-6">
             <div className="space-y-1.5">
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Student Name:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">Nama Siswa:</span>
                 <span className="font-bold text-slate-900 text-sm">{reportCard.student?.full_name}</span>
               </p>
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Admission No:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">NIS:</span>
                 <span className="font-mono font-medium">{reportCard.student?.admission_number || '—'}</span>
               </p>
               <p className="text-slate-600">
@@ -462,7 +462,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
                 <span className="font-medium">{reportCard.exam?.session_name || '2026-27'}</span>
               </p>
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Class & Section:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">Kelas dan Rombel:</span>
                 <span className="font-medium">{reportCard.student?.class_name} — {reportCard.student?.section_name}</span>
               </p>
               <p className="text-slate-600">
@@ -478,7 +478,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
               <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-300 uppercase text-[11px]">
                 <tr>
-                  <th className="py-3 px-4">Subject Name</th>
+                  <th className="py-3 px-4">Nama Mata Pelajaran</th>
                   <th className="py-3 px-4 text-center">Max Marks</th>
                   <th className="py-3 px-4 text-center">Pass Marks</th>
                   <th className="py-3 px-4 text-center">Marks Obtained</th>
@@ -519,7 +519,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           {/* Grand Aggregate Summary Box */}
           <div className="border-2 border-slate-900 rounded-xl p-5 bg-slate-50 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center mb-10">
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Marks</span>
+              <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Nilai</span>
               <p className="text-xl font-black text-slate-900 mt-0.5">
                 {reportCard.summary?.total_obtained} / {reportCard.summary?.total_maximum}
               </p>

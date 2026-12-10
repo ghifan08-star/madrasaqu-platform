@@ -309,7 +309,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           onChange={(e) => setSelectedClassId(e.target.value)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-medium"
         >
-          <option value="">All Classes</option>
+          <option value="">Semua Kelas</option>
           {classes.map((c) => (
             <option key={c.id} value={c.id}>
               {c.display_name || (c as any).display_label || c.name}
@@ -323,10 +323,10 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           disabled={!selectedClassId}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 disabled:opacity-50"
         >
-          <option value="">All Sections</option>
+          <option value="">Semua Rombel</option>
           {filterSections.map((s) => (
             <option key={s.id} value={s.id}>
-              Section {s.name}
+              Rombel {s.name}
             </option>
           ))}
         </select>
@@ -349,8 +349,8 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
         >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
+          <option value="">Semua Status</option>
+          <option value="ACTIVE">Aktif</option>
           <option value="INACTIVE">Inactive</option>
         </select>
 
@@ -367,11 +367,11 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Class / Section</th>
-                <th className="px-4 py-3">Fee Head</th>
+                <th className="px-4 py-3">Jenis Biaya</th>
                 <th className="px-4 py-3">Frequency</th>
                 <th className="px-4 py-3 text-right">Amount ({symbol})</th>
                 <th className="px-4 py-3 text-center">Due Day</th>
-                <th className="px-4 py-3">Notes</th>
+                <th className="px-4 py-3">Catatan</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -405,11 +405,11 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
                         </span>
                         {s.section?.name ? (
                           <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            Section {s.section.name}
+                            Rombel {s.section.name}
                           </span>
                         ) : (
                           <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                            All Sections
+                            Semua Rombel
                           </span>
                         )}
                       </div>
@@ -511,7 +511,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Class *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
               <select
                 value={formData.class_id}
                 onChange={(e) => setFormData({ ...formData, class_id: e.target.value, section_id: '' })}
@@ -527,7 +527,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Section (Optional)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel (Opsional)</label>
               <select
                 value={formData.section_id}
                 onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
@@ -536,7 +536,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
                 <option value="">All Sections (Entire Class)</option>
                 {modalSections.map((s) => (
                   <option key={s.id} value={s.id}>
-                    Section {s.name}
+                    Rombel {s.name}
                   </option>
                 ))}
               </select>
@@ -589,7 +589,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
             <label className="block text-xs font-semibold text-slate-700 mb-1">Notes / Instructions</label>
             <textarea
               rows={2}
-              placeholder="Internal pricing notes or conditions..."
+              placeholder="Catatan atau ketentuan biaya internal..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
@@ -603,14 +603,14 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
               onChange={(e) => setFormData({ ...formData, status: e.target.value as 'ACTIVE' | 'INACTIVE' })}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
             >
-              <option value="ACTIVE">ACTIVE</option>
+              <option value="ACTIVE">AKTIF</option>
               <option value="INACTIVE">INACTIVE</option>
             </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingStructure ? 'Save Changes' : 'Create Structure'}

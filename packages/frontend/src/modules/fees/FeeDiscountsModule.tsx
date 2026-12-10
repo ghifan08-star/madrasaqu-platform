@@ -255,7 +255,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by demand # or student name..."
+                placeholder="Cari nomor tagihan atau nama siswa..."
                 value={demandSearch}
                 onChange={(e) => setDemandSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200"
@@ -322,7 +322,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
               <label className="block font-semibold text-slate-700 mb-1">Concession Name *</label>
               <Input
                 type="text"
-                placeholder="e.g. Merit Scholarship 25%"
+                placeholder="contoh: Beasiswa prestasi 25%"
                 value={formData.discount_name}
                 onChange={(e) => setFormData({ ...formData, discount_name: e.target.value })}
                 required
@@ -336,7 +336,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
               type="number"
               min="1"
               step="0.01"
-              placeholder="e.g. 1000"
+              placeholder="contoh: 1000"
               value={formData.amount}
               onChange={(e) => setFormData({ ...formData, amount: Number(e.target.value) })}
               required
@@ -347,7 +347,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
             <label className="block font-semibold text-slate-700 mb-1">Approval Justification / Reason *</label>
             <textarea
               rows={2}
-              placeholder="State reason and reference for audit trail..."
+              placeholder="Tuliskan alasan dan referensi untuk jejak audit..."
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -357,7 +357,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Applying...' : 'Apply Concession'}

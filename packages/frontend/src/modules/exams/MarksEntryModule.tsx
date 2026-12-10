@@ -626,7 +626,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
                       <td className="py-3 px-4">
                         <input
                           type="text"
-                          placeholder="Teacher notes..."
+                          placeholder="Catatan guru..."
                           value={row.remarks}
                           onChange={(e) => handleRemarksChange(idx, e.target.value)}
                           className="w-full text-xs px-2 py-1 rounded border border-slate-200 bg-white focus:outline-hidden focus:border-brand-500"

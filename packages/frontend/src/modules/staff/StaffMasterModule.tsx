@@ -662,7 +662,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                             <span key={l.id} className="text-[11px] text-slate-700 block font-medium">
                               • {l.location_name}
                             </span>
-                          )) || <span className="text-slate-400">All Campuses</span>}
+                          )) || <span className="text-slate-400">Semua Cabang</span>}
                         </div>
                       </td>
 
@@ -855,7 +855,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <div className="flex items-center gap-2 justify-center sm:justify-start pt-1">
                     <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer shadow-sm">
                       <Upload className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Upload Photo</span>
+                      <span>Unggah Foto</span>
                       <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
                     </label>
                     {staffForm.profile_photo_url && (
@@ -873,28 +873,28 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">First Name *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Depan *</label>
                   <Input
                     required
                     value={staffForm.first_name}
                     onChange={e => setStaffForm({ ...staffForm, first_name: e.target.value })}
-                    placeholder="e.g. Ramesh"
+                    placeholder="contoh: Ahmad"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Middle Name</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Tengah</label>
                   <Input
                     value={staffForm.middle_name}
                     onChange={e => setStaffForm({ ...staffForm, middle_name: e.target.value })}
-                    placeholder="e.g. Chandra"
+                    placeholder="contoh: Fauzan"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Last Name</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Belakang</label>
                   <Input
                     value={staffForm.last_name}
                     onChange={e => setStaffForm({ ...staffForm, last_name: e.target.value })}
-                    placeholder="e.g. Sharma"
+                    placeholder="contoh: Rahman"
                   />
                 </div>
               </div>
@@ -913,7 +913,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Date of Birth</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Tanggal Lahir</label>
                   <Input
                     type="date"
                     value={staffForm.date_of_birth}
@@ -942,7 +942,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                     type="email"
                     value={staffForm.email}
                     onChange={e => setStaffForm({ ...staffForm, email: e.target.value })}
-                    placeholder="e.g. ramesh.sharma@dpa.edu"
+                    placeholder="contoh: ahmad@example.com"
                   />
                 </div>
                 <div>
@@ -950,7 +950,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <Input
                     value={staffForm.phone}
                     onChange={e => setStaffForm({ ...staffForm, phone: e.target.value })}
-                    placeholder="e.g. +91 98765 43210"
+                    placeholder="contoh: 081234567890"
                   />
                 </div>
               </div>
@@ -960,7 +960,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                 <Input
                   value={staffForm.address}
                   onChange={e => setStaffForm({ ...staffForm, address: e.target.value })}
-                  placeholder="Complete residential address, city, pincode"
+                  placeholder="Alamat lengkap, kota, dan kode pos"
                 />
               </div>
 
@@ -970,7 +970,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <Input
                     value={staffForm.emergency_contact_name}
                     onChange={e => setStaffForm({ ...staffForm, emergency_contact_name: e.target.value })}
-                    placeholder="Spouse / Parent / Next of Kin name"
+                    placeholder="Nama pasangan, orang tua, atau keluarga terdekat"
                   />
                 </div>
                 <div>
@@ -978,7 +978,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <Input
                     value={staffForm.emergency_contact_phone}
                     onChange={e => setStaffForm({ ...staffForm, emergency_contact_phone: e.target.value })}
-                    placeholder="e.g. +91 98111 22233"
+                    placeholder="contoh: 081234567890"
                   />
                 </div>
               </div>
@@ -1002,7 +1002,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                     required
                     value={staffForm.employee_code}
                     onChange={e => setStaffForm({ ...staffForm, employee_code: e.target.value })}
-                    placeholder="e.g. EMP-1042"
+                    placeholder="contoh: PG-1042"
                   />
                 </div>
                 <div>
@@ -1024,7 +1024,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <Input
                     value={staffForm.department}
                     onChange={e => setStaffForm({ ...staffForm, department: e.target.value })}
-                    placeholder="e.g. Science & Physics"
+                    placeholder="contoh: IPA dan Fisika"
                   />
                 </div>
               </div>
@@ -1069,7 +1069,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   <Input
                     value={staffForm.work_shift}
                     onChange={e => setStaffForm({ ...staffForm, work_shift: e.target.value })}
-                    placeholder="e.g. Morning (08:00 AM - 02:30 PM)"
+                    placeholder="contoh: Pagi (08.00–14.30)"
                   />
                 </div>
                 <div>
@@ -1088,7 +1088,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                 <Input
                   value={staffForm.qualification}
                   onChange={e => setStaffForm({ ...staffForm, qualification: e.target.value })}
-                  placeholder="e.g. M.Sc. Physics (Gold Medalist), B.Ed., CTET Qualified"
+                  placeholder="contoh: S.Pd. Fisika, M.Pd."
                 />
               </div>
             </div>
@@ -1218,7 +1218,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={q.qualification_name}
                         onChange={e => updateQualificationRow(idx, 'qualification_name', e.target.value)}
-                        placeholder="e.g. B.Ed / M.Sc. Mathematics"
+                        placeholder="contoh: S.Pd. / M.Pd. Matematika"
                       />
                     </div>
                     <div>
@@ -1226,7 +1226,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={q.specialization || ''}
                         onChange={e => updateQualificationRow(idx, 'specialization', e.target.value)}
-                        placeholder="e.g. Pure Mathematics"
+                        placeholder="contoh: Pendidikan Matematika"
                       />
                     </div>
                   </div>
@@ -1254,7 +1254,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={q.marks_grade || ''}
                         onChange={e => updateQualificationRow(idx, 'marks_grade', e.target.value)}
-                        placeholder="e.g. First Div (8.4 CGPA)"
+                        placeholder="contoh: IPK 3,75"
                       />
                     </div>
                   </div>
@@ -1299,7 +1299,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={exp.organization}
                         onChange={e => updateExperienceRow(idx, 'organization', e.target.value)}
-                        placeholder="e.g. St. Xavier's Senior Secondary School"
+                        placeholder="contoh: MA Al-Hikmah"
                       />
                     </div>
                     <div>
@@ -1307,14 +1307,14 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={exp.designation}
                         onChange={e => updateExperienceRow(idx, 'designation', e.target.value)}
-                        placeholder="e.g. Senior PGT Physics Teacher"
+                        placeholder="contoh: Guru Fisika"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">From Date</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Dari Tanggal</label>
                       <Input
                         type="date"
                         value={exp.from_date || ''}
@@ -1322,7 +1322,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">To Date</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Sampai Tanggal</label>
                       <Input
                         type="date"
                         value={exp.to_date || ''}
@@ -1334,7 +1334,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={exp.duration || ''}
                         onChange={e => updateExperienceRow(idx, 'duration', e.target.value)}
-                        placeholder="e.g. 3 Years 6 Months"
+                        placeholder="contoh: 3 tahun 6 bulan"
                       />
                     </div>
                   </div>
@@ -1344,7 +1344,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                     <Input
                       value={exp.responsibilities || ''}
                       onChange={e => updateExperienceRow(idx, 'responsibilities', e.target.value)}
-                      placeholder="e.g. Classes 11-12 Physics, Lab In-charge, Science Club Coordinator"
+                      placeholder="contoh: Mengajar Fisika kelas XI–XII dan mengelola laboratorium"
                     />
                   </div>
                 </div>
@@ -1388,7 +1388,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={cert.certification_name}
                         onChange={e => updateCertificationRow(idx, 'certification_name', e.target.value)}
-                        placeholder="e.g. Central Teacher Eligibility Test (CTET Paper II)"
+                        placeholder="contoh: Sertifikat Pendidik"
                       />
                     </div>
                     <div>
@@ -1396,7 +1396,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={cert.issuing_organization || ''}
                         onChange={e => updateCertificationRow(idx, 'issuing_organization', e.target.value)}
-                        placeholder="e.g. CBSE / Cambridge Assessment"
+                        placeholder="contoh: Kementerian Agama / Kemendikdasmen"
                       />
                     </div>
                   </div>
@@ -1407,11 +1407,11 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={cert.credential_number || ''}
                         onChange={e => updateCertificationRow(idx, 'credential_number', e.target.value)}
-                        placeholder="e.g. CTET-2023-88910"
+                        placeholder="contoh: SERDIK-2023-88910"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Issue Date</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Tanggal Pengeluaran</label>
                       <Input
                         type="date"
                         value={cert.issue_date || ''}
@@ -1442,7 +1442,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addDocumentRow}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Document
+                  Tambah Dokumen
                 </Button>
               </div>
 
@@ -1490,7 +1490,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                             updateDocumentRow(idx, 'file_url', `/uploads/documents/${e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'doc'}.pdf`);
                           }
                         }}
-                        placeholder="e.g. Ramesh_Sharma_Resume.pdf"
+                        placeholder="contoh: Ahmad_Rahman_CV.pdf"
                       />
                     </div>
                   </div>
@@ -1501,7 +1501,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                       <Input
                         value={doc.document_number || ''}
                         onChange={e => updateDocumentRow(idx, 'document_number', e.target.value)}
-                        placeholder="e.g. AADHAAR-XXXX-XXXX-1234"
+                        placeholder="contoh: nomor dokumen sesuai jenis identitas"
                       />
                     </div>
                     <div>
@@ -1583,17 +1583,17 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                           required={staffForm.create_login_access}
                           value={staffForm.username}
                           onChange={e => setStaffForm({ ...staffForm, username: e.target.value })}
-                          placeholder="e.g. ramesh.sharma"
+                          placeholder="contoh: ahmad.rahman"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-700 block mb-1">Login Status</label>
+                        <label className="text-xs font-semibold text-slate-700 block mb-1">Status Login</label>
                         <select
                           value={staffForm.login_status}
                           onChange={e => setStaffForm({ ...staffForm, login_status: e.target.value as any })}
                           className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         >
-                          <option value="ACTIVE">ACTIVE (Can log in immediately)</option>
+                          <option value="ACTIVE">AKTIF (dapat langsung masuk)</option>
                           <option value="DISABLED">DISABLED (Login suspended)</option>
                         </select>
                       </div>
@@ -1608,7 +1608,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                           required={staffForm.create_login_access}
                           value={staffForm.login_password}
                           onChange={e => setStaffForm({ ...staffForm, login_password: e.target.value })}
-                          placeholder="Min. 6 characters"
+                          placeholder="Minimal 6 karakter"
                         />
                       </div>
                       <div>
@@ -1619,7 +1619,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                           required={staffForm.create_login_access}
                           value={staffForm.confirm_password}
                           onChange={e => setStaffForm({ ...staffForm, confirm_password: e.target.value })}
-                          placeholder="Re-enter password"
+                          placeholder="Masukkan ulang kata sandi"
                         />
                       </div>
                     </div>
@@ -1666,7 +1666,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" type="button" onClick={() => setIsAddOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button variant="primary" type="submit" loading={addSubmitting}>
                 Save & Add Staff Member

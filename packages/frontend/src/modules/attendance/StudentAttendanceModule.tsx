@@ -815,7 +815,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search student or roll no..."
+              placeholder="Cari siswa atau nomor absen..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full text-xs pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -857,8 +857,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
                   <th className="py-3 px-4 w-16">Roll</th>
-                  <th className="py-3 px-4 w-28">Admission No</th>
-                  <th className="py-3 px-4">Student Name</th>
+                  <th className="py-3 px-4 w-28">NIS</th>
+                  <th className="py-3 px-4">Nama Siswa</th>
                   <th className="py-3 px-4 w-32">Current Status</th>
                   <th className="py-3 px-4 w-96 text-center">Mark Status</th>
                   <th className="py-3 px-4 w-64">Remarks</th>
@@ -923,7 +923,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                         </Badge>
                       )}
                       {student.status === 'NOT_MARKED' && (
-                        <span className="text-[10px] text-slate-400 italic">Not Marked</span>
+                        <span className="text-[10px] text-slate-400 italic">Belum Dicatat</span>
                       )}
                     </td>
 
@@ -961,7 +961,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                     <td className="py-3 px-4">
                       <input
                         type="text"
-                        placeholder="Optional remarks..."
+                        placeholder="Catatan (opsional)..."
                         value={student.remarks || ''}
                         onChange={(e) => handleRemarkChange(student.user_id, e.target.value)}
                         disabled={isLocked || !canUpdateAttendance}

@@ -337,8 +337,8 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3">Exam Name</th>
-                  <th className="py-2.5 px-3">Code</th>
+                  <th className="py-2.5 px-3">Nama Ujian</th>
+                  <th className="py-2.5 px-3">Kode</th>
                   <th className="py-2.5 px-3">Type</th>
                   <th className="py-2.5 px-3">Date Window</th>
                   <th className="py-2.5 px-3 text-center">Status</th>
@@ -398,7 +398,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
                             onClick={() => navigateTo('report-cards', 'Report Cards', 'FileText')}
                             className="h-7 text-[11px] text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100"
                           >
-                            Report Cards
+                            Rapor
                           </Button>
                         )}
                       </div>

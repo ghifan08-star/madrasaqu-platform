@@ -85,7 +85,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by receipt # or student name..."
+            placeholder="Cari nomor kuitansi atau nama siswa..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
@@ -136,11 +136,11 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Receipt #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Student Name</th>
+                <th className="px-4 py-3">Tanggal</th>
+                <th className="px-4 py-3">Nama Siswa</th>
                 <th className="px-4 py-3">Adm #</th>
-                <th className="px-4 py-3">Class & Sec</th>
-                <th className="px-4 py-3">Payment Mode</th>
+                <th className="px-4 py-3">Kelas dan Rombel</th>
+                <th className="px-4 py-3">Metode Pembayaran</th>
                 <th className="px-4 py-3 text-right">Amount ({symbol})</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -207,7 +207,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Payment Voucher Details"
+        title="Rincian Bukti Pembayaran"
       >
         {selectedReceipt && (
           <div className="space-y-5 text-xs">
@@ -215,10 +215,10 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
             <div className="p-6 border border-slate-300 rounded-xl bg-white space-y-4 shadow-xs">
               <div className="text-center border-b pb-4 border-slate-200">
                 <h2 className="text-base font-bold text-slate-900 uppercase">
-                  {selectedReceipt.school?.name || 'School Management System'}
+                  {selectedReceipt.school?.name || 'Madrasaqu'}
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Official Student Fee Payment Receipt
+                  Bukti Pembayaran Biaya Pendidikan
                 </p>
               </div>
 
@@ -234,7 +234,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                   <p className="font-semibold text-slate-900">{selectedReceipt.receipt_date}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Student Name:</span>
+                  <span className="text-slate-400">Nama Siswa:</span>
                   <p className="font-bold text-slate-900">
                     {selectedReceipt.student?.full_name || selectedReceipt.student?.first_name}
                   </p>
@@ -247,7 +247,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Class & Section:</span>
+                  <span className="text-slate-400">Kelas dan Rombel:</span>
                   <p className="font-semibold text-slate-900">
                     {selectedReceipt.class_name || 'Class'} ({selectedReceipt.section_name || 'A'})
                   </p>
@@ -287,10 +287,10 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" onClick={handlePrint} className="flex items-center gap-1.5 text-xs">
                 <Printer className="w-3.5 h-3.5" />
-                Print Voucher
+                Cetak Bukti Pembayaran
               </Button>
               <Button onClick={() => setIsModalOpen(false)} className="text-xs">
-                Close
+                Tutup
               </Button>
             </div>
           </div>

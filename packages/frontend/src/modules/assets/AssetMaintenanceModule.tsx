@@ -224,7 +224,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by asset, code, or issue..."
+            placeholder="Cari aset, kode, atau masalah..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -254,9 +254,9 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Asset Details</th>
+                <th className="py-3 px-4">Rincian Aset</th>
                 <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Service Date</th>
+                <th className="py-3 px-4">Tanggal Servis</th>
                 <th className="py-3 px-4">Service Provider / Vendor</th>
                 <th className="py-3 px-4">Issue & Actions</th>
                 <th className="py-3 px-4">Cost</th>
@@ -343,7 +343,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Select Asset *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Pilih Aset *</label>
             <Select
               options={assets.map((a) => ({
                 value: a.id,
@@ -399,7 +399,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={serviceProvider}
                 onChange={(e) => setServiceProvider(e.target.value)}
-                placeholder="e.g. Daikin Authorized Service"
+                placeholder="contoh: Bengkel Resmi Daikin"
               />
             </div>
           </div>
@@ -409,7 +409,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={issueDescription}
               onChange={(e) => setIssueDescription(e.target.value)}
-              placeholder="e.g. Filter cleaning, refrigerant pressure test, and condenser fan lubrication"
+              placeholder="contoh: Pembersihan filter dan pemeriksaan unit pendingin"
               required
             />
           </div>
@@ -441,7 +441,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsScheduleModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={scheduling}>
               {scheduling ? 'Scheduling...' : 'Confirm Maintenance'}
@@ -471,7 +471,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={workPerformed}
               onChange={(e) => setWorkPerformed(e.target.value)}
-              placeholder="e.g. Cleaned coils, topped up 400g refrigerant, replaced filter mesh"
+              placeholder="contoh: Unit dibersihkan dan filter diganti"
               required
             />
           </div>
@@ -513,7 +513,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsCompleteModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={completing}>
               {completing ? 'Completing...' : 'Close & Restore to Service'}

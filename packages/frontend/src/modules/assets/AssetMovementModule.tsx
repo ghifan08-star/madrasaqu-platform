@@ -175,7 +175,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by asset code, title, or reason..."
+            placeholder="Cari kode aset, nama, atau alasan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -189,11 +189,11 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
           <table className="w-full text-left text-sm text-gray-600">
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3 px-4">Asset Details</th>
+                <th className="py-3 px-4">Rincian Aset</th>
                 <th className="py-3 px-4">Origin Placement</th>
                 <th className="py-3 px-4">Destination Placement</th>
                 <th className="py-3 px-4">Transfer Date</th>
-                <th className="py-3 px-4">Reason / Notes</th>
+                <th className="py-3 px-4">Alasan / Catatan</th>
                 <th className="py-3 px-4">Condition</th>
                 <th className="py-3 px-4 text-right">Authorized By</th>
               </tr>
@@ -292,7 +292,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={toBuilding}
                 onChange={(e) => setToBuilding(e.target.value)}
-                placeholder="e.g. Science Block, 1st Floor"
+                placeholder="contoh: Gedung Sains, lantai 1"
               />
             </div>
             <div>
@@ -300,7 +300,7 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={toRoom}
                 onChange={(e) => setToRoom(e.target.value)}
-                placeholder="e.g. Room 204 / Physics Lab"
+                placeholder="contoh: Ruang 204 / Laboratorium Fisika"
               />
             </div>
           </div>
@@ -335,14 +335,14 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Reassigned for Senior Physics practical batch or smart classroom upgrade"
+              placeholder="contoh: Dipindahkan untuk praktik Fisika kelas XII"
               required
             />
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsTransferModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={transferring}>
               {transferring ? 'Relocating...' : 'Confirm Relocation'}

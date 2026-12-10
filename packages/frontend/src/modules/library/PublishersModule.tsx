@@ -165,7 +165,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search publisher name, email, or contact..."
+            placeholder="Cari nama penerbit, email, atau kontak..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -234,7 +234,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
                     <td className="py-3 px-4 text-right">
                       <Button variant="outline" size="sm" onClick={() => handleOpenEdit(p)}>
                         <Edit2 className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                        Edit
+                        Ubah
                       </Button>
                     </td>
                   </tr>
@@ -261,7 +261,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Oxford University Press"
+              placeholder="contoh: Penerbit Erlangga"
               required
             />
           </div>
@@ -272,7 +272,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="e.g. Educational Sales Desk"
+                placeholder="contoh: Bagian Penjualan Pendidikan"
               />
             </div>
 
@@ -282,7 +282,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. sales@oup.com"
+                placeholder="contoh: penjualan@example.com"
               />
             </div>
           </div>
@@ -293,7 +293,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. +91 11 2656 0464"
+                placeholder="contoh: 021-12345678"
               />
             </div>
 
@@ -302,7 +302,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
               <Input
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="e.g. https://global.oup.com"
+                placeholder="contoh: https://example.com"
               />
             </div>
           </div>
@@ -330,7 +330,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? 'Saving...' : editingPublisherId ? 'Save Changes' : 'Create Publisher'}

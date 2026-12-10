@@ -251,7 +251,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <Input
-              placeholder="Search by member name, email, or penalty reason..."
+              placeholder="Cari nama anggota, email, atau alasan denda..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -436,7 +436,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Payment Mode <span className="text-rose-500">*</span>
+                Metode Pembayaran <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={payMode}
@@ -457,7 +457,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 Transaction / Receipt Reference
               </label>
               <Input
-                placeholder="e.g. REC-2026-0819 or UPI Txn Ref"
+                placeholder="contoh: KWT-2026-0819 atau referensi transfer"
                 value={payRef}
                 onChange={(e) => setPayRef(e.target.value)}
               />
@@ -470,7 +470,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 onClick={() => setPayModalFine(null)}
                 disabled={paying}
               >
-                Cancel
+                Batal
               </Button>
               <Button type="submit" variant="primary" disabled={paying}>
                 {paying ? 'Processing...' : 'Confirm Receipt'}
@@ -517,7 +517,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 Waiver Justification / Reason <span className="text-rose-500">*</span>
               </label>
               <Input
-                placeholder="e.g. Approved medical leave exemption / Principal dispensation"
+                placeholder="contoh: Penghapusan denda atas persetujuan kepala sekolah"
                 value={waiverReason}
                 onChange={(e) => setWaiverReason(e.target.value)}
                 required
@@ -531,7 +531,7 @@ export const LibraryFinesModule: React.FC<{ tabId?: string }> = () => {
                 onClick={() => setWaiveModalFine(null)}
                 disabled={waiving}
               >
-                Cancel
+                Batal
               </Button>
               <Button
                 type="submit"

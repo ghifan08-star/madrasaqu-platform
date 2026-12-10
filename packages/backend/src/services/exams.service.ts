@@ -840,11 +840,11 @@ export class ExamsService {
 
     return {
       school: {
-        name: school?.school_name || 'Delhi Public Academy',
-        school_code: school?.school_code || 'DPA',
-        address: school?.address || 'Dwarka Sector 12, New Delhi, 110078',
-        email: school?.email || 'contact@delhipublicacademy.edu.in',
-        phone: school?.phone || '+91 11 2805 1200',
+        name: school?.school_name || 'Madrasaqu',
+        school_code: school?.school_code || '',
+        address: school?.address || '',
+        email: school?.email || '',
+        phone: school?.phone || '',
       },
       location: location ? { name: location.location_name, code: location.location_code } : null,
       exam: {
@@ -852,18 +852,18 @@ export class ExamsService {
         name: exam.exam_name,
         code: exam.exam_code,
         type: exam.exam_type,
-        session_name: exam.session?.name || '2026-27',
+        session_name: exam.session?.name || '',
         status: exam.status,
       },
       student: {
         id: result.student_user_id,
         full_name: result.student
           ? `${result.student.first_name} ${result.student.last_name || ''}`.trim()
-          : 'Student',
+          : 'Nama siswa tidak tersedia',
         admission_number: result.admission_number,
         roll_number: result.roll_number,
-        class_name: result.class?.display_name || result.class?.name || 'Class 10',
-        section_name: result.section?.name ? `Section ${result.section.name}` : 'Section A',
+        class_name: result.class?.display_name || result.class?.name || 'Kelas belum tersedia',
+        section_name: result.section?.name ? `Rombel ${result.section.name}` : 'Rombel belum tersedia',
       },
       summary: {
         total_obtained: result.total_obtained_marks,

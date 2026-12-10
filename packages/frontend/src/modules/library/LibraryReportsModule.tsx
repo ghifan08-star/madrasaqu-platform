@@ -189,7 +189,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
           </Button>
           <Button variant="primary" onClick={handleExport} disabled={loading}>
             <Download className="w-4 h-4 mr-2" />
-            Export CSV
+            Ekspor CSV
           </Button>
         </div>
       </div>
@@ -288,7 +288,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Publisher & Year</th>
                   <th className="py-3 px-4 text-center">Copies (Avail/Total)</th>
-                  <th className="py-3 px-4 text-right">Price</th>
+                  <th className="py-3 px-4 text-right">Harga</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -324,7 +324,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Accession No & Barcode</th>
-                  <th className="py-3 px-4">Book Title</th>
+                  <th className="py-3 px-4">Judul Buku</th>
                   <th className="py-3 px-4">Shelf / Location</th>
                   <th className="py-3 px-4 text-center">Status</th>
                   <th className="py-3 px-4 text-center">Condition</th>
@@ -370,8 +370,8 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Borrower</th>
                   <th className="py-3 px-4">Book Copy</th>
-                  <th className="py-3 px-4">Issue Date</th>
-                  <th className="py-3 px-4">Due Date</th>
+                  <th className="py-3 px-4">Tanggal Pengeluaran</th>
+                  <th className="py-3 px-4">Tanggal Jatuh Tempo</th>
                   <th className="py-3 px-4">Return Date</th>
                   <th className="py-3 px-4 text-center">Status</th>
                 </tr>
@@ -454,9 +454,9 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Copy Details</th>
                   <th className="py-3 px-4">Event Type</th>
-                  <th className="py-3 px-4">Incident Date</th>
+                  <th className="py-3 px-4">Tanggal Kejadian</th>
                   <th className="py-3 px-4">Responsible Borrower</th>
-                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4">Deskripsi</th>
                   <th className="py-3 px-4 text-right">Cost Charged</th>
                 </tr>
               </thead>

@@ -123,8 +123,8 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">Module / Entity</th>
                 <th className="py-3 px-4">Actor</th>
-                <th className="py-3 px-4">Record ID</th>
-                <th className="py-3 px-4 text-right">Details</th>
+                <th className="py-3 px-4">ID Data</th>
+                <th className="py-3 px-4 text-right">Rincian</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs text-slate-700 font-mono">

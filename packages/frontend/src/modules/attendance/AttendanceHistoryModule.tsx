@@ -165,7 +165,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
       <Card className="p-4 bg-slate-50/70 border-slate-200 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">From Date</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Dari Tanggal</label>
             <input
               type="date"
               value={startDate}
@@ -175,7 +175,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">To Date</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Sampai Tanggal</label>
             <input
               type="date"
               value={endDate}
@@ -187,13 +187,13 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
           {attendanceType === 'STUDENT' ? (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
                 <select
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
                   className="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="ALL">All Classes</option>
+                  <option value="ALL">Semua Kelas</option>
                   {classes.map((cls) => (
                     <option key={cls.id} value={cls.id}>
                       {cls.display_name || cls.name}
@@ -203,16 +203,16 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Section</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel</label>
                 <select
                   value={selectedSectionId}
                   onChange={(e) => setSelectedSectionId(e.target.value)}
                   className="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="ALL">All Sections</option>
+                  <option value="ALL">Semua Rombel</option>
                   {sections.map((sec) => (
                     <option key={sec.id} value={sec.id}>
-                      Section {sec.name}
+                      Rombel {sec.name}
                     </option>
                   ))}
                 </select>
@@ -231,7 +231,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="ALL">All Statuses</option>
+              <option value="ALL">Semua Status</option>
               <option value="PRESENT">Present</option>
               <option value="ABSENT">Absent</option>
               <option value="LATE">Late</option>
@@ -281,7 +281,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
           <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search person or record ID..."
+            placeholder="Cari nama atau ID data..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full text-xs pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -310,8 +310,8 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
-                  <th className="py-3 px-4 w-28">Date</th>
-                  <th className="py-3 px-4 w-32">Record ID</th>
+                  <th className="py-3 px-4 w-28">Tanggal</th>
+                  <th className="py-3 px-4 w-32">ID Data</th>
                   <th className="py-3 px-4">Person</th>
                   <th className="py-3 px-4 w-28">Context</th>
                   <th className="py-3 px-4 w-28">Status</th>

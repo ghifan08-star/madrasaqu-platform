@@ -13,6 +13,35 @@ export interface CurrencyFormatOptions {
   locale?: string;
 }
 
+export interface SchoolCurrencySettings {
+  currency?: string | null;
+  currency_symbol?: string | null;
+  currency_position?: 'BEFORE' | 'AFTER' | null;
+  decimal_places?: number | null;
+  locale?: string | null;
+}
+
+/** Preserve the school's stored currency; only fill missing presentation settings. */
+export function resolveSchoolCurrency(settings?: SchoolCurrencySettings | null) {
+  const currency = settings?.currency || 'IDR';
+  const defaults: Record<string, { symbol: string; locale: string }> = {
+    IDR: { symbol: 'Rp ', locale: 'id-ID' },
+    INR: { symbol: '₹', locale: 'en-IN' },
+    USD: { symbol: '$', locale: 'en-US' },
+    EUR: { symbol: '€', locale: 'de-DE' },
+  };
+  const fallback = defaults[currency] || { symbol: currency, locale: 'id-ID' };
+  const legacyIdrSymbol = currency === 'IDR' && settings?.currency_symbol === '₹';
+  const legacyIdrLocale = currency === 'IDR' && settings?.locale === 'en-IN';
+  return {
+    currency,
+    symbol: legacyIdrSymbol ? fallback.symbol : (settings?.currency_symbol || fallback.symbol),
+    position: settings?.currency_position || (currency === 'EUR' ? 'AFTER' as const : 'BEFORE' as const),
+    decimalPlaces: typeof settings?.decimal_places === 'number' ? settings.decimal_places : (currency === 'IDR' ? 0 : 2),
+    locale: legacyIdrLocale ? fallback.locale : (settings?.locale || fallback.locale),
+  };
+}
+
 /**
  * Format a numeric amount using the specified currency symbol and positioning.
  * Default: Indonesian Rupiah (Rp 1.000.000)
@@ -68,15 +97,7 @@ export function formatCurrency(
  */
 export function useCurrency() {
   const { userContext } = useAuth();
-
-  const rawCurrency = userContext?.currency;
-  const currency = (!rawCurrency || rawCurrency === 'INR') ? 'IDR' : rawCurrency;
-  const rawSymbol = userContext?.currency_symbol;
-  const symbol = (!rawSymbol || rawSymbol === '₹') ? 'Rp ' : (currency === 'USD' ? '$' : rawSymbol);
-  const position = userContext?.currency_position || (currency === 'EUR' ? 'AFTER' : 'BEFORE');
-  const decimalPlaces = typeof userContext?.decimal_places === 'number' ? userContext.decimal_places : 0;
-  const rawLocale = userContext?.locale;
-  const locale = (!rawLocale || rawLocale === 'en-IN') ? 'id-ID' : (currency === 'USD' ? 'en-US' : currency === 'EUR' ? 'de-DE' : rawLocale);
+  const { currency, symbol, position, decimalPlaces, locale } = resolveSchoolCurrency(userContext);
 
   const format = (
     amount: number | string | undefined | null,

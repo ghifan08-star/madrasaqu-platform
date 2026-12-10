@@ -223,7 +223,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="secondary" onClick={handleOpenCreateSubcategory}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Subcategory
+            Tambah Subkategori
           </Button>
 
           <Button variant="primary" onClick={handleOpenCreateCategory}>
@@ -302,7 +302,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
                 </div>
                 <Button variant="outline" size="sm" onClick={handleOpenCreateSubcategory}>
                   <Plus className="w-3.5 h-3.5 mr-1" />
-                  Add Subcategory
+                  Tambah Subkategori
                 </Button>
               </div>
 
@@ -316,9 +316,9 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
                   <table className="w-full text-left text-sm text-gray-600">
                     <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
                       <tr>
-                        <th className="py-2.5 px-3">Subcategory Name</th>
-                        <th className="py-2.5 px-3">Code</th>
-                        <th className="py-2.5 px-3">Description</th>
+                        <th className="py-2.5 px-3">Nama Subkategori</th>
+                        <th className="py-2.5 px-3">Kode</th>
+                        <th className="py-2.5 px-3">Deskripsi</th>
                         <th className="py-2.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -371,34 +371,34 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
             <div className="p-3 bg-rose-50 text-rose-700 text-xs rounded-lg">{catError}</div>
           )}
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Code *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kode *</label>
             <Input
               value={catCode}
               onChange={(e) => setCatCode(e.target.value.toUpperCase())}
-              placeholder="e.g. CAT-IT"
+              placeholder="contoh: CAT-IT"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Category Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Kategori *</label>
             <Input
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
-              placeholder="e.g. IT Equipment & Hardware"
+              placeholder="contoh: Perangkat dan Perlengkapan TI"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Description</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Deskripsi</label>
             <Input
               value={catDesc}
               onChange={(e) => setCatDesc(e.target.value)}
-              placeholder="e.g. Computers, laptops, interactive boards, and printers"
+              placeholder="contoh: Komputer, laptop, papan interaktif, dan printer"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsCatModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={savingCat}>
               {savingCat ? 'Saving...' : editingCat ? 'Update' : 'Create Category'}
@@ -418,7 +418,7 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
             <div className="p-3 bg-rose-50 text-rose-700 text-xs rounded-lg">{subError}</div>
           )}
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Parent Category *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kategori Induk *</label>
             <Select
               options={categories.map((c) => ({ value: c.id, label: c.name }))}
               value={subParentCatId}
@@ -426,34 +426,34 @@ export const AssetCategoriesModule: React.FC<{ tabId?: string }> = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Subcategory Code *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Kode Subkategori *</label>
             <Input
               value={subCode}
               onChange={(e) => setSubCode(e.target.value.toUpperCase())}
-              placeholder="e.g. SUB-LAP"
+              placeholder="contoh: SUB-LAP"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Subcategory Name *</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nama Subkategori *</label>
             <Input
               value={subName}
               onChange={(e) => setSubName(e.target.value)}
-              placeholder="e.g. Staff & Lab Laptops"
+              placeholder="contoh: Laptop Pegawai dan Laboratorium"
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Description</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Deskripsi</label>
             <Input
               value={subDesc}
               onChange={(e) => setSubDesc(e.target.value)}
-              placeholder="e.g. Laptops assigned to faculty and mobile computer carts"
+              placeholder="contoh: Laptop untuk guru dan laboratorium"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t">
             <Button variant="outline" type="button" onClick={() => setIsSubModalOpen(false)}>
-              Cancel
+              Batal
             </Button>
             <Button variant="primary" type="submit" disabled={savingSub}>
               {savingSub ? 'Saving...' : editingSub ? 'Update' : 'Create Subcategory'}

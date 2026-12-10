@@ -192,7 +192,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
 
           <Button variant="primary" onClick={exportToCSV}>
             <Download className="w-4 h-4 mr-1.5" />
-            Export CSV
+            Ekspor CSV
           </Button>
         </div>
       </div>
@@ -226,7 +226,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
           <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
-            placeholder="Search report entries..."
+            placeholder="Cari data laporan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -252,7 +252,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                   <th className="py-3 px-4">Asset Code</th>
                   <th className="py-3 px-4">Name / Model</th>
                   <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Branch Placement</th>
+                  <th className="py-3 px-4">Penempatan Cabang</th>
                   <th className="py-3 px-4">Condition</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Purchase Price</th>
@@ -289,11 +289,11 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
-                  <th className="py-3 px-4">Asset Code & Item</th>
+                  <th className="py-3 px-4">Kode Aset dan Barang</th>
                   <th className="py-3 px-4">Custodian User</th>
-                  <th className="py-3 px-4">Branch Placement</th>
-                  <th className="py-3 px-4">Issue Date</th>
-                  <th className="py-3 px-4">Expected Return</th>
+                  <th className="py-3 px-4">Penempatan Cabang</th>
+                  <th className="py-3 px-4">Tanggal Pengeluaran</th>
+                  <th className="py-3 px-4">Perkiraan Pengembalian</th>
                   <th className="py-3 px-4">Condition</th>
                   <th className="py-3 px-4 text-right">Custody State</th>
                 </tr>
@@ -332,9 +332,9 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
-                  <th className="py-3 px-4">Asset Code & Item</th>
+                  <th className="py-3 px-4">Kode Aset dan Barang</th>
                   <th className="py-3 px-4">Maintenance Type</th>
-                  <th className="py-3 px-4">Service Date</th>
+                  <th className="py-3 px-4">Tanggal Servis</th>
                   <th className="py-3 px-4">Contractor / Technician</th>
                   <th className="py-3 px-4">Issue Description</th>
                   <th className="py-3 px-4">Cost Incurred</th>
@@ -368,12 +368,12 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
-                  <th className="py-3 px-4">Asset Code & Item</th>
+                  <th className="py-3 px-4">Kode Aset dan Barang</th>
                   <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Branch Placement</th>
+                  <th className="py-3 px-4">Penempatan Cabang</th>
                   <th className="py-3 px-4">Supplier / Vendor</th>
-                  <th className="py-3 px-4">Purchase Date</th>
-                  <th className="py-3 px-4">Warranty End Date</th>
+                  <th className="py-3 px-4">Tanggal Pembelian</th>
+                  <th className="py-3 px-4">Akhir Masa Garansi</th>
                   <th className="py-3 px-4 text-right">Coverage Status</th>
                 </tr>
               </thead>
@@ -411,10 +411,10 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             <table className="w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
-                  <th className="py-3 px-4">Asset Code & Item</th>
+                  <th className="py-3 px-4">Kode Aset dan Barang</th>
                   <th className="py-3 px-4">Decommission Date</th>
                   <th className="py-3 px-4">Method</th>
-                  <th className="py-3 px-4">Reason / Notes</th>
+                  <th className="py-3 px-4">Alasan / Catatan</th>
                   <th className="py-3 px-4">Recovery Value</th>
                   <th className="py-3 px-4 text-right">Approver</th>
                 </tr>
