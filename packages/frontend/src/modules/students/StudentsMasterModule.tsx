@@ -1274,7 +1274,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Academic Year</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Tahun Ajaran</label>
                           <Input
                             value={row.academic_year}
                             onChange={e => updatePreviousSchoolRow(idx, 'academic_year', e.target.value)}
@@ -1452,7 +1452,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Document Type</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Jenis Dokumen</label>
                           <select
                             value={doc.document_type}
                             onChange={e => updateDocumentRow(idx, 'document_type', e.target.value)}
@@ -1461,7 +1461,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                             <option value="Birth Certificate">Birth Certificate</option>
                             <option value="Transfer Certificate">Transfer Certificate (TC)</option>
                             <option value="ID Proof / Aadhaar">ID Proof / Aadhaar</option>
-                            <option value="Address Proof">Address Proof</option>
+                            <option value="Address Proof">Bukti Alamat</option>
                             <option value="Previous Marksheet">Previous Marksheet</option>
                             <option value="Medical Certificate">Medical Certificate</option>
                             <option value="Other">Other</option>
@@ -1558,7 +1558,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-700 block mb-1">Account Status</label>
+                        <label className="text-xs font-semibold text-slate-700 block mb-1">Status Akun</label>
                         <select
                           value={enrollForm.login_status}
                           onChange={e => setEnrollForm({ ...enrollForm, login_status: e.target.value as any })}

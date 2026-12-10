@@ -208,7 +208,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Movement Type</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Jenis Pergerakan</label>
             <Select
               value={selectedMovement}
               onChange={e => {
@@ -261,7 +261,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Movement Type</th>
+                <th className="px-4 py-3">Jenis Pergerakan</th>
                 <th className="px-4 py-3">SKU & Item</th>
                 <th className="px-4 py-3">Lokasi Cabang</th>
                 <th className="px-4 py-3 text-right">Qty Change</th>

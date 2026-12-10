@@ -254,7 +254,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
                     onClick={() => handleDelete(t.id)}
                     icon={<Trash2 className="w-3.5 h-3.5 text-rose-600" />}
                   >
-                    Delete
+                    Hapus
                   </Button>
                 </div>
 
@@ -307,7 +307,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
                   <option value="ANNOUNCEMENT">Announcement</option>
                   <option value="FEE">Informasi Biaya</option>
                   <option value="EXAM">Examination</option>
-                  <option value="ATTENDANCE">Attendance</option>
+                  <option value="ATTENDANCE">Kehadiran</option>
                   <option value="URGENT">Urgent</option>
                 </select>
               </div>

@@ -330,7 +330,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
             <p className="text-xs text-slate-500">Belum ada ujian pada tahun ajaran ini.</p>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Buka <span className="font-semibold text-indigo-600">Exam Master</span> untuk membuat ujian baru.
+              Buka <span className="font-semibold text-indigo-600">Data Induk Ujian</span> untuk membuat ujian baru.
             </p>
           </div>
         ) : (
@@ -340,7 +340,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
                 <tr>
                   <th className="py-2.5 px-3">Nama Ujian</th>
                   <th className="py-2.5 px-3">Kode</th>
-                  <th className="py-2.5 px-3">Type</th>
+                  <th className="py-2.5 px-3">Jenis</th>
                   <th className="py-2.5 px-3">Rentang Tanggal</th>
                   <th className="py-2.5 px-3 text-center">Status</th>
                   <th className="py-2.5 px-3 text-right">Actions</th>

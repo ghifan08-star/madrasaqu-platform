@@ -262,7 +262,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
                 <th className="py-3 px-4">Tanggal Pengeluaran</th>
                 <th className="py-3 px-4">Tanggal Jatuh Tempo</th>
                 <th className="py-3 px-4">Renewals</th>
-                <th className="py-3 px-4">Circulation Status</th>
+                <th className="py-3 px-4">Status Peminjaman</th>
                 <th className="py-3 px-4 text-right">Counter Actions</th>
               </tr>
             </thead>

@@ -454,7 +454,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
                   <th className="py-3 px-4">Rincian Eksemplar</th>
-                  <th className="py-3 px-4">Event Type</th>
+                  <th className="py-3 px-4">Jenis Peristiwa</th>
                   <th className="py-3 px-4">Tanggal Kejadian</th>
                   <th className="py-3 px-4">Responsible Borrower</th>
                   <th className="py-3 px-4">Deskripsi</th>

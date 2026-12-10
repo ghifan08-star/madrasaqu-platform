@@ -137,7 +137,7 @@ export const DesignationsModule: React.FC<DesignationsModuleProps> = () => {
         {hasPermission('users.create') && (
           <Button variant="primary" onClick={handleOpenCreate}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Create Designation
+            Buat Jabatan
           </Button>
         )}
       </div>
@@ -160,7 +160,7 @@ export const DesignationsModule: React.FC<DesignationsModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Designation Name</th>
+                <th className="py-3 px-4">Nama Jabatan</th>
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Status</th>
@@ -171,13 +171,13 @@ export const DesignationsModule: React.FC<DesignationsModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-400">
-                    Loading designations...
+                    Memuat daftar jabatan...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-400">
-                    No designations defined.
+                    Belum ada jabatan yang ditetapkan.
                   </td>
                 </tr>
               ) : (
@@ -237,7 +237,7 @@ export const DesignationsModule: React.FC<DesignationsModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Designation Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Jabatan *</label>
             <Input
               required
               value={formData.name}

@@ -205,7 +205,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
         <Card>
           <div className="text-center py-16 text-slate-400 dark:text-slate-500 text-xs flex items-center justify-center gap-2">
             <RefreshCw className="w-4 h-4 animate-spin text-teal-600 dark:text-teal-400" />
-            Loading categories and subcategories...
+            Memuat kategori dan subkategori...
           </div>
         </Card>
       ) : filtered.length === 0 ? (

@@ -277,7 +277,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Contact Email</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Email Kontak</label>
               <Input
                 type="email"
                 value={email}
@@ -289,7 +289,7 @@ export const PublishersModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Phone Number</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Nomor Telepon</label>
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

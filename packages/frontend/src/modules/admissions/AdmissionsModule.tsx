@@ -1133,7 +1133,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Contact Phone *
+                  Nomor Telepon Kontak *
                 </label>
                 <input
                   type="tel"
@@ -1175,7 +1175,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
                   <option value="WALK_IN">Walk-in Visit</option>
-                  <option value="PHONE">Phone Call</option>
+                  <option value="PHONE">Panggilan Telepon</option>
                   <option value="WEBSITE">Website Lead</option>
                   <option value="REFERRAL">Rekomendasi / Informasi dari Kenalan</option>
                   <option value="SOCIAL_MEDIA">Social Media Campaign</option>
@@ -1260,7 +1260,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                     }
                     className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                   >
-                    <option value="PHONE">Phone Call</option>
+                    <option value="PHONE">Panggilan Telepon</option>
                     <option value="WHATSAPP">WhatsApp</option>
                     <option value="EMAIL">Email</option>
                     <option value="IN_PERSON">In-Person Meeting</option>
@@ -1396,7 +1396,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Date of Birth *</label>
+                <label className="block text-xs font-medium mb-1">Tanggal Lahir *</label>
                 <input
                   type="date"
                   required
@@ -1441,11 +1441,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
             </div>
 
             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider pt-2 border-t">
-              Academic Program & Cohort
+              Program Akademik dan Angkatan
             </h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Academic Session *</label>
+                <label className="block text-xs font-medium mb-1">Sesi Akademik *</label>
                 <select
                   required
                   value={applicationForm.academic_session_id}

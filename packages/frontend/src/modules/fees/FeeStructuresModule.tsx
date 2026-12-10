@@ -477,7 +477,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Academic Session *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Sesi Akademik *</label>
               <select
                 value={formData.academic_session_id}
                 onChange={(e) => setFormData({ ...formData, academic_session_id: e.target.value })}

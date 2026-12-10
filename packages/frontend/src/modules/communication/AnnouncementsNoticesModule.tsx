@@ -91,9 +91,9 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
       case 'FEE':
         return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
-        return <Badge variant="purple">Exam</Badge>;
+        return <Badge variant="purple">Ujian</Badge>;
       case 'ATTENDANCE':
-        return <Badge variant="amber">Attendance</Badge>;
+        return <Badge variant="amber">Kehadiran</Badge>;
       default:
         return <Badge variant="slate">{type}</Badge>;
     }
@@ -166,10 +166,10 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             <option value="">Semua Jenis Pengumuman</option>
             <option value="ANNOUNCEMENT">Announcement</option>
             <option value="NOTICE">Official Notice</option>
-            <option value="ACADEMIC">Academic</option>
+            <option value="ACADEMIC">Sesi Akademik</option>
             <option value="FEE">Informasi Biaya</option>
             <option value="EXAM">Examination</option>
-            <option value="ATTENDANCE">Attendance</option>
+            <option value="ATTENDANCE">Kehadiran</option>
             <option value="URGENT">Urgent</option>
           </select>
         </div>
@@ -182,7 +182,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-2xs">
               <tr>
                 <th className="px-4 py-3">Notice Title</th>
-                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Jenis</th>
                 <th className="px-4 py-3">Audience</th>
                 <th className="px-4 py-3">Cabang</th>
                 <th className="px-4 py-3">Tanggal Diterbitkan</th>

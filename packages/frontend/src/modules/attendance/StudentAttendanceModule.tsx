@@ -859,8 +859,8 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
                   <th className="py-3 px-4 w-16">Roll</th>
                   <th className="py-3 px-4 w-28">NIS</th>
                   <th className="py-3 px-4">Nama Siswa</th>
-                  <th className="py-3 px-4 w-32">Current Status</th>
-                  <th className="py-3 px-4 w-96 text-center">Mark Status</th>
+                  <th className="py-3 px-4 w-32">Status Saat Ini</th>
+                  <th className="py-3 px-4 w-96 text-center">Tandai Status</th>
                   <th className="py-3 px-4 w-64">Remarks</th>
                 </tr>
               </thead>

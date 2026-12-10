@@ -368,7 +368,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           <div>
             <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
               <FileSpreadsheet className="w-5 h-5 text-brand-600" />
-              Attendance Reports & Registers
+              Laporan dan Daftar Kehadiran
             </h1>
             <p className="text-xs text-slate-500 mt-1">
               Daftar presensi resmi, rekap bulanan, ketidakhadiran, dan ketepatan waktu pegawai.
@@ -419,7 +419,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Monthly Attendance Matrix
+            Matriks Kehadiran Bulanan
           </button>
           <button
             onClick={() => setActiveReport('ABSENTEE_LIST')}
@@ -466,7 +466,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           {/* Academic Session */}
           <div>
             <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              Academic Session
+              Sesi Akademik
             </label>
             <select
               value={selectedSessionId}
@@ -776,7 +776,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
                       <th className="py-2.5 px-4">Nama</th>
-                      <th className="py-2.5 px-4">Type</th>
+                      <th className="py-2.5 px-4">Jenis</th>
                       <th className="py-2.5 px-4">Kelas / Unit Kerja</th>
                       <th className="py-2.5 px-4">Tanggal</th>
                       <th className="py-2.5 px-4">Status</th>

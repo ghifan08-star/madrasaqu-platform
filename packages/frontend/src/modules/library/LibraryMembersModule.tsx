@@ -388,7 +388,7 @@ export const LibraryMembersModule: React.FC<{ tabId?: string }> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Membership Status</label>
+            <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Status Keanggotaan</label>
             <Select
               options={[
                 { value: 'ACTIVE', label: 'Active (Allowed to Borrow)' },

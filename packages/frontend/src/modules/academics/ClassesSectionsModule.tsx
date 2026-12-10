@@ -324,7 +324,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                <label className="text-xs font-semibold text-slate-700">Academic Session:</label>
+                <label className="text-xs font-semibold text-slate-700">Sesi Akademik:</label>
                 <select
                   value={selectedSessionId}
                   onChange={e => setSelectedSessionId(e.target.value)}

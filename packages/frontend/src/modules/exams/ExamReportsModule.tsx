@@ -258,7 +258,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               <FileSpreadsheet className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Exam Reports & Analytics</h1>
+              <h1 className="text-xl font-bold text-slate-900">Laporan dan Analisis Ujian</h1>
               <p className="text-xs text-slate-500">
                 Daftar hasil, sebaran capaian mata pelajaran, dan progres pengisian nilai
               </p>
@@ -278,7 +278,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Academic Session
+              Sesi Akademik
             </label>
             <select
               value={selectedSessionId}
@@ -408,7 +408,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                 <BookOpen className="w-5 h-5" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">In current exam structure</p>
+            <p className="text-[11px] text-slate-400 mt-2">Dalam struktur ujian saat ini</p>
           </Card>
         </div>
       )}
@@ -637,7 +637,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                   <th className="py-3 px-4">Marks Entered</th>
                   <th className="py-3 px-4">Menunggu</th>
                   <th className="py-3 px-4">Progress</th>
-                  <th className="py-3 px-4">Evaluation Status</th>
+                  <th className="py-3 px-4">Status Penilaian</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

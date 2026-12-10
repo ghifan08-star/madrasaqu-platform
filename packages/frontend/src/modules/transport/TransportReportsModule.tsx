@@ -293,7 +293,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                   <th className="p-3">Nama Siswa</th>
                   <th className="p-3">NIS</th>
-                  <th className="p-3">Academic Placement</th>
+                  <th className="p-3">Penempatan Akademik</th>
                   <th className="p-3">Route</th>
                   <th className="p-3">Pickup Stop</th>
                   <th className="p-3">Drop Stop</th>
@@ -370,7 +370,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                   <th className="p-3">Tanggal</th>
-                  <th className="p-3">Trip Type</th>
+                  <th className="p-3">Jenis Perjalanan</th>
                   <th className="p-3">Route</th>
                   <th className="p-3">Kendaraan</th>
                   <th className="p-3">Pengemudi</th>

@@ -936,7 +936,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Email Address *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Alamat Email *</label>
                   <Input
                     required
                     type="email"
@@ -974,7 +974,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Emergency Contact Phone</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nomor Telepon Kontak Darurat</label>
                   <Input
                     value={staffForm.emergency_contact_phone}
                     onChange={e => setStaffForm({ ...staffForm, emergency_contact_phone: e.target.value })}
@@ -1031,7 +1031,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Employment Type</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Jenis Kepegawaian</label>
                   <select
                     value={staffForm.employment_type}
                     onChange={e => setStaffForm({ ...staffForm, employment_type: e.target.value as any })}
@@ -1170,7 +1170,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
             <div className="space-y-4 py-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Academic Degrees & Qualifications</h4>
+                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">Gelar dan Kualifikasi Akademik</h4>
                   <p className="text-xs text-slate-500">Tambahkan ijazah, gelar, dan sertifikat pendidikan guru.</p>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={addQualificationRow}>
@@ -1464,7 +1464,7 @@ export const StaffMasterModule: React.FC<StaffMasterModuleProps> = ({ tabId }) =
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Document Type</label>
+                      <label className="text-[11px] font-semibold text-slate-600 block mb-1">Jenis Dokumen</label>
                       <select
                         value={doc.document_type}
                         onChange={e => updateDocumentRow(idx, 'document_type', e.target.value)}

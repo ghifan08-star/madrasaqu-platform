@@ -509,7 +509,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
               Batal
             </Button>
             <Button variant="primary" type="submit" loading={submitting}>
-              Create Subcategory
+              Buat Subkategori
             </Button>
           </div>
         </form>
@@ -578,7 +578,7 @@ export const TaxonomyMasterModule: React.FC<TaxonomyMasterModuleProps> = () => {
       >
         <form onSubmit={handleCreateLabel} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Label Name *</label>
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Nama Label *</label>
             <Input
               required
               value={labelFormData.name}

@@ -251,7 +251,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
-                <th className="p-3">Trip Type</th>
+                <th className="p-3">Jenis Perjalanan</th>
                 <th className="p-3">Route</th>
                 <th className="p-3">Kendaraan</th>
                 <th className="p-3">Pengemudi</th>
@@ -387,7 +387,7 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Trip Type</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Jenis Perjalanan</label>
                 <select
                   value={formTripType}
                   onChange={(e) => setFormTripType(e.target.value as TripType)}

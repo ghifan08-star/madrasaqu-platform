@@ -125,7 +125,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Clock className="w-6 h-6 text-indigo-600" />
-            Attendance History & Records
+            Riwayat dan Catatan Kehadiran
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Riwayat presensi dengan filter tanggal, status per orang, dan persentase.
@@ -269,7 +269,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             </div>
           </div>
           <div className="bg-indigo-50 p-3 rounded-xl border border-indigo-200 text-center">
-            <div className="text-xs text-indigo-700 font-medium">Average Attendance</div>
+            <div className="text-xs text-indigo-700 font-medium">Rata-rata Kehadiran</div>
             <div className="text-xl font-bold text-indigo-700 mt-0.5">{summary.attendance_percentage}%</div>
           </div>
         </div>

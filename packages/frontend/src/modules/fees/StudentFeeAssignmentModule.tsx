@@ -323,7 +323,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Academic Session</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Sesi Akademik</label>
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}

@@ -541,7 +541,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-            Academic Session
+            Sesi Akademik
           </label>
           <select
             value={selectedSessionId}

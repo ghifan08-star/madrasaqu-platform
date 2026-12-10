@@ -356,7 +356,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
             <Layers className="w-6 h-6 text-brand-600" />
-            Exam Structure
+            Struktur Ujian
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Atur kelas, rombel, mata pelajaran, nilai maksimum, dan batas kelulusan.
@@ -377,7 +377,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Session */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Academic Session</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Sesi Akademik</label>
           <select
             value={selectedSessionId}
             onChange={(e) => setSelectedSessionId(e.target.value)}

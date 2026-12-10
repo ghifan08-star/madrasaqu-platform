@@ -276,7 +276,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3 w-16">Seq #</th>
                 <th className="p-3">Nama Halte</th>
-                <th className="p-3">Address / Landmark</th>
+                <th className="p-3">Alamat / Penanda Lokasi</th>
                 <th className="p-3">Morning Pickup</th>
                 <th className="p-3">Evening Drop</th>
                 <th className="p-3">GPS Coordinates</th>
@@ -482,7 +482,7 @@ export const RouteStopsModule: React.FC<RouteStopsModuleProps> = ({ tabId }) => 
             </div>
 
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Address Landmark</label>
+              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Penanda Lokasi Alamat</label>
               <input
                 type="text"
                 placeholder="contoh: Dekat gerbang utama sekolah"

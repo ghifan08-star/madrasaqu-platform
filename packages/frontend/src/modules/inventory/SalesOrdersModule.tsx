@@ -570,7 +570,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Customer Type <span className="text-rose-500">*</span>
+                Jenis Pelanggan <span className="text-rose-500">*</span>
               </label>
               <Select
                 value={formCustomerType}

@@ -577,7 +577,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Email Address *</label>
+              <label className="block font-medium text-slate-700 mb-1">Alamat Email *</label>
               <Input
                 type="email"
                 required
@@ -587,7 +587,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Phone Number</label>
+              <label className="block font-medium text-slate-700 mb-1">Nomor Telepon</label>
               <Input
                 type="tel"
                 value={parentForm.phone}
@@ -720,7 +720,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Initial Login Status</label>
+                  <label className="block font-medium text-slate-700 mb-1">Status Login Awal</label>
                   <select
                     value={parentForm.login_status}
                     onChange={e => setParentForm({ ...parentForm, login_status: e.target.value as any })}

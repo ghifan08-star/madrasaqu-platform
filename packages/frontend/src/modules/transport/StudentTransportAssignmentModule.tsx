@@ -365,7 +365,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3">Siswa</th>
-                <th className="p-3">Academic Placement</th>
+                <th className="p-3">Penempatan Akademik</th>
                 <th className="p-3">Route</th>
                 <th className="p-3">Pickup Stop</th>
                 <th className="p-3">Drop Stop</th>
@@ -533,7 +533,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
                       : selectedStudentEnrollment.student_user_id}
                   </div>
                   <div className="text-2xs text-teal-700">
-                    Academic Placement:{' '}
+                    Penempatan Akademik:{' '}
                     {(() => {
                       const c = selectedStudentEnrollment.class?.name || selectedStudentEnrollment.class?.display_name || selectedStudentEnrollment.class_name;
                       const s = selectedStudentEnrollment.section?.name || selectedStudentEnrollment.section_name;

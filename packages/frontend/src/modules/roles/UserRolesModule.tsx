@@ -221,7 +221,7 @@ export const UserRolesModule: React.FC<UserRolesModuleProps> = () => {
               {selectedUser?.user.first_name} {selectedUser?.user.last_name} (@{selectedUser?.user.username})
             </div>
             <div className="text-slate-500">
-              Classification Type: <span className="font-semibold text-teal-700">{selectedUser?.user.user_type_code}</span>
+              Jenis Klasifikasi: <span className="font-semibold text-teal-700">{selectedUser?.user.user_type_code}</span>
             </div>
           </div>
 

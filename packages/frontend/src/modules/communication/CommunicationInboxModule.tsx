@@ -114,9 +114,9 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
       case 'FEE':
         return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
-        return <Badge variant="purple">Exam</Badge>;
+        return <Badge variant="purple">Ujian</Badge>;
       case 'ATTENDANCE':
-        return <Badge variant="amber">Attendance</Badge>;
+        return <Badge variant="amber">Kehadiran</Badge>;
       default:
         return <Badge variant="slate">{type || 'General'}</Badge>;
     }

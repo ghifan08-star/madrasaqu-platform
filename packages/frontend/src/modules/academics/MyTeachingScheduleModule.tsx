@@ -290,7 +290,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
             {/* Session Switcher */}
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
-              <span className="text-xs font-semibold text-slate-700">Session:</span>
+              <span className="text-xs font-semibold text-slate-700">Sesi:</span>
               <div className="w-48">
                 <Select
                   value={selectedSessionId}
@@ -595,7 +595,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                   <div className="flex items-center justify-between text-slate-600">
                     <span className="flex items-center gap-1.5 text-slate-400">
                       <Calendar className="w-3.5 h-3.5" />
-                      Session:
+                      Sesi:
                     </span>
                     <span className="font-mono text-[11px] text-indigo-700 font-semibold">
                       {r.session_name}

@@ -72,7 +72,7 @@ export const FeatureConfigModule: React.FC<FeatureConfigModuleProps> = ({ tabId:
 
       {loading ? (
         <div className="text-center py-12 text-slate-400 text-xs">
-          Loading features catalog...
+          Memuat katalog fitur...
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

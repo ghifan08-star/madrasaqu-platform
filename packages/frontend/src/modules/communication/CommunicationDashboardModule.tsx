@@ -105,9 +105,9 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
       case 'FEE':
         return <Badge variant="amber">Biaya</Badge>;
       case 'EXAM':
-        return <Badge variant="purple">Exam</Badge>;
+        return <Badge variant="purple">Ujian</Badge>;
       case 'ATTENDANCE':
-        return <Badge variant="amber">Attendance</Badge>;
+        return <Badge variant="amber">Kehadiran</Badge>;
       default:
         return <Badge variant="slate">{type.replace('_', ' ')}</Badge>;
     }
@@ -345,7 +345,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-2xs">
               <tr>
                 <th className="px-4 py-3">Communication Title</th>
-                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Jenis</th>
                 <th className="px-4 py-3">Audience Target</th>
                 <th className="px-4 py-3">Cakupan Cabang</th>
                 <th className="px-4 py-3">Status</th>

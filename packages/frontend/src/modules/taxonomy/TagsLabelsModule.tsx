@@ -134,7 +134,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
           className="self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          Add {activeTab === 'TAGS' ? 'Tag' : 'Label'}
+          Tambah {activeTab === 'TAGS' ? 'Tag' : 'Label'}
         </Button>
       </div>
 
@@ -199,7 +199,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400 dark:text-slate-500">
-                    Loading {activeTab.toLowerCase()}...
+                    Memuat {activeTab.toLowerCase()}...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
@@ -270,7 +270,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
 
           <div>
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-              {activeTab === 'TAGS' ? 'Tag' : 'Label'} Name *
+              {activeTab === 'TAGS' ? 'Tag' : 'Label'} Nama *
             </label>
             <Input
               required

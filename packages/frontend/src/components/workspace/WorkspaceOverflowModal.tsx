@@ -67,7 +67,7 @@ export const WorkspaceOverflowModal: React.FC = () => {
                       {tab.title}
                       {isActive && (
                         <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-normal">
-                          Current Active
+                          Saat Ini Aktif
                         </span>
                       )}
                     </div>

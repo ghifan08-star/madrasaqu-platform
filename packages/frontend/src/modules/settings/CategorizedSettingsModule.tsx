@@ -310,7 +310,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
             <Card>
               <div className="text-center py-16 text-slate-400 text-xs flex items-center justify-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
-                Loading settings configuration...
+                Memuat konfigurasi pengaturan...
               </div>
             </Card>
           ) : (
@@ -326,7 +326,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                             <Sparkles className="w-4 h-4" />
                           </span>
                           <h3 className="text-sm font-bold text-slate-900">
-                            Automatic Academic Session Management
+                            Pengelolaan Sesi Akademik Otomatis
                           </h3>
                         </div>
                         <p className="text-xs text-slate-500 mt-1 max-w-xl">
@@ -337,11 +337,11 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                       {sessionSetting && (
                         <div className="bg-white border border-teal-200 px-4 py-2.5 rounded-xl shadow-xs shrink-0">
                           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                            Active Academic Session
+                            Sesi Akademik Aktif
                           </div>
                           <div className="text-base font-extrabold text-teal-800 flex items-center gap-2 mt-0.5">
                             {sessionSetting.calculated_session_name}
-                            <Badge variant="emerald">Live & Active</Badge>
+                            <Badge variant="emerald">Aktif</Badge>
                           </div>
                           <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
                             {sessionSetting.start_date} → {sessionSetting.end_date}
@@ -362,7 +362,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                             options={MONTHS}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Month when the school's new academic calendar begins (e.g., April).
+                            Bulan dimulainya kalender akademik baru sekolah (misalnya April).
                           </p>
                         </div>
 
@@ -376,7 +376,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                             options={MONTHS}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Month when the academic calendar concludes (e.g., March).
+                            Bulan berakhirnya kalender akademik (misalnya Maret).
                           </p>
                         </div>
                       </div>
@@ -436,7 +436,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                             <Globe className="w-4 h-4" />
                           </span>
                           <h3 className="text-sm font-bold text-slate-900">
-                            General & Localization Settings
+                            Pengaturan Umum dan Lokalisasi
                           </h3>
                         </div>
                         <p className="text-xs text-slate-500 mt-1 max-w-xl">
@@ -549,7 +549,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                         {/* Date Format */}
                         <div>
                           <label className="text-xs font-semibold text-slate-700 block mb-1">
-                            Date Format *
+                            Format Tanggal *
                           </label>
                           <Select
                             value={locData.date_format}
@@ -557,7 +557,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                             options={DATE_FORMATS}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            Default date presentation format.
+                            Format tampilan tanggal bawaan.
                           </p>
                         </div>
 
@@ -618,7 +618,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
 
                       <div className="flex items-center justify-between pt-2">
                         <div className="text-[11px] text-slate-400">
-                          Changes apply instantaneously across all school staff and parent interfaces.
+                          Perubahan langsung berlaku pada tampilan seluruh staf sekolah dan orang tua.
                         </div>
 
                         <Button
@@ -710,7 +710,7 @@ export const CategorizedSettingsModule: React.FC<CategorizedSettingsModuleProps>
                 >
                   {currentCategorySettings.length === 0 ? (
                     <div className="text-center py-12 text-slate-400 text-xs">
-                      No parameters configured in this category yet.
+                      Belum ada parameter dalam kategori ini.
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100">

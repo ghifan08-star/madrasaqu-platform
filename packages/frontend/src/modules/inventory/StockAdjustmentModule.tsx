@@ -436,7 +436,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
 
                     <div className="col-span-3">
                       <label className="block text-[10px] font-semibold text-slate-500 mb-1">
-                        Action Type
+                        Jenis Tindakan
                       </label>
                       <select
                         className={`w-full text-xs rounded-md border px-2 py-1.5 font-bold ${
@@ -548,7 +548,7 @@ export const StockAdjustmentModule: React.FC<{ tabId?: string }> = () => {
                   <thead className="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
                     <tr>
                       <th className="px-3 py-2">Item</th>
-                      <th className="px-3 py-2 text-center">Type</th>
+                      <th className="px-3 py-2 text-center">Jenis</th>
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Unit Cost</th>
                       <th className="px-3 py-2">Remarks</th>

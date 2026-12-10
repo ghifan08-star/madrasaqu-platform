@@ -329,7 +329,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
               <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
                 <th className="p-3">Nomor Kendaraan</th>
                 <th className="p-3">Registration</th>
-                <th className="p-3">Type</th>
+                <th className="p-3">Jenis</th>
                 <th className="p-3">Capacity / Seating</th>
                 <th className="p-3">Assigned Route</th>
                 <th className="p-3">Pengemudi</th>
@@ -553,7 +553,7 @@ export const VehicleMasterModule: React.FC<VehicleMasterModuleProps> = ({ tabId 
               </div>
 
               <div>
-                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Fuel Type</label>
+                <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Jenis Bahan Bakar</label>
                 <select
                   value={formData.fuel_type}
                   onChange={(e) => setFormData({ ...formData, fuel_type: e.target.value })}

@@ -276,7 +276,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
-              Academic Dimension
+              Dimensi Akademik
             </button>
           )}
 
@@ -322,9 +322,9 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
         {/* Drawer Body Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {loading ? (
-            <div className="py-16 text-center text-slate-400">Loading user profile details...</div>
+            <div className="py-16 text-center text-slate-400">Memuat detail profil pengguna...</div>
           ) : !user ? (
-            <div className="py-16 text-center text-rose-500">Failed to load user details.</div>
+            <div className="py-16 text-center text-rose-500">Gagal memuat detail pengguna.</div>
           ) : (
             <>
               {/* TAB 1: OVERVIEW & ROLES */}
@@ -333,14 +333,14 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                   {/* Basic Contact Grid */}
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <span className="text-slate-400 font-medium block">Email Address</span>
+                      <span className="text-slate-400 font-medium block">Alamat Email</span>
                       <span className="text-slate-800 font-medium flex items-center gap-1 mt-0.5">
                         <Mail className="w-3.5 h-3.5 text-slate-400" />
                         {user.email}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Phone Number</span>
+                      <span className="text-slate-400 font-medium block">Nomor Telepon</span>
                       <span className="text-slate-800 font-medium flex items-center gap-1 mt-0.5">
                         <Phone className="w-3.5 h-3.5 text-slate-400" />
                         {user.phone || 'Not provided'}
@@ -493,7 +493,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                         ))
                       ) : (
                         <div className="p-3 bg-slate-50 text-slate-400 text-xs rounded-lg text-center">
-                          No roles assigned.
+                          Belum ada role yang ditetapkan.
                         </div>
                       )}
                     </div>
@@ -503,7 +503,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                   <div>
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                      Branch & Campus Access ({user.locations?.length || 0})
+                      Akses Cabang dan Kampus ({user.locations?.length || 0})
                     </h4>
                     <div className="space-y-2">
                       {user.locations && user.locations.length > 0 ? (
@@ -513,7 +513,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                               <span className="text-xs font-semibold text-slate-900">{loc.location_name}</span>
                               <span className="text-[11px] text-slate-400 block">{loc.location_code} • {loc.city}</span>
                             </div>
-                            <Badge variant="emerald">Active Access</Badge>
+                            <Badge variant="emerald">Akses Aktif</Badge>
                           </div>
                         ))
                       ) : (
@@ -532,7 +532,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                   <div className="p-4 bg-teal-50 border border-teal-200 rounded-xl">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-semibold text-teal-900">Enrolled Student Record</span>
+                        <span className="text-xs font-semibold text-teal-900">Data Siswa Terdaftar</span>
                         <div className="text-lg font-bold text-teal-950">
                           {profile.student_profile.class_name} {profile.student_profile.section_name && `• ${profile.student_profile.section_name}`}
                         </div>
@@ -589,7 +589,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                         <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_name || 'Not specified'}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 font-medium">Contact Phone:</span>
+                        <span className="text-slate-400 font-medium">Nomor Telepon Kontak:</span>
                         <span className="text-slate-800 font-semibold block">{profile.student_profile.emergency_contact_phone || 'Not specified'}</span>
                       </div>
                     </div>
@@ -703,7 +703,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Employment Type</span>
+                      <span className="text-slate-400 font-medium block">Jenis Kepegawaian</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.staff_profile.employment_type || 'PERMANENT'}
                       </span>
@@ -721,7 +721,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
-                      <span className="text-slate-400 font-medium block">Joining Date</span>
+                      <span className="text-slate-400 font-medium block">Tanggal Bergabung</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
                         {profile.staff_profile.joining_date || 'N/A'}
                       </span>
@@ -864,7 +864,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                           <Badge key={c.id} variant="slate">{c.name}</Badge>
                         ))
                       ) : (
-                        <span className="text-slate-400 text-xs">No categories assigned.</span>
+                        <span className="text-slate-400 text-xs">Belum ada kategori yang ditetapkan.</span>
                       )}
                     </div>
                   </div>
@@ -935,7 +935,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
                     {/* Labels Checkboxes */}
                     <div>
-                      <label className="text-slate-500 font-medium block mb-1.5">Color-Coded Status Labels:</label>
+                      <label className="text-slate-500 font-medium block mb-1.5">Label Status Berkode Warna:</label>
                       <div className="flex flex-wrap gap-2">
                         {labels.map(lbl => {
                           const isChecked = selectedLabelIds.includes(lbl.id);
@@ -1011,7 +1011,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       ))
                     ) : (
                       <div className="p-4 bg-slate-50 text-slate-400 text-xs text-center rounded-lg">
-                        No audit records recorded yet.
+                        Belum ada catatan audit.
                       </div>
                     )}
                   </div>

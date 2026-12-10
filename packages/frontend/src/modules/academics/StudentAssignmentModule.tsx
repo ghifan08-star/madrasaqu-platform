@@ -502,7 +502,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-teal-600" />
-              1. Academic Session
+              1. Sesi Akademik
             </label>
             <select
               value={selectedSessionId}
@@ -698,7 +698,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
                 <th className="py-2.5 px-3">NIS</th>
                 <th className="py-2.5 px-3">Nama Siswa</th>
                 <th className="py-2.5 px-3">Username</th>
-                <th className="py-2.5 px-3">Current Academic Status</th>
+                <th className="py-2.5 px-3">Status Akademik Saat Ini</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
@@ -808,7 +808,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
                 <th className="py-3 px-4">Nomor Absen</th>
                 <th className="py-3 px-4">NIS</th>
                 <th className="py-3 px-4">Nama Siswa</th>
-                <th className="py-3 px-4">Enrollment Status</th>
+                <th className="py-3 px-4">Status Pendaftaran</th>
                 <th className="py-3 px-4">Tanggal Penempatan</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -922,7 +922,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           )}
 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-            <p className="font-semibold text-slate-800">Current Academic Placement:</p>
+            <p className="font-semibold text-slate-800">Penempatan Akademik Saat Ini:</p>
             <p className="text-slate-600">
               {transferTarget?.class?.display_name} — Rombel {transferTarget?.section?.name} (Roll: {transferTarget?.roll_number || 'N/A'})
             </p>

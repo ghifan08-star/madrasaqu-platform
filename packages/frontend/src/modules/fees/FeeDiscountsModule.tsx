@@ -184,7 +184,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Adjustment ID</th>
-                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Jenis</th>
                 <th className="px-4 py-3">Title / Scheme</th>
                 <th className="px-4 py-3 text-right">Amount ({symbol})</th>
                 <th className="px-4 py-3">Reason</th>
@@ -307,7 +307,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Adjustment Type *</label>
+              <label className="block font-semibold text-slate-700 mb-1">Jenis Penyesuaian *</label>
               <select
                 value={formData.adjustment_type}
                 onChange={(e) => setFormData({ ...formData, adjustment_type: e.target.value as any })}

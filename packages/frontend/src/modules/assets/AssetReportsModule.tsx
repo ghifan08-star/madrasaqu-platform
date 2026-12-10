@@ -333,7 +333,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
               <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
                 <tr>
                   <th className="py-3 px-4">Kode Aset dan Barang</th>
-                  <th className="py-3 px-4">Maintenance Type</th>
+                  <th className="py-3 px-4">Jenis Pemeliharaan</th>
                   <th className="py-3 px-4">Tanggal Servis</th>
                   <th className="py-3 px-4">Contractor / Technician</th>
                   <th className="py-3 px-4">Deskripsi Penyerahan</th>
@@ -374,7 +374,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                   <th className="py-3 px-4">Supplier / Vendor</th>
                   <th className="py-3 px-4">Tanggal Pembelian</th>
                   <th className="py-3 px-4">Akhir Masa Garansi</th>
-                  <th className="py-3 px-4 text-right">Coverage Status</th>
+                  <th className="py-3 px-4 text-right">Status Cakupan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

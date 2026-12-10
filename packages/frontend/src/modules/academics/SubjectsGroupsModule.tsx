@@ -360,7 +360,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-slate-400" />
-                  <label className="text-xs font-semibold text-slate-700">Session:</label>
+                  <label className="text-xs font-semibold text-slate-700">Sesi:</label>
                   <select
                     value={selectedSessionId}
                     onChange={e => setSelectedSessionId(e.target.value)}

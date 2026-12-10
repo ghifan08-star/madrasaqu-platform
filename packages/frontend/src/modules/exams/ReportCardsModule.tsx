@@ -459,7 +459,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
             <div className="space-y-1.5">
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Academic Session:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">Sesi Akademik:</span>
                 <span className="font-medium">{reportCard.exam?.session_name || '2026-27'}</span>
               </p>
               <p className="text-slate-600">

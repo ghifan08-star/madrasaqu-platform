@@ -74,7 +74,7 @@ export const SchoolSettingsModule: React.FC<SchoolSettingsModuleProps> = ({ tabI
       <div>
         <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <Sliders className="w-5 h-5 text-teal-600" />
-          Configurable School Settings
+          Pengaturan Sekolah
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Structured configuration parameters stored in the database. No school-specific hardcoded values.
@@ -83,12 +83,12 @@ export const SchoolSettingsModule: React.FC<SchoolSettingsModuleProps> = ({ tabI
 
       {loading ? (
         <div className="text-center py-12 text-slate-400 text-xs">
-          Loading school settings...
+          Memuat pengaturan sekolah...
         </div>
       ) : settings.length === 0 ? (
         <Card>
           <div className="text-center py-8 text-slate-400 text-xs">
-            No settings found for this school.
+            Pengaturan sekolah belum ditemukan.
           </div>
         </Card>
       ) : (

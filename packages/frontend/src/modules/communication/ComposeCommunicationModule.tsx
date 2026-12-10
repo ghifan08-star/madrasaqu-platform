@@ -405,7 +405,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Communication Type *
+                Jenis Komunikasi *
               </label>
               <select
                 value={communicationType}
@@ -415,9 +415,9 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 <option value="NOTICE">Official Notice</option>
                 <option value="ANNOUNCEMENT">Pengumuman Sekolah</option>
                 <option value="GENERAL_MESSAGE">Pesan Umum</option>
-                <option value="ACADEMIC">Academic Circular</option>
+                <option value="ACADEMIC">Pengumuman Akademik</option>
                 <option value="FEE">Informasi Biaya</option>
-                <option value="ATTENDANCE">Attendance Alert</option>
+                <option value="ATTENDANCE">Peringatan Kehadiran</option>
                 <option value="EXAM">Examination Notice</option>
                 <option value="EVENT">Event / Extracurricular</option>
                 <option value="URGENT">Urgent Alert</option>
@@ -460,7 +460,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Academic Session
+                Sesi Akademik
               </label>
               <select
                 value={sessionId}

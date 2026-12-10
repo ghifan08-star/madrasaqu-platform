@@ -370,7 +370,7 @@ export const DriverStaffModule: React.FC<DriverStaffModuleProps> = ({ tabId }) =
               </div>
               <div>
                 <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
-                  License Type
+                  Jenis SIM
                 </label>
                 <select
                   value={certifyForm.license_type}

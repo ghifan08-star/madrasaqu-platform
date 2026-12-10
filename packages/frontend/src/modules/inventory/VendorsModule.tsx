@@ -360,7 +360,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon</label>
               <input
                 type="text"
                 placeholder="contoh: 081234567890"
@@ -408,7 +408,7 @@ export const VendorsModule: React.FC<{ tabId?: string }> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Alamat</label>
               <input
                 type="text"
                 placeholder="misal: Kawasan Industri Pulo Gadung, Jakarta Timur"

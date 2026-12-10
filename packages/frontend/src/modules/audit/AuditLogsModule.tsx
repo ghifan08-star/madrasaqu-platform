@@ -131,13 +131,13 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400 font-sans">
-                    Loading audit trail...
+                    Memuat jejak audit...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400 font-sans">
-                    No audit records matching criteria.
+                    Tidak ada catatan audit yang sesuai kriteria.
                   </td>
                 </tr>
               ) : (
@@ -222,7 +222,7 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
 
             {viewingLog.new_values && (
               <div>
-                <span className="font-semibold text-slate-700 text-[11px] block mb-1">New Values (After Mutation):</span>
+                <span className="font-semibold text-slate-700 text-[11px] block mb-1">Nilai Baru (Setelah Perubahan):</span>
                 <pre className="p-3 bg-slate-900 text-slate-100 rounded-lg font-mono text-[11px] overflow-x-auto max-h-40">
                   {JSON.stringify(viewingLog.new_values, null, 2)}
                 </pre>

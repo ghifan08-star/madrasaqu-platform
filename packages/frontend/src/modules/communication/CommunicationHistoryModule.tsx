@@ -217,10 +217,10 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               <option value="">Semua Jenis</option>
               <option value="NOTICE">Notice</option>
               <option value="ANNOUNCEMENT">Announcement</option>
-              <option value="ACADEMIC">Academic</option>
+              <option value="ACADEMIC">Sesi Akademik</option>
               <option value="FEE">Biaya</option>
-              <option value="EXAM">Exam</option>
-              <option value="ATTENDANCE">Attendance</option>
+              <option value="EXAM">Ujian</option>
+              <option value="ATTENDANCE">Kehadiran</option>
               <option value="URGENT">Urgent</option>
             </select>
           </div>
@@ -283,7 +283,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-2xs">
               <tr>
                 <th className="px-4 py-3">Notice Title</th>
-                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Jenis</th>
                 <th className="px-4 py-3">Audience Target</th>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3 text-center">Status</th>
@@ -367,7 +367,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
                             onClick={() => handleDeleteDraft(comm.id)}
                             icon={<Trash2 className="w-3.5 h-3.5 text-rose-600" />}
                           >
-                            Delete
+                            Hapus
                           </Button>
                         )}
 

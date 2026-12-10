@@ -255,7 +255,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
             <thead className="bg-gray-50/80 text-xs uppercase font-semibold text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="py-3 px-4">Rincian Aset</th>
-                <th className="py-3 px-4">Type</th>
+                <th className="py-3 px-4">Jenis</th>
                 <th className="py-3 px-4">Tanggal Servis</th>
                 <th className="py-3 px-4">Service Provider / Vendor</th>
                 <th className="py-3 px-4">Penyerahan dan Tindakan</th>
@@ -356,7 +356,7 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Maintenance Type *</label>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Jenis Pemeliharaan *</label>
               <Select
                 options={[
                   { value: 'PREVENTIVE', label: 'Preventive Overhaul' },

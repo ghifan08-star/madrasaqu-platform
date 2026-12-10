@@ -214,7 +214,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
             <FileText className="w-6 h-6 text-brand-600" />
-            Exam Master
+            Data Induk Ujian
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Buat dan kelola ujian, asesmen berkala, dan kode ujian pada tahun ajaran.
@@ -250,7 +250,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           {/* Academic Session */}
           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span className="font-semibold">Session:</span>
+            <span className="font-semibold">Sesi:</span>
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}
@@ -315,7 +315,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                 <tr>
                   <th className="py-3 px-4">Nama Ujian</th>
                   <th className="py-3 px-4">Kode</th>
-                  <th className="py-3 px-4">Exam Type</th>
+                  <th className="py-3 px-4">Jenis Ujian</th>
                   <th className="py-3 px-4">Rentang Tanggal</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Workflow Actions</th>
@@ -436,7 +436,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                               onClick={() => openTab('marks-entry', 'Marks Entry', 'Edit3')}
                               className="h-7 text-[11px] text-slate-600 hover:text-slate-900 whitespace-nowrap"
                             >
-                              Enter Marks
+                              Masukkan Nilai
                             </Button>
                           </>
                         )}
@@ -519,7 +519,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Academic Session</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Sesi Akademik</label>
             <select
               value={formData.academic_session_id}
               onChange={(e) => setFormData({ ...formData, academic_session_id: e.target.value })}
@@ -557,7 +557,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Exam Type</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Jenis Ujian</label>
               <select
                 value={formData.exam_type}
                 onChange={(e) => setFormData({ ...formData, exam_type: e.target.value })}

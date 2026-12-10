@@ -489,7 +489,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                 <thead className="bg-slate-100 font-semibold text-slate-600 uppercase text-[10px] sticky top-0">
                   <tr>
                     <th className="px-3 py-2">Tanggal</th>
-                    <th className="px-3 py-2">Type</th>
+                    <th className="px-3 py-2">Jenis</th>
                     <th className="px-3 py-2">Ref #</th>
                     <th className="px-3 py-2">Deskripsi</th>
                     <th className="px-3 py-2 text-right">Debit ({symbol})</th>
