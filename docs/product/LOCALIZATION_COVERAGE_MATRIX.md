@@ -35,7 +35,7 @@ Status `Audited` berarti inventaris source dan pencarian string selesai. Status 
 
 | Area lintas modul | Status | Bukti/batas |
 | --- | --- | --- |
-| Login, sidebar, header, tab kerja, Command Palette, pencarian global, Demo | Audited | Login direktur/guru, header, tab kerja, dan pencarian global terlihat; role lain dan seluruh kondisi Demo belum. |
+| Login, sidebar, header, tab kerja, Command Palette, pencarian global, Demo | Audited | Login direktur/guru, header 320 px sebelum/sesudah, tab kerja, dan pencarian global terlihat; role lain dan seluruh kondisi Demo belum. |
 | Form, modal, drawer, tabel, empty/loading/error state | Audited | AST JSX dan atribut placeholder; string runtime dinamis masih memiliki sisa Inggris. |
 | Branding, currency, date, phone | Audited | Tes currency/date ada; format kontak dan timestamp belum menyeluruh. |
 | API, validasi, laporan/PDF, seed, migrasi, import/export | Audited | Pencarian source; banyak elemen dilindungi sebagai kontrak/perilaku. |

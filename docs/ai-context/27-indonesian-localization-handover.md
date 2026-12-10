@@ -12,8 +12,11 @@ Tanggal: 10 Desember 2026. Baseline `f3c4896` pada branch lokal `fix/first-custo
 | `7265ba9` | Teks akademik, kehadiran, ujian, biaya, komunikasi. |
 | `5cf580d` | Teks aset, inventaris, perpustakaan, transportasi, jadwal. |
 | `44ee9bd` | Teks label sisa pada form, profil, tab kerja, dan modul. |
+| `f120430` | Standar, glosarium, register audit, matriks cakupan, dan handover. |
+| `a605277` | Teks profil pengguna, fallback tampilan, dan batas tab kerja. |
+| `88ad90a` | Perbaikan kecil nama produk pada header 320 px dan ekspektasi teks tes dialog tab. |
 
-Checkpoint dokumentasi akhir dicatat oleh commit setelah dokumen ini. `git diff --name-only f3c4896..HEAD` adalah daftar otoritatif seluruh file yang berubah; sebelum dokumentasi akhir terdapat 116 file source/test berubah (2.495 baris tambah, 2.324 baris hapus). Perubahan tampilan adalah penggantian teks statis terarah, bukan perubahan struktur kartu/sidebar/animasi.
+`git diff --name-only f3c4896..HEAD` adalah daftar otoritatif seluruh file yang berubah; sebelum dokumentasi akhir terdapat 116 file source/test berubah (2.495 baris tambah, 2.324 baris hapus), lalu tiga komponen profil/tab kerja diperhalus. Perubahan tampilan adalah penggantian teks statis terarah, bukan perubahan struktur kartu/sidebar/animasi.
 
 ## Cakupan dan hasil
 
@@ -28,14 +31,14 @@ Backend berubah hanya pada fallback identitas/kontak untuk tampilan rapor di `pa
 | Pemeriksaan | Hasil | Batas bukti |
 | --- | --- | --- |
 | `npm run build` | Lulus: backend `tsc`, frontend `tsc`/Vite/service worker stamp. | Peringatan PostCSS `from` dan bundel >500 kB tetap ada. |
-| `npm run test:backend` | Perintah `tsx` bawaan gagal membuka IPC di sandbox (`EPERM`); suite yang sama dijalankan sebagai `NODE_ENV=test node --import tsx --test packages/backend/tests/**/*.test.ts` di lingkungan lokal dengan socket loopback diizinkan: **310/310 lulus, 28 suite**. | Bukan benchmark kapasitas production. |
+| `npm run test:backend` | Perintah `tsx` bawaan gagal membuka IPC di sandbox (`EPERM`); suite yang sama dijalankan sebagai `NODE_ENV=test node --import tsx --test packages/backend/tests/**/*.test.ts` di lingkungan lokal dengan socket loopback diizinkan: **310/310 lulus, 28 suite** setelah tes label dialog diperbarui. | Bukan benchmark kapasitas production. |
 | Tes format frontend | `packages/frontend/tests/localization.test.ts`: **4/4** lulus di `Asia/Jakarta` dan `America/Los_Angeles`. | Meliputi IDR, currency asing, metadata IDR legacy, tanggal kalender; belum semua timestamp. |
 | PostgreSQL lokal terisolasi | Migrasi resmi 001–046 sudah tersedia pada database lokal port 55435. `uat-permission-catalog.integration.ts`: **3/3 lulus**, termasuk katalog tanpa default grant, penolakan lintas tenant dan cabang. | Test menulis hanya fixture lokal; tidak menguji Supabase production. |
 | Import/export | Full regression lulus tes template XLSX dua sheet, CSV/XLSX siswa, alias header, preview, batas file, import, dan penolakan tanpa permission. | Render visual template ekspor lain belum ditinjau satu per satu. |
-| Browser non-Demo | Backend/PG lokal; login direktur dan guru fiktif, dashboard, tab kerja, Data Induk Siswa, modal pendaftaran, dan Global Search/Command Palette terlihat. Setelah perubahan, modal menampilkan label dan placeholder Indonesia. Role guru memiliki navigasi lebih sempit. | Belum seluruh role, viewport, alur simpan/refresh/login ulang, PDF, atau PWA perangkat fisik. |
+| Browser non-Demo | Backend/PG lokal; login direktur dan guru fiktif, dashboard, tab kerja, Data Induk Siswa, modal pendaftaran, dan Global Search/Command Palette terlihat. Setelah perubahan, modal menampilkan label dan placeholder Indonesia. Role guru memiliki navigasi lebih sempit. Header 320 px diperiksa sebelum/sesudah perbaikan kecil; 390 px dan desktop diinspeksi secara representatif. | Belum seluruh role, alur simpan/refresh/login ulang, PDF, atau PWA perangkat fisik; inspeksi viewport tidak setara QA seluruh halaman. |
 | Mode Demo | Tampilan awal Demo diamati sebelum pemeriksaan non-Demo. | Demo bukan bukti persistence. |
 
-Screenshot representatif sebelum dan sesudah ditampilkan inline pada sesi pengembangan (form pendaftaran sebelum/selepas dan dashboard guru setelah perubahan). Screenshot belum disimpan sebagai file QA; jangan klaim terdapat artefak file. Screenshot tidak memuat password/token. Browser setelah perubahan juga memperlihatkan `Indian` dan `General` sebagai **nilai awal yang tersimpan bila form disubmit**; keduanya sengaja tidak diubah.
+Screenshot representatif sebelum dan sesudah ditampilkan inline pada sesi pengembangan (form pendaftaran sebelum/selepas, dashboard guru, dan header 320 px sebelum/selepas). Screenshot belum disimpan sebagai file QA; jangan klaim terdapat artefak file. Screenshot tidak memuat password/token. Browser setelah perubahan juga memperlihatkan `Indian` dan `General` sebagai **nilai awal yang tersimpan bila form disubmit**; keduanya sengaja tidak diubah.
 
 ## Kebijakan yang memerlukan keputusan owner
 
