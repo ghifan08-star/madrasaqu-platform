@@ -251,10 +251,10 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Briefcase className="w-5 h-5 text-teal-600" />
-            Teacher Subject Assignments
+            Penugasan Mata Pelajaran Guru
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Allocate faculty teaching duties across sessions, campuses, classes, sections, and subjects.
+            Atur tugas mengajar guru menurut tahun ajaran, cabang, kelas, rombel, dan mata pelajaran.
           </p>
         </div>
 
@@ -342,7 +342,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               {canManage && (
                 <Button onClick={handleOpenAssignModal} className="flex items-center gap-1.5 self-start">
                   <Plus className="w-4 h-4" />
-                  Assign Teacher to Subject
+                  Tugaskan Guru ke Mata Pelajaran
                 </Button>
               )}
             </div>
@@ -352,7 +352,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
           <Card className="overflow-hidden border-slate-200 bg-white">
             <div className="p-3 border-b border-slate-100 flex items-center justify-between">
               <span className="text-xs text-slate-500 font-medium">
-                Showing <strong>{filteredAssignments.length}</strong> active allocations in {currentLocation?.location_name}
+                Showing <strong>{filteredAssignments.length}</strong> penugasan aktif pada {currentLocation?.location_name}
               </span>
               <div className="relative w-56">
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -370,9 +370,9 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th className="py-3 px-4">Faculty / Teacher</th>
+                    <th className="py-3 px-4">Guru</th>
                     <th className="py-3 px-4">Kelas dan Rombel</th>
-                    <th className="py-3 px-4">Assigned Subject</th>
+                    <th className="py-3 px-4">Mata Pelajaran yang Ditugaskan</th>
                     <th className="py-3 px-4">Role</th>
                     <th className="py-3 px-4">Campus</th>
                     <th className="py-3 px-4">Status</th>
@@ -383,13 +383,13 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                   {loading ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-slate-400">
-                        Loading teacher allocations...
+                        Memuat penugasan guru...
                       </td>
                     </tr>
                   ) : filteredAssignments.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-slate-400">
-                        No teacher allocations found for the selected branch/session.
+                        Belum ada penugasan guru pada cabang dan tahun ajaran yang dipilih.
                       </td>
                     </tr>
                   ) : (
@@ -417,7 +417,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                               Primary Faculty
                             </Badge>
                           ) : (
-                            <span className="text-slate-500 text-[11px]">Subject Teacher</span>
+                            <span className="text-slate-500 text-[11px]">Guru Mata Pelajaran</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-slate-600">
@@ -463,10 +463,10 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               <GraduationCap className="w-6 h-6 text-teal-700 shrink-0" />
               <div>
                 <h3 className="text-xs font-bold text-teal-900">
-                  Teaching Load for @{userContext?.username} ({userContext?.email})
+                  Beban Mengajar untuk @{userContext?.username} ({userContext?.email})
                 </h3>
                 <p className="text-[11px] text-teal-700 mt-0.5">
-                  Your assigned academic subjects, classrooms, and branch campuses queried live from the database.
+                  Mata pelajaran, kelas, dan cabang tugas mengajar Anda berdasarkan data yang tersimpan.
                 </p>
               </div>
             </div>
@@ -475,7 +475,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
           {myResponsibilities.length === 0 ? (
             <Card className="p-8 text-center bg-white border-slate-200">
               <p className="text-xs text-slate-400">
-                You have no active teaching assignments allocated in the system.
+                Anda belum memiliki tugas mengajar aktif.
               </p>
             </Card>
           ) : (
@@ -528,7 +528,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Select Faculty / Teacher</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Guru</label>
             <select
               value={assignForm.teacher_user_id}
               onChange={e => setAssignForm({ ...assignForm, teacher_user_id: e.target.value })}
@@ -537,7 +537,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
               disabled={teachers.length === 0}
             >
               {teachers.length === 0 ? (
-                <option value="">No eligible teachers found</option>
+                <option value="">Belum ada guru yang memenuhi syarat</option>
               ) : (
                 teachers.map(t => (
                   <option key={t.id} value={t.id}>
@@ -566,7 +566,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Configured Section</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel yang Tersedia</label>
               <select
                 value={assignForm.section_id}
                 onChange={e => setAssignForm({ ...assignForm, section_id: e.target.value })}
@@ -575,7 +575,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 disabled={modalConfiguredSections.length === 0}
               >
                 {modalConfiguredSections.length === 0 ? (
-                  <option value="">No sections configured</option>
+                  <option value="">Belum ada rombel yang diatur</option>
                 ) : (
                   modalConfiguredSections.map(cs => {
                     const secName = (cs.section?.name || (cs as any).section_name || '').trim();
@@ -592,7 +592,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Offered Subject</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran yang Ditawarkan</label>
               <select
                 value={assignForm.subject_id}
                 onChange={e => setAssignForm({ ...assignForm, subject_id: e.target.value })}
@@ -601,7 +601,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 disabled={modalConfiguredSubjects.length === 0}
               >
                 {modalConfiguredSubjects.length === 0 ? (
-                  <option value="">No subjects offered</option>
+                  <option value="">Belum ada mata pelajaran ditawarkan</option>
                 ) : (
                   modalConfiguredSubjects.map(cs => (
                     <option key={cs.subject_id} value={cs.subject_id}>
@@ -622,7 +622,7 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
                 className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 h-4 w-4"
               />
               <span className="text-xs font-medium text-slate-700">
-                Designate as Primary Faculty / Lead for this Classroom
+                Tetapkan sebagai Guru Utama Kelas Ini
               </span>
             </label>
           </div>

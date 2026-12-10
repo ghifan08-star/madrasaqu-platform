@@ -512,7 +512,7 @@ export const AttendanceDashboardModule: React.FC<AttendanceDashboardModuleProps>
                           onClick={() => openTab('student_attendance', 'Student Attendance', 'GraduationCap')}
                           className="text-brand-700 hover:text-brand-900 hover:bg-brand-50"
                         >
-                          View / Edit
+                          Lihat / Ubah
                         </Button>
                       </td>
                     </tr>

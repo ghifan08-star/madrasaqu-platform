@@ -110,7 +110,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
           <div>
             <h1 className="text-xl font-bold text-slate-900">Announcements & Notices</h1>
             <p className="text-xs text-slate-500">
-              Published school notices, circulars, and announcements bulletin board
+              Papan pengumuman sekolah untuk pemberitahuan, edaran, dan pengumuman yang diterbitkan
             </p>
           </div>
         </div>
@@ -132,7 +132,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             onClick={() => navigateTo('compose_communication', 'Compose Communication', 'Send')}
             icon={<Plus className="w-4 h-4" />}
           >
-            New Notice
+            Pengumuman Baru
           </Button>
         </div>
       </div>
@@ -163,7 +163,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
             onChange={(e) => setSelectedType(e.target.value)}
             className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800"
           >
-            <option value="">All Notice Types</option>
+            <option value="">Semua Jenis Pengumuman</option>
             <option value="ANNOUNCEMENT">Announcement</option>
             <option value="NOTICE">Official Notice</option>
             <option value="ACADEMIC">Academic</option>
@@ -185,7 +185,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Audience</th>
                 <th className="px-4 py-3">Cabang</th>
-                <th className="px-4 py-3">Published Date</th>
+                <th className="px-4 py-3">Tanggal Diterbitkan</th>
                 <th className="px-4 py-3 text-center">Recipients</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -196,13 +196,13 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading notices...
+                    Memuat pengumuman...
                   </td>
                 </tr>
               ) : communications.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
-                    No announcements or notices found.
+                    Belum ada pengumuman.
                   </td>
                 </tr>
               ) : (
@@ -296,7 +296,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
 
             {viewingComm.requires_acknowledgement && (
               <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg text-xs text-purple-900 flex items-center justify-between">
-                <span>Acknowledgement was requested for this notice</span>
+                <span>Konfirmasi penerimaan diminta untuk pengumuman ini</span>
                 <span className="font-bold">{viewingComm.acknowledged_count ?? 0} Acknowledged</span>
               </div>
             )}
@@ -309,7 +309,7 @@ export const AnnouncementsNoticesModule: React.FC<AnnouncementsNoticesModuleProp
                 <strong>Campus Scope:</strong> {viewingComm.location?.location_name || 'All Branches'}
               </div>
               <div>
-                <strong>Total Recipients:</strong> {viewingComm.recipient_count ?? 0}
+                <strong>Jumlah Penerima:</strong> {viewingComm.recipient_count ?? 0}
               </div>
               <div>
                 <strong>Channel:</strong> In-App Delivery

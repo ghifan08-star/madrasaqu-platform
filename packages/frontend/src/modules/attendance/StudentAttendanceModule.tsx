@@ -789,7 +789,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               disabled={isLocked || !canUpdateAttendance}
               className="text-emerald-700 border-emerald-200 hover:bg-emerald-50 font-medium"
             >
-              Mark All Present
+              Tandai Semua Hadir
             </Button>
             <Button
               variant="outline"
@@ -798,7 +798,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               disabled={isLocked || !canUpdateAttendance}
               className="text-rose-700 border-rose-200 hover:bg-rose-50 font-medium"
             >
-              Mark All Absent
+              Tandai Semua Tidak Hadir
             </Button>
             <Button
               variant="outline"
@@ -807,7 +807,7 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
               disabled={isLocked || !canUpdateAttendance}
               className="text-slate-600 border-slate-200 hover:bg-slate-50 font-medium"
             >
-              Reset
+              Atur Ulang
             </Button>
           </div>
 
@@ -830,25 +830,25 @@ export const StudentAttendanceModule: React.FC<StudentAttendanceModuleProps> = (
           <div className="p-16 text-center text-slate-500 text-xs flex flex-col items-center gap-2.5">
             <RefreshCw className="w-7 h-7 animate-spin text-brand-600" />
             <span className="font-medium text-slate-700">
-              Loading enrolled student attendance roster from Supabase...
+              Memuat daftar presensi siswa yang ditempatkan...
             </span>
           </div>
         ) : !isFilterComplete ? (
           <div className="p-16 text-center text-slate-500 text-xs">
             <Filter className="w-8 h-8 text-slate-400 mx-auto mb-2.5" />
-            <p className="font-bold text-slate-800 text-sm">Select Academic Context</p>
+            <p className="font-bold text-slate-800 text-sm">Pilih Konteks Akademik</p>
             <p className="mt-1 text-slate-500 max-w-sm mx-auto">
-              Choose an academic session, branch, class, and section to load students.
+              Pilih tahun ajaran, cabang, kelas, dan rombel untuk memuat siswa.
             </p>
           </div>
         ) : students.length === 0 ? (
           <div className="p-16 text-center text-slate-500 text-xs">
             <Users className="w-8 h-8 text-slate-400 mx-auto mb-2.5" />
             <p className="font-bold text-slate-800 text-sm">
-              No active students enrolled in this Class & Section.
+              Belum ada siswa aktif pada kelas dan rombel ini.
             </p>
             <p className="mt-1 text-slate-500 max-w-md mx-auto">
-              Ensure students have active enrollment records in Student Academic Enrollments for the selected session and branch.
+              Pastikan siswa memiliki penempatan aktif pada tahun ajaran dan cabang yang dipilih.
             </p>
           </div>
         ) : (

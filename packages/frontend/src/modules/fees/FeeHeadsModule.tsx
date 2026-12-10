@@ -155,10 +155,10 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Tag className="w-6 h-6 text-indigo-600" />
-            Fee Heads Master
+            Data Induk Jenis Biaya
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure fee heads, categories, tax liabilities, and billing display order.
+            Atur jenis biaya, kategori, ketentuan pajak, dan urutan tampilan tagihan.
           </p>
         </div>
 
@@ -232,9 +232,9 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Kode</th>
-                <th className="px-4 py-3">Head Name</th>
+                <th className="px-4 py-3">Nama Jenis Biaya</th>
                 <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Tax Details</th>
+                <th className="px-4 py-3">Rincian Pajak</th>
                 <th className="px-4 py-3">Deskripsi</th>
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -244,13 +244,13 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
               {loading && heads.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    Loading fee heads catalog...
+                    Memuat daftar jenis biaya...
                   </td>
                 </tr>
               ) : heads.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    No fee heads found matching your filters.
+                    Tidak ada jenis biaya yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -348,7 +348,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Head Name *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Jenis Biaya *</label>
             <Input
               type="text"
               placeholder="contoh: SPP Bulanan"

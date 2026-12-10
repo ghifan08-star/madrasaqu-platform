@@ -274,16 +274,16 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Layers className="w-6 h-6 text-indigo-600" />
-            Fee Structures Blueprint
+            Struktur Biaya Pendidikan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Define grade/class-specific fee amounts, payment frequencies, and monthly due dates.
+            Atur nominal biaya per kelas, frekuensi pembayaran, dan tanggal jatuh tempo bulanan.
           </p>
         </div>
 
         <Button onClick={handleOpenAdd} className="flex items-center gap-1.5 text-xs">
           <Plus className="w-4 h-4" />
-          Add Structure
+          Tambah Struktur Biaya
         </Button>
       </div>
 
@@ -336,7 +336,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           onChange={(e) => setSelectedHeadId(e.target.value)}
           className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
         >
-          <option value="">All Fee Heads</option>
+          <option value="">Semua Jenis Biaya</option>
           {heads.map((h) => (
             <option key={h.id} value={h.id}>
               {h.name} ({h.code})
@@ -366,7 +366,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Class / Section</th>
+                <th className="px-4 py-3">Kelas / Rombel</th>
                 <th className="px-4 py-3">Jenis Biaya</th>
                 <th className="px-4 py-3">Frequency</th>
                 <th className="px-4 py-3 text-right">Amount ({symbol})</th>
@@ -380,13 +380,13 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
               {loading && structures.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    Loading fee structures...
+                    Memuat struktur biaya...
                   </td>
                 </tr>
               ) : structures.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    No fee structures defined for this criteria. Click "Add Structure" to create one.
+                    Belum ada struktur biaya untuk kriteria ini. Pilih “Tambah Struktur Biaya” untuk membuatnya.
                   </td>
                 </tr>
               ) : (
@@ -493,7 +493,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Fee Head *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Jenis Biaya *</label>
               <select
                 value={formData.fee_head_id}
                 onChange={(e) => setFormData({ ...formData, fee_head_id: e.target.value })}
@@ -533,7 +533,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
                 onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
               >
-                <option value="">All Sections (Entire Class)</option>
+                <option value="">Semua Rombel (Satu Kelas)</option>
                 {modalSections.map((s) => (
                   <option key={s.id} value={s.id}>
                     Rombel {s.name}
@@ -573,7 +573,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Due Day of Month</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Jatuh Tempo Bulanan</label>
               <Input
                 type="number"
                 min="1"
@@ -586,7 +586,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Notes / Instructions</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Catatan / Petunjuk</label>
             <textarea
               rows={2}
               placeholder="Catatan atau ketentuan biaya internal..."

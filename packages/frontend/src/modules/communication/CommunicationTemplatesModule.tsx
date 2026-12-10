@@ -157,7 +157,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
           <div>
             <h1 className="text-xl font-bold text-slate-900">Communication Templates</h1>
             <p className="text-xs text-slate-500">
-              Create and manage reusable message blueprints for school communications
+              Buat dan kelola templat pesan komunikasi sekolah
             </p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
             onClick={openCreateModal}
             icon={<Plus className="w-4 h-4" />}
           >
-            Create Template
+            Buat Templat
           </Button>
         </div>
       </div>
@@ -210,11 +210,11 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
         {loading ? (
           <div className="col-span-2 text-center py-12 text-slate-400">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-brand-600" />
-            Loading templates...
+            Memuat templat...
           </div>
         ) : templates.length === 0 ? (
           <div className="col-span-2 text-center py-12 text-slate-400">
-            No templates found. Click "+ Create Template" to add one.
+            Belum ada templat. Pilih “Buat Templat” untuk menambahkannya.
           </div>
         ) : (
           templates.map((t) => (
@@ -282,7 +282,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
           <form onSubmit={handleSave} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Template Name *
+                Nama Templat *
               </label>
               <Input
                 value={templateName}
@@ -330,7 +330,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Subject Line *
+                Baris Subjek *
               </label>
               <Input
                 value={subject}
@@ -357,7 +357,7 @@ export const CommunicationTemplatesModule: React.FC<CommunicationTemplatesModule
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
               <span className="text-xs text-slate-700 font-semibold">
-                Acknowledgement Required by Default
+                Konfirmasi Penerimaan Diwajibkan secara Bawaan
               </span>
               <input
                 type="checkbox"

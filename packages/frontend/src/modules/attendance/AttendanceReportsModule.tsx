@@ -371,7 +371,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
               Attendance Reports & Registers
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Official institutional registers, monthly matrix, absentee tracking, and staff punctuality records.
+              Daftar presensi resmi, rekap bulanan, ketidakhadiran, dan ketepatan waktu pegawai.
             </p>
           </div>
 
@@ -384,7 +384,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
               className="flex items-center gap-1.5"
             >
               <Printer className="w-3.5 h-3.5 text-slate-600" />
-              Print Register
+              Cetak Daftar
             </Button>
             <Button
               variant="outline"
@@ -409,7 +409,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Daily Class Register
+            Daftar Presensi Kelas Harian
           </button>
           <button
             onClick={() => setActiveReport('MONTHLY_MATRIX')}
@@ -439,7 +439,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Staff Punctuality Ledger
+            Rekap Ketepatan Waktu Pegawai
           </button>
         </div>
 
@@ -448,7 +448,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
           {/* Branch Filter */}
           <div>
             <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              Branch / Campus
+              Cabang / Kampus
             </label>
             <select
               value={selectedLocationId}
@@ -563,7 +563,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 onChange={(e) => setDepartmentFilter(e.target.value)}
                 className="w-full text-xs font-medium border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 outline-hidden"
               >
-                <option value="ALL">All Departments</option>
+                <option value="ALL">Semua Unit Kerja</option>
                 <option value="Academics">Academics</option>
                 <option value="Administration">Administration</option>
                 <option value="Science">Science</option>
@@ -618,18 +618,18 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 </div>
               ) : records.length === 0 ? (
                 <div className="p-12 text-center text-slate-400 text-xs">
-                  No attendance records found for this class and date.
+                  Belum ada data presensi untuk kelas dan tanggal ini.
                 </div>
               ) : (
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
-                      <th className="py-2.5 px-4">Roll No</th>
+                      <th className="py-2.5 px-4">Nomor Absen</th>
                       <th className="py-2.5 px-4">Nama Siswa</th>
                       <th className="py-2.5 px-4 text-center">Status</th>
                       <th className="py-2.5 px-4">Remarks</th>
-                      <th className="py-2.5 px-4">Recorded By</th>
+                      <th className="py-2.5 px-4">Dicatat Oleh</th>
                       <th className="py-2.5 px-4 text-right">Time</th>
                     </tr>
                   </thead>
@@ -687,7 +687,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                 </div>
               ) : monthlyMatrixData.students.length === 0 ? (
                 <div className="p-12 text-center text-slate-400 text-xs">
-                  No attendance records recorded for {selectedMonth}.
+                  Belum ada data presensi untuk {selectedMonth}.
                 </div>
               ) : (
                 <table className="w-full text-left text-[11px] border-collapse">
@@ -777,7 +777,7 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
                       <th className="py-2.5 px-4">Nama</th>
                       <th className="py-2.5 px-4">Type</th>
-                      <th className="py-2.5 px-4">Class / Department</th>
+                      <th className="py-2.5 px-4">Kelas / Unit Kerja</th>
                       <th className="py-2.5 px-4">Tanggal</th>
                       <th className="py-2.5 px-4">Status</th>
                       <th className="py-2.5 px-4">Reason / Remarks</th>
@@ -831,18 +831,18 @@ export const AttendanceReportsModule: React.FC<AttendanceReportsModuleProps> = (
               {loading ? (
                 <div className="p-12 text-center text-slate-400">
                   <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-brand-600" />
-                  Generating Staff Punctuality Ledger...
+                  Menyusun rekap ketepatan waktu pegawai...
                 </div>
               ) : records.length === 0 ? (
                 <div className="p-12 text-center text-slate-400 text-xs">
-                  No staff attendance logs found for {selectedDate}.
+                  Belum ada riwayat presensi pegawai untuk {selectedDate}.
                 </div>
               ) : (
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
-                      <th className="py-2.5 px-4">Staff Member</th>
+                      <th className="py-2.5 px-4">Pegawai</th>
                       <th className="py-2.5 px-4">Department</th>
                       <th className="py-2.5 px-4 text-center">Check-In</th>
                       <th className="py-2.5 px-4 text-center">Check-Out</th>

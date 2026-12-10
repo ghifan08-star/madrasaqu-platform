@@ -66,10 +66,10 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Receipt className="w-6 h-6 text-indigo-600" />
-            Fee Receipts & Vouchers Ledger
+            Daftar Kuitansi dan Bukti Pembayaran
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative transactional receipts archive. View, print, and audit past payment vouchers.
+            Arsip bukti pembayaran. Lihat, cetak, dan audit transaksi sebelumnya.
           </p>
         </div>
 
@@ -150,13 +150,13 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
               {loading && receipts.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
-                    Loading receipts archive...
+                    Memuat arsip kuitansi...
                   </td>
                 </tr>
               ) : receipts.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
-                    No payment receipts found matching the filters.
+                    Tidak ada kuitansi yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -192,7 +192,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-[11px] transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        View Voucher
+                        Lihat Bukti Pembayaran
                       </button>
                     </td>
                   </tr>
@@ -230,7 +230,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Date of Payment:</span>
+                  <span className="text-slate-400">Tanggal Pembayaran:</span>
                   <p className="font-semibold text-slate-900">{selectedReceipt.receipt_date}</p>
                 </div>
                 <div>
@@ -240,7 +240,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Admission / Roll No:</span>
+                  <span className="text-slate-400">NIS / Nomor Absen:</span>
                   <p className="font-mono font-semibold text-slate-900">
                     {selectedReceipt.admission_number || '—'}{' '}
                     {selectedReceipt.roll_number ? `(${selectedReceipt.roll_number})` : ''}
@@ -253,7 +253,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Payment Tender:</span>
+                  <span className="text-slate-400">Uang yang Diterima:</span>
                   <p className="font-semibold text-slate-900">
                     {selectedReceipt.payment?.payment_mode || 'Cash'}{' '}
                     {selectedReceipt.payment?.transaction_reference ? (
@@ -266,7 +266,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
               </div>
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center bg-slate-50 p-3 rounded-lg">
-                <span className="font-bold text-slate-800 text-sm">Total Paid Amount:</span>
+                <span className="font-bold text-slate-800 text-sm">Jumlah Dibayar:</span>
                 <span className="text-emerald-700 font-bold text-lg">
                   {format(selectedReceipt.total_amount)}
                 </span>

@@ -359,7 +359,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
             Exam Structure
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure participating classes, sections, subject offerings, maximum marks, and passing thresholds.
+            Atur kelas, rombel, mata pelajaran, nilai maksimum, dan batas kelulusan.
           </p>
         </div>
 
@@ -446,13 +446,13 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
       {/* Structure Table */}
       <Card className="overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-400">Loading exam structures...</div>
+          <div className="py-12 text-center text-xs text-slate-400">Memuat struktur ujian...</div>
         ) : structures.length === 0 ? (
           <div className="py-16 text-center">
             <Layers className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700">No Exam Structures Configured</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Belum Ada Struktur Ujian</h3>
             <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-              Attach classes and their subjects (e.g. English, Math, Science) with maximum marks to begin scheduling and marks entry.
+              Tambahkan kelas dan mata pelajaran beserta nilai maksimum untuk mengatur jadwal dan mengisi nilai.
             </p>
             <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
               <Plus className="w-4 h-4 mr-1.5" />
@@ -467,7 +467,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
                   <th className="py-3 px-4">Nama Ujian</th>
                   <th className="py-3 px-4">Kelas dan Rombel</th>
                   <th className="py-3 px-4">Configured Subjects & Marks</th>
-                  <th className="py-3 px-4">Total Max Marks</th>
+                  <th className="py-3 px-4">Total Nilai Maksimum</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -558,7 +558,7 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Select Exam</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Ujian</label>
               <select
                 value={modalExamId}
                 onChange={(e) => setModalExamId(e.target.value)}
@@ -609,15 +609,15 @@ export const ExamStructureModule: React.FC<ExamStructureModuleProps> = () => {
           {/* Subjects Configuration */}
           <div>
             <span className="block text-xs font-semibold text-slate-700 mb-2">
-              Subject Offerings & Marks Distribution:
+              Mata Pelajaran dan Sebaran Nilai:
             </span>
 
             {loadingSubjects ? (
-              <div className="py-6 text-center text-xs text-slate-400">Loading subject offerings...</div>
+              <div className="py-6 text-center text-xs text-slate-400">Memuat mata pelajaran yang tersedia...</div>
             ) : subjectConfigs.length === 0 ? (
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>No subjects found for this class. Please configure subjects in Academic Masters first.</span>
+                <span>Belum ada mata pelajaran untuk kelas ini. Atur terlebih dahulu di Data Induk Akademik.</span>
               </div>
             ) : (
               <div className="border border-slate-200 rounded-lg overflow-hidden">

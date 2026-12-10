@@ -358,13 +358,13 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
 
       {/* Report Card Canvas */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-slate-400">Rendering official student report card...</div>
+        <div className="py-20 text-center text-xs text-slate-400">Menyiapkan rapor resmi siswa...</div>
       ) : !reportCard ? (
         <div className="py-20 text-center bg-white rounded-xl border border-slate-200 p-8">
           <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-sm font-semibold text-slate-700">No Report Card Available</h3>
+          <h3 className="text-sm font-semibold text-slate-700">Belum Ada Rapor</h3>
           <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-            Please select an enrolled student and examination to view the certified report card.
+            Pilih siswa yang ditempatkan dan ujian untuk melihat rapor resmi.
           </p>
         </div>
       ) : !isPublished && !showDraftPreview ? (
@@ -372,9 +372,9 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-4 text-amber-600">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">Result Not Published Yet</h3>
+          <h3 className="text-base font-bold text-slate-900">Hasil Belum Diterbitkan</h3>
           <p className="text-xs text-slate-600 max-w-md mx-auto mt-2 leading-relaxed">
-            Result has not been published for this examination yet. Review the Results Ledger and click <strong>Publish Results</strong> to certify and generate official report cards.
+            Hasil ujian ini belum diterbitkan. Tinjau daftar hasil dan pilih <strong>Publish Results</strong> untuk mengesahkan dan membuat rapor resmi.
           </p>
           <div className="flex items-center justify-center gap-3 mt-6">
             <Button
@@ -390,7 +390,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
               className="flex items-center gap-1.5 shadow-2xs"
             >
               <Award className="w-4 h-4" />
-              Go to Results Ledger
+              Buka Daftar Hasil
             </Button>
             <Button
               variant="outline"
@@ -409,7 +409,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
             <div className="print:hidden mb-6 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                <span><strong>UNOFFICIAL DRAFT PREVIEW:</strong> Results for this examination have not been officially published yet.</span>
+                <span><strong>UNOFFICIAL DRAFT PREVIEW:</strong> Hasil ujian ini belum diterbitkan secara resmi.</span>
               </div>
               <Button
                 variant="outline"
@@ -558,7 +558,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
           <div className="grid grid-cols-3 gap-8 pt-12 text-center text-xs text-slate-700">
             <div>
               <div className="border-b border-slate-400 pb-1 mb-2 font-medium italic">
-                Class Teacher
+                Wali Kelas
               </div>
               <p className="text-[11px] text-slate-500">Signature</p>
             </div>

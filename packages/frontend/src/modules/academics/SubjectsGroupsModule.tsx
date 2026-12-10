@@ -316,7 +316,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
             Curriculum & Subjects
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure subject offerings per class, master subjects catalogue, and relational subject groups.
+            Atur mata pelajaran per kelas, daftar mata pelajaran induk, dan kelompok mata pelajaran.
           </p>
         </div>
 
@@ -328,7 +328,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               activeTab === 'offerings' ? 'bg-white text-teal-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Class Subject Offerings
+            Mata Pelajaran per Kelas
           </button>
           <button
             onClick={() => setActiveTab('subjects')}
@@ -344,7 +344,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               activeTab === 'groups' ? 'bg-white text-teal-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Subject Groups ({groups.length})
+            Kelompok Mata Pelajaran ({groups.length})
           </button>
         </div>
       </div>
@@ -394,7 +394,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
               {canManage && (
                 <Button onClick={handleOpenCreateOffering} className="flex items-center gap-1.5 self-start">
                   <Plus className="w-4 h-4" />
-                  Offer Subject to {currentClassName}
+                  Tawarkan Mata Pelajaran kepada {currentClassName}
                 </Button>
               )}
             </div>
@@ -407,8 +407,8 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Nama Mata Pelajaran</th>
-                    <th className="py-3 px-4">Subject Code</th>
-                    <th className="py-3 px-4">Subject Group</th>
+                    <th className="py-3 px-4">Kode Mata Pelajaran</th>
+                    <th className="py-3 px-4">Kelompok Mata Pelajaran</th>
                     <th className="py-3 px-4">Requirement</th>
                     <th className="py-3 px-4">Component</th>
                     <th className="py-3 px-4">Credits / Max Marks</th>
@@ -419,7 +419,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
                   {classSubjects.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-slate-400">
-                        No subjects currently configured for {currentClassName} in this session.
+                        Belum ada mata pelajaran yang diatur untuk {currentClassName} pada tahun ajaran ini.
                       </td>
                     </tr>
                   ) : (
@@ -473,12 +473,12 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Reusable catalogue of school academic subjects.
+              Daftar mata pelajaran induk sekolah.
             </p>
             {canManage && (
               <Button onClick={handleOpenCreateSubject} className="flex items-center gap-1.5">
                 <Plus className="w-4 h-4" />
-                Add Subject
+                Tambah Mata Pelajaran
               </Button>
             )}
           </div>
@@ -490,7 +490,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Nama Mata Pelajaran</th>
                     <th className="py-3 px-4">Kode</th>
-                    <th className="py-3 px-4">Short Name</th>
+                    <th className="py-3 px-4">Nama Singkat</th>
                     <th className="py-3 px-4">Deskripsi</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -542,12 +542,12 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Curriculum subject groupings (e.g. Core, STEM Electives, Languages). Linked via relational tables.
+              Kelompok mata pelajaran kurikulum, seperti inti, pilihan sains, dan bahasa.
             </p>
             {canManage && (
               <Button onClick={handleOpenCreateGroup} className="flex items-center gap-1.5">
                 <Plus className="w-4 h-4" />
-                Create Subject Group
+                Buat Kelompok Mata Pelajaran
               </Button>
             )}
           </div>
@@ -595,7 +595,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
                         </span>
                       ))
                     ) : (
-                      <span className="text-slate-400 text-xs italic">No subjects added.</span>
+                      <span className="text-slate-400 text-xs italic">Belum ada mata pelajaran.</span>
                     )}
                   </div>
                 </div>
@@ -722,7 +722,7 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Select Subjects to Include (Relational M:N):
+              Pilih Mata Pelajaran yang Disertakan:
             </label>
             <div className="max-h-40 overflow-y-auto border border-slate-200 rounded-lg p-2 space-y-1.5">
               {subjects.map(s => {
@@ -787,13 +787,13 @@ export const SubjectsGroupsModule: React.FC<SubjectsGroupsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Subject Group (Optional)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Kelompok Mata Pelajaran (Opsional)</label>
             <select
               value={offeringForm.subject_group_id}
               onChange={e => setOfferingForm({ ...offeringForm, subject_group_id: e.target.value })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
             >
-              <option value="">No Group</option>
+              <option value="">Tanpa Kelompok</option>
               {groups.map(g => (
                 <option key={g.id} value={g.id}>
                   {g.name} ({g.code})

@@ -281,7 +281,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
             Classes & Sections Governance
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Manage configurable school classes, section names, and session-specific class-section offerings.
+            Kelola kelas, nama rombel, dan rombel yang tersedia pada setiap tahun ajaran.
           </p>
         </div>
 
@@ -293,7 +293,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               activeTab === 'offerings' ? 'bg-white text-teal-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Class-Section Offerings
+            Rombel per Kelas
           </button>
           <button
             onClick={() => setActiveTab('classes')}
@@ -301,7 +301,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               activeTab === 'classes' ? 'bg-white text-teal-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Class Master ({classes.length})
+            Data Induk Kelas ({classes.length})
           </button>
           <button
             onClick={() => setActiveTab('sections')}
@@ -309,7 +309,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               activeTab === 'sections' ? 'bg-white text-teal-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Section Master ({sections.length})
+            Data Induk Rombel ({sections.length})
           </button>
         </div>
       </div>
@@ -341,7 +341,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               {canManage && (
                 <Button onClick={handleOpenCreateOffering} className="flex items-center gap-1.5 self-start">
                   <Plus className="w-4 h-4" />
-                  Configure Section for Class
+                  Atur Rombel untuk Kelas
                 </Button>
               )}
             </div>
@@ -366,7 +366,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                   <div className="pt-3">
                     {classOfferings.length === 0 ? (
                       <p className="text-xs text-slate-400 italic py-2">
-                        No sections configured in this session.
+                        Belum ada rombel pada tahun ajaran ini.
                       </p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
@@ -409,12 +409,12 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Classes configured for this school. Drag or reorder numeric values to define progression.
+              Kelas yang tersedia di sekolah. Ubah urutan angka untuk mengatur jenjang.
             </p>
             {canManage && (
               <Button onClick={handleOpenCreateClass} className="flex items-center gap-1.5">
                 <Plus className="w-4 h-4" />
-                Add Class
+                Tambah Kelas
               </Button>
             )}
           </div>
@@ -425,9 +425,9 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th className="py-3 px-4">Numeric Order</th>
-                    <th className="py-3 px-4">Display Name</th>
+                    <th className="py-3 px-4">Nama Tampilan</th>
                     <th className="py-3 px-4">Kode</th>
-                    <th className="py-3 px-4">Raw Name</th>
+                    <th className="py-3 px-4">Nama Asli</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -476,12 +476,12 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-xs text-slate-500">
-              Reusable school sections catalogue (e.g. A, B, C, or color-based sections).
+              Daftar rombel induk sekolah, misalnya A, B, C, atau nama kelompok.
             </p>
             {canManage && (
               <Button onClick={handleOpenCreateSection} className="flex items-center gap-1.5">
                 <Plus className="w-4 h-4" />
-                Add Section
+                Tambah Rombel
               </Button>
             )}
           </div>
@@ -491,7 +491,7 @@ export const ClassesSectionsModule: React.FC<ClassesSectionsModuleProps> = () =>
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th className="py-3 px-4">Section Name</th>
+                    <th className="py-3 px-4">Nama Rombel</th>
                     <th className="py-3 px-4">Kode</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>

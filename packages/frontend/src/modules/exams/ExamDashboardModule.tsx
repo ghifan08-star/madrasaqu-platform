@@ -274,7 +274,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             {stats ? stats.completed_exams : '—'}
           </p>
           <p className="text-[11px] text-emerald-600 font-medium mt-2">
-            Ready for marks finalization
+            Siap untuk finalisasi nilai
           </p>
         </Card>
 
@@ -288,7 +288,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             {stats ? stats.results_published : '—'}
           </p>
           <p className="text-[11px] text-slate-500 mt-2">
-            Certified report cards accessible
+            Rapor resmi tersedia
           </p>
         </Card>
 
@@ -302,7 +302,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             {stats && stats.average_percentage ? `${stats.average_percentage}%` : 'N/A'}
           </p>
           <p className="text-[11px] text-slate-500 mt-2">
-            School-wide assessment aggregate
+            Rekap asesmen seluruh sekolah
           </p>
         </Card>
       </div>
@@ -312,7 +312,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <Calendar className="w-4 h-4 text-brand-600" />
-            Active & Upcoming Examinations
+            Ujian Aktif dan Mendatang
           </h2>
           <Button
             variant="outline"
@@ -320,7 +320,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
             onClick={() => navigateTo('exam-master', 'Exam Master', 'Calendar')}
             className="flex items-center gap-1.5 text-xs"
           >
-            Manage Exams
+            Kelola Ujian
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -328,9 +328,9 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
         {recentExams.length === 0 ? (
           <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200">
             <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-xs text-slate-500">No exams configured for this Academic Session.</p>
+            <p className="text-xs text-slate-500">Belum ada ujian pada tahun ajaran ini.</p>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Go to <span className="font-semibold text-indigo-600">Exam Master</span> to define a new examination.
+              Buka <span className="font-semibold text-indigo-600">Exam Master</span> untuk membuat ujian baru.
             </p>
           </div>
         ) : (
@@ -341,7 +341,7 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
                   <th className="py-2.5 px-3">Nama Ujian</th>
                   <th className="py-2.5 px-3">Kode</th>
                   <th className="py-2.5 px-3">Type</th>
-                  <th className="py-2.5 px-3">Date Window</th>
+                  <th className="py-2.5 px-3">Rentang Tanggal</th>
                   <th className="py-2.5 px-3 text-center">Status</th>
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>

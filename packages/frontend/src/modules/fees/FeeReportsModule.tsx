@@ -111,7 +111,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
             Financial Audit & Analytics Reports
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative financial reports: daily receipts, head breakdown, class-wise receivables, and payment modes.
+            Laporan keuangan resmi: penerimaan harian, rincian jenis biaya, piutang per kelas, dan metode pembayaran.
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
           }`}
         >
           <PieChart className="w-4 h-4" />
-          Fee Head Breakdown
+          Rincian Jenis Biaya
         </button>
 
         <button
@@ -174,7 +174,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
           }`}
         >
           <Layers className="w-4 h-4" />
-          Class-wise Analysis
+          Analisis per Kelas
         </button>
 
         <button
@@ -186,7 +186,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
           }`}
         >
           <CreditCard className="w-4 h-4" />
-          Payment Mode Breakdown
+          Rincian Metode Pembayaran
         </button>
       </div>
 
@@ -238,26 +238,26 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                 <tr>
-                  <th className="px-4 py-3">Collection Date</th>
+                  <th className="px-4 py-3">Tanggal Penerimaan</th>
                   <th className="px-4 py-3 text-right">Cash ({symbol})</th>
                   <th className="px-4 py-3 text-right">UPI / QR ({symbol})</th>
                   <th className="px-4 py-3 text-right">Bank Transfer ({symbol})</th>
                   <th className="px-4 py-3 text-right">Card ({symbol})</th>
                   <th className="px-4 py-3 text-center">Receipts</th>
-                  <th className="px-4 py-3 text-right font-bold text-slate-900">Total Day Revenue ({symbol})</th>
+                  <th className="px-4 py-3 text-right font-bold text-slate-900">Penerimaan Hari Ini ({symbol})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                      Loading daily collections...
+                      Memuat penerimaan harian...
                     </td>
                   </tr>
                 ) : reportData.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                      No collections recorded in this period.
+                      Belum ada penerimaan pada periode ini.
                     </td>
                   </tr>
                 ) : (
@@ -288,7 +288,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
                 <tr>
                   <th className="px-4 py-3">Billing Month</th>
                   <th className="px-4 py-3 text-center">Transactions Count</th>
-                  <th className="px-4 py-3 text-right font-bold text-slate-900">Total Realized Revenue ({symbol})</th>
+                  <th className="px-4 py-3 text-right font-bold text-slate-900">Total Penerimaan Terealisasi ({symbol})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -351,11 +351,11 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                 <tr>
-                  <th className="px-4 py-3">Academic Class</th>
+                  <th className="px-4 py-3">Kelas Akademik</th>
                   <th className="px-4 py-3 text-center">Enrolled Students</th>
                   <th className="px-4 py-3 text-right">Invoiced ({symbol})</th>
                   <th className="px-4 py-3 text-right">Collected ({symbol})</th>
-                  <th className="px-4 py-3 text-right font-bold text-amber-700">Pending Dues ({symbol})</th>
+                  <th className="px-4 py-3 text-right font-bold text-amber-700">Tagihan Belum Lunas ({symbol})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -385,9 +385,9 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                 <tr>
-                  <th className="px-4 py-3">Payment Channel</th>
+                  <th className="px-4 py-3">Saluran Pembayaran</th>
                   <th className="px-4 py-3 text-center">Receipts Count</th>
-                  <th className="px-4 py-3 text-right font-bold text-slate-900">Total Volume ({symbol})</th>
+                  <th className="px-4 py-3 text-right font-bold text-slate-900">Total Transaksi ({symbol})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

@@ -152,16 +152,16 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <RotateCcw className="w-6 h-6 text-indigo-600" />
-            Fee Refunds & Adjustments Ledger
+            Daftar Pengembalian dan Penyesuaian Biaya
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative audit trail of processed refunds. Reverses student allocations and receipts.
+            Jejak audit pengembalian dana yang telah diproses beserta penyesuaian tagihan dan kuitansi siswa.
           </p>
         </div>
 
         <Button onClick={handleOpenAdd} className="flex items-center gap-1.5 text-xs">
           <Plus className="w-4 h-4" />
-          Process Fee Refund
+          Proses Pengembalian Dana
         </Button>
       </div>
 
@@ -174,7 +174,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                 <th className="px-4 py-3">Refund #</th>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3">Nama Siswa</th>
-                <th className="px-4 py-3">Payment Ref #</th>
+                <th className="px-4 py-3">Nomor Referensi Pembayaran</th>
                 <th className="px-4 py-3">Mode</th>
                 <th className="px-4 py-3 text-right">Jumlah Pengembalian ({symbol})</th>
                 <th className="px-4 py-3">Reason</th>
@@ -185,13 +185,13 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    Loading refunds records...
+                    Memuat data pengembalian dana...
                   </td>
                 </tr>
               ) : refunds.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    No refunds processed yet.
+                    Belum ada pengembalian dana yang diproses.
                   </td>
                 </tr>
               ) : (
@@ -238,7 +238,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
           )}
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">1. Select Payment Voucher *</label>
+            <label className="block font-semibold text-slate-700 mb-1">1. Pilih Bukti Pembayaran *</label>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input

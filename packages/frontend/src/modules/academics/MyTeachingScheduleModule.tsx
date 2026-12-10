@@ -190,12 +190,12 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
             </h2>
             {scheduleData?.master && (
               <Badge variant="indigo" className="font-mono text-xs">
-                V{scheduleData.master.version_no} (Active)
+                V{scheduleData.master.version_no} (Aktif)
               </Badge>
             )}
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Authoritative, derived weekly timetable schedule and assigned teaching responsibilities.
+            Jadwal mingguan dan tugas mengajar berdasarkan data penugasan yang tercatat.
           </p>
         </div>
 
@@ -355,7 +355,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
         <Card>
           <div className="text-center py-20 text-slate-400 text-xs flex items-center justify-center gap-2">
             <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
-            Loading your authoritative teaching schedule...
+            Memuat jadwal mengajar Anda...
           </div>
         </Card>
       ) : activeView === 'grid' ? (
@@ -365,9 +365,9 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
         !scheduleData?.master ? (
           <Card className="text-center py-16 space-y-3">
             <Clock className="w-12 h-12 text-slate-300 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-800">No Active Timetable Published</h3>
+            <h3 className="text-sm font-bold text-slate-800">Belum Ada Jadwal Aktif yang Diterbitkan</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              There is currently no active timetable version published for{' '}
+              Belum ada versi jadwal aktif yang diterbitkan untuk{' '}
               <strong>{scheduleData?.location?.location_name || 'this campus'}</strong> in{' '}
               <strong>{scheduleData?.session?.name || 'this session'}</strong>.
             </p>
@@ -540,7 +540,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
         allocations.length === 0 ? (
           <Card>
             <div className="text-center py-16 text-slate-400 text-xs">
-              No teaching allocations assigned for the selected session and campus.
+              Belum ada tugas mengajar pada tahun ajaran dan cabang yang dipilih.
             </div>
           </Card>
         ) : (
@@ -566,7 +566,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                   </div>
                   {r.is_primary_teacher && (
                     <Badge variant="emerald" className="text-[10px]">
-                      Primary Teacher
+                      Guru Utama
                     </Badge>
                   )}
                 </div>
@@ -585,7 +585,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                   <div className="flex items-center justify-between text-slate-600">
                     <span className="flex items-center gap-1.5 text-slate-400">
                       <MapPin className="w-3.5 h-3.5" />
-                      Campus Branch:
+                      Cabang Kampus:
                     </span>
                     <span className="font-medium text-slate-700">
                       {r.location_name}

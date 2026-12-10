@@ -260,7 +260,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <div>
               <h1 className="text-xl font-bold text-slate-900">Exam Reports & Analytics</h1>
               <p className="text-xs text-slate-500">
-                Institutional result ledgers, subject performance distributions & mark entry progress
+                Daftar hasil, sebaran capaian mata pelajaran, dan progres pengisian nilai
               </p>
             </div>
           </div>
@@ -303,7 +303,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               className="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-1 focus:ring-indigo-500"
             >
               {exams.length === 0 ? (
-                <option value="">No exams found</option>
+                <option value="">Belum ada ujian</option>
               ) : (
                 exams.map((ex) => (
                   <option key={ex.id} value={ex.id}>
@@ -365,20 +365,20 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                 <Award className="w-5 h-5" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">Active enrollments computed</p>
+            <p className="text-[11px] text-slate-400 mt-2">Penempatan aktif dihitung</p>
           </Card>
 
           <Card className="p-4 bg-white border-slate-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Class Average</p>
+                <p className="text-xs font-medium text-slate-500">Rata-rata Kelas</p>
                 <p className="text-2xl font-bold text-indigo-600 mt-1">{averagePercentage}%</p>
               </div>
               <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
                 <TrendingUp className="w-5 h-5" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">Aggregated across all subjects</p>
+            <p className="text-[11px] text-slate-400 mt-2">Gabungan seluruh mata pelajaran</p>
           </Card>
 
           <Card className="p-4 bg-white border-slate-200">
@@ -392,7 +392,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               </div>
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
-              {passedStudents} passed out of {totalLedgerStudents}
+              {passedStudents} lulus dari {totalLedgerStudents}
             </p>
           </Card>
 
@@ -425,7 +425,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
-            Class Result Ledger
+            Daftar Hasil Kelas
           </button>
           <button
             onClick={() => setActiveTab('analytics')}
@@ -436,7 +436,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            Subject Performance Analytics
+            Analisis Capaian Mata Pelajaran
           </button>
           <button
             onClick={() => setActiveTab('progress')}
@@ -475,19 +475,19 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                   <th className="py-3 px-4">Roll</th>
                   <th className="py-3 px-4">Nama Siswa</th>
                   <th className="py-3 px-4">NIS</th>
-                  <th className="py-3 px-4">Total Max</th>
-                  <th className="py-3 px-4">Total Obtained</th>
+                  <th className="py-3 px-4">Nilai Maksimum</th>
+                  <th className="py-3 px-4">Total Nilai Diperoleh</th>
                   <th className="py-3 px-4">Percentage</th>
                   <th className="py-3 px-4">Grade</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-center">Class Rank</th>
+                  <th className="py-3 px-4 text-center">Peringkat Kelas</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-slate-400">
-                      Loading class results ledger...
+                      Memuat daftar hasil kelas...
                     </td>
                   </tr>
                 ) : filteredLedger.length === 0 ? (
@@ -571,13 +571,13 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-slate-400">
-                      Loading subject performance analytics...
+                      Memuat analisis capaian mata pelajaran...
                     </td>
                   </tr>
                 ) : subjectPerformance.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-slate-400">
-                      No marks recorded yet for subjects under this examination.
+                      Belum ada nilai mata pelajaran yang dicatat untuk ujian ini.
                     </td>
                   </tr>
                 ) : (
@@ -633,7 +633,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                   <th className="py-3 px-4">Mata Pelajaran</th>
                   <th className="py-3 px-4">Max Marks</th>
                   <th className="py-3 px-4">Passing Marks</th>
-                  <th className="py-3 px-4">Total Students</th>
+                  <th className="py-3 px-4">Jumlah Siswa</th>
                   <th className="py-3 px-4">Marks Entered</th>
                   <th className="py-3 px-4">Menunggu</th>
                   <th className="py-3 px-4">Progress</th>
@@ -644,13 +644,13 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-400">
-                      Loading marks entry progress tracker...
+                      Memuat progres pengisian nilai...
                     </td>
                   </tr>
                 ) : marksProgress.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-400">
-                      No subjects configured in the exam structure for this class.
+                      Belum ada mata pelajaran pada struktur ujian kelas ini.
                     </td>
                   </tr>
                 ) : (

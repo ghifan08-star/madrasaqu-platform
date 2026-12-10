@@ -270,7 +270,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
             Outstanding Receivables & Defaulters
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time aging analysis, student fee ledgers, and accounts with pending dues.
+            Analisis umur tunggakan, catatan biaya siswa, dan akun dengan tagihan belum lunas.
           </p>
         </div>
 
@@ -283,19 +283,19 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
       {/* Summary KPI Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-4 border-l-4 border-l-amber-500">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Total Outstanding Receivables</span>
+          <span className="text-xs font-semibold text-slate-500 uppercase">Total Piutang Belum Lunas</span>
           <p className="text-2xl font-bold text-amber-600 mt-1">
             {format(totalOutstandingSum)}
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block">{duesList.length} students with active dues</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">{duesList.length} siswa dengan tagihan aktif</span>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-rose-500">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Total Overdue Amount</span>
+          <span className="text-xs font-semibold text-slate-500 uppercase">Total Tunggakan Lewat Jatuh Tempo</span>
           <p className="text-2xl font-bold text-rose-600 mt-1">
             {format(totalOverdueSum)}
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block">Past scheduled payment deadlines</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">Melewati tanggal jatuh tempo</span>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-indigo-500 flex flex-col justify-between">
@@ -397,13 +397,13 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                    Calculating student dues balances...
+                    Menghitung saldo tagihan siswa...
                   </td>
                 </tr>
               ) : duesList.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-emerald-600 font-medium">
-                    No outstanding dues found matching this filter criteria!
+                    Tidak ada tunggakan yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
@@ -442,7 +442,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-[11px] transition-colors"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        Student Ledger
+                        Catatan Biaya Siswa
                       </button>
                     </td>
                   </tr>
@@ -501,13 +501,13 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                   {loadingLedger ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                        Loading financial ledger entries...
+                        Memuat buku besar keuangan...
                       </td>
                     </tr>
                   ) : ledgerItems.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                        No financial transactions on record.
+                        Belum ada transaksi keuangan tercatat.
                       </td>
                     </tr>
                   ) : (
@@ -547,7 +547,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
 
             <div className="flex justify-between items-center pt-2">
               <span className="text-[11px] text-slate-400">
-                Audited ledger powered by double-entry relational accounting.
+                Buku besar dengan jejak audit dan pencatatan berpasangan.
               </span>
               <Button onClick={() => setIsLedgerOpen(false)} className="text-xs">
                 Tutup

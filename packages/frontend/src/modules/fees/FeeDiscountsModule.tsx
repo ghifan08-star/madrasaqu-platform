@@ -167,7 +167,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
             Discounts, Concessions & Waivers
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Apply merit scholarships, sibling discounts, and discretionary hardship fee waivers.
+            Terapkan beasiswa prestasi, potongan saudara kandung, atau keringanan biaya yang disetujui.
           </p>
         </div>
 
@@ -195,13 +195,13 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                    Loading concessions records...
+                    Memuat data potongan biaya...
                   </td>
                 </tr>
               ) : adjustments.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                    No concessions or fee waivers recorded. Click "Apply Concession / Waiver" to create one.
+                    Belum ada potongan atau keringanan biaya. Pilih “Terapkan Potongan / Keringanan” untuk menambahkannya.
                   </td>
                 </tr>
               ) : (
@@ -250,7 +250,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
           )}
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">1. Select Fee Invoice / Demand *</label>
+            <label className="block font-semibold text-slate-700 mb-1">1. Pilih Tagihan Biaya *</label>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
@@ -319,7 +319,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Concession Name *</label>
+              <label className="block font-semibold text-slate-700 mb-1">Nama Potongan *</label>
               <Input
                 type="text"
                 placeholder="contoh: Beasiswa prestasi 25%"
@@ -331,7 +331,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Concession Amount ({symbol}) *</label>
+            <label className="block font-semibold text-slate-700 mb-1">Jumlah Potongan ({symbol}) *</label>
             <Input
               type="number"
               min="1"

@@ -217,7 +217,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
             Exam Master
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Create and manage formal examinations, periodic assessments, and test codes for the academic year.
+            Buat dan kelola ujian, asesmen berkala, dan kode ujian pada tahun ajaran.
           </p>
         </div>
 
@@ -295,17 +295,17 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
       {/* Exams Table Card */}
       <Card className="overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-400">Loading examinations...</div>
+          <div className="py-12 text-center text-xs text-slate-400">Memuat ujian...</div>
         ) : exams.length === 0 ? (
           <div className="py-16 text-center">
             <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700">No Examinations Found</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Belum Ada Ujian</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 mb-4">
-              Get started by defining an examination (e.g. "Half Yearly Examination") for the active academic session.
+              Mulai dengan membuat ujian, misalnya “Ujian Tengah Semester”, untuk tahun ajaran aktif.
             </p>
             <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
               <Plus className="w-4 h-4 mr-1.5" />
-              Define New Exam
+              Buat Ujian Baru
             </Button>
           </div>
         ) : (
@@ -316,7 +316,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
                   <th className="py-3 px-4">Nama Ujian</th>
                   <th className="py-3 px-4">Kode</th>
                   <th className="py-3 px-4">Exam Type</th>
-                  <th className="py-3 px-4">Date Range</th>
+                  <th className="py-3 px-4">Rentang Tanggal</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Workflow Actions</th>
                   <th className="py-3 px-4 text-right">Kelola</th>
@@ -547,7 +547,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Exam Code</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Ujian</label>
               <Input
                 type="text"
                 placeholder="contoh: UTS-2026"
@@ -583,7 +583,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Akhir</label>
               <Input
                 type="date"
                 value={formData.end_date}
@@ -609,7 +609,7 @@ export const ExamMasterModule: React.FC<ExamMasterModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Description / Notes (Optional)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi / Catatan (Opsional)</label>
             <textarea
               rows={2}
               value={formData.description}

@@ -123,7 +123,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
           <div>
             <h1 className="text-xl font-bold text-slate-900">Communication Delivery Reports</h1>
             <p className="text-xs text-slate-500">
-              Audit delivery status, individual read timestamps, and acknowledgments
+              Tinjau status pengiriman, waktu baca, dan konfirmasi penerima
             </p>
           </div>
         </div>
@@ -152,7 +152,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
       <Card className="p-4 bg-white border-slate-200 flex flex-col md:flex-row items-center gap-4">
         <div className="w-full md:w-1/3">
           <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Select Communication Notice:
+            Pilih Pengumuman:
           </label>
           <select
             value={selectedCommId}
@@ -185,7 +185,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <Card className="p-4 bg-white border-slate-200">
-          <span className="text-xs font-medium text-slate-500">Total Recipients</span>
+          <span className="text-xs font-medium text-slate-500">Jumlah Penerima</span>
           <div className="mt-2 text-2xl font-bold text-slate-900">
             {report?.total_recipients ?? 0}
           </div>
@@ -223,7 +223,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
         </Card>
 
         <Card className="p-4 bg-white border-slate-200">
-          <span className="text-xs font-medium text-slate-500">Failed / Pending</span>
+          <span className="text-xs font-medium text-slate-500">Gagal / Menunggu</span>
           <div className="mt-2 text-2xl font-bold text-slate-700">
             {(report?.failed_count ?? 0) + (report?.pending_count ?? 0)}
           </div>
@@ -239,7 +239,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
               Recipient Delivery & Interaction Ledger
             </h2>
             <p className="text-xs text-slate-500">
-              Per-recipient delivery timestamps, read state, and acknowledgment status
+              Waktu kirim, status baca, dan konfirmasi untuk setiap penerima
             </p>
           </div>
 
@@ -259,7 +259,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-2xs">
               <tr>
                 <th className="px-4 py-3">Recipient</th>
-                <th className="px-4 py-3">Role / Type</th>
+                <th className="px-4 py-3">Peran / Jenis</th>
                 <th className="px-4 py-3">Channel</th>
                 <th className="px-4 py-3">Delivery Status</th>
                 <th className="px-4 py-3">Read Status</th>
@@ -273,13 +273,13 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
                     <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-brand-600" />
-                    Loading delivery records...
+                    Memuat data pengiriman...
                   </td>
                 </tr>
               ) : filteredRecipients.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
-                    No recipient records found for this communication.
+                    Belum ada data penerima untuk komunikasi ini.
                   </td>
                 </tr>
               ) : (
@@ -320,7 +320,7 @@ export const DeliveryReportsModule: React.FC<DeliveryReportsModuleProps> = ({
                       ) : rec.acknowledgement_status === 'PENDING' ? (
                         <Badge variant="amber">MENUNGGU</Badge>
                       ) : (
-                        <span className="text-slate-400">Not Required</span>
+                        <span className="text-slate-400">Tidak Wajib</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-500">

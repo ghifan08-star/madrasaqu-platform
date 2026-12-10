@@ -146,7 +146,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
           <div>
             <h1 className="text-xl font-bold text-slate-900">Communication History</h1>
             <p className="text-xs text-slate-500">
-              Audit ledger and historical delivery status of all outgoing school communications
+              Jejak audit dan riwayat pengiriman komunikasi sekolah
             </p>
           </div>
         </div>
@@ -231,7 +231,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               onChange={(e) => setLocationId(e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800"
             >
-              <option value="">All Branches</option>
+              <option value="">Semua Cabang</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.location_name}
@@ -243,7 +243,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
 
         {/* Date Filter row */}
         <div className="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs">
-          <span className="text-slate-500 font-medium">Date Range:</span>
+          <span className="text-slate-500 font-medium">Rentang Tanggal:</span>
           <input
             type="date"
             value={startDate}
@@ -270,7 +270,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               }}
               className="text-2xs text-slate-500 hover:text-slate-800 underline ml-2"
             >
-              Reset Filters
+              Atur Ulang Filter
             </button>
           )}
         </div>
@@ -303,7 +303,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
               ) : communications.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-slate-400">
-                    No communication history records match your filters.
+                    Tidak ada riwayat komunikasi yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (

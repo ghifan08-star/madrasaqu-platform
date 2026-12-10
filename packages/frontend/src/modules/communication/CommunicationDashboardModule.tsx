@@ -269,7 +269,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
           <div className="mt-2 text-2xl font-bold text-amber-700">
             {stats?.unacknowledged_count ?? 0}
           </div>
-          <p className="mt-1 text-2xs text-slate-400">Action pending by recipients</p>
+          <p className="mt-1 text-2xs text-slate-400">Tindakan penerima masih menunggu</p>
         </Card>
 
         {/* In-App Delivery Status */}
@@ -280,7 +280,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-lg font-bold text-brand-700">IN-APP ACTIVE</div>
+          <div className="mt-2 text-lg font-bold text-brand-700">AKTIF DI APLIKASI</div>
           <p className="mt-1 text-2xs text-slate-400">SMS / WhatsApp / Email: Coming Soon</p>
         </Card>
       </div>
@@ -289,9 +289,9 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
       <Card className="p-4 bg-gradient-to-r from-brand-700 to-brand-900 text-white shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-bold tracking-wide">END-TO-END COMMUNICATION WORKFLOW</h2>
+            <h2 className="text-sm font-bold tracking-wide">ALUR KOMUNIKASI SEKOLAH</h2>
             <p className="text-xs text-brand-100 mt-0.5">
-              Create Notice → Target Audience → Compose & Preview → Send/Schedule → In-App Delivery → Track Read & Ack
+              Buat Pengumuman → Pilih Penerima → Tulis dan Pratinjau → Kirim/Jadwalkan → Pantau Penerimaan
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -336,7 +336,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
             onClick={() => navigateTo('communication_history', 'Communication History', 'Clock')}
             icon={<ArrowRight className="w-4 h-4" />}
           >
-            View All History
+            Lihat Semua Riwayat
           </Button>
         </div>
 
@@ -347,7 +347,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
                 <th className="px-4 py-3">Communication Title</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Audience Target</th>
-                <th className="px-4 py-3">Branch Scope</th>
+                <th className="px-4 py-3">Cakupan Cabang</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-center">Recipients</th>
                 <th className="px-4 py-3 text-center">Read / Ack</th>
@@ -365,7 +365,7 @@ export const CommunicationDashboardModule: React.FC<CommunicationDashboardModule
               ) : recentCommunications.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-slate-400">
-                    No communications found. Start by composing a notice!
+                    Belum ada komunikasi. Mulai dengan menulis pengumuman.
                   </td>
                 </tr>
               ) : (

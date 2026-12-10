@@ -254,7 +254,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             Examination Results Ledger
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Calculated score aggregates, weighted percentages, grading allocation, and official result publishing.
+            Rekap nilai, persentase berbobot, predikat, dan penerbitan hasil resmi.
           </p>
         </div>
 
@@ -267,7 +267,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
               className="flex items-center gap-1.5 text-brand-700 border-brand-200 bg-brand-50 hover:bg-brand-100"
             >
               <FileText className="w-3.5 h-3.5" />
-              View Report Cards
+              Lihat Rapor
             </Button>
           )}
 
@@ -364,7 +364,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
         {/* Search */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Search Student</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Cari Siswa</label>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -381,7 +381,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
         <div className="text-center sm:text-left sm:pl-3">
-          <span className="text-[11px] text-slate-500 font-medium">Total Candidates</span>
+          <span className="text-[11px] text-slate-500 font-medium">Jumlah Peserta</span>
           <p className="text-lg font-bold text-slate-900">{totalStudents}</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
@@ -397,7 +397,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
           <p className="text-lg font-bold text-brand-800">{passRate}%</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
-          <span className="text-[11px] text-amber-600 font-medium">Pending Marks</span>
+          <span className="text-[11px] text-amber-600 font-medium">Nilai Belum Diisi</span>
           <p className={`text-lg font-bold ${pendingMarks > 0 ? 'text-amber-600' : 'text-slate-700'}`}>
             {pendingMarks}
           </p>
@@ -412,7 +412,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             <div>
               <span className="font-bold text-emerald-950 text-sm">Official Results Published</span>
               <p className="text-emerald-700 text-[11px] mt-0.5">
-                Examination results are officially certified and permanently recorded. Official student report cards can now be generated and printed.
+                Hasil ujian telah disahkan dan tersimpan. Rapor siswa kini dapat dibuat dan dicetak.
               </p>
             </div>
           </div>
@@ -423,7 +423,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             className="whitespace-nowrap flex items-center gap-1.5"
           >
             <FileText className="w-3.5 h-3.5" />
-            Open Student Report Cards
+            Buka Rapor Siswa
           </Button>
         </div>
       ) : results.length > 0 ? (
@@ -433,7 +433,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             <div>
               <span className="font-bold text-blue-950 text-sm">Results Ledger (Draft Preview)</span>
               <p className="text-blue-700 text-[11px] mt-0.5">
-                These scores and grades are computed dynamically from entered marks. Click <strong>Publish Results</strong> to finalize records and certify official report cards.
+                Nilai dan predikat ini dihitung dari nilai yang dimasukkan. Pilih <strong>Publish Results</strong> untuk memfinalisasi data dan mengesahkan rapor resmi.
               </p>
             </div>
           </div>
@@ -454,7 +454,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
         <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-            <span><strong>Marks Entry Incomplete:</strong> {pendingMarks} student subject marks are still unentered.</span>
+            <span><strong>Marks Entry Incomplete:</strong> {pendingMarks} nilai mata pelajaran siswa belum diisi.</span>
           </div>
           <Button
             variant="outline"
@@ -462,7 +462,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             onClick={handleNavigateToMarksEntry}
             className="h-7 text-xs text-amber-800 border-amber-300 hover:bg-amber-100 whitespace-nowrap"
           >
-            Go to Marks Entry
+            Buka Pengisian Nilai
           </Button>
         </div>
       )}
@@ -501,9 +501,9 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
         ) : filteredResults.length === 0 ? (
           <div className="py-16 text-center">
             <Award className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700">No Examination Results</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Belum Ada Hasil Ujian</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 mb-4">
-              Select an exam and class with entered marks to compute the results ledger.
+              Pilih ujian dan kelas yang nilainya telah diisi untuk menghitung hasil.
             </p>
           </div>
         ) : (
@@ -713,12 +713,12 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
               <span className="font-bold text-slate-900">{classes.find((c) => c.id === selectedClassId)?.display_name || 'Class'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500 font-medium">Total Candidates:</span>
+              <span className="text-slate-500 font-medium">Jumlah Peserta:</span>
               <span className="font-bold text-slate-900">{totalStudents} Students</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500 font-medium">Performance:</span>
-              <span className="font-bold text-emerald-700">{passRate}% Pass ({passedStudents} Passed / {failedStudents} Failed)</span>
+              <span className="font-bold text-emerald-700">{passRate}% Pass ({passedStudents} Passed / {failedStudents} Gagal)</span>
             </div>
           </div>
 
@@ -726,7 +726,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>Warning:</strong> {pendingMarks} student marks are still unentered. Unentered subjects will count as unobtained marks.
+                <strong>Warning:</strong> {pendingMarks} nilai siswa belum diisi. Mata pelajaran kosong akan dihitung sebagai nilai yang belum diperoleh.
               </span>
             </div>
           )}

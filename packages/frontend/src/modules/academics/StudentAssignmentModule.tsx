@@ -442,7 +442,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
         <ShieldAlert className="w-12 h-12 text-rose-500 mx-auto mb-3" />
         <h2 className="text-base font-bold text-slate-800">Access Restricted</h2>
         <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-          You lack the required <span className="font-mono text-rose-700 bg-rose-50 px-1 py-0.5 rounded">students.class_assign</span> permission.
+          Anda belum memiliki izin <span className="font-mono text-rose-700 bg-rose-50 px-1 py-0.5 rounded">students.class_assign</span> permission.
           Only authorized admission officers, branch administrators, and directors may manage student class/section assignments.
         </p>
       </Card>
@@ -456,10 +456,10 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-teal-600" />
-            Student Academic Class Assignment
+            Penempatan Kelas Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative operational workflow for placing students into academic sessions, campuses, classes, and sections.
+            Tempatkan siswa pada tahun ajaran, cabang, kelas, dan rombel.
           </p>
         </div>
       </div>
@@ -528,7 +528,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1 flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-teal-600" />
-              2. Branch / Campus
+              2. Cabang / Kampus
             </label>
             <select
               value={selectedLocationId}
@@ -552,7 +552,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1 flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-teal-600" />
-              3. Class
+              3. Kelas
             </label>
             <select
               value={selectedClassId}
@@ -578,7 +578,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-teal-600" />
-              4. Configured Section
+              4. Rombel yang Tersedia
             </label>
             <select
               value={selectedSectionId}
@@ -590,7 +590,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               disabled={loadingSections || availableClassSections.length === 0}
             >
               {availableClassSections.length === 0 ? (
-                <option value="">No sections configured for this class</option>
+                <option value="">Belum ada rombel untuk kelas ini</option>
               ) : (
                 availableClassSections.map(cs => {
                   const secName = (cs.section?.name || (cs as any).section_name || '').trim();
@@ -610,7 +610,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
       {/* Section Summary Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-teal-50/60 border border-teal-200/80 rounded-lg text-xs">
         <div className="flex items-center gap-2 text-teal-900 font-semibold">
-          <span>Active View:</span>
+          <span>Tampilan Aktif:</span>
           <span className="font-bold text-teal-700">
             {currentSession?.name} • {currentLocation?.location_name} • {currentClass?.display_name}
             {currentSection ? ` — Section ${currentSection.name}` : ' (No section selected)'}
@@ -629,16 +629,16 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <UserPlus className="w-4 h-4 text-teal-600" />
-              Available Students for Enrollment
+              Siswa Tersedia untuk Penempatan
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Select students from the school directory to assign and enroll into {currentClass?.display_name} - Rombel {currentSection?.name || '...'}.
+              Pilih siswa dari data induk untuk ditempatkan pada {currentClass?.display_name} - Rombel {currentSection?.name || '...'}.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-xs text-slate-500">
-              Selected: <strong className="text-teal-700">{selectedStudentIds.size}</strong> student(s)
+              Selected: <strong className="text-teal-700">{selectedStudentIds.size}</strong> siswa
             </span>
             <Button
               onClick={handleBulkEnroll}
@@ -705,25 +705,25 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               {loadingAvailable ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    Loading available students...
+                    Memuat siswa tersedia...
                   </td>
                 </tr>
               ) : availableClassSections.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-rose-500 font-medium">
-                    No sections configured for this class for the selected academic session.
+                    Belum ada rombel untuk kelas ini pada tahun ajaran yang dipilih.
                   </td>
                 </tr>
               ) : !selectedSectionId ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    Please select a configured section above to view available students.
+                    Pilih rombel yang tersedia di atas untuk melihat siswa.
                   </td>
                 </tr>
               ) : availableStudents.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    All eligible students are already enrolled or no eligible students are available.
+                    Semua siswa yang memenuhi syarat sudah ditempatkan, atau belum ada siswa tersedia.
                   </td>
                 </tr>
               ) : (
@@ -761,7 +761,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
                           </Badge>
                         ) : (
                           <Badge variant="emerald">
-                            Not Enrolled
+                            Belum Ditempatkan
                           </Badge>
                         )}
                       </td>
@@ -785,7 +785,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               Currently Enrolled Students ({enrollments.length})
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Authoritative enrollments registered in student_academic_enrollments for this academic context.
+              Penempatan resmi tercatat pada data akademik untuk konteks ini.
             </p>
           </div>
 
@@ -805,11 +805,11 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                <th className="py-3 px-4">Roll No.</th>
+                <th className="py-3 px-4">Nomor Absen</th>
                 <th className="py-3 px-4">NIS</th>
                 <th className="py-3 px-4">Nama Siswa</th>
                 <th className="py-3 px-4">Enrollment Status</th>
-                <th className="py-3 px-4">Enrolled Date</th>
+                <th className="py-3 px-4">Tanggal Penempatan</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -817,19 +817,19 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               {loadingEnrollments ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading student enrollments...
+                    Memuat penempatan siswa...
                   </td>
                 </tr>
               ) : availableClassSections.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-rose-500 font-medium">
-                    Target class has no configured sections for this academic session.
+                    Kelas tujuan belum memiliki rombel pada tahun ajaran ini.
                   </td>
                 </tr>
               ) : filteredEnrollments.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No students are currently enrolled in this class and section. Select available students above and click "Enroll Selected Students".
+                    Belum ada siswa pada kelas dan rombel ini. Pilih siswa di atas, lalu pilih “Tempatkan Siswa”.
                   </td>
                 </tr>
               ) : (
@@ -927,7 +927,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
               {transferTarget?.class?.display_name} — Rombel {transferTarget?.section?.name} (Roll: {transferTarget?.roll_number || 'N/A'})
             </p>
             <p className="text-[11px] text-slate-400">
-              Transfer preserves the historical record with end date and creates a new active enrollment.
+              Pemindahan menyimpan riwayat lama beserta tanggal akhir dan membuat penempatan aktif baru.
             </p>
           </div>
 
@@ -948,14 +948,14 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Target Section</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Rombel Tujuan</label>
             <select
               value={transferForm.target_section_id}
               onChange={e => setTransferForm({ ...transferForm, target_section_id: e.target.value })}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white text-slate-800"
               required
             >
-              <option value="">Select target section...</option>
+              <option value="">Pilih rombel tujuan...</option>
               {sections.map(s => (
                 <option key={s.id} value={s.id}>
                   Rombel {s.name}
@@ -990,11 +990,11 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
       >
         <div className="space-y-4">
           <p className="text-xs text-slate-600">
-            Are you sure you want to end this student's enrollment in{' '}
+            Yakin ingin mengakhiri penempatan siswa ini pada{' '}
             <strong>
               {endTarget?.class?.display_name} — Rombel {endTarget?.section?.name}
             </strong>
-            ? The historical enrollment record will be preserved with status <strong>WITHDRAWN</strong>.
+            ? Riwayat penempatan sebelumnya akan tetap tersimpan dengan status <strong>WITHDRAWN</strong>.
           </p>
 
           <div>
@@ -1032,7 +1032,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
 
           <div className="space-y-3">
             {studentHistoryRecords.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-4 text-center">No history records found.</p>
+              <p className="text-xs text-slate-400 italic py-4 text-center">Belum ada riwayat.</p>
             ) : (
               studentHistoryRecords.map(h => (
                 <div
@@ -1070,7 +1070,7 @@ export const StudentAssignmentModule: React.FC<StudentAssignmentModuleProps> = (
 
           <div className="flex justify-end pt-4 border-t border-slate-100">
             <Button variant="ghost" onClick={() => setIsHistoryModalOpen(false)}>
-              Close History
+              Tutup Riwayat
             </Button>
           </div>
         </div>

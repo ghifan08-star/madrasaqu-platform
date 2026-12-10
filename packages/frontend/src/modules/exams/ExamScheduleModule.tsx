@@ -319,7 +319,7 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
             Exam Schedule
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Build and publish the examination timetable, room venues, and date windows with automatic clash prevention.
+            Susun dan terbitkan jadwal ujian, ruang, dan tanggal dengan pemeriksaan bentrok.
           </p>
         </div>
 
@@ -406,13 +406,13 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
       {/* Schedule Table */}
       <Card className="overflow-hidden">
         {loading ? (
-          <div className="py-12 text-center text-xs text-slate-400">Loading examination schedule...</div>
+          <div className="py-12 text-center text-xs text-slate-400">Memuat jadwal ujian...</div>
         ) : schedules.length === 0 ? (
           <div className="py-16 text-center">
             <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700">No Exam Schedule Entries Found</h3>
+            <h3 className="text-sm font-semibold text-slate-700">Belum Ada Jadwal Ujian</h3>
             <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-              Schedule subject papers with dates and time slots for students and invigilators.
+              Jadwalkan mata pelajaran, tanggal, dan waktu ujian bagi siswa serta pengawas.
             </p>
             <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
               <Plus className="w-4 h-4 mr-1.5" />
@@ -424,7 +424,7 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Exam Date & Day</th>
+                  <th className="py-3 px-4">Tanggal dan Hari Ujian</th>
                   <th className="py-3 px-4">Time Window</th>
                   <th className="py-3 px-4">Mata Pelajaran</th>
                   <th className="py-3 px-4">Kelas dan Rombel</th>
@@ -574,7 +574,7 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white"
               required
             >
-              <option value="">-- Select Subject --</option>
+              <option value="">-- Pilih Mata Pelajaran --</option>
               {availableSubjects.map((sub) => (
                 <option key={sub.id} value={sub.id}>
                   {sub.name} {sub.code ? `(${sub.code})` : ''}
@@ -584,7 +584,7 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Exam Date</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Ujian</label>
             <Input
               type="date"
               value={formData.exam_date}
@@ -637,7 +637,7 @@ export const ExamScheduleModule: React.FC<ExamScheduleModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Student Instructions</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Petunjuk untuk Siswa</label>
             <Input
               type="text"
               placeholder="contoh: Bawa alat tulis; telepon genggam tidak diperbolehkan"

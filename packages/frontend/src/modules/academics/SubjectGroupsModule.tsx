@@ -143,7 +143,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <FolderTree className="w-5 h-5 text-teal-600" />
-            Subject Groups Master
+            Data Induk Kelompok Mata Pelajaran
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Configurable academic clusters (e.g. Core Subjects, Science Electives). Zero comma-separated values.
@@ -156,7 +156,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
             className="self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            Add Subject Group
+            Tambah Kelompok Mata Pelajaran
           </Button>
         )}
       </div>
@@ -185,7 +185,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Group Name</th>
+                <th className="py-3 px-4">Nama Kelompok</th>
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4">Included Subjects</th>
@@ -197,13 +197,13 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    Loading subject groups...
+                    Memuat kelompok mata pelajaran...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
-                    No subject groups found.
+                    Belum ada kelompok mata pelajaran.
                   </td>
                 </tr>
               ) : (
@@ -227,7 +227,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400 italic">No subjects linked</span>
+                          <span className="text-slate-400 italic">Belum ada mata pelajaran terhubung</span>
                         )}
                       </div>
                     </td>
@@ -280,7 +280,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
           )}
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">Group Name *</label>
+            <label className="text-xs font-semibold text-slate-700 block mb-1">Nama Kelompok *</label>
             <Input
               required
               value={formData.name}
@@ -311,7 +311,7 @@ export const SubjectGroupsModule: React.FC<SubjectGroupsModuleProps> = () => {
 
           <div>
             <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-              Select Subjects Included in Group
+              Pilih Mata Pelajaran dalam Kelompok
             </label>
             <div className="border border-slate-200 rounded-lg p-2.5 max-h-48 overflow-y-auto space-y-1.5 bg-slate-50">
               {subjects.map(sub => {

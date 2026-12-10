@@ -128,7 +128,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             Attendance History & Records
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Historical attendance logs with date range filtering, individual status records, and percentage metrics.
+            Riwayat presensi dengan filter tanggal, status per orang, dan persentase.
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            Student History
+            Riwayat Presensi Siswa
           </button>
           <button
             type="button"
@@ -156,7 +156,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            Staff History
+            Riwayat Presensi Pegawai
           </button>
         </div>
       </div>
@@ -220,7 +220,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
             </>
           ) : (
             <div className="md:col-span-2 flex items-center pt-5 text-xs text-slate-500">
-              Filtering across all branch staff members
+              Menyaring pegawai di seluruh cabang
             </div>
           )}
 
@@ -247,7 +247,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
           <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center">
-            <div className="text-xs text-slate-500 font-medium">Total Records</div>
+            <div className="text-xs text-slate-500 font-medium">Jumlah Data</div>
             <div className="text-xl font-bold text-slate-800 mt-0.5">{summary.total_count}</div>
           </div>
           <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 text-center">
@@ -298,12 +298,12 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
         {loading ? (
           <div className="p-12 text-center text-slate-500 text-xs flex flex-col items-center gap-2">
             <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
-            <span>Loading attendance history...</span>
+            <span>Memuat riwayat presensi...</span>
           </div>
         ) : filteredRecords.length === 0 ? (
           <div className="p-12 text-center text-slate-500 text-xs">
             <FileText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="font-medium text-slate-700">No attendance history records found for the selected filters.</p>
+            <p className="font-medium text-slate-700">Belum ada riwayat presensi untuk filter yang dipilih.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -315,7 +315,7 @@ export const AttendanceHistoryModule: React.FC<AttendanceHistoryModuleProps> = (
                   <th className="py-3 px-4">Person</th>
                   <th className="py-3 px-4 w-28">Context</th>
                   <th className="py-3 px-4 w-28">Status</th>
-                  <th className="py-3 px-4 w-32">Time Details</th>
+                  <th className="py-3 px-4 w-32">Rincian Waktu</th>
                   <th className="py-3 px-4 w-48">Remarks</th>
                 </tr>
               </thead>

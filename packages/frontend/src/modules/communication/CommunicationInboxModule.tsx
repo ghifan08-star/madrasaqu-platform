@@ -133,7 +133,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
           <div>
             <h1 className="text-xl font-bold text-slate-900">My Messages & Inbox</h1>
             <p className="text-xs text-slate-500">
-              Personal in-app notices, academic announcements, and circulars for {userContext?.username || 'User'}
+              Pemberitahuan pribadi, pengumuman akademik, dan surat edaran untuk {userContext?.username || 'User'}
             </p>
           </div>
         </div>
@@ -168,7 +168,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          All Notices ({inboxItems.length})
+          Semua Pengumuman ({inboxItems.length})
         </button>
 
         <button
@@ -204,7 +204,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
         ) : inboxItems.length === 0 ? (
           <Card className="p-12 text-center text-slate-400 bg-white border-slate-200">
             <Inbox className="w-8 h-8 mx-auto mb-3 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-600">No messages found.</p>
+            <p className="text-sm font-semibold text-slate-600">Belum ada pesan.</p>
             <p className="text-xs text-slate-400 mt-1">
               {tabFilter === 'UNREAD'
                 ? 'You have caught up with all school communications!'
@@ -245,7 +245,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
                     </p>
 
                     <div className="flex items-center gap-4 text-2xs text-slate-400 pt-1">
-                      <span>Received: {formatIndonesianDate(item.sent_at)}</span>
+                      <span>Diterima: {formatIndonesianDate(item.sent_at)}</span>
                       {comm?.location?.location_name && (
                         <span>Campus: {comm.location.location_name}</span>
                       )}
@@ -315,7 +315,7 @@ export const CommunicationInboxModule: React.FC<CommunicationInboxModuleProps> =
               <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between">
                 <div>
                   <div className="text-xs font-bold text-purple-900">
-                    Official Acknowledgement Required
+                    Wajib Konfirmasi Penerimaan
                   </div>
                   <div className="text-2xs text-purple-700">
                     {selectedNotice.acknowledgement_status === 'ACKNOWLEDGED'

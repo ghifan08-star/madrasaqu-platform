@@ -435,13 +435,13 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 <form onSubmit={handleSubmitPayment} className="pt-4 border-t border-slate-200 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Mode *</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Metode Pembayaran *</label>
                       <select
                         value={paymentMode}
                         onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
                         className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 font-medium"
                       >
-                        <option value="UPI">UPI / QR Code</option>
+                        <option value="UPI">Referensi Transfer / Kode QR</option>
                         <option value="CASH">Cash</option>
                         <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
                         <option value="CARD">Debit / Credit Card</option>
@@ -451,7 +451,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Date *</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pembayaran *</label>
                       <Input
                         type="date"
                         value={paymentDate}
@@ -493,7 +493,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   {/* Summary Bar & Button */}
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-slate-900 text-white rounded-xl">
                     <div>
-                      <span className="text-xs text-slate-400">Total Tendered Amount:</span>
+                      <span className="text-xs text-slate-400">Total Uang Diterima:</span>
                       <p className="text-2xl font-bold text-emerald-400 mt-0.5">
                         {format(totalPaymentAmount)}
                       </p>
@@ -544,7 +544,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
 
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div>
-                  <span className="text-slate-400">Receipt No:</span>
+                  <span className="text-slate-400">Nomor Kuitansi:</span>
                   <p className="font-bold font-mono text-slate-900">{completedReceipt.receipt_number}</p>
                 </div>
                 <div>
@@ -552,7 +552,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   <p className="font-bold text-slate-900">{completedReceipt.receipt_date}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Student:</span>
+                  <span className="text-slate-400">Siswa:</span>
                   <p className="font-bold text-slate-900">
                     {completedReceipt.student?.full_name || completedReceipt.student?.first_name}
                   </p>
@@ -570,7 +570,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Payment Mode:</span>
+                  <span className="text-slate-400">Metode Pembayaran:</span>
                   <p className="font-bold text-slate-900">
                     {completedReceipt.payment?.payment_mode || 'Cash'}
                   </p>
@@ -578,7 +578,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
               </div>
 
               <div className="pt-3 border-t border-slate-200 flex justify-between items-center text-sm font-bold">
-                <span>Total Amount Received:</span>
+                <span>Jumlah Diterima:</span>
                 <span className="text-emerald-700 text-base">
                   {format(completedReceipt.total_amount)}
                 </span>

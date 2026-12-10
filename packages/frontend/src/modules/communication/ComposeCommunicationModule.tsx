@@ -297,9 +297,9 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               <Send className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Compose School Notice</h1>
+              <h1 className="text-xl font-bold text-slate-900">Tulis Pengumuman Sekolah</h1>
               <p className="text-xs text-slate-500">
-                Draft, target, preview and send school communications with verifiable in-app delivery
+                Tulis, pratinjau, dan kirim komunikasi sekolah dengan status penerimaan yang dapat diperiksa
               </p>
             </div>
           </div>
@@ -398,8 +398,8 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
       {currentStep === 1 && (
         <Card className="p-6 bg-white border-slate-200 space-y-4">
           <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900">Step 1: Communication Details</h2>
-            <p className="text-xs text-slate-500">Configure type, priority, and branch scope</p>
+            <h2 className="text-sm font-bold text-slate-900">Langkah 1: Rincian Komunikasi</h2>
+            <p className="text-xs text-slate-500">Atur jenis, prioritas, dan cakupan cabang</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -413,8 +413,8 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
               >
                 <option value="NOTICE">Official Notice</option>
-                <option value="ANNOUNCEMENT">School Announcement</option>
-                <option value="GENERAL_MESSAGE">General Message</option>
+                <option value="ANNOUNCEMENT">Pengumuman Sekolah</option>
+                <option value="GENERAL_MESSAGE">Pesan Umum</option>
                 <option value="ACADEMIC">Academic Circular</option>
                 <option value="FEE">Informasi Biaya</option>
                 <option value="ATTENDANCE">Attendance Alert</option>
@@ -442,14 +442,14 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Branch / Campus Scope
+                Cakupan Cabang / Kampus
               </label>
               <select
                 value={locationId}
                 onChange={(e) => setLocationId(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
               >
-                <option value="">All Branches (School-wide)</option>
+                <option value="">Semua Cabang (Seluruh Sekolah)</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.location_name} ({b.location_code})
@@ -478,7 +478,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Communication Title / Subject *
+              Judul / Subjek Komunikasi *
             </label>
             <Input
               value={title}
@@ -495,7 +495,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(2)}
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              Continue to Audience
+              Lanjut ke Penerima
             </Button>
           </div>
         </Card>
@@ -508,7 +508,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             <div>
               <h2 className="text-sm font-bold text-slate-900">Step 2: Audience Targeting</h2>
               <p className="text-xs text-slate-500">
-                Audience is resolved dynamically from active enrollments and user relations
+                Penerima ditentukan dari penempatan aktif dan hubungan pengguna
               </p>
             </div>
             <Badge variant="primary">
@@ -526,13 +526,13 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 onChange={(e) => setAudienceType(e.target.value as AudienceType)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-xs bg-white text-slate-800 focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
               >
-                <option value="ENTIRE_SCHOOL">Entire School (All Users)</option>
+                <option value="ENTIRE_SCHOOL">Seluruh Sekolah (Semua Pengguna)</option>
                 <option value="PARENTS">Parents / Guardians</option>
                 <option value="STUDENTS">Students (Enrolled)</option>
                 <option value="TEACHERS">Teaching Faculty</option>
-                <option value="STAFF">All Staff & Faculty</option>
-                <option value="CLASS">Specific Class</option>
-                <option value="SECTION">Specific Section</option>
+                <option value="STAFF">Semua Guru dan Pegawai</option>
+                <option value="CLASS">Kelas Tertentu</option>
+                <option value="SECTION">Rombel Tertentu</option>
                 <option value="SPECIFIC_USERS">Individual Specific Users</option>
               </select>
             </div>
@@ -582,7 +582,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             {audienceType === 'SPECIFIC_USERS' && (
               <div className="col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Select Specific Individuals
+                  Pilih Pengguna Tertentu
                 </label>
                 <select
                   multiple
@@ -599,7 +599,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                     </option>
                   ))}
                 </select>
-                <p className="text-2xs text-slate-400 mt-1">Hold Ctrl/Cmd to select multiple users</p>
+                <p className="text-2xs text-slate-400 mt-1">Tahan Ctrl/Cmd untuk memilih beberapa pengguna</p>
               </div>
             )}
           </div>
@@ -608,7 +608,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-slate-700">
-                Resolved Recipients Preview (Sample of {previewTotal})
+                Pratinjau Penerima (Contoh dari {previewTotal})
               </span>
               <button
                 type="button"
@@ -621,7 +621,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
             {previewSample.length === 0 ? (
               <p className="text-xs text-slate-400 italic">
-                No recipients match the selected criteria. Adjust class or filters.
+                Tidak ada penerima yang sesuai. Ubah kelas atau filter.
               </p>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -642,7 +642,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(1)}
               icon={<ArrowLeft className="w-4 h-4" />}
             >
-              Back to Details
+              Kembali ke Rincian
             </Button>
 
             <Button
@@ -651,7 +651,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(3)}
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              Continue to Message
+              Lanjut ke Pesan
             </Button>
           </div>
         </Card>
@@ -663,7 +663,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900">Step 3: Message Composition</h2>
-              <p className="text-xs text-slate-500">Draft message or load from pre-built template</p>
+              <p className="text-xs text-slate-500">Tulis draf pesan atau gunakan templat</p>
             </div>
 
             {templates.length > 0 && (
@@ -689,7 +689,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Message Subject / Header *
+              Subjek / Judul Pesan *
             </label>
             <Input
               value={title}
@@ -718,7 +718,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 Wajib Dikonfirmasi
               </div>
               <div className="text-2xs text-slate-500">
-                Require recipients to click an "Acknowledge" button upon reading this notice
+                Minta penerima memilih “Konfirmasi” setelah membaca pengumuman
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -739,7 +739,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(2)}
               icon={<ArrowLeft className="w-4 h-4" />}
             >
-              Back to Audience
+              Kembali ke Penerima
             </Button>
 
             <Button
@@ -748,7 +748,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(4)}
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              Continue to Delivery
+              Lanjut ke Pengiriman
             </Button>
           </div>
         </Card>
@@ -759,7 +759,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
         <Card className="p-6 bg-white border-slate-200 space-y-4">
           <div className="border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900">Step 4: Delivery Options</h2>
-            <p className="text-xs text-slate-500">Configure delivery channels and schedule</p>
+            <p className="text-xs text-slate-500">Atur saluran dan jadwal pengiriman</p>
           </div>
 
           <div className="space-y-4">
@@ -782,7 +782,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                     <span className="text-xs font-bold text-slate-900">Send Immediately</span>
                   </div>
                   <p className="text-2xs text-slate-500 mt-1">
-                    Publish notice and deliver to recipient inboxes instantly
+                    Terbitkan pengumuman dan kirim langsung ke kotak masuk penerima
                   </p>
                 </button>
 
@@ -797,10 +797,10 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
                 >
                   <div className="flex items-center gap-2">
                     <Clock className={`w-4 h-4 ${deliveryMode === 'SCHEDULE' ? 'text-brand-700' : 'text-slate-400'}`} />
-                    <span className="text-xs font-bold text-slate-900">Schedule for Later</span>
+                    <span className="text-xs font-bold text-slate-900">Jadwalkan Nanti</span>
                   </div>
                   <p className="text-2xs text-slate-500 mt-1">
-                    Specify future date and time for automated transmission
+                    Tentukan tanggal dan waktu pengiriman mendatang
                   </p>
                 </button>
               </div>
@@ -826,14 +826,14 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             {/* Channels Showcase */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-2">
-                Available Delivery Channels
+                Saluran Pengiriman yang Tersedia
               </label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="p-3 rounded-lg border border-brand-500 bg-brand-50 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-600" />
                   <div>
                     <div className="text-xs font-bold text-brand-900">IN_APP</div>
-                    <div className="text-2xs text-brand-700 font-semibold">Working Demo Active</div>
+                    <div className="text-2xs text-brand-700 font-semibold">Simulasi Demo Aktif</div>
                   </div>
                 </div>
 
@@ -862,7 +862,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(3)}
               icon={<ArrowLeft className="w-4 h-4" />}
             >
-              Back to Message
+              Kembali ke Pesan
             </Button>
 
             <Button
@@ -916,10 +916,10 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
             {requiresAck && (
               <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between">
                 <span className="text-xs text-purple-900 font-semibold">
-                  Recipient Acknowledgement Required
+                  Konfirmasi Penerima Wajib
                 </span>
                 <span className="text-2xs px-2 py-0.5 rounded bg-purple-200 text-purple-800 font-bold">
-                  Action Pending
+                  Tindakan Menunggu
                 </span>
               </div>
             )}
@@ -938,7 +938,7 @@ export const ComposeCommunicationModule: React.FC<ComposeCommunicationModuleProp
               onClick={() => setCurrentStep(4)}
               icon={<ArrowLeft className="w-4 h-4" />}
             >
-              Back to Delivery
+              Kembali ke Pengiriman
             </Button>
 
             <div className="flex items-center gap-3">

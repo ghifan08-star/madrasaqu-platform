@@ -306,10 +306,10 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <FileText className="w-6 h-6 text-indigo-600" />
-            Student Fee Demands & Invoicing
+            Tagihan Biaya Pendidikan Siswa
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Authoritative placement: generate receivables for enrolled students according to class fee blueprints.
+            Buat tagihan siswa yang ditempatkan berdasarkan struktur biaya kelas.
           </p>
         </div>
       </div>
@@ -318,7 +318,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
       <Card className="p-5 bg-white border border-slate-200 shadow-sm space-y-5">
         <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
           <Layers className="w-4 h-4 text-indigo-600" />
-          Step 1: Target Academic Class & Billing Period
+          Langkah 1: Kelas dan Periode Tagihan
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -396,12 +396,12 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
         {/* Applicable Structures Preview */}
         <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
           <span className="text-xs font-semibold text-slate-700 block mb-2">
-            Applicable Fee Structures ({structures.length} heads):
+            Struktur Biaya yang Berlaku ({structures.length} heads):
           </span>
           {structures.length === 0 ? (
             <p className="text-xs text-rose-600 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5" />
-              No fee structures configured for this Class. Please configure fee structures first.
+              Struktur biaya untuk kelas ini belum diatur. Atur terlebih dahulu.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -427,7 +427,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-slate-500" />
-              Select Enrolled Students ({selectedStudentUserIds.size} of {enrolledStudents.length} selected):
+              Pilih Siswa yang Ditempatkan ({selectedStudentUserIds.size} of {enrolledStudents.length} selected):
             </span>
             <button
               type="button"
@@ -439,11 +439,11 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           </div>
 
           {loadingStudents ? (
-            <p className="text-xs text-slate-400 py-3 text-center">Loading enrolled roster...</p>
+            <p className="text-xs text-slate-400 py-3 text-center">Memuat daftar siswa yang ditempatkan...</p>
           ) : enrolledStudents.length === 0 ? (
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
-              <span>No active students enrolled in this Class & Section. Please enroll students in Academic Assignment first.</span>
+              <span>Belum ada siswa aktif pada kelas dan rombel ini. Tempatkan siswa terlebih dahulu pada Penempatan Akademik.</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 rounded-lg bg-white">
@@ -512,7 +512,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Issued Demands / Invoices ({existingDemands.length})
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Authoritative records of fees owed by students</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Data tagihan biaya pendidikan siswa</p>
           </div>
         </div>
 
@@ -526,7 +526,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
                 <th className="px-4 py-3">Jenis Biaya</th>
                 <th className="px-4 py-3">Period</th>
                 <th className="px-4 py-3">Tanggal Jatuh Tempo</th>
-                <th className="px-4 py-3 text-right">Net Amount ({symbol})</th>
+                <th className="px-4 py-3 text-right">Jumlah Bersih ({symbol})</th>
                 <th className="px-4 py-3 text-right">Paid ({symbol})</th>
                 <th className="px-4 py-3 text-right">Outstanding ({symbol})</th>
                 <th className="px-4 py-3 text-center">Status</th>
@@ -537,13 +537,13 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
               {loadingDemands ? (
                 <tr>
                   <td colSpan={11} className="px-4 py-8 text-center text-slate-400">
-                    Loading demands records...
+                    Memuat data tagihan...
                   </td>
                 </tr>
               ) : existingDemands.length === 0 ? (
                 <tr>
                   <td colSpan={11} className="px-4 py-8 text-center text-slate-400">
-                    No demands generated for this class yet. Use the wizard above to generate.
+                    Tagihan untuk kelas ini belum dibuat. Gunakan panduan di atas untuk membuatnya.
                   </td>
                 </tr>
               ) : (
