@@ -56,3 +56,8 @@ Verifikasi yang ditetapkan repository: `npm run build` dan `npm run test:backend
 - `docs/ai-context/11-sidebar-push-layout-decision.md`: keputusan lintas-agent serta checklist perilaku sidebar push layout.
 - `docs/ai-context/10-antigravity-deployment-handover.md`: rincian transfer credential GitHub/Hostinger/Render/Supabase; verifikasi dashboard tetap harus dibedakan dari riwayat/dokumentasi.
 - `docs/ai-context/06-deployment-rules-and-gaps.md`: workflow dan batas akses deployment.
+
+## Standar Lokalisasi Indonesia
+
+- Untuk teks pengguna, placeholder, Rupiah, tanggal, istilah pendidikan, dan identitas Madrasaqu, ikuti `docs/product/INDONESIAN_LOCALIZATION_STANDARD.md` serta `docs/product/LOCALIZATION_GLOSSARY.md`.
+- Nilai awal formulir yang tersimpan, default provisioning, pajak, zona waktu, dan skala penilaian adalah perilaku produk. Catat temuan dan minta keputusan owner sebelum mengubahnya; lihat `docs/product/LOCALIZATION_AUDIT_REGISTER.md`.

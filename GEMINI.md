@@ -46,3 +46,7 @@
    - Fitur input, import, edit, dan penyimpanan wajib diuji dengan akun non-Demo melalui backend dan PostgreSQL lokal terisolasi memakai fixture fiktif. Mode Demo hanya membuktikan simulasi UI/UX.
    - Pisahkan laporan bukti browser, API, PostgreSQL, dan Demo. Verifikasi persistence setelah refresh dan login ulang. Jangan mengakses atau mengubah database production.
 
+
+12. **Standar Lokalisasi Indonesia**
+    - Gunakan `docs/product/INDONESIAN_LOCALIZATION_STANDARD.md` dan `docs/product/LOCALIZATION_GLOSSARY.md` untuk teks pengguna, placeholder, format, dan identitas produk. Jangan menerjemahkan identifier teknis atau mengubah data yang sudah tersimpan.
+    - Perubahan default provisioning, pajak, zona waktu, skala penilaian, dan nilai awal formulir yang disimpan memerlukan keputusan owner; lihat `docs/product/LOCALIZATION_AUDIT_REGISTER.md`.
