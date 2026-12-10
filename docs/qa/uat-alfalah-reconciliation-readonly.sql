@@ -48,4 +48,23 @@ FROM student_academic_enrollments e
 WHERE e.school_id = :'school_id'::uuid AND e.deleted_at IS NULL AND e.end_date IS NULL
 GROUP BY e.student_user_id, e.academic_session_id HAVING count(*) > 1;
 
+-- Summary checkpoints: compare against the source inventory, not against an
+-- assumed count reconstructed from an earlier empty API response.
+SELECT 'student_profiles' AS object, count(*) AS rows FROM student_profiles WHERE school_id = :'school_id'::uuid
+UNION ALL SELECT 'staff_profiles', count(*) FROM staff_profiles WHERE school_id = :'school_id'::uuid
+UNION ALL SELECT 'active_users', count(*) FROM users WHERE school_id = :'school_id'::uuid AND deleted_at IS NULL
+UNION ALL SELECT 'academic_sessions', count(*) FROM academic_sessions WHERE school_id = :'school_id'::uuid AND deleted_at IS NULL
+UNION ALL SELECT 'class_section_offerings', count(*) FROM academic_class_sections WHERE school_id = :'school_id'::uuid AND deleted_at IS NULL
+UNION ALL SELECT 'enrollments', count(*) FROM student_academic_enrollments WHERE school_id = :'school_id'::uuid AND deleted_at IS NULL
+UNION ALL SELECT 'fee_payments', count(*) FROM fee_payments WHERE school_id = :'school_id'::uuid AND deleted_at IS NULL;
+
+SELECT e.academic_session_id, l.location_code, e.class_id, e.section_id,
+       count(*) AS enrollment_rows,
+       count(*) FILTER (WHERE e.end_date IS NULL) AS current_rows
+FROM student_academic_enrollments e
+JOIN locations l ON l.id = e.location_id AND l.school_id = e.school_id
+WHERE e.school_id = :'school_id'::uuid AND e.deleted_at IS NULL
+GROUP BY e.academic_session_id, l.location_code, e.class_id, e.section_id
+ORDER BY e.academic_session_id, l.location_code, e.class_id, e.section_id;
+
 ROLLBACK;
