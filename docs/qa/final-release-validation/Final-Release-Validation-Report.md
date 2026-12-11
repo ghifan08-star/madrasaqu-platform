@@ -21,8 +21,8 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | Upgrade migration | PASS lokal, BLOCKED representatif | Clone terkini dari fixture 939 baris dikondisikan ke baseline 056; 057 terpasang, 56 migration skipped, seluruh tabel bisnis cocok. Snapshot production-like tidak tersedia. |
 | Backup/restore | PASS lokal, BLOCKED production-like | Dump/restore terbaru 130 tabel/939 baris/9 hash credential/156 permission; checksum isi semua tabel cocok. Lihat `Backup-Restore-Verification.md`. |
 | Security regression | PASS parsial, BLOCKED gate | Selain Teacher PG HTTP, sembilan akun fiktif multi-role lokal: finance/staff/student/parent 403 pada jabatan; anon 401; direct ID DPA↔GWI 403; jabatan tidak bocor ke GWI; branch admin ditolak pada header cabang lain. PUT jabatan lintas tenant ditolak 400 dan isi PG tetap utuh. Matriks 395 route belum lengkap. |
-| Workflow kritis | PASS parsial, BLOCKED gate | Browser membuat Jabatan → PG → API readback → refresh → login ulang → restart backend PASS. CRUD jabatan kedua via API→PG lulus dengan isolasi tenant negatif. Browser kategori, subkategori, tag dan label create→PG/API→refresh/tenant asing lulus setelah route subkategori diperbaiki. Sesi/kelas/rombel/mapel dan relasi akademik HTTP→PG→API lulus; sesi tampil di browser setelah restart. Sebelas domain GET 200. Tes atomik PG PPDB, aset, fees/refund, stok, impor siswa dan RBAC lulus. Workflow lain belum end-to-end. |
-| Browser | PASS smoke 56/56, BLOCKED workflow | Seluruh 56 halaman worklist dibuka pada akun admin sekolah non-Demo dengan heading/empty state dan 0 console error batch. Halaman 1–3 mendapat transaksi create/read tertentu; 53 halaman lain belum diuji fungsional. Update/delete/filter serta role negatif browser di halaman 1–3 belum lengkap. |
+| Workflow kritis | PASS parsial, BLOCKED gate | Browser Jabatan→PG/API→refresh/relogin/restart dan taxonomy→PG/API→refresh/tenant asing lulus. Enam entitas/relasi akademik HTTP→PG→API lulus. Browser kelompok mapel→penugasan guru→jam pelajaran→jadwal siswa V1–V3 tersimpan dan refresh; bug snapshot PG diperbaiki. Sebelas domain GET 200. Tes atomik PG PPDB, aset, fees/refund, stok, impor siswa, RBAC dan jadwal lulus. Workflow lain belum end-to-end. |
+| Browser | PASS smoke 56/56, BLOCKED workflow | Seluruh 56 halaman worklist dibuka pada akun admin sekolah non-Demo dengan heading/empty state dan 0 console error batch. Halaman 1–6 mendapat transaksi create/read atau prerequisite tertentu; 50 halaman lain belum diuji fungsional. Update/delete/filter serta role negatif browser halaman tersebut belum lengkap. |
 | Provider staging Supabase | BLOCKED | Tidak ada lingkungan/provider terisolasi yang dapat dipakai; tidak diklaim lulus. |
 | Load 10 sekolah | BLOCKED | Health PG lokal 200 request/10 klien bukan 10 tenant; sizing CPU/RAM/storage belum valid. |
 
@@ -33,7 +33,7 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | AUD-SEC-01 | BLOCKED | Teacher PG HTTP scope lulus; export/portal/multi-role/browser masih. |
 | AUD-UI-01 | BLOCKED | Browser dua akun terbatas membuktikan gate sidebar; shortcut salah pada dasbor diperbaiki. Seluruh direct tab/role belum. |
 | AUD-DATA-01 | BLOCKED | Counter/konkurensi lokal lulus; asal copy historis ALFALAH belum terbukti. |
-| AUD-ACA-01 | BLOCKED | Offering/assignment prerequisite diketahui; histori ALFALAH belum. |
+| AUD-ACA-01 | BLOCKED | Offering→teacher assignment→jadwal berversi pada PostgreSQL fiktif lulus setelah perbaikan transaksi; histori ALFALAH belum direkonsiliasi. |
 | AUD-SES-01 | BLOCKED | Timeout/fault/recovery lokal lulus; browser menemukan dan memperbaiki 403 daftar cabang pada refresh akun terbatas. Pemicu kasus pelanggan lain belum. |
 | AUD-HIST-01 | BLOCKED | Perlu backup/audit trail/UUID read-only. |
 | AUD-INV-01 | EXPECTED BEHAVIOR | SKU tanpa produk legal; dampak dan invariant bisnis menunggu owner. |

@@ -4,7 +4,7 @@
 // Authoritative Student Timetable Storage with In-Memory Support
 // ========================================================================
 
-import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient } from '../db/client.js';
+import { getMemoryDbClient, getCloudDatabaseClient, ICloudDatabaseClient, PostgresDatabaseClient } from '../db/client.js';
 import {
   TimetableMaster,
   TimetableDetail,
@@ -15,6 +15,16 @@ import {
   SubjectItem,
   User,
 } from '../types/index.js';
+
+const MASTER_COLUMNS = ['id','timetable_id','school_id','academic_session_id','location_id','version_no','working_days',
+  'first_period_start_time','last_period_end_time','period_duration_minutes','lunch_start_time','lunch_end_time',
+  'status','effective_from','effective_to','created_by','updated_by','created_at','updated_at','deleted_at'] as const;
+const DETAIL_COLUMNS = ['id','timetable_detail_id','timetable_master_id','timetable_id','school_id','academic_session_id',
+  'location_id','day_of_week','period_no','start_time','end_time','class_id','section_id','subject_id','teacher_id',
+  'room_id','is_free_period','is_lunch','remarks','created_by','updated_by','created_at','updated_at','deleted_at'] as const;
+function persisted<T extends Record<string, any>>(row: T, columns: readonly string[]): Record<string, any> {
+  return Object.fromEntries(columns.filter(column => row[column] !== undefined).map(column => [column,row[column]]));
+}
 
 export class TimetableRepository {
   private mem = getMemoryDbClient();
@@ -175,7 +185,7 @@ export class TimetableRepository {
       );
     }
     if (this.pg) {
-      const created = await this.pg.insert<TimetableMaster>('timetable_master', master);
+      const created = await this.pg.insert<TimetableMaster>('timetable_master', persisted(master, MASTER_COLUMNS));
       return this.enrichMaster(created);
     }
     const table = this.mem.getTable('timetable_master');
@@ -319,7 +329,7 @@ export class TimetableRepository {
   async createDetails(details: TimetableDetail[]): Promise<TimetableDetail[]> {
     if (this.pg) {
       for (const d of details) {
-        await this.pg.insert<TimetableDetail>('timetable_details', d);
+        await this.pg.insert<TimetableDetail>('timetable_details', persisted(d, DETAIL_COLUMNS));
       }
       return details.map((d) => this.enrichDetail(d));
     }
@@ -339,6 +349,66 @@ export class TimetableRepository {
       table.set(d.id, d);
     }
     return details.map((d) => this.enrichDetail(d));
+  }
+
+  /** Replace an active PostgreSQL version and its details in one transaction. */
+  async saveVersion(master: TimetableMaster, details: TimetableDetail[]): Promise<TimetableMaster> {
+    const pg = this.pg;
+    if (!(pg instanceof PostgresDatabaseClient)) {
+      await this.archiveAllActiveVersions(master.school_id, master.academic_session_id, master.location_id);
+      const saved = await this.createMaster(master);
+      if (details.length) await this.createDetails(details);
+      return saved;
+    }
+    const created = await pg.withTransaction(async client => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',
+        [`timetable:${master.school_id}:${master.academic_session_id}:${master.location_id}`]);
+      const version = await client.query<{next_version:number}>(`SELECT coalesce(max(version_no),0)+1 AS next_version FROM timetable_master
+        WHERE school_id=$1 AND academic_session_id=$2 AND location_id=$3 AND deleted_at IS NULL`,
+        [master.school_id,master.academic_session_id,master.location_id]);
+      if (Number(version.rows[0].next_version) !== master.version_no) throw new Error('Versi jadwal berubah; muat ulang sebelum menyimpan');
+      await client.query(`UPDATE timetable_master SET status='ARCHIVED',updated_at=NOW()
+        WHERE school_id=$1 AND academic_session_id=$2 AND location_id=$3 AND status='ACTIVE' AND deleted_at IS NULL`,
+        [master.school_id,master.academic_session_id,master.location_id]);
+      const insert = async (table:string,row:Record<string,any>) => {
+        const keys=Object.keys(row);
+        const values=keys.map(key => row[key] !== null && typeof row[key] === 'object' && !(row[key] instanceof Date)
+          ? JSON.stringify(row[key]) : row[key]);
+        const sql=`INSERT INTO ${table} (${keys.map(key=>`"${key}"`).join(',')}) VALUES (${keys.map((_,i)=>`$${i+1}`).join(',')}) RETURNING *`;
+        return (await client.query(sql,values)).rows[0];
+      };
+      const saved=await insert('timetable_master',persisted(master,MASTER_COLUMNS)) as TimetableMaster;
+      for (const detail of details) {
+        if (detail.timetable_master_id !== master.id || detail.school_id !== master.school_id || detail.timetable_id !== master.timetable_id) {
+          throw new Error('Detail jadwal tidak sesuai versi dan tenant');
+        }
+        await insert('timetable_details',persisted(detail,DETAIL_COLUMNS));
+      }
+      return saved;
+    });
+    return this.enrichMaster(created);
+  }
+
+  async activateVersion(id: string, schoolId: string, actorId: string | null): Promise<TimetableMaster> {
+    const master = await this.findMasterById(id,schoolId);
+    if (!master) throw new Error('Versi jadwal tidak ditemukan');
+    const pg = this.pg;
+    if (!(pg instanceof PostgresDatabaseClient)) {
+      await this.archiveAllActiveVersions(schoolId,master.academic_session_id,master.location_id,id);
+      return this.updateMaster(id,{status:'ACTIVE',updated_by:actorId});
+    }
+    const updated = await pg.withTransaction(async client => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',
+        [`timetable:${schoolId}:${master.academic_session_id}:${master.location_id}`]);
+      await client.query(`UPDATE timetable_master SET status='ARCHIVED',updated_at=NOW()
+        WHERE school_id=$1 AND academic_session_id=$2 AND location_id=$3 AND id<>$4 AND status='ACTIVE' AND deleted_at IS NULL`,
+        [schoolId,master.academic_session_id,master.location_id,id]);
+      const result=await client.query<TimetableMaster>(`UPDATE timetable_master SET status='ACTIVE',updated_by=$3,updated_at=NOW()
+        WHERE id=$1 AND school_id=$2 AND deleted_at IS NULL RETURNING *`,[id,schoolId,actorId]);
+      if (!result.rows[0]) throw new Error('Versi jadwal tidak ditemukan');
+      return result.rows[0];
+    });
+    return this.enrichMaster(updated);
   }
 
   async deleteDetailsByMaster(masterId: string): Promise<void> {

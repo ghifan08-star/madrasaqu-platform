@@ -6,9 +6,9 @@
 // ========================================================================
 
 import { randomUUID } from 'crypto';
-import { getMemoryDbClient } from '../db/client.js';
 import { timetableRepository } from '../repositories/timetable.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
+import { schoolRepository } from '../repositories/school.repository.js';
 import { userRepository } from '../repositories/user.repository.js';
 import { locationRepository } from '../repositories/location.repository.js';
 import { accessControlRepository } from '../repositories/access-control.repository.js';
@@ -19,13 +19,20 @@ import {
   TimetableConfigInput,
   TimetableCellAssignmentInput,
   TimetableCellRemoveInput,
-  School,
   Location,
   AcademicSession,
 } from '../types/index.js';
 
 export class TimetableService {
-  private mem = getMemoryDbClient();
+  private async timetableCodes(schoolId: string, sessionId: string, locationId: string) {
+    const [school, session, location] = await Promise.all([
+      schoolRepository.findById(schoolId),
+      academicRepository.findSessionById(sessionId, schoolId),
+      locationRepository.findById(locationId, schoolId),
+    ]);
+    if (!school || !session || !location) throw new Error('Identitas sekolah, sesi, atau cabang jadwal tidak ditemukan');
+    return { schoolCode: school.school_code, sessionCode: session.code, locationCode: location.location_code };
+  }
 
   // ----------------------------------------------------------------------
   // 1. Dynamic Period Generation Engine
@@ -176,15 +183,7 @@ export class TimetableService {
       throw new Error(`Academic session ${input.academic_session_id} not found for this school.`);
     }
 
-    const location = this.mem.findById('locations', input.location_id) as Location | null;
-    if (!location || location.school_id !== schoolId) {
-      throw new Error(`Location ${input.location_id} not found for this school.`);
-    }
-
-    const school = this.mem.findById('schools', schoolId) as School | null;
-    const schoolCode = school?.school_code || 'SCH';
-    const locationCode = location.location_code || 'LOC';
-    const sessionCode = session.code || 'AY';
+    const { schoolCode, locationCode, sessionCode } = await this.timetableCodes(schoolId, input.academic_session_id, input.location_id);
 
     // 2. Validate working days and canonicalize order
     const STANDARD_WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
@@ -228,13 +227,6 @@ export class TimetableService {
       input.location_id
     );
 
-    // 6. Archive existing active versions
-    await timetableRepository.archiveAllActiveVersions(
-      schoolId,
-      input.academic_session_id,
-      input.location_id
-    );
-
     const now = new Date().toISOString();
     const newMaster: TimetableMaster = {
       id: randomUUID(),
@@ -258,15 +250,13 @@ export class TimetableService {
       updated_at: now,
     };
 
-    const savedMaster = await timetableRepository.createMaster(newMaster);
-
     // 7. If previous active master had details, copy details that still fit in the new timetable structure
+    const compatibleDetails: TimetableDetail[] = [];
     if (prevActive) {
       const prevDetails = await timetableRepository.findDetails(prevActive.id, schoolId);
       const validPeriodNumbers = new Set(periods.filter((p) => !p.is_lunch).map((p) => p.period_no));
       const validDaysSet = new Set(normalizedWorkingDays.map((d) => d.toLowerCase()));
 
-      const compatibleDetails: TimetableDetail[] = [];
       for (const d of prevDetails) {
         if (validDaysSet.has(d.day_of_week.toLowerCase()) && validPeriodNumbers.has(d.period_no)) {
           const matchedPeriod = periods.find((p) => p.period_no === d.period_no);
@@ -275,7 +265,7 @@ export class TimetableService {
             ...d,
             id: randomUUID(),
             timetable_detail_id: `TTD-${randomUUID().slice(0, 8).toUpperCase()}`,
-            timetable_master_id: savedMaster.id,
+            timetable_master_id: newMaster.id,
             timetable_id: timetableId,
             school_id: schoolId,
             academic_session_id: input.academic_session_id,
@@ -289,10 +279,9 @@ export class TimetableService {
         }
       }
 
-      if (compatibleDetails.length > 0) {
-        await timetableRepository.createDetails(compatibleDetails);
-      }
     }
+
+    const savedMaster = await timetableRepository.saveVersion(newMaster, compatibleDetails);
 
     return { master: savedMaster, periods };
   }
@@ -636,14 +625,10 @@ export class TimetableService {
       master.location_id
     );
 
-    const school = this.mem.findById('schools', schoolId) as School | null;
-    const location = this.mem.findById('locations', master.location_id) as Location | null;
-    const session = this.mem.findById('academic_sessions', master.academic_session_id) as AcademicSession | null;
+    const { schoolCode, locationCode, sessionCode } = await this.timetableCodes(schoolId, master.academic_session_id, master.location_id);
 
     const newTimetableId = this.buildTimetableId(
-      school?.school_code || 'SCH',
-      location?.location_code || 'LOC',
-      session?.code || 'AY',
+      schoolCode, locationCode, sessionCode,
       nextVersionNo
     );
 
@@ -712,15 +697,8 @@ export class TimetableService {
     };
     clonedDetails.push(newDetail);
 
-    // 12. Archive old active versions and save new master + details
-    await timetableRepository.archiveAllActiveVersions(
-      schoolId,
-      master.academic_session_id,
-      master.location_id
-    );
-
-    const savedMaster = await timetableRepository.createMaster(newMaster);
-    await timetableRepository.createDetails(clonedDetails);
+    // 12. Archive old active version and save the complete snapshot atomically.
+    const savedMaster = await timetableRepository.saveVersion(newMaster, clonedDetails);
 
     const savedDetails = await timetableRepository.findDetails(savedMaster.id, schoolId);
     return { master: savedMaster, periods, details: savedDetails };
@@ -757,14 +735,10 @@ export class TimetableService {
       master.location_id
     );
 
-    const school = this.mem.findById('schools', schoolId) as School | null;
-    const location = this.mem.findById('locations', master.location_id) as Location | null;
-    const session = this.mem.findById('academic_sessions', master.academic_session_id) as AcademicSession | null;
+    const { schoolCode, locationCode, sessionCode } = await this.timetableCodes(schoolId, master.academic_session_id, master.location_id);
 
     const newTimetableId = this.buildTimetableId(
-      school?.school_code || 'SCH',
-      location?.location_code || 'LOC',
-      session?.code || 'AY',
+      schoolCode, locationCode, sessionCode,
       nextVersionNo
     );
 
@@ -804,16 +778,7 @@ export class TimetableService {
       }
     }
 
-    await timetableRepository.archiveAllActiveVersions(
-      schoolId,
-      master.academic_session_id,
-      master.location_id
-    );
-
-    const savedMaster = await timetableRepository.createMaster(newMaster);
-    if (clonedDetails.length > 0) {
-      await timetableRepository.createDetails(clonedDetails);
-    }
+    const savedMaster = await timetableRepository.saveVersion(newMaster, clonedDetails);
 
     const periods = this.calculateDynamicPeriods(
       savedMaster.first_period_start_time,
@@ -837,17 +802,7 @@ export class TimetableService {
       throw new Error(`Timetable version ${masterId} not found`);
     }
 
-    await timetableRepository.archiveAllActiveVersions(
-      schoolId,
-      master.academic_session_id,
-      master.location_id,
-      master.id
-    );
-
-    return timetableRepository.updateMaster(master.id, {
-      status: 'ACTIVE',
-      updated_by: actorContext.user_id || null,
-    });
+    return timetableRepository.activateVersion(master.id, schoolId, actorContext.user_id || null);
   }
 }
 
