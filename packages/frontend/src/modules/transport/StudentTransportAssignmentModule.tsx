@@ -44,7 +44,7 @@ export const StudentTransportAssignmentModule: React.FC<StudentTransportAssignme
   const { activeBranch, userContext } = useAuth();
   const { hasPermission, isSuperAdmin } = usePermission();
   const canAssignStudent = isSuperAdmin || hasPermission('transport.student_assignment.create');
-  const canManageAssignment = isSuperAdmin || hasPermission('transport.student_assignment.manage');
+  const canManageAssignment = isSuperAdmin || hasPermission('transport.student_assignment.update');
 
   const [assignments, setAssignments] = useState<StudentTransportAssignment[]>([]);
   const [routes, setRoutes] = useState<TransportRoute[]>([]);
