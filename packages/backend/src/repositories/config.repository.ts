@@ -142,6 +142,32 @@ export class ConfigRepository {
     return list[0] || null;
   }
 
+  async setAcademicSessionMonths(schoolId: string, startMonth: number, endMonth: number): Promise<void> {
+    if (this.pg) {
+      const client = await this.pg.getPool().connect();
+      try {
+        await client.query('BEGIN');
+        for (const [key, value] of [['academic_session_start_month', startMonth], ['academic_session_end_month', endMonth]] as const) {
+          await client.query(
+            `INSERT INTO school_settings(school_id,setting_key,setting_value,category,data_type)
+             VALUES($1,$2,$3,'ACADEMIC','NUMBER')
+             ON CONFLICT(school_id,setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()`,
+            [schoolId, key, String(value)]
+          );
+        }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+      return;
+    }
+    await this.setSchoolSetting(schoolId, 'academic_session_start_month', String(startMonth), 'ACADEMIC', 'NUMBER');
+    await this.setSchoolSetting(schoolId, 'academic_session_end_month', String(endMonth), 'ACADEMIC', 'NUMBER');
+  }
+
   async setSchoolSetting(
     schoolId: string,
     settingKey: string,

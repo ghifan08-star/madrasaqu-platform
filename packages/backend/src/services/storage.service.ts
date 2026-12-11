@@ -75,6 +75,9 @@ export class StorageService {
     if (!schoolId) {
       throw new Error('School ID is required for tenant storage isolation.');
     }
+    if (!['documents', 'photos', 'receipts', 'admissions', 'assignments'].includes(category)) {
+      throw new Error('Kategori berkas tidak valid');
+    }
 
     let buffer: Buffer;
     if (options.fileBuffer) {
@@ -82,18 +85,16 @@ export class StorageService {
     } else if (options.base64Data) {
       const base64Clean = options.base64Data.replace(/^data:([A-Za-z-+/]+);base64,/, '');
       buffer = Buffer.from(base64Clean, 'base64');
-    } else {
-      // Default empty buffer or minimal placeholder
-      buffer = Buffer.from('placeholder');
-    }
+    } else throw new Error('Berkas wajib diisi');
+    if (buffer.length === 0) throw new Error('Berkas kosong');
+    if (options.fileSize !== undefined && options.fileSize !== buffer.length) throw new Error('Ukuran berkas tidak cocok');
 
     if (buffer.length > MAX_FILE_SIZE_BYTES) {
       throw new Error(`File size (${(buffer.length / 1024 / 1024).toFixed(2)} MB) exceeds maximum allowed size of 10 MB.`);
     }
 
-    const mimeType = options.mimeType && ALLOWED_MIME_TYPES.has(options.mimeType)
-      ? options.mimeType
-      : 'application/pdf';
+    if (!options.mimeType || !ALLOWED_MIME_TYPES.has(options.mimeType)) throw new Error('Jenis berkas tidak didukung');
+    const mimeType = options.mimeType;
 
     const cleanFileName = (fileName || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
     const fileId = crypto.randomUUID();
@@ -112,8 +113,7 @@ export class StorageService {
           });
 
         if (error) {
-          console.warn('[StorageService] Supabase upload failed, falling back to local memory store:', error.message);
-          this.inMemoryFiles.set(storagePath, { buffer, mimeType });
+          throw new Error(`Penyimpanan berkas gagal: ${error.message}`);
         } else {
           // Generate initial signed URL (expires in 24 hours)
           const { data: signedData } = await client.storage
@@ -129,11 +129,12 @@ export class StorageService {
           };
         }
       } catch (err: any) {
-        console.warn('[StorageService] Supabase upload exception:', err.message);
-        this.inMemoryFiles.set(storagePath, { buffer, mimeType });
+        throw err;
       }
-    } else {
+    } else if (process.env.NODE_ENV === 'test') {
       this.inMemoryFiles.set(storagePath, { buffer, mimeType });
+    } else {
+      throw new Error('Penyimpanan berkas belum tersedia');
     }
 
     // In-memory or fallback return
@@ -147,13 +148,14 @@ export class StorageService {
   }
 
   async getSignedUrl(schoolId: string, storagePath: string, expiresInSeconds: number = 3600): Promise<string> {
-    if (!storagePath) return '';
+    if (!storagePath || typeof storagePath !== 'string') throw new Error('Path berkas wajib diisi');
 
     // Enforce strict tenant isolation on storage path
-    if (!storagePath.startsWith(`schools/${schoolId}/`)) {
+    if (!storagePath.startsWith(`schools/${schoolId}/`) || storagePath.includes('..') || storagePath.includes('\\')) {
       throw new Error('Access denied: cross-tenant document path.');
     }
 
+    if (!Number.isInteger(expiresInSeconds) || expiresInSeconds < 1 || expiresInSeconds > 3600) throw new Error('Masa berlaku tautan tidak valid');
     const client = getSupabaseClient();
     if (client && isSupabaseDatabaseActive()) {
       try {
@@ -164,12 +166,13 @@ export class StorageService {
         if (!error && data?.signedUrl) {
           return data.signedUrl;
         }
+        throw new Error(error?.message || 'Berkas tidak tersedia');
       } catch (err: any) {
-        console.warn('[StorageService] Failed to create signed URL from Supabase:', err.message);
+        throw err;
       }
     }
-
-    return `https://storage.sms-saas.internal/${storagePath}`;
+    if (process.env.NODE_ENV === 'test' && this.inMemoryFiles.has(storagePath)) return storagePath;
+    throw new Error('Berkas tidak tersedia');
   }
 
   async deleteFile(schoolId: string, storagePath: string): Promise<boolean> {

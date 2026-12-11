@@ -11,6 +11,7 @@ import { credentialsRepository } from '../repositories/credentials.repository.js
 import { auditRepository } from '../repositories/audit.repository.js';
 import { hashPassword } from '../utils/password.js';
 import { User, UserContext, UserLoginAccess } from '../types/index.js';
+import { visibleStudentIdsForTeacher } from './teacher-student-scope.service.js';
 
 export interface CreateUserInput {
   school_id?: string | null;
@@ -45,11 +46,13 @@ export class UserService {
       }
     }
 
-    return userRepository.findUsers({
+    const users = await userRepository.findUsers({
       ...filters,
       schoolId: targetSchoolId,
       locationId: targetLocationId,
     });
+    const visibleStudents = await visibleStudentIdsForTeacher(userContext);
+    return visibleStudents ? users.filter(user => user.user_type?.code !== 'STUDENT' || visibleStudents.has(user.id)) : users;
   }
 
   async getUserById(id: string, userContext: UserContext): Promise<User | null> {
@@ -58,6 +61,11 @@ export class UserService {
 
     if (userContext.school_id && user.school_id !== userContext.school_id) {
       throw new Error('Unauthorized cross-tenant access attempt');
+    }
+
+    if (user.user_type?.code === 'STUDENT') {
+      const visibleStudents = await visibleStudentIdsForTeacher(userContext);
+      if (visibleStudents && !visibleStudents.has(user.id)) throw new Error('Akses siswa di luar penugasan guru ditolak');
     }
 
     return user;
@@ -371,7 +379,7 @@ export class UserService {
   // User Login Access Management
   // ----------------------------------------------------------------------
   async getUserLoginAccess(userId: string, userContext: UserContext): Promise<UserLoginAccess> {
-    const user = await userRepository.findById(userId, userContext.is_super_admin ? null : userContext.school_id);
+    const user = await this.getUserById(userId, userContext);
     if (!user) throw new Error('User not found');
 
     const creds = await credentialsRepository.findByUserId(userId);

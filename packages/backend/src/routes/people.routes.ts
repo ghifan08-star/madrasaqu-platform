@@ -18,14 +18,17 @@ import { createTemplate } from '../services/smart-import.service.js';
 import { locationRepository } from '../repositories/location.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
 import { getDatabaseClient, isPostgresDatabaseActive } from '../db/client.js';
+import { visibleStudentIdsForTeacher } from '../services/teacher-student-scope.service.js';
+import { userService } from '../services/user.service.js';
 
 export const peopleRouter = Router();
 
 peopleRouter.use(authMiddleware);
 peopleRouter.use(tenantIsolationMiddleware);
 
-function visiblePeopleInScope(req: Request, people: any[]): any[] {
+function visiblePeopleInScope(req: Request, people: any[], teacherStudentIds: Set<string> | null = null): any[] {
   const context = req.userContext!;
+  if (teacherStudentIds) people = people.filter(person => teacherStudentIds.has(person.id));
   if (context.is_super_admin) return people;
   const scope = context.permissions.find(permission => permission.code === 'users.view')?.scope_code;
   if (scope === 'OWN_RECORD') return people.filter(person => person.id === context.user_id);
@@ -45,6 +48,8 @@ peopleRouter.get('/search', (req, res, next) => requireEntitlement(req.query.kin
   if (!context.is_super_admin && !scope) { res.status(403).json({ success: false, error: { message: 'Akses ditolak' } }); return; }
   const limit = 8;
   try {
+    const teacherStudentIds = kind === 'students' ? await visibleStudentIdsForTeacher(context) : null;
+    if (teacherStudentIds?.size === 0) { res.json({ success: true, data: [] }); return; }
     if (isPostgresDatabaseActive()) {
       const result = await getDatabaseClient().query<{ id: string; name: string; code: string | null }>(
         `SELECT u.id, concat_ws(' ', u.first_name, u.last_name) AS name,
@@ -63,14 +68,16 @@ peopleRouter.get('/search', (req, res, next) => requireEntitlement(req.query.kin
                SELECT 1 FROM ${kind === 'students' ? 'student_academic_enrollments e' : 'user_location_access e'}
                WHERE ${kind === 'students' ? 'e.student_user_id' : 'e.user_id'}=u.id AND e.school_id=u.school_id AND e.location_id=ANY($6::uuid[])
                ${kind === 'students' ? 'AND e.deleted_at IS NULL' : ''})))
+           AND ($9::uuid[] IS NULL OR u.id=ANY($9::uuid[]))
          ORDER BY u.first_name, u.last_name, u.id LIMIT $7 OFFSET $8`,
         [context.school_id, `%${q.replace(/[\\%_]/g, '\\$&')}%`, context.is_super_admin || scope === 'ALL_LOCATIONS' || scope === 'ALL_SCHOOLS' ? 'ALL' : scope,
-          context.user_id, context.active_location_id || null, context.permitted_location_ids, limit, (page - 1) * limit]
+          context.user_id, context.active_location_id || null, context.permitted_location_ids, limit, (page - 1) * limit, teacherStudentIds ? [...teacherStudentIds] : null]
       );
       res.json({ success: true, data: result.rows }); return;
     }
     const list = kind === 'students' ? await peopleService.listStudents(context.school_id, { schoolId: context.school_id, search: q }) : await peopleService.listStaff(context.school_id, { schoolId: context.school_id, search: q });
     const visible = list.filter(person => {
+      if (teacherStudentIds && !teacherStudentIds.has(person.id)) return false;
       if (context.is_super_admin || scope === 'ALL_SCHOOLS' || scope === 'ALL_LOCATIONS') return true;
       if (scope === 'OWN_RECORD') return person.id === context.user_id;
       if (scope === 'ONE_LOCATION') return person.locations?.some(location => location.id === context.active_location_id);
@@ -84,10 +91,11 @@ peopleRouter.get('/search', (req, res, next) => requireEntitlement(req.query.kin
 // ----------------------------------------------------------------------
 // File & Document Upload (Real Supabase Storage Integration)
 // ----------------------------------------------------------------------
-peopleRouter.post('/upload', async (req: Request, res: Response): Promise<void> => {
+peopleRouter.post('/upload', requirePermission('users.create'), async (req: Request, res: Response): Promise<void> => {
   try {
     const { fileName, fileType, fileSize, base64Data, category } = req.body;
-    const schoolId = req.userContext?.school_id || 'default';
+    const schoolId = req.userContext!.school_id;
+    if (!schoolId) { res.status(403).json({ success: false, error: { message: 'Konteks sekolah diperlukan' } }); return; }
 
     const result = await storageService.uploadFile({
       schoolId,
@@ -107,7 +115,7 @@ peopleRouter.post('/upload', async (req: Request, res: Response): Promise<void> 
   }
 });
 
-peopleRouter.post('/storage/signed-url', async (req: Request, res: Response): Promise<void> => {
+peopleRouter.post('/storage/signed-url', requirePermission('users.create'), async (req: Request, res: Response): Promise<void> => {
   try {
     const { storagePath, expiresInSeconds } = req.body;
     const schoolId = req.userContext?.school_id;
@@ -486,7 +494,7 @@ peopleRouter.get('/students', requirePermission('users.view'), async (req: Reque
       labelId: req.query.label_id as string | undefined,
     };
     const students = await peopleService.listStudents(schoolId, filters);
-    res.json({ success: true, data: visiblePeopleInScope(req, students) });
+    res.json({ success: true, data: visiblePeopleInScope(req, students, await visibleStudentIdsForTeacher(req.userContext!)) });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
   }
@@ -866,10 +874,12 @@ peopleRouter.delete('/parents/:id/students/:studentId', requirePermission(['user
 
 peopleRouter.get('/students/:id/parents', requirePermission(['users.view', 'parents.view']), async (req: Request, res: Response): Promise<void> => {
   try {
+    const student = await userService.getUserById(req.params.id as string, req.userContext!);
+    if (!student || student.user_type?.code !== 'STUDENT') { res.status(404).json({ success: false, error: { message: 'Siswa tidak ditemukan' } }); return; }
     const parents = await peopleService.getParentsForStudent(req.params.id as string);
     res.json({ success: true, data: parents });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: { message: err.message } });
+    res.status(403).json({ success: false, error: { message: err.message } });
   }
 });
 
@@ -878,13 +888,15 @@ peopleRouter.get('/students/:id/parents', requirePermission(['users.view', 'pare
 // ----------------------------------------------------------------------
 peopleRouter.get('/users/:id/profile', requirePermission('users.view'), async (req: Request, res: Response): Promise<void> => {
   try {
+    const user = await userService.getUserById(req.params.id as string, req.userContext!);
+    if (!user) { res.status(404).json({ success: false, error: { message: 'Pengguna tidak ditemukan' } }); return; }
     const profile = await peopleService.getUserDetailedProfile(
       req.userContext!.is_super_admin ? null : req.userContext!.school_id,
       req.params.id as string
     );
     res.json({ success: true, data: profile });
   } catch (err: any) {
-    res.status(404).json({ success: false, error: { message: err.message } });
+    res.status(403).json({ success: false, error: { message: err.message } });
   }
 });
 

@@ -305,24 +305,27 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
     try {
       setLoading(true);
       const reader = new FileReader();
-      reader.onload = async () => {
-        const base64Data = reader.result as string;
-        const uploadRes: any = await api.post('/people/upload', {
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Berkas tidak dapat dibaca'));
+        reader.readAsDataURL(file);
+      });
+      const uploadRes: any = await api.post('/people/upload', {
           fileName: file.name,
           fileType: file.type || 'application/pdf',
           fileSize: file.size,
           base64Data,
           category: 'admissions',
-        });
+      });
 
-        const uploaded = uploadRes?.data || uploadRes;
-        if (uploaded?.url) {
+      const uploaded = uploadRes?.data || uploadRes;
+      if (uploaded?.file_url) {
           setApplicationForm(prev => ({
             ...prev,
             documents: [
               ...prev.documents,
               {
-                file_url: uploaded.url,
+                file_url: uploaded.file_url,
                 storage_path: uploaded.storage_path,
                 file_name: uploaded.file_name,
                 file_size: uploaded.file_size,
@@ -330,9 +333,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
               },
             ],
           }));
-        }
-      };
-      reader.readAsDataURL(file);
+      } else throw new Error('Berkas belum tersimpan');
     } catch (err: any) {
       setError(err.message || 'Failed to upload document');
     } finally {

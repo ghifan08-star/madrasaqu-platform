@@ -521,7 +521,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           label: 'Loket Pembayaran SPP',
           iconName: 'CreditCard',
           icon: <CreditCard className="w-4 h-4" />,
-          permission: 'classes.view',
+          permission: 'fees.payments.create',
         },
         {
           key: 'fee_receipts',

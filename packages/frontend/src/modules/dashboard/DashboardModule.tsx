@@ -447,7 +447,7 @@ export const DashboardModule: React.FC = () => {
             <span>Segarkan</span>
           </button>
 
-          {(isDemoMode || hasPermission('classes.view')) && <button
+          {(isDemoMode || (hasPermission('fees.read') && hasPermission('fees.payments.create'))) && <button
             type="button"
             onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
             className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-sm shadow-blue-500/20"
@@ -1130,7 +1130,7 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 py-3">
-            {(isDemoMode || hasPermission('classes.view')) && <button
+            {(isDemoMode || (hasPermission('fees.read') && hasPermission('fees.payments.create'))) && <button
               type="button"
               onClick={() => openTab('fee_collection', 'Loket Pembayaran SPP', 'CreditCard')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"

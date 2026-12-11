@@ -354,7 +354,9 @@ export const AppShell: React.FC = () => {
         return <StudentFeeAssignmentModule tabId={tabId} />;
       case 'fee_collection':
       case 'fee-collection':
-        return <FeeCollectionModule tabId={tabId} />;
+        return (isDemoMode || (userContext?.is_super_admin || (userContext?.permissions.some(p => p.code === 'fees.read') && userContext?.permissions.some(p => p.code === 'fees.payments.create'))))
+          ? <FeeCollectionModule tabId={tabId} />
+          : <div role="status" className="card-clean p-6 text-sm text-slate-700 dark:text-slate-200">Akses Loket Pembayaran memerlukan izin baca dan input pembayaran.</div>;
       case 'fee_receipts':
       case 'fee-receipts':
         return <FeeReceiptsModule tabId={tabId} />;

@@ -1831,26 +1831,21 @@ export class ExamsRepository {
 
     if (this.pg && studentUserIds.length > 0) {
       const res = await this.pg.query<any>(
-        `SELECT id, first_name, last_name, email, phone, avatar_url, user_type_id, status
+        `SELECT id, first_name, last_name, email, phone, profile_photo_url AS avatar_url, user_type_id, status
          FROM users WHERE id = ANY($1::uuid[])`,
         [studentUserIds]
       );
       res.rows.forEach((u: any) => studentMap.set(u.id, u));
     } else if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
-      try {
         const { data, error } = await getSupabaseClient()!
           .from('users')
-          .select('id, first_name, last_name, email, phone, avatar_url, user_type_id, status')
+          .select('id, first_name, last_name, email, phone, profile_photo_url, user_type_id, status')
           .in('id', studentUserIds);
-        if (!error && data) {
-          data.forEach((u: any) => studentMap.set(u.id, u));
-        }
-      } catch (err) {
-        console.error('[ExamsRepository] Supabase load student users error:', err);
-      }
+        if (error) throw new Error(error.message);
+        data?.forEach((u: any) => studentMap.set(u.id, { ...u, avatar_url: u.profile_photo_url }));
     }
 
-    if (!this.pg) {
+    if (!this.pg && !isSupabaseDatabaseActive()) {
       for (const uid of studentUserIds) {
         if (!studentMap.has(uid)) {
           const u = this.mem.findById('users', uid) as User | null;
@@ -1916,25 +1911,20 @@ export class ExamsRepository {
     const studentMap = new Map<string, any>();
     if (this.pg && studentUserIds.length > 0) {
       const res = await this.pg.query<any>(
-        `SELECT id, first_name, last_name, email, phone, avatar_url, user_type_id, status
+        `SELECT id, first_name, last_name, email, phone, profile_photo_url AS avatar_url, user_type_id, status
          FROM users WHERE id = ANY($1::uuid[])`,
         [studentUserIds]
       );
       res.rows.forEach((u: any) => studentMap.set(u.id, u));
     } else if (isSupabaseDatabaseActive() && getSupabaseClient() && studentUserIds.length > 0) {
-      try {
         const { data, error } = await getSupabaseClient()!
           .from('users')
-          .select('id, first_name, last_name, email, phone, avatar_url, user_type_id, status')
+          .select('id, first_name, last_name, email, phone, profile_photo_url, user_type_id, status')
           .in('id', studentUserIds);
-        if (!error && data) {
-          data.forEach((u: any) => studentMap.set(u.id, u));
-        }
-      } catch (err) {
-        console.error('[ExamsRepository] Supabase load result student users error:', err);
-      }
+        if (error) throw new Error(error.message);
+        data?.forEach((u: any) => studentMap.set(u.id, { ...u, avatar_url: u.profile_photo_url }));
     }
-    if (!this.pg) {
+    if (!this.pg && !isSupabaseDatabaseActive()) {
       for (const uid of studentUserIds) {
         if (!studentMap.has(uid)) {
           const u = this.mem.findById('users', uid) as User | null;

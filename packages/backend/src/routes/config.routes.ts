@@ -99,7 +99,10 @@ configRouter.get('/settings', requirePermission('settings.view'), async (req: Re
   }
 });
 
-configRouter.put('/settings/:key', requirePermission('settings.manage'), async (req: Request, res: Response): Promise<void> => {
+configRouter.put('/settings/:key', (req, _res, next) => {
+  if (req.params.key === 'academic-session' || req.params.key === 'localization') return next('route');
+  next();
+}, requirePermission('settings.manage'), async (req: Request, res: Response): Promise<void> => {
   try {
     const targetSchoolId = (req.query.school_id as string) || req.userContext!.school_id;
     if (!targetSchoolId) {
@@ -115,6 +118,7 @@ configRouter.put('/settings/:key', requirePermission('settings.manage'), async (
       dataType,
       req.userContext!
     );
+    if (!updated) throw new Error('Pengaturan tidak tersimpan');
     res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
@@ -124,10 +128,10 @@ configRouter.put('/settings/:key', requirePermission('settings.manage'), async (
 // ------------------------------------------------------------------------
 // Platform Master Catalog (Available Modules)
 // ------------------------------------------------------------------------
-configRouter.get('/platform-catalog', async (_req: Request, res: Response): Promise<void> => {
+configRouter.get('/platform-catalog', async (req: Request, res: Response): Promise<void> => {
   try {
     const features = await configService.getPlatformFeatures();
-    const settings = await configService.getPlatformSettings();
+    const settings = (await configService.getPlatformSettings()).filter(setting => req.userContext!.is_super_admin || setting.is_public);
     res.json({ success: true, data: { features, settings } });
   } catch (err: any) {
     res.status(500).json({ success: false, error: { message: err.message } });

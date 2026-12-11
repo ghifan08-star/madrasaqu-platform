@@ -78,28 +78,34 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   // AbortController with 30 second timeout to prevent UI hanging indefinitely
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  let timeoutId: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      reject(new ApiError('Permintaan melewati batas waktu. Periksa koneksi lalu coba lagi.', 'REQUEST_TIMEOUT', 408));
+    }, 30000);
+  });
 
   const config: RequestInit = {
     ...options,
     headers,
-    signal: options.signal || controller.signal,
+    signal: options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal,
   };
 
   let response: Response;
+  let data: any;
   try {
-    response = await fetch(url, config);
+    response = await Promise.race([fetch(url, config), timeout]);
+    data = await Promise.race([response.json().catch(() => ({})), timeout]);
   } catch (err: any) {
-    clearTimeout(timeoutId);
+    if (err instanceof ApiError) throw err;
     if (err.name === 'AbortError') {
-      throw new ApiError('Request timed out. Please check your network connection and try again.', 'REQUEST_TIMEOUT', 408);
+      throw new ApiError('Permintaan dibatalkan atau melewati batas waktu.', 'REQUEST_TIMEOUT', 408);
     }
     throw new ApiError(err.message || 'Network connection error', 'NETWORK_ERROR', 0);
   } finally {
-    clearTimeout(timeoutId);
+    clearTimeout(timeoutId!);
   }
-
-  const data = await response.json().catch(() => ({}));
 
   if (!response.ok || data.success === false) {
     let errorMsg = data?.error?.message || response.statusText || 'An error occurred';

@@ -1055,11 +1055,25 @@ export class LibraryRepository {
   }
 
   async createCopy(schoolId: string, payload: Partial<LibraryBookCopy>): Promise<LibraryBookCopy> {
-    const copyCode = payload.copy_code || (await this.getNextCopyCode(schoolId));
-    const barcode = payload.barcode?.trim() || `BC-${copyCode}`;
-
     if (this.pg) {
-      const inserted = await this.pg.insert<LibraryBookCopy>('library_book_copies', {
+      const client = await this.pg.getPool().connect();
+      let inserted: LibraryBookCopy;
+      try {
+        await client.query('BEGIN');
+        const year = new Date().getFullYear();
+        const allocation = payload.copy_code ? null : await client.query<{ last_number: number }>(
+          `INSERT INTO library_copy_code_counters(school_id, code_year, last_number)
+           VALUES ($1,$2,COALESCE((SELECT MAX(split_part(copy_code,'-',3)::integer)
+             FROM library_book_copies WHERE school_id=$1 AND copy_code ~ $3),0)+1)
+           ON CONFLICT(school_id,code_year) DO UPDATE
+           SET last_number=GREATEST(library_copy_code_counters.last_number,
+             COALESCE((SELECT MAX(split_part(copy_code,'-',3)::integer)
+               FROM library_book_copies WHERE school_id=$1 AND copy_code ~ $3),0))+1
+           RETURNING last_number`, [schoolId, year, `^LIB-${year}-[0-9]+$`]
+        );
+        const copyCode = payload.copy_code || `LIB-${year}-${String(allocation!.rows[0].last_number).padStart(6, '0')}`;
+        const barcode = payload.barcode?.trim() || `BC-${copyCode}`;
+        const record = {
         school_id: schoolId,
         book_id: payload.book_id!,
         copy_code: copyCode,
@@ -1077,9 +1091,25 @@ export class LibraryRepository {
         status: payload.status || 'AVAILABLE',
         remarks: payload.remarks?.trim() || null,
         created_by: payload.created_by || null,
-      });
+        };
+        const fields = Object.keys(record);
+        const values = Object.values(record);
+        const result = await client.query<LibraryBookCopy>(
+          `INSERT INTO library_book_copies (${fields.map(field => `"${field}"`).join(',')}) VALUES (${fields.map((_, index) => `$${index + 1}`).join(',')}) RETURNING *`, values
+        );
+        inserted = result.rows[0];
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
       return (await this.findCopyById(schoolId, inserted.id)) || inserted;
     }
+
+    const copyCode = payload.copy_code || (await this.getNextCopyCode(schoolId));
+    const barcode = payload.barcode?.trim() || `BC-${copyCode}`;
 
     const copy: LibraryBookCopy = {
       id: crypto.randomUUID(),
@@ -1105,16 +1135,9 @@ export class LibraryRepository {
     };
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        const { data, error } = await getSupabaseClient()!
-          .from('library_book_copies')
-          .insert(copy)
-          .select()
-          .single();
-        if (!error && data) return data as LibraryBookCopy;
-      } catch (err) {
-        console.warn('[LibraryRepository.createCopy] Supabase fallback:', err);
-      }
+      const { data, error } = await getSupabaseClient()!.from('library_book_copies').insert(copy).select().single();
+      if (error || !data) throw new Error(error?.message || 'Penyimpanan copy gagal');
+      return data as LibraryBookCopy;
     }
 
     this.mem.insert('library_book_copies', copy);
@@ -1151,18 +1174,9 @@ export class LibraryRepository {
     };
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      try {
-        const { data, error } = await getSupabaseClient()!
-          .from('library_book_copies')
-          .update(updated)
-          .eq('id', id)
-          .eq('school_id', schoolId)
-          .select()
-          .single();
-        if (!error && data) return data as LibraryBookCopy;
-      } catch (err) {
-        console.warn('[LibraryRepository.updateCopy] Supabase fallback:', err);
-      }
+      const { data, error } = await getSupabaseClient()!.from('library_book_copies').update(updated).eq('id', id).eq('school_id', schoolId).select().single();
+      if (error || !data) throw new Error(error?.message || 'Perubahan copy gagal');
+      return data as LibraryBookCopy;
     }
 
     this.mem.update('library_book_copies', id, updated);

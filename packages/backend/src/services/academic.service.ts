@@ -10,6 +10,7 @@ import { userRepository } from '../repositories/user.repository.js';
 import { accessControlRepository } from '../repositories/access-control.repository.js';
 import { auditRepository } from '../repositories/audit.repository.js';
 import { profileRepository } from '../repositories/profile.repository.js';
+import { configRepository } from '../repositories/config.repository.js';
 import { getMemoryDbClient } from '../db/client.js';
 import {
   AcademicSession,
@@ -70,8 +71,8 @@ export class AcademicService {
   }
 
   async getAcademicSessionSettings(schoolId: string): Promise<AcademicSessionSetting> {
-    const startSetting = this.mem.findAll('school_settings', (s: any) => s.school_id === schoolId && s.setting_key === 'academic_session_start_month')[0];
-    const endSetting = this.mem.findAll('school_settings', (s: any) => s.school_id === schoolId && s.setting_key === 'academic_session_end_month')[0];
+    const startSetting = await configRepository.getSchoolSetting(schoolId, 'academic_session_start_month');
+    const endSetting = await configRepository.getSchoolSetting(schoolId, 'academic_session_end_month');
 
     const startMonth = startSetting ? parseInt(startSetting.setting_value, 10) : 4; // default April
     const endMonth = endSetting ? parseInt(endSetting.setting_value, 10) : 3;     // default March
@@ -93,27 +94,13 @@ export class AcademicService {
     data: { start_month: number; end_month: number },
     actorContext: UserContext
   ): Promise<AcademicSessionSetting> {
-    const startMonth = Math.max(1, Math.min(12, Number(data.start_month)));
-    const endMonth = Math.max(1, Math.min(12, Number(data.end_month)));
-
-    const saveSetting = (key: string, val: string) => {
-      const existing = this.mem.findAll('school_settings', (s: any) => s.school_id === schoolId && s.setting_key === key)[0];
-      if (existing) {
-        this.mem.update('school_settings', existing.id, { setting_value: val });
-      } else {
-        this.mem.insert('school_settings', {
-          id: crypto.randomUUID(),
-          school_id: schoolId,
-          setting_key: key,
-          setting_value: val,
-          category: 'ACADEMIC',
-          data_type: 'NUMBER',
-        });
-      }
-    };
-
-    saveSetting('academic_session_start_month', String(startMonth));
-    saveSetting('academic_session_end_month', String(endMonth));
+    if (!actorContext.is_super_admin && actorContext.school_id !== schoolId) throw new Error('Akses pengaturan lintas sekolah ditolak');
+    const startMonth = Number(data.start_month);
+    const endMonth = Number(data.end_month);
+    if (!Number.isInteger(startMonth) || !Number.isInteger(endMonth) || startMonth < 1 || startMonth > 12 || endMonth < 1 || endMonth > 12) {
+      throw new Error('Bulan tahun ajaran harus bernilai 1 sampai 12');
+    }
+    await configRepository.setAcademicSessionMonths(schoolId, startMonth, endMonth);
 
     await auditRepository.log({
       school_id: schoolId,
