@@ -335,28 +335,24 @@ export class AccessControlService {
       }
     }
 
-    // Clear existing
-    await accessControlRepository.clearRolePermissions(roleId);
-
-    // Assign new
-    for (const p of permissions) {
-      await accessControlRepository.assignPermissionToRole(
-        roleId,
-        p.permissionId,
-        p.dataScopeId || defaultScope.id,
-        role.school_id
-      );
+    const grants = permissions.map(p => ({ permissionId: p.permissionId, dataScopeId: p.dataScopeId || defaultScope.id }));
+    const persisted = await accessControlRepository.replaceRolePermissionsAtomic(roleId, userContext.user_id, grants);
+    if (!persisted) {
+      // Demo/testing memory engine retains its existing in-memory path.
+      await accessControlRepository.clearRolePermissions(roleId);
+      for (const grant of grants) {
+        await accessControlRepository.assignPermissionToRole(roleId, grant.permissionId, grant.dataScopeId, role.school_id);
+      }
+      await auditRepository.log({
+        school_id: role.school_id,
+        user_id: userContext.user_id,
+        action: 'UPDATE_ROLE_PERMISSIONS',
+        module: 'RBAC',
+        entity_name: 'role_rights',
+        record_id: roleId,
+        new_values: { count: permissions.length, permissionIds: permissions.map(p => p.permissionId) },
+      });
     }
-
-    await auditRepository.log({
-      school_id: role.school_id,
-      user_id: userContext.user_id,
-      action: 'UPDATE_ROLE_PERMISSIONS',
-      module: 'RBAC',
-      entity_name: 'role_rights',
-      record_id: roleId,
-      new_values: { count: permissions.length, permissionIds: permissions.map(p => p.permissionId) },
-    });
 
     return (await this.getRoleById(roleId, userContext))!;
   }

@@ -414,6 +414,30 @@ export class AccessControlRepository {
     }
   }
 
+  async replaceRolePermissionsAtomic(
+    roleId: string,
+    actorId: string,
+    grants: Array<{ permissionId: string; dataScopeId: string }>
+  ): Promise<boolean> {
+    if (isPostgresDatabaseActive()) {
+      await (getDatabaseClient() as PostgresDatabaseClient).queryOne(
+        'SELECT role_permissions_replace_atomic($1::uuid,$2::uuid,$3::jsonb) AS count',
+        [roleId, actorId, JSON.stringify(grants)]
+      );
+      return true;
+    }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Authorization storage unavailable');
+      const { error } = await client.rpc('role_permissions_replace_atomic', {
+        p_role_id: roleId, p_actor_id: actorId, p_grants: grants,
+      });
+      if (error) throw new Error(`Role permission replacement failed: ${error.message}`);
+      return true;
+    }
+    return false;
+  }
+
   async clearUserRoles(userId: string): Promise<void> {
     const existing = await this.all('user_roles', (row: UserRole) => row.user_id === userId);
     for (const item of existing) {
