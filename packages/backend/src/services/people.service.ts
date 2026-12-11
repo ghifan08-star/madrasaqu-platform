@@ -13,6 +13,7 @@ import { credentialsRepository } from '../repositories/credentials.repository.js
 import { locationRepository } from '../repositories/location.repository.js';
 import { schoolRepository } from '../repositories/school.repository.js';
 import { extendedRecordsRepository } from '../repositories/extended-records.repository.js';
+import { isCloudDatabaseActive } from '../db/client.js';
 import { hashPassword } from '../utils/password.js';
 import { academicService } from './academic.service.js';
 import { academicRepository } from '../repositories/academic.repository.js';
@@ -393,6 +394,11 @@ export class PeopleService {
   }
 
   async updateSubcategory(schoolId: string, id: string, updates: Partial<UserSubcategory>, actorId: string): Promise<UserSubcategory | null> {
+    const existing = await taxonomyRepository.findSubcategoryById(id, schoolId);
+    if (!existing) throw new Error('Subcategory not found');
+    if (updates.category_id && !await taxonomyRepository.findCategoryById(updates.category_id, schoolId)) {
+      throw new Error('Parent category not found in tenant');
+    }
     const updated = await taxonomyRepository.updateSubcategory(id, updates);
     if (updated) {
       await auditRepository.log({
@@ -409,6 +415,7 @@ export class PeopleService {
   }
 
   async deleteSubcategory(schoolId: string, id: string, actorId: string): Promise<boolean> {
+    if (!await taxonomyRepository.findSubcategoryById(id, schoolId)) throw new Error('Subcategory not found');
     const deleted = await taxonomyRepository.deleteSubcategory(id);
     if (deleted) {
       await auditRepository.log({
@@ -458,6 +465,7 @@ export class PeopleService {
   }
 
   async updateTag(schoolId: string, id: string, updates: Partial<UserTag>, actorId: string): Promise<UserTag | null> {
+    if (!await taxonomyRepository.findTagById(id, schoolId)) throw new Error('Tag not found');
     const updated = await taxonomyRepository.updateTag(id, updates);
     if (updated) {
       await auditRepository.log({
@@ -474,6 +482,7 @@ export class PeopleService {
   }
 
   async deleteTag(schoolId: string, id: string, actorId: string): Promise<boolean> {
+    if (!await taxonomyRepository.findTagById(id, schoolId)) throw new Error('Tag not found');
     const deleted = await taxonomyRepository.deleteTag(id);
     if (deleted) {
       await auditRepository.log({
@@ -520,6 +529,7 @@ export class PeopleService {
   }
 
   async updateLabel(schoolId: string, id: string, updates: Partial<UserLabel>, actorId: string): Promise<UserLabel | null> {
+    if (!await taxonomyRepository.findLabelById(id, schoolId)) throw new Error('Label not found');
     const updated = await taxonomyRepository.updateLabel(id, updates);
     if (updated) {
       await auditRepository.log({
@@ -536,6 +546,7 @@ export class PeopleService {
   }
 
   async deleteLabel(schoolId: string, id: string, actorId: string): Promise<boolean> {
+    if (!await taxonomyRepository.findLabelById(id, schoolId)) throw new Error('Label not found');
     const deleted = await taxonomyRepository.deleteLabel(id);
     if (deleted) {
       await auditRepository.log({
@@ -567,9 +578,9 @@ export class PeopleService {
     const user = await userRepository.findById(userId, schoolId);
     if (!user) throw new Error('User not found in tenant');
 
-    await taxonomyRepository.syncUserTaxonomy(userId, taxonomy);
+    await taxonomyRepository.syncUserTaxonomy(userId, taxonomy, actorId);
 
-    await auditRepository.log({
+    if (!isCloudDatabaseActive()) await auditRepository.log({
       school_id: schoolId,
       user_id: actorId,
       action: 'UPDATE',
