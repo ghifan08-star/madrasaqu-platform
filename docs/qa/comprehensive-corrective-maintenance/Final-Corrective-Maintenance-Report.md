@@ -2,7 +2,7 @@
 
 **Tanggal:** 11 Desember 2026  
 **Branch:** `fix/first-customer-uat-corrective`  
-**Rentang commit:** `e41515a`–`7ad733a` (18 checkpoint, baseline `22ffb21`)  
+**Rentang commit kode saat laporan dibuat:** `e41515a`–`7ad733a` (18 checkpoint, baseline `22ffb21`); laporan ini sendiri dikomit sebagai `df97544`.
 **Keputusan release:** **BLOCKED**. Pekerjaan lokal yang dapat diverifikasi sudah disimpan; kriteria selesai program secara menyeluruh belum terpenuhi. Tidak ada push, merge, deployment, migrasi atau perubahan data production.
 
 ## Ringkasan eksekutif
@@ -68,4 +68,4 @@ Backlog nonkritis: grant/revoke satuan dan metadata role plus audit atomik, pagi
 
 Sebelum release apa pun: siapkan backup database konsisten serta verifikasi restore ke lingkungan disposable; inventaris migration 048–057 dan versi backend/frontend yang cocok; uji upgrade pada salinan staging, smoke test positif/negatif, lalu siapkan rollback aplikasi ke commit sebelumnya. Migration additive berisi data/objek baru sehingga **rollback schema otomatis tidak diasumsikan aman**; bila gagal, hentikan traffic/mutasi, evaluasi transaksi yang sudah commit, pulihkan dari backup tervalidasi hanya dengan keputusan owner dan rencana kehilangan data yang disetujui. Jangan menjalankan langkah ini pada production dari program lokal ini.
 
-Antigravity dapat melanjutkan dari commit `7ad733a`, membaca checkpoint 31–48, register audit, dan matriks 56 halaman. Pertahankan perubahan owner/Antigravity yang masih modified/untracked di working tree; file tersebut sengaja tidak dimasukkan ke checkpoint. Jalankan tes provider dan release gate di atas pada lingkungan aman. Untuk ALFALAH, gunakan backup/snapshot, audit trail, UUID asli, tenant/cabang, waktu transaksi dan versi backend secara **read-only**; buat rekomendasi per record hanya setelah kronologi terbukti. Tidak ada data ALFALAH production yang diubah.
+Antigravity dapat melanjutkan dari HEAD laporan `df97544` (kode role terakhir pada `7ad733a`), membaca checkpoint 31–48, register audit, dan matriks 56 halaman. Pertahankan perubahan owner/Antigravity yang masih modified/untracked di working tree; file tersebut sengaja tidak dimasukkan ke checkpoint. Jalankan tes provider dan release gate di atas pada lingkungan aman. Untuk ALFALAH, gunakan backup/snapshot, audit trail, UUID asli, tenant/cabang, waktu transaksi dan versi backend secara **read-only**; buat rekomendasi per record hanya setelah kronologi terbukti. Tidak ada data ALFALAH production yang diubah.

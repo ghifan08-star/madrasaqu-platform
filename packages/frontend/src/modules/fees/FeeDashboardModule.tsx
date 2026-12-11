@@ -27,6 +27,7 @@ import { Card } from '../../components/common/Card.js';
 import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { useCurrency } from '../../utils/currency.js';
+import { usePermission } from '../../hooks/usePermission.js';
 
 interface FeeDashboardModuleProps {
   tabId?: string;
@@ -36,6 +37,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
   const { activeBranch } = useAuth();
   const { format: formatCurrency } = useCurrency();
   const { openTab } = useWorkspace();
+  const { hasPermission } = usePermission();
   const [, startTransition] = useTransition();
 
   const [metrics, setMetrics] = useState<FeeDashboardMetrics | null>(null);
@@ -48,8 +50,11 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      // Load sessions
-      const sessionsRes = await api.get<AcademicSession[]>('/academics/sessions');
+      // The financial overview can use the API's current-session default.
+      // Loading the session selector is optional for finance-only staff.
+      const sessionsRes = hasPermission('academic_sessions.view')
+        ? await api.get<AcademicSession[]>('/academics/sessions')
+        : [];
       setSessions(sessionsRes || []);
       const activeSess = sessionsRes?.find((s) => s.status === 'ACTIVE') || sessionsRes?.[0];
       const sessId = selectedSessionId || activeSess?.id || '';
@@ -102,7 +107,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+          {hasPermission('academic_sessions.view') && <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <Calendar className="w-4 h-4 text-slate-400" />
             <span className="text-xs font-medium text-slate-600">Tahun Ajaran:</span>
             <select
@@ -116,7 +121,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
                 </option>
               ))}
             </select>
-          </div>
+          </div>}
 
           <Button
             variant="secondary"
@@ -129,7 +134,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             Segarkan
           </Button>
 
-          <Button
+          {hasPermission('fees.payments.create') && <Button
             variant="primary"
             size="sm"
             onClick={() => openTab('fee_collection', 'Input SPP & Kasir', 'CreditCard')}
@@ -137,7 +142,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
           >
             <CreditCard className="w-3.5 h-3.5" />
             Input SPP
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -275,7 +280,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
 
       {/* Quick Launchpad */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button
+        {hasPermission('fees.payments.create') && <button
           onClick={() => openTab('fee_collection', 'Input SPP & Kasir', 'CreditCard')}
           className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-400 hover:shadow-sm transition-all text-left group"
         >
@@ -284,7 +289,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
             <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
           </div>
           <p className="text-[11px] text-slate-500 mt-1">Terima pembayaran dan cetak kuitansi seketika</p>
-        </button>
+        </button>}
 
         <button
           onClick={() => openTab('fee_assignment', 'Penetapan Tagihan SPP', 'FileText')}

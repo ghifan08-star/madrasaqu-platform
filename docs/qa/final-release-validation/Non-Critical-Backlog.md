@@ -1,0 +1,11 @@
+# Non-Critical Backlog
+
+| Item | Status | Batas |
+|---|---|---|
+| Warning PostCSS `from` dan bundle frontend >500 kB | NOT TESTED perbaikan | Build tetap lulus; optimasi setelah release gate P1. |
+| Pagination katalog taxonomy besar | NOT TESTED | Uji dataset besar dan batasi payload; tidak menambah provider. |
+| Grant/revoke satuan dan metadata role + audit atomik | NOT TESTED | Operasi penggantian massal dan create awal sudah atomik; jalur satuan tetap backlog, evaluasi sebelum dipakai untuk mutasi kritis. |
+| Copy/UI validasi, empty/error/loading state di halaman sekunder | NOT TESTED | Catat berdasarkan retest browser 56 halaman, bukan redesign. |
+| SKU tanpa produk dan filter | EXPECTED BEHAVIOR pada schema saat ini | Keputusan business invariant owner tetap diperlukan sebelum mengubah logic. |
+
+Backlog tidak dapat dipakai untuk menurunkan status P1 pada daftar blocker. Program 07–12 tidak dimulai.

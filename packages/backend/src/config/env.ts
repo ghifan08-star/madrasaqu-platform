@@ -23,6 +23,7 @@ for (const p of process.env.NODE_ENV === 'test' ? [] : candidatePaths) {
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: parseInt(process.env.PORT || '4000', 10),
+  HOST: process.env.HOST || '0.0.0.0',
   JWT_SECRET: process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : randomBytes(48).toString('hex')),
   
   // Database Configuration

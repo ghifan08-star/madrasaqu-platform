@@ -1,0 +1,7 @@
+# Load Testing & Capacity Recommendation
+
+**Baseline PASS terbatas; kapasitas 10 sekolah BLOCKED.** Tes lokal satu proses Node, PostgreSQL disposable, request `GET /health` yang melakukan probe DB, 200 request dengan 10 klien paralel pada loopback: 0 gagal; 0,758 detik; throughput teramati 264 request/detik; p50 11,4 ms, p95 82,9 ms, p99 306,9 ms; RSS awal 71 MiB dan akhir 100 MiB. Mesin, cache, dataset dan jaringan ini tidak merepresentasikan VPS. Angka tersebut tidak boleh diekstrapolasi menjadi SLA, concurrency atau ukuran CPU/RAM untuk 10 sekolah.
+
+**Rekomendasi sizing:** belum ada estimasi CPU/RAM/storage yang dapat dipertanggungjawabkan dari tes health saja. Untuk menentukan kapasitas awal tanpa pembelian: bentuk fixture 10 tenant dengan jumlah siswa/staf/objek dan pola transaksi yang disepakati; jalankan campuran login, roster, keuangan, presensi, nilai, laporan, upload/download, import dan background jobs pada PostgreSQL terpisah; ukur p50/p95/p99, error, CPU, RSS, koneksi/pool, I/O dan ukuran DB+file. Tentukan headroom dan ukuran VPS dari puncak terukur serta proyeksi pertumbuhan; hitung storage sebagai data PG + indeks/WAL + file + backup lokal sementara + ruang restore. Uji recovery dan re-run setelah adapter file final.
+
+Kriteria awal yang perlu disepakati owner sebelum sizing: jumlah pengguna aktif serentak per sekolah, transaksi puncak per menit, ukuran file rata-rata, retensi, target p95, RPO dan RTO. Tanpa itu, rekomendasi angka vCPU/GiB akan menjadi tebakan dan ditandai **BLOCKED**.

@@ -17,8 +17,8 @@ import {
 
 const app = createApp();
 
-const server = app.listen(env.PORT, '0.0.0.0', async () => {
-  console.log(`[SMS Backend] Server running on http://127.0.0.1:${env.PORT}`);
+const server = app.listen(env.PORT, env.HOST, async () => {
+  console.log(`[SMS Backend] Server listening on ${env.HOST}:${env.PORT}`);
   console.log(`[SMS Backend] Environment: ${env.NODE_ENV}`);
 
   const supabase = getSupabaseClient();

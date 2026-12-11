@@ -51,6 +51,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setBranches(list);
       return list;
     } catch (err) {
+      // A valid session may lack locations.view. Branch names are optional
+      // navigation metadata; keep the server-provided active location header.
+      if (err instanceof ApiError && err.status === 403) {
+        setBranches([]);
+        setActiveBranch(null);
+        return [];
+      }
       console.error('Failed to load branches', err);
       if (strict) throw err;
       return [];

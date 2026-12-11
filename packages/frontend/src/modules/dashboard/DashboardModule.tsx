@@ -1158,7 +1158,7 @@ export const DashboardModule: React.FC = () => {
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Biodata & rombel</div>
             </button>}
 
-            {(isDemoMode || hasPermission('classes.view')) && <button
+            {(isDemoMode || hasPermission('attendance.students.read')) && <button
               type="button"
               onClick={() => openTab('student_attendance', 'Presensi Harian Siswa', 'UserCheck')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"
@@ -1172,7 +1172,7 @@ export const DashboardModule: React.FC = () => {
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Absensi harian</div>
             </button>}
 
-            {(isDemoMode || hasPermission('classes.view')) && <button
+            {(isDemoMode || (hasPermission('exams.read') && hasPermission('exams.marks.read'))) && <button
               type="button"
               onClick={() => openTab('marks_entry', 'Input Nilai & Asesmen Guru', 'Edit3')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"

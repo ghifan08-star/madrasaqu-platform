@@ -1,0 +1,27 @@
+# Repository Persistence Verification Matrix — 21 repository
+
+Status **operasi penuh**. Bukti parsial tidak menaikkan seluruh repository menjadi PASS. Adapter provider aktif belum diuji. Mode Demo memori tetap sah.
+
+| Repository | Status operasi penuh | Bukti parsial | Sisa gate |
+|---|---|---|---|
+| `academic.repository` | NOT TESTED | PG offering/enrollment dan teacher scope parsial; checkpoint 31, 41. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `access-control.repository` | NOT TESTED | RPC role/grant/user roles/location access PG; checkpoint 44–48. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `admissions.repository` | NOT TESTED | Sumber/enquiry/follow-up PG; konversi test lama; checkpoint 35. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `asset.repository` | NOT TESTED | Tes lifecycle PG lama; seluruh metode belum. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `attendance.repository` | NOT TESTED | Tes backend memory dan API PG terpilih. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `audit.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `communication.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `config.repository` | NOT TESTED | Settings/lokalisasi PG transaksi; checkpoint 31–32, 40. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `credentials.repository` | NOT TESTED | False success delete diperbaiki; checkpoint 33. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `exams.repository` | NOT TESTED | Projection mark/result PG; E2E belum. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `extended-records.repository` | NOT TESTED | Dokumen dan kualifikasi PG + rollback batch; checkpoint 36, 43. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `fees.repository` | NOT TESTED | Enam projection PG dan transaksi atomic lama; E2E belum. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `inventory.repository` | NOT TESTED | SKU nullable dan transaksi stok/PO lama; E2E belum. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `library.repository` | NOT TESTED | Counter copy concurrency dan sirkulasi API/PG parsial. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `location.repository` | NOT TESTED | CRUD/readback/tenant/archive PG; checkpoint 33. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `profile.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `school.repository` | NOT TESTED | Archive Supabase fail-closed; checkpoint 32. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `taxonomy.repository` | NOT TESTED | CRUD/mapping PG dan RPC transaction/tenant; checkpoint 37, 41–42. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `timetable.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `transport.repository` | NOT TESTED | API/PG alur terbatas pada audit baseline. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `user.repository` | NOT TESTED | Identity fail-closed/tenant PG; checkpoint 33. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
