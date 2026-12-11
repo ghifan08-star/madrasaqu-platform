@@ -455,7 +455,8 @@ export class TaxonomyRepository {
       const res = await this.pg.query<UserCategory>(
         `SELECT uc.* FROM user_categories uc
          JOIN user_category_assignments uca ON uca.category_id = uc.id
-         WHERE uca.user_id = $1 AND uc.deleted_at IS NULL`,
+         JOIN users u ON u.id = uca.user_id AND u.school_id = uc.school_id
+         WHERE uca.user_id = $1 AND u.deleted_at IS NULL AND uc.deleted_at IS NULL`,
         [userId]
       );
       return res.rows.map(withActiveFlag);
@@ -474,7 +475,8 @@ export class TaxonomyRepository {
       const res = await this.pg.query<UserSubcategory>(
         `SELECT us.* FROM user_subcategories us
          JOIN user_subcategory_assignments usa ON usa.subcategory_id = us.id
-         WHERE usa.user_id = $1 AND us.deleted_at IS NULL`,
+         JOIN users u ON u.id = usa.user_id AND u.school_id = us.school_id
+         WHERE usa.user_id = $1 AND u.deleted_at IS NULL AND us.deleted_at IS NULL`,
         [userId]
       );
       return res.rows.map(withActiveFlag);
@@ -493,7 +495,8 @@ export class TaxonomyRepository {
       const res = await this.pg.query<UserTag>(
         `SELECT ut.* FROM user_tags ut
          JOIN user_tag_assignments uta ON uta.tag_id = ut.id
-         WHERE uta.user_id = $1`,
+         JOIN users u ON u.id = uta.user_id AND u.school_id = ut.school_id
+         WHERE uta.user_id = $1 AND u.deleted_at IS NULL`,
         [userId]
       );
       return res.rows.map(withActiveFlag);
@@ -512,7 +515,8 @@ export class TaxonomyRepository {
       const res = await this.pg.query<UserLabel>(
         `SELECT ul.* FROM user_labels ul
          JOIN user_label_assignments ula ON ula.label_id = ul.id
-         WHERE ula.user_id = $1`,
+         JOIN users u ON u.id = ula.user_id AND u.school_id = ul.school_id
+         WHERE ula.user_id = $1 AND u.deleted_at IS NULL`,
         [userId]
       );
       return res.rows.map(withActiveFlag);
@@ -545,8 +549,29 @@ export class TaxonomyRepository {
       const client = await this.pg.getPool().connect();
       try {
         await client.query('BEGIN');
+        const user = await client.query<{ school_id: string | null }>(
+          'SELECT school_id FROM users WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [userId]
+        );
+        const schoolId = user.rows[0]?.school_id;
+        if (!schoolId) throw new Error('Taxonomy user must belong to an active school');
+        const targets: Record<string, string> = {
+          user_category_assignments: 'user_categories',
+          user_subcategory_assignments: 'user_subcategories',
+          user_tag_assignments: 'user_tags',
+          user_label_assignments: 'user_labels',
+        };
         for (const [table, col, ids] of pairs) {
           if (ids === undefined) continue;
+          if (ids.length > 0) {
+            const targetTable = targets[table];
+            const valid = await client.query<{ id: string }>(
+              `SELECT id FROM ${targetTable} WHERE id = ANY($1::uuid[]) AND school_id = $2${targetTable === 'user_categories' || targetTable === 'user_subcategories' ? ' AND deleted_at IS NULL' : ''} FOR SHARE`,
+              [ids, schoolId]
+            );
+            if (valid.rows.length !== new Set(ids).size) {
+              throw new Error('Taxonomy target outside user tenant or unavailable');
+            }
+          }
           await client.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
           for (const targetId of ids) {
             await client.query(
