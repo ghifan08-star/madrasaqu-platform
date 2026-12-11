@@ -7,7 +7,9 @@
 import {
   getDatabaseClient,
   getMemoryDbClient,
+  getSupabaseClient,
   isPostgresDatabaseActive,
+  isSupabaseDatabaseActive,
   PostgresDatabaseClient,
 } from '../db/client.js';
 import {
@@ -37,6 +39,46 @@ function pickCols(record: Record<string, any>, allowed: string[]): Record<string
 export class ExtendedRecordsRepository {
   private mem = getMemoryDbClient();
 
+  private async cloudRows<T>(table: string, column: string, id: string): Promise<T[]> {
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Extended records storage unavailable');
+    const { data, error } = await client.from(table).select('*').eq(column, id);
+    if (error) throw new Error(`Extended records lookup failed: ${error.message}`);
+    return (data || []) as T[];
+  }
+
+  private async cloudInsert<T>(table: string, record: Record<string, any>, columns: string[]): Promise<T> {
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Extended records storage unavailable');
+    const { data, error } = await client.from(table).insert(pickCols(record, columns)).select().single();
+    if (error || !data) throw new Error(`Extended records save failed: ${error?.message || 'no row returned'}`);
+    return data as T;
+  }
+
+  private async insertManyPostgres<T extends Record<string, any>>(table: string, records: Record<string, any>[], columns: string[]): Promise<T[]> {
+    if (!this.pg) throw new Error('PostgreSQL storage unavailable');
+    if (records.length === 0) return [];
+    const client = await this.pg.getPool().connect();
+    try {
+      await client.query('BEGIN');
+      const inserted: T[] = [];
+      for (const record of records) {
+        const values = pickCols(record, columns);
+        const keys = Object.keys(values);
+        if (keys.length === 0) throw new Error('Empty extended record');
+        const sql = `INSERT INTO ${table} (${keys.join(',')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(',')}) RETURNING *`;
+        inserted.push((await client.query<T>(sql, keys.map(key => values[key]))).rows[0]);
+      }
+      await client.query('COMMIT');
+      return inserted;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   private get pg(): PostgresDatabaseClient | null {
     if (isPostgresDatabaseActive()) {
       const client = getDatabaseClient();
@@ -56,6 +98,7 @@ export class ExtendedRecordsRepository {
         [studentUserId]
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('student_previous_academic_records', 'student_user_id', studentUserId);
     return this.mem.findAll(
       'student_previous_academic_records',
       (r: StudentPreviousAcademicRecord) => r.student_user_id === studentUserId
@@ -71,12 +114,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, PREV_RECORD_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('student_previous_academic_records', data, PREV_RECORD_COLS);
     return this.mem.insert('student_previous_academic_records', data) as StudentPreviousAcademicRecord;
   }
 
   async insertPreviousRecords(
     records: Array<Omit<StudentPreviousAcademicRecord, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StudentPreviousAcademicRecord[]> {
+    if (this.pg) return this.insertManyPostgres('student_previous_academic_records', records, PREV_RECORD_COLS);
     const results: StudentPreviousAcademicRecord[] = [];
     for (const rec of records) {
       results.push(await this.insertPreviousRecord(rec));
@@ -97,6 +142,7 @@ export class ExtendedRecordsRepository {
       );
       return res.rows;
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('student_achievements', 'student_user_id', studentUserId);
     return this.mem.findAll(
       'student_achievements',
       (r: StudentAchievement) => r.student_user_id === studentUserId
@@ -112,12 +158,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, ACHIEVEMENT_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('student_achievements', data, ACHIEVEMENT_COLS);
     return this.mem.insert('student_achievements', data) as StudentAchievement;
   }
 
   async insertAchievements(
     records: Array<Omit<StudentAchievement, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StudentAchievement[]> {
+    if (this.pg) return this.insertManyPostgres('student_achievements', records, ACHIEVEMENT_COLS);
     const results: StudentAchievement[] = [];
     for (const rec of records) {
       results.push(await this.insertAchievement(rec));
@@ -132,6 +180,7 @@ export class ExtendedRecordsRepository {
     if (this.pg) {
       return this.pg.findAll<StaffQualification>('staff_qualifications', 'staff_user_id = $1', [staffUserId]);
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('staff_qualifications', 'staff_user_id', staffUserId);
     return this.mem.findAll(
       'staff_qualifications',
       (r: StaffQualification) => r.staff_user_id === staffUserId
@@ -147,12 +196,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, QUALIFICATION_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('staff_qualifications', data, QUALIFICATION_COLS);
     return this.mem.insert('staff_qualifications', data) as StaffQualification;
   }
 
   async insertQualifications(
     records: Array<Omit<StaffQualification, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffQualification[]> {
+    if (this.pg) return this.insertManyPostgres('staff_qualifications', records, QUALIFICATION_COLS);
     const results: StaffQualification[] = [];
     for (const rec of records) {
       results.push(await this.insertQualification(rec));
@@ -175,6 +226,7 @@ export class ExtendedRecordsRepository {
       );
       return res.rows;
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('staff_professional_experience', 'staff_user_id', staffUserId);
     return this.mem.findAll(
       'staff_professional_experience',
       (r: StaffProfessionalExperience) => r.staff_user_id === staffUserId
@@ -190,12 +242,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, EXPERIENCE_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('staff_professional_experience', data, EXPERIENCE_COLS);
     return this.mem.insert('staff_professional_experience', data) as StaffProfessionalExperience;
   }
 
   async insertExperiences(
     records: Array<Omit<StaffProfessionalExperience, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffProfessionalExperience[]> {
+    if (this.pg) return this.insertManyPostgres('staff_professional_experience', records, EXPERIENCE_COLS);
     const results: StaffProfessionalExperience[] = [];
     for (const rec of records) {
       results.push(await this.insertExperience(rec));
@@ -218,6 +272,7 @@ export class ExtendedRecordsRepository {
       );
       return res.rows;
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('staff_certifications', 'staff_user_id', staffUserId);
     return this.mem.findAll(
       'staff_certifications',
       (r: StaffCertification) => r.staff_user_id === staffUserId
@@ -233,12 +288,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, CERTIFICATION_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('staff_certifications', data, CERTIFICATION_COLS);
     return this.mem.insert('staff_certifications', data) as StaffCertification;
   }
 
   async insertCertifications(
     records: Array<Omit<StaffCertification, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffCertification[]> {
+    if (this.pg) return this.insertManyPostgres('staff_certifications', records, CERTIFICATION_COLS);
     const results: StaffCertification[] = [];
     for (const rec of records) {
       results.push(await this.insertCertification(rec));
@@ -261,6 +318,7 @@ export class ExtendedRecordsRepository {
       );
       return res.rows;
     }
+    if (isSupabaseDatabaseActive()) return this.cloudRows('user_documents', 'user_id', userId);
     return this.mem.findAll(
       'user_documents',
       (r: UserDocument) => r.user_id === userId
@@ -276,12 +334,14 @@ export class ExtendedRecordsRepository {
         pickCols(data as Record<string, any>, DOCUMENT_COLS)
       );
     }
+    if (isSupabaseDatabaseActive()) return this.cloudInsert('user_documents', data, DOCUMENT_COLS);
     return this.mem.insert('user_documents', data) as UserDocument;
   }
 
   async insertDocuments(
     records: Array<Omit<UserDocument, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<UserDocument[]> {
+    if (this.pg) return this.insertManyPostgres('user_documents', records, DOCUMENT_COLS);
     const results: UserDocument[] = [];
     for (const rec of records) {
       results.push(await this.insertDocument(rec));
