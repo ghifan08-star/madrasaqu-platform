@@ -542,15 +542,25 @@ export class TaxonomyRepository {
         ['user_tag_assignments', 'tag_id', taxonomy.tagIds],
         ['user_label_assignments', 'label_id', taxonomy.labelIds],
       ];
-      for (const [table, col, ids] of pairs) {
-        if (ids === undefined) continue;
-        await this.pg.execute(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
-        for (const targetId of ids) {
-          await this.pg.execute(
-            `INSERT INTO ${table} (user_id, ${col}) VALUES ($1, $2) ON CONFLICT (user_id, ${col}) DO NOTHING`,
-            [userId, targetId]
-          );
+      const client = await this.pg.getPool().connect();
+      try {
+        await client.query('BEGIN');
+        for (const [table, col, ids] of pairs) {
+          if (ids === undefined) continue;
+          await client.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
+          for (const targetId of ids) {
+            await client.query(
+              `INSERT INTO ${table} (user_id, ${col}) VALUES ($1, $2) ON CONFLICT (user_id, ${col}) DO NOTHING`,
+              [userId, targetId]
+            );
+          }
         }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
       }
       return;
     }
