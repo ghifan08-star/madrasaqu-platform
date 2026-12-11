@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { getMemoryDbClient } from '../src/db/client.js';
 import { authService } from '../src/services/auth.service.js';
 import { accessControlService } from '../src/services/access-control.service.js';
+import { accessControlRepository } from '../src/repositories/access-control.repository.js';
 import { hashPassword } from '../src/utils/password.js';
 import { validateSecurityConfig, isOriginAllowed } from '../src/config/security.js';
 import { createLoginRateLimiter } from '../src/middleware/login-rate-limit.middleware.js';
@@ -69,6 +70,54 @@ test('role grants cannot exceed caller permission or scope through single, bulk,
     mem.delete('roles', delegated.id);
     await accessControlService.setRolePermission(role.id, held.id, one.id, context);
   } finally { mem.delete('user_roles', selfAssignment.id); mem.delete('roles', role.id); }
+});
+test('school super admin cannot grant platform-wide scope through role creation or edits', async () => {
+  const role = mem.insert('roles', { school_id: user.school_id, code: `SCHOOL_SCOPE_${randomUUID()}`, name: 'Scope Uji', is_active: true, is_system: false });
+  const permission = mem.findAll('permissions', p => p.code === 'users.view')[0];
+  const allSchools = mem.findAll('data_scopes', s => s.code === 'ALL_SCHOOLS')[0];
+  const allLocations = mem.findAll('data_scopes', s => s.code === 'ALL_LOCATIONS')[0];
+  const context = { user_id: user.id, school_id: user.school_id, is_super_admin: false, is_school_super_admin: true,
+    permissions: [] } as any;
+  try {
+    await assert.rejects(accessControlService.setRolePermission(role.id, permission.id, allSchools.id, context), /Security Violation/);
+    await assert.rejects(accessControlService.setRolePermissionsBulk(role.id, [{ permissionId: permission.id, dataScopeId: allSchools.id }], context), /Security Violation/);
+    await assert.rejects(accessControlService.createRole({ code: `ESCALATE_${randomUUID()}`, name: 'Denied', permissions: [{ permissionId: permission.id, dataScopeId: allSchools.id }] }, context), /Security Violation/);
+    assert.equal(mem.findAll('role_permissions', p => p.role_id === role.id).length, 0);
+    await accessControlService.setRolePermissionsBulk(role.id, [{ permissionId: permission.id }], context);
+    assert.equal(mem.findAll('role_permissions', p => p.role_id === role.id)[0].data_scope_id, allLocations.id);
+  } finally {
+    for (const row of mem.findAll('role_permissions', p => p.role_id === role.id)) mem.delete('role_permissions', row.id);
+    for (const row of mem.findAll('audit_logs', a => a.record_id === role.id)) mem.delete('audit_logs', row.id);
+    mem.delete('roles', role.id);
+  }
+});
+test('school account cannot receive platform role or inherit historical ALL_SCHOOLS grant', async () => {
+  const target = mem.findAll('users', u => u.school_id === user.school_id && u.id !== user.id)[0];
+  const platformRole = mem.findAll('roles', r => r.school_id === null && r.code === 'SUPER_ADMIN')[0];
+  const before = mem.findAll('user_roles', r => r.user_id === target.id).map(r => r.role_id).sort();
+  const context = { user_id: user.id, school_id: user.school_id, is_super_admin: false, is_school_super_admin: true,
+    permissions: [] } as any;
+  assert.ok(!(await accessControlService.listRoles(context)).some(role => role.id === platformRole.id));
+  assert.equal(await accessControlService.getRoleById(platformRole.id, context), null);
+  await assert.rejects(accessControlService.updateUserRoles(target.id, [platformRole.id], user.school_id, context), /Platform-wide role/);
+  assert.deepEqual(mem.findAll('user_roles', r => r.user_id === target.id).map(r => r.role_id).sort(), before);
+  await assert.rejects(accessControlRepository.assignRoleToUser(target.id, platformRole.id, user.school_id, user.id), /Platform-wide role/);
+  const historical = mem.insert('user_roles', { user_id: target.id, role_id: platformRole.id, school_id: user.school_id });
+  const tenantRole = mem.insert('roles', { school_id: user.school_id, code: `HISTORICAL_${randomUUID()}`, name: 'Historical', is_active: true, is_system: false });
+  const scope = mem.findAll('data_scopes', s => s.code === 'ALL_SCHOOLS')[0];
+  const permission = mem.findAll('permissions', p => p.code === 'users.view')[0];
+  const historicalGrant = mem.insert('role_permissions', { role_id: tenantRole.id, permission_id: permission.id, data_scope_id: scope.id, school_id: user.school_id });
+  const historicalTenantRole = mem.insert('user_roles', { user_id: target.id, role_id: tenantRole.id, school_id: user.school_id });
+  try {
+    await assert.rejects(accessControlRepository.assignPermissionToRole(tenantRole.id, permission.id, scope.id, user.school_id), /Cross-tenant role permission scope/);
+    assert.ok(!(await accessControlRepository.getUserRoles(target.id)).some(role => role.id === platformRole.id));
+    assert.ok(!(await accessControlRepository.getUserEffectivePermissions(target.id)).some(permission => permission.scope_code === 'ALL_SCHOOLS'));
+  } finally {
+    mem.delete('user_roles', historicalTenantRole.id);
+    mem.delete('role_permissions', historicalGrant.id);
+    mem.delete('roles', tenantRole.id);
+    mem.delete('user_roles', historical.id);
+  }
 });
 test('valid session, invalid token and expired token through full auth route', async () => {
   assert.equal((await request('/auth/me')).status, 200);

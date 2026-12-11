@@ -5,6 +5,7 @@
 
 import { accessControlRepository } from '../repositories/access-control.repository.js';
 import { auditRepository } from '../repositories/audit.repository.js';
+import { userRepository } from '../repositories/user.repository.js';
 import { Role, UserType, DataScope, Permission, UserContext, UserLocationAccess } from '../types/index.js';
 
 export class AccessControlService {
@@ -17,11 +18,15 @@ export class AccessControlService {
     }
   }
   private async assertGrantWithinAuthority(permissionId: string, scopeId: string, context: UserContext): Promise<void> {
-    if (context.is_super_admin || context.is_school_super_admin) return;
+    if (context.is_super_admin) return;
     const [permissions, scopes] = await Promise.all([accessControlRepository.getPermissions(), accessControlRepository.getDataScopes()]);
     const permission = permissions.find(item => item.id === permissionId);
     const scope = scopes.find(item => item.id === scopeId);
-    if (!permission || !scope || scope.code === 'ALL_SCHOOLS' || !context.permissions.some(held =>
+    if (!permission || !scope || scope.code === 'ALL_SCHOOLS') {
+      throw new Error('Security Violation: Cannot grant a permission or scope beyond your authority.');
+    }
+    if (context.is_school_super_admin) return;
+    if (!context.permissions.some(held =>
       (held.code === permission.code || held.code === 'roles.manage') && held.hierarchy_level >= scope.hierarchy_level
     )) throw new Error('Security Violation: Cannot grant a permission or scope beyond your authority.');
   }
@@ -82,7 +87,8 @@ export class AccessControlService {
   // Roles & Permissions Mapping
   // ----------------------------------------------------------------------
   async listRoles(userContext: UserContext): Promise<Role[]> {
-    const roles = await accessControlRepository.getRoles(userContext.school_id);
+    const roles = (await accessControlRepository.getRoles(userContext.school_id))
+      .filter(role => userContext.is_super_admin || !(role.school_id === null && role.code === 'SUPER_ADMIN'));
     // Enrich with permissions
     const enriched: Role[] = [];
     for (const r of roles) {
@@ -100,7 +106,7 @@ export class AccessControlService {
 
   async getRoleById(id: string, userContext: UserContext): Promise<Role | null> {
     const role = await accessControlRepository.getRoleById(id, userContext.school_id);
-    if (!role) return null;
+    if (!role || (!userContext.is_super_admin && role.school_id === null && role.code === 'SUPER_ADMIN')) return null;
 
     const perms = await accessControlRepository.getRolePermissions(role.id);
     return {
@@ -295,7 +301,8 @@ export class AccessControlService {
     }
 
     const scopes = await accessControlRepository.getDataScopes();
-    const defaultScope = scopes.find(s => s.code === 'ALL_ORGS' || s.code === 'TENANT') || scopes[0];
+    const defaultScope = scopes.find(s => s.code === (userContext.is_super_admin ? 'ALL_SCHOOLS' : 'ALL_LOCATIONS'));
+    if (!defaultScope) throw new Error('Default role permission scope unavailable');
     for (const p of permissions) {
       await this.assertGrantWithinAuthority(p.permissionId, p.dataScopeId || defaultScope.id, userContext);
     }
@@ -413,6 +420,20 @@ export class AccessControlService {
       !userContext.permissions.some(p => p.code === 'user_roles.manage' || p.code === 'users.assign_roles')
     ) {
       throw new Error('You do not have permission to manage user roles');
+    }
+    if (!userContext.is_super_admin && userContext.school_id !== schoolId) {
+      throw new Error('Cross-tenant role assignment denied');
+    }
+    if (!await userRepository.findById(userId, schoolId)) {
+      throw new Error('User not found in tenant');
+    }
+    for (const roleId of roleIds) {
+      const role = await accessControlRepository.getRoleById(roleId, schoolId);
+      if (!role || role.deleted_at || !role.is_active) throw new Error('Role unavailable in tenant');
+      if (role.code === 'SUPER_ADMIN' && role.school_id === null ||
+        (await accessControlRepository.getRolePermissions(roleId)).some(item => item.scope.code === 'ALL_SCHOOLS')) {
+        throw new Error('Platform-wide role cannot be assigned to a school account');
+      }
     }
 
     // SERVER-SIDE GUARDS FOR SELF-MODIFICATION

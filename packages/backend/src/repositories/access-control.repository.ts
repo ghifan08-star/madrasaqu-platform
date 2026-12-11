@@ -280,6 +280,11 @@ export class AccessControlRepository {
     dataScopeId: string,
     schoolId?: string | null
   ): Promise<RolePermission> {
+    const targetRole = await this.getRoleById(roleId);
+    const targetScope = await this.getDataScopeById(dataScopeId);
+    if (!targetRole || !targetScope || (targetRole.school_id && targetScope.code === 'ALL_SCHOOLS')) {
+      throw new Error('Cross-tenant role permission scope denied');
+    }
     // Check if already mapped
     const existing = await this.all('role_permissions',
       (row: RolePermission) => row.role_id === roleId && row.permission_id === permissionId
@@ -318,7 +323,8 @@ export class AccessControlRepository {
     const roles: Role[] = [];
     for (const ur of userRoleRows) {
       const r = await this.getRoleById(ur.role_id);
-      if (r && r.is_active && !r.deleted_at && (r.school_id === null || r.school_id === user.school_id) && (ur.school_id == null || ur.school_id === user.school_id)) {
+      if (r && r.is_active && !r.deleted_at && !(user.school_id && r.school_id === null && r.code === 'SUPER_ADMIN')
+        && (r.school_id === null || r.school_id === user.school_id) && (ur.school_id == null || ur.school_id === user.school_id)) {
         roles.push(r);
       }
     }
@@ -334,6 +340,10 @@ export class AccessControlRepository {
     const targetUser = await this.byId<User>('users', userId);
     const targetRole = await this.byId<Role>('roles', roleId);
     if (!targetUser || !targetRole || targetUser.school_id !== (schoolId ?? null) || (targetRole.school_id && targetRole.school_id !== schoolId)) throw new Error('Cross-tenant role assignment denied');
+    if (targetUser.school_id && (targetRole.code === 'SUPER_ADMIN' && targetRole.school_id === null ||
+      (await this.getRolePermissions(roleId)).some(item => item.scope.code === 'ALL_SCHOOLS'))) {
+      throw new Error('Platform-wide role cannot be assigned to a school account');
+    }
     const existing = await this.all('user_roles',
       (row: UserRole) => row.user_id === userId && row.role_id === roleId
     );
@@ -458,11 +468,13 @@ export class AccessControlRepository {
   // ----------------------------------------------------------------------
   async getUserEffectivePermissions(userId: string): Promise<EffectivePermission[]> {
     const roles = await this.getUserRoles(userId);
+    const user = await this.byId<User>('users', userId);
     const permMap = new Map<string, EffectivePermission>();
 
     for (const role of roles) {
       const rolePerms = await this.getRolePermissions(role.id);
       for (const rp of rolePerms) {
+        if (user?.school_id && rp.scope.code === 'ALL_SCHOOLS') continue;
         const existing = permMap.get(rp.permission.code);
         // If multiple roles grant the same permission, elevate to the broadest scope (highest hierarchy level)
         if (!existing || rp.scope.hierarchy_level > existing.hierarchy_level) {
