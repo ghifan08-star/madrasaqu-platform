@@ -1,62 +1,62 @@
 # 56-Page Technical Retest Results
 
-Seluruh 56 halaman memiliki disposition. **NOT TESTED** berarti tidak ada tes fungsional browser non-Demo pada halaman itu; static source map bukan functional test. Browser Demo sesi ini hanya membuka dasbor keuangan dan ujian, tanpa bukti persistence. Status customer acceptance tetap Not Tested.
+Seluruh 56 halaman dibuka melalui browser non-Demo memakai akun admin sekolah fiktif pada backend dan PostgreSQL lokal. Heading atau empty state tampak dan batch browser mencatat 0 console error. Status **PASS browser smoke** hanya membuktikan halaman dapat dibuka; interaksi CRUD, filter, export, permission negatif, dan persistence tiap halaman tetap **NOT TESTED** kecuali baris 1.
 
 | # | Halaman | Status | Bukti parsial / alasan spesifik |
 |---:|---|---|---|
-| 1 | Jabatan & Struktur Staf | NOT TESTED | Fixture taxonomy/staf serta role tulis non-Demo belum diretest di browser. |
-| 2 | Kategori & Klasifikasi | NOT TESTED | Fixture taxonomy/staf serta role tulis non-Demo belum diretest di browser. |
-| 3 | Label & Tag Entitas | NOT TESTED | Fixture taxonomy/staf serta role tulis non-Demo belum diretest di browser. |
-| 4 | Kelompok Mata Pelajaran | NOT TESTED | Offering, assignment dan sesi valid sebagai prerequisite belum tersedia dalam uji browser. |
-| 5 | Konfigurasi Jam Pelajaran | NOT TESTED | Offering, assignment dan sesi valid sebagai prerequisite belum tersedia dalam uji browser. |
-| 6 | Jadwal Pelajaran Siswa | NOT TESTED | Offering, assignment dan sesi valid sebagai prerequisite belum tersedia dalam uji browser. |
-| 7 | Struktur Biaya & Tarif SPP | NOT TESTED | Fixture tagihan/pembayaran fiktif dan role keuangan sah belum diretest browser. |
-| 8 | Kuitansi & Bukti Bayar | NOT TESTED | Fixture tagihan/pembayaran fiktif dan role keuangan sah belum diretest browser. |
-| 9 | Tunggakan & Buku Piutang | NOT TESTED | Enam projection fees PG lulus; halaman dan data tagihan fiktif belum browser non-Demo. |
-| 10 | Keringanan & Beasiswa | NOT TESTED | Fixture tagihan/pembayaran fiktif dan role keuangan sah belum diretest browser. |
-| 11 | Pengembalian Dana (Refund) | NOT TESTED | Fixture tagihan/pembayaran fiktif dan role keuangan sah belum diretest browser. |
-| 12 | Dasbor Evaluasi Belajar | NOT TESTED | Dasbor ujian terbuka pada Demo; nilai/rapor PostgreSQL dan browser non-Demo belum. |
-| 13 | Leger Nilai & Peringkat | NOT TESTED | Agenda, struktur, nilai dan rapor fiktif lengkap belum diretest browser. |
-| 14 | Cetak Lembar Rapor | NOT TESTED | Agenda, struktur, nilai dan rapor fiktif lengkap belum diretest browser. |
-| 15 | Statistik & Analisis Hasil | NOT TESTED | Agenda, struktur, nilai dan rapor fiktif lengkap belum diretest browser. |
-| 16 | Dasbor Komunikasi | NOT TESTED | Komunikasi dashboard belum mendapat fixture non-Demo; hanya source mapping. |
-| 17 | Riwayat Pesan Keluar | NOT TESTED | Audience/pengiriman dan konfigurasi gateway fiktif belum diretest browser. |
-| 18 | Status Pengiriman Pesan | NOT TESTED | Audience/pengiriman dan konfigurasi gateway fiktif belum diretest browser. |
-| 19 | Kotak Masuk Saya | NOT TESTED | Audience/pengiriman dan konfigurasi gateway fiktif belum diretest browser. |
-| 20 | Dasbor Transportasi | NOT TESTED | Transport API/PG parsial baseline; dashboard browser belum. |
-| 21 | Pengemudi & Petugas Armada | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 22 | Titik Halte & Penjemputan | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 23 | Alokasi Jemputan Siswa | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 24 | Catatan Rute Harian | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 25 | Telemetri & GPS Armada | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 26 | Laporan Layanan Armada | NOT TESTED | Rute, kendaraan, pengemudi dan trip lengkap belum diretest browser. |
-| 27 | Kategori Barang | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 28 | Subkategori Barang | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 29 | Satuan Ukuran (UOM) | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 30 | Merek & Pabrikan | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 31 | Penerimaan Barang Masuk | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 32 | Pengeluaran Barang Keluar | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 33 | Penyesuaian & Opname Stok | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 34 | Buku Mutasi Barang | NOT TESTED | SKU, stok dan transaksi fiktif lengkap belum diretest browser. |
-| 35 | Kasir Toko / Koperasi | NOT TESTED | PO/SO dan stok fiktif lengkap belum diretest browser. |
-| 36 | Klasifikasi & Golongan Aset | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 37 | Tata Ruang & Gedung Kampus | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 38 | Penanggung Jawab & Peminjam | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 39 | Mutasi & Pemindahan Barang | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 40 | Jadwal Perawatan & Servis | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 41 | Penghapusan & Lelang Aset | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 42 | Laporan Audit Inventaris | NOT TESTED | Aset dan lifecycle fiktif lengkap belum diretest browser. |
-| 43 | Dasbor Perpustakaan | NOT TESTED | Library API/PG parsial baseline; dashboard browser belum. |
-| 44 | Daftar Pengarang / Penulis | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 45 | Daftar Penerbit | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 46 | Sirkulasi (Peminjaman & Pengembalian) | NOT TESTED | Sirkulasi category→book→copy→member→issue→return API/PG lokal parsial; browser/relogin/restart belum. |
-| 47 | Antrean Reservasi Buku | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 48 | Denda & Keterlambatan | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 49 | Buku Rusak & Penggantian | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 50 | Laporan Kunjungan & Sirkulasi | NOT TESTED | Copy/member/issue fiktif dan browser belum diretest penuh. |
-| 51 | Profil Lembaga / Yayasan | NOT TESTED | Settings PG transaksi dan restart parsial; formulir halaman browser non-Demo belum. |
-| 52 | Konfigurasi Fitur & Modul | NOT TESTED | Role/permission fiktif dan browser non-Demo belum diretest penuh. |
-| 53 | Kewenangan (Rights) | NOT TESTED | RPC RBAC PG telah diuji; halaman pengelolaan role browser non-Demo belum. |
-| 54 | Penetapan Peran Staf | NOT TESTED | RPC RBAC PG telah diuji; halaman pengelolaan role browser non-Demo belum. |
-| 55 | Batasan & Cakupan Wilayah | NOT TESTED | RPC RBAC PG telah diuji; halaman pengelolaan role browser non-Demo belum. |
-| 56 | Buku Audit & Jejak Keamanan | NOT TESTED | Role/permission fiktif dan browser non-Demo belum diretest penuh. |
+| 1 | Jabatan & Struktur Staf | PASS create/read persistence; NOT TESTED interaksi lain | Browser admin membuat jabatan fiktif; PostgreSQL dan API readback cocok; refresh, login ulang, restart backend tetap menampilkan record; tenant asing tidak melihatnya. Update/delete/filter browser belum diuji. |
+| 2 | Kategori & Klasifikasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 3 | Label & Tag Entitas | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 4 | Kelompok Mata Pelajaran | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 5 | Konfigurasi Jam Pelajaran | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 6 | Jadwal Pelajaran Siswa | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 7 | Struktur Biaya & Tarif SPP | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 8 | Kuitansi & Bukti Bayar | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 9 | Tunggakan & Buku Piutang | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 10 | Keringanan & Beasiswa | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 11 | Pengembalian Dana (Refund) | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 12 | Dasbor Evaluasi Belajar | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 13 | Leger Nilai & Peringkat | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 14 | Cetak Lembar Rapor | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 15 | Statistik & Analisis Hasil | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 16 | Dasbor Komunikasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 17 | Riwayat Pesan Keluar | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 18 | Status Pengiriman Pesan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 19 | Kotak Masuk Saya | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 20 | Dasbor Transportasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 21 | Pengemudi & Petugas Armada | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 22 | Titik Halte & Penjemputan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 23 | Alokasi Jemputan Siswa | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 24 | Catatan Rute Harian | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 25 | Telemetri & GPS Armada | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 26 | Laporan Layanan Armada | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 27 | Kategori Barang | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 28 | Subkategori Barang | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 29 | Satuan Ukuran (UOM) | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 30 | Merek & Pabrikan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 31 | Penerimaan Barang Masuk | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 32 | Pengeluaran Barang Keluar | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 33 | Penyesuaian & Opname Stok | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 34 | Buku Mutasi Barang | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 35 | Kasir Toko / Koperasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 36 | Klasifikasi & Golongan Aset | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 37 | Tata Ruang & Gedung Kampus | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 38 | Penanggung Jawab & Peminjam | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 39 | Mutasi & Pemindahan Barang | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 40 | Jadwal Perawatan & Servis | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 41 | Penghapusan & Lelang Aset | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 42 | Laporan Audit Inventaris | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 43 | Dasbor Perpustakaan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 44 | Daftar Pengarang / Penulis | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 45 | Daftar Penerbit | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 46 | Sirkulasi (Peminjaman & Pengembalian) | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 47 | Antrean Reservasi Buku | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 48 | Denda & Keterlambatan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 49 | Buku Rusak & Penggantian | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 50 | Laporan Kunjungan & Sirkulasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 51 | Profil Lembaga / Yayasan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 52 | Konfigurasi Fitur & Modul | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 53 | Kewenangan (Rights) | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 54 | Penetapan Peran Staf | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 55 | Batasan & Cakupan Wilayah | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 56 | Buku Audit & Jejak Keamanan | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |

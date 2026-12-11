@@ -4,7 +4,7 @@ Status **operasi penuh**. Bukti parsial tidak menaikkan seluruh repository menja
 
 | Repository | Status operasi penuh | Bukti parsial | Sisa gate |
 |---|---|---|---|
-| `academic.repository` | NOT TESTED | PG offering/enrollment dan teacher scope parsial; checkpoint 31, 41. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `academic.repository` | NOT TESTED | Sesi, kelas, rombel, mapel dan dua relasi dibuat via HTTP pada PG 057; enam tabel terisi, API readback tenant sah/asing tepat; sesi tampil di browser sesudah restart. PG offering/enrollment dan Teacher scope checkpoint 31, 41. | Update/delete, enrollment penuh, rollback/concurrency dan adapter provider. |
 | `access-control.repository` | NOT TESTED | RPC role/grant/user roles/location access PG; checkpoint 44–48. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `admissions.repository` | NOT TESTED | Sumber/enquiry/follow-up PG; konversi test lama; checkpoint 35. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `asset.repository` | NOT TESTED | Tes lifecycle PG lama; seluruh metode belum. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
@@ -21,7 +21,7 @@ Status **operasi penuh**. Bukti parsial tidak menaikkan seluruh repository menja
 | `location.repository` | NOT TESTED | CRUD/readback/tenant/archive PG; checkpoint 33. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `profile.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `school.repository` | NOT TESTED | Archive Supabase fail-closed; checkpoint 32. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
-| `taxonomy.repository` | NOT TESTED | CRUD/mapping PG dan RPC transaction/tenant; checkpoint 37, 41–42. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
+| `taxonomy.repository` | NOT TESTED | Jabatan dibuat melalui browser, terbukti di PG dan API; refresh, login ulang, restart tetap ada; API tenant asing tidak melihat dan empat role tanpa izin ditolak. CRUD jabatan kedua via API/PG lulus; PUT lintas tenant ditolak tanpa mengubah data. Mapping PG serta RPC checkpoint 37, 41–42. | Semua entity taxonomy, rollback/concurrency dan adapter provider. |
 | `timetable.repository` | NOT TESTED | Inventaris cabang source dan suite backend; belum ada bukti PG per metode. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `transport.repository` | NOT TESTED | API/PG alur terbatas pada audit baseline. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |
 | `user.repository` | NOT TESTED | Identity fail-closed/tenant PG; checkpoint 33. | Matriks metode CRUD, tenant, rollback, readback, restart dan adapter provider. |

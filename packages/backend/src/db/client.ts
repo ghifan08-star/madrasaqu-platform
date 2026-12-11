@@ -34,6 +34,14 @@ export class PostgresDatabaseClient implements ICloudDatabaseClient {
     this.pool = new pg.Pool({
       connectionString,
       ssl: (/localhost|127\.0\.0\.1/.test(new URL(connectionString).hostname)) ? false : { rejectUnauthorized: false },
+      // PostgreSQL DATE is a calendar day, not an instant. node-postgres
+      // otherwise converts it to a local Date and JSON shifts the day in UTC.
+      types: {
+        getTypeParser: (oid: number, format?: string) =>
+          oid === 1082 && (!format || format === 'text')
+            ? (value: string) => value
+            : pg.types.getTypeParser(oid, format as 'text' | 'binary' | undefined),
+      },
       max: 20,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,

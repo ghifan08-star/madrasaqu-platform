@@ -1,6 +1,6 @@
 # Customer Findings Retest Matrix — 36 item
 
-Status merujuk **validasi teknis saat ini**, bukan penerimaan pelanggan. PASS lama diberi sumber eksplisit. Baseline: `Customer-Findings-Traceability.csv`; tidak ada hasil baru yang dihasilkan dari static mapping.
+Status merujuk **validasi teknis saat ini**, bukan penerimaan pelanggan. PASS lama diberi sumber eksplisit. Baseline: `Customer-Findings-Traceability.csv`; tidak ada hasil baru yang dihasilkan dari static mapping. Browser smoke 56 halaman dan 11 GET domain pada sesi lokal belum menjalankan skenario spesifik 36 temuan, sehingga tidak menaikkan status item pelanggan menjadi PASS.
 
 | ID | Status | Bukti / alasan |
 |---|---|---|

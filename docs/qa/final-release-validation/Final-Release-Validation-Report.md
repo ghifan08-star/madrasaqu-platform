@@ -6,7 +6,7 @@
 
 ## Executive summary dan koreksi HEAD
 
-HEAD saat mulai sesi ini adalah `df97544`. `7ad733a` adalah commit kode role atomik sebelumnya, lalu `df97544` menambahkan laporan corrective maintenance. Checkpoint final validation pertama `ba6d186` memperbaiki gate permission navigasi. Laporan lama telah dikoreksi agar urutan itu jelas. Setiap commit dokumentasi baru setelah laporan ini harus dibaca dari `git log`, bukan diasumsikan dari hash yang tertulis di sini. Perubahan owner/Antigravity modified/untracked tetap dipertahankan.
+HEAD saat mulai sesi eksekusi operasional ini adalah `7dda06c`. Riwayat sebelumnya: `7ad733a` kode role atomik, `df97544` laporan corrective maintenance, `ba6d186` gate permission navigasi. Setiap commit setelah laporan ini harus dibaca dari `git log`. Perubahan owner/Antigravity modified/untracked tetap dipertahankan.
 
 Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownership fail-closed, setting nonpublik, katalog 16 permission tanpa grant otomatis, query fees/exams sesuai schema, settings PostgreSQL, timeout sesi, counter copy perpustakaan, persistence beberapa repository, rollback/konkurensi penting, dan RPC RBAC 054–057. Sesi ini menutup mismatch navigasi 44 workspace domain terhadap `classes.view`/`users.view`, menambah gate tab langsung dan `HOST` configurable untuk proxy VPS. Browser akun terbatas menemukan refresh sesi gagal ketika `/locations` mengembalikan 403; daftar cabang kini opsional saat 403 tanpa mengabaikan kegagalan auth/network. Dasbor keuangan memuat metrik tanpa meminta daftar tahun ajaran bila izin itu tidak ada, dan menyembunyikan shortcut pembayaran yang tidak sah. Shortcut presensi/nilai pada dasbor utama juga memakai izin domain. Fitur, desain, sidebar flex push, Mode Demo dan adapter existing dipertahankan.
 
@@ -15,14 +15,14 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | Gate | Status | Bukti dan batas |
 |---|---|---|
 | Build/typecheck backend+frontend | PASS | `npm run build`; warning PostCSS dan bundle besar nonkritis. |
-| Full automated backend | PASS | 322/322 tes, 28 suite pada kode terbaru. Percobaan sandbox awal gagal membuat socket `tsx` (`EPERM`), lalu rerun berizin lokal lulus. Sebagian memakai memory engine. |
-| Frontend focused regression | PASS | 7/7, termasuk 2 gate permission navigasi; browser menguji ulang refresh sesi terbatas dan dasbor keuangan. |
+| Full automated backend | PASS | `npm run test:backend` pada perubahan DATE terbaru: 322/322 tes, 28 suite; sebagian memakai memory engine. |
+| Frontend focused regression | PASS | 7/7 pada sesi ini, termasuk gate permission navigasi dan tanggal; browser menguji ulang refresh sesi terbatas dan dasbor keuangan. |
 | Clean migration PostgreSQL | PASS | 001–057 pada disposable lokal; 130 tabel, 156 permission. |
 | Upgrade migration | PASS lokal, BLOCKED representatif | 056→057 dan tahapan sebelumnya lulus; snapshot production-like tidak tersedia. |
 | Backup/restore | PASS lokal, BLOCKED production-like | Dump/restore dua putaran; 130 tabel/569 baris/437 FK/checksum sama, hash fiktif persis terjaga. Lihat `Backup-Restore-Verification.md`. |
-| Security regression | PASS parsial, BLOCKED gate | Teacher PG HTTP assignment/cabang/direct ID/search, storage HTTP/mock, role RPC, katalog 0 missing; matriks role × route belum lengkap. |
-| Workflow kritis | PASS parsial, BLOCKED gate | Tes API/PG dan suite lama pada domain terpilih; rantai API→PG→browser→refresh→relogin→restart per transaksi belum. |
-| Browser | PASS parsial, BLOCKED gate operasional | Mode Demo membuka dasbor keuangan/ujian. Dua akun fiktif PG: `classes.view` saja hanya menampilkan kelas; `fees.read` saja membuka dasbor keuangan. Akun finance berhasil login, refresh dan memuat metrik tanpa 403 setelah perbaikan; shortcut Input SPP tersembunyi. Belum ada transaksi workflow atau retest 56 halaman. Backend loopback HOST/health/restart dua putaran lulus terpisah. |
+| Security regression | PASS parsial, BLOCKED gate | Selain Teacher PG HTTP, sembilan akun fiktif multi-role lokal: finance/staff/student/parent 403 pada jabatan; anon 401; direct ID DPA↔GWI 403; jabatan tidak bocor ke GWI; branch admin ditolak pada header cabang lain. PUT jabatan lintas tenant ditolak 400 dan isi PG tetap utuh. Matriks 395 route belum lengkap. |
+| Workflow kritis | PASS parsial, BLOCKED gate | Browser membuat Jabatan → PG → API readback → refresh → login ulang → restart backend PASS. CRUD jabatan kedua via API→PG lulus dengan isolasi tenant negatif. Sesi/kelas/rombel/mapel dan relasi akademik dibuat via HTTP, enam tabel PG dan API tenant sah/asing diverifikasi; sesi tampil di browser setelah restart. Sebelas domain GET 200. Workflow domain lain belum end-to-end. |
+| Browser | PASS smoke 56/56, BLOCKED workflow | Seluruh 56 halaman worklist dibuka pada akun admin sekolah non-Demo dengan heading/empty state dan 0 console error batch. Hanya halaman Jabatan mendapat transaksi dan persistence lengkap; 55 lainnya belum diuji CRUD/data positif/negatif. Demo dan akun terbatas sesuai bukti sebelumnya. |
 | Provider staging Supabase | BLOCKED | Tidak ada lingkungan/provider terisolasi yang dapat dipakai; tidak diklaim lulus. |
 | Load 10 sekolah | BLOCKED | Health PG lokal 200 request/10 klien bukan 10 tenant; sizing CPU/RAM/storage belum valid. |
 
@@ -45,11 +45,13 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | AUD-RBAC-01 | BLOCKED | 16 permission dan 0 grant otomatis lulus; matriks efektif 395 route belum. |
 | AUD-EXM-01 | BLOCKED | Projection PG lulus; nilai/rapor E2E belum. |
 
-Status keseluruhan tiap kelompok menuntut gate lengkap, meski subtes tertentu PASS. Matriks 36 pelanggan, 21 repository, 56 halaman dan multi-role ada pada dokumen terpisah di folder ini. Tidak ada klaim 100% coverage atau independent customer acceptance. `Customer-Findings-Retest-Matrix.md` mencatat CAT-13 PASS berdasarkan checkpoint pelanggan sebelumnya dan MQ-09 EXPECTED BEHAVIOR sebagai evidence ID; seluruh baris lain memiliki alasan BLOCKED/NOT TESTED.
+Status keseluruhan tiap kelompok menuntut gate lengkap, meski subtes tertentu PASS. Matriks 36 pelanggan, 21 repository, 56 halaman dan multi-role ada pada dokumen terpisah di folder ini. Tidak ada klaim 100% coverage atau independent customer acceptance. `Customer-Findings-Retest-Matrix.md` mencatat CAT-13 PASS berdasarkan checkpoint pelanggan sebelumnya dan MQ-09 EXPECTED BEHAVIOR sebagai evidence ID; seluruh baris lain memiliki alasan BLOCKED/NOT TESTED. Browser smoke 56 halaman tidak menaikkan temuan pelanggan menjadi PASS tanpa skenario pelanggan spesifik.
 
 ## Persistence dan portabilitas
 
-Adapter PostgreSQL langsung adalah jalur standar yang didahulukan saat `DATABASE_URL` valid. Adapter Supabase/PostgREST dan Supabase Storage tetap ada; penghapusan/refactor besar tidak dilakukan. Dokumentasi deployment 8 Desember menyebut `DATABASE_URL` ke pooler PostgreSQL Supabase pada Render, tetapi konfigurasi runtime production **sekarang** belum diverifikasi dashboard. PostgreSQL dapat di-dump/restore lokal tanpa dependency wajib Supabase pada data inti; portabilitas file belum siap karena object storage dan metadata legacy. Lingkungan VPS, Nginx, HTTPS, systemd, backup eksternal dan DR belum dieksekusi. Rencana rinci ada di `VPS-Migration-Readiness-Report.md`.
+**Runtime Render aktual (read-only 11 Desember):** live commit `22ffb21`; key `DATABASE_URL` ada, key Supabase URL/service-role tidak ada, log startup menunjukkan PostgreSQL aktif/tersambung. Backend memakai PostgreSQL langsung, bukan adapter PostgREST. Host fisik URL tidak dibuka; dokumen lama menyebut pooler Supabase. Adapter Supabase/PostgREST dan Supabase Storage dipertahankan. Karena dua key Supabase tidak ada di Render, jalur upload production saat ini gagal tertutup menurut source `storage.service.ts`; pengujian provider aktif tetap BLOCKED. PostgreSQL dapat di-dump/restore lokal tanpa dependency wajib Supabase pada data inti, sedangkan portabilitas file belum siap. Mode Demo hanya browser memory. Gate infrastruktur Render/Supabase saat ini dan rencana VPS dipisahkan dalam `VPS-Migration-Readiness-Report.md`.
+
+**Bug DATE yang ditemukan lewat browser:** record sesi akademik `2026-07-01`/`2027-06-30` tersimpan benar sebagai PostgreSQL `DATE`, tetapi driver `pg` mengubahnya menjadi instant `2026-06-30T17:00Z`/`2027-06-29T17:00Z` pada JSON. Pool PostgreSQL kini mem-parse OID 1082 sebagai string `YYYY-MM-DD`, sementara `TIMESTAMPTZ` tetap `Date`. Tes PG khusus 1/1, readback HTTP, browser setelah restart, build, regresi backend 322/322, dan tes frontend 7/7 menunjukkan perilaku benar. Ini perbaikan boundary data seluruh repository PostgreSQL, tanpa mengubah schema/data lama.
 
 ## Final recommendation, blocker dan keputusan owner
 
