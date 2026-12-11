@@ -173,18 +173,27 @@ export class ConfigService {
     if (data.timezone) updates.timezone = data.timezone.trim();
     if (data.locale) updates.locale = data.locale.trim();
 
-    const updated = isPostgresDatabaseActive()
-      ? await configRepository.updateLocalizationAtomic(schoolId, updates, { userId: userContext.user_id, oldValues: {
+    let updated: School | null;
+    if (isPostgresDatabaseActive()) {
+      updated = await configRepository.updateLocalizationAtomic(schoolId, updates, { userId: userContext.user_id, oldValues: {
           currency: oldSchool.currency,
           currency_symbol: oldSchool.currency_symbol,
           currency_position: oldSchool.currency_position,
           decimal_places: oldSchool.decimal_places,
           timezone: oldSchool.timezone,
-        } })
-      : await schoolRepository.update(schoolId, updates);
+        } });
+    } else if (isSupabaseDatabaseActive()) {
+      const { data: row, error } = await getSupabaseClient()!.rpc('school_update_localization_atomic', {
+        p_school_id: schoolId, p_actor_user_id: userContext.user_id, p_updates: updates,
+      });
+      if (error || !row) throw new Error(error?.message || 'Pengaturan lokalisasi gagal disimpan');
+      updated = row as School;
+    } else {
+      updated = await schoolRepository.update(schoolId, updates);
+    }
 
     // Also sync structured keys into school_settings table
-    if (!isPostgresDatabaseActive()) {
+    if (!isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
       if (updates.currency) await this.updateSchoolSetting(schoolId, 'currency_code', updates.currency, 'GENERAL', 'STRING');
       if (updates.currency_symbol) await this.updateSchoolSetting(schoolId, 'currency_symbol', updates.currency_symbol, 'GENERAL', 'STRING');
       if (updates.currency_position) await this.updateSchoolSetting(schoolId, 'currency_position', updates.currency_position, 'GENERAL', 'STRING');
@@ -195,7 +204,7 @@ export class ConfigService {
       if (updates.locale) await this.updateSchoolSetting(schoolId, 'locale', updates.locale, 'GENERAL', 'STRING');
     }
 
-    if (!isPostgresDatabaseActive()) await auditRepository.log({
+    if (!isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) await auditRepository.log({
       school_id: schoolId,
       user_id: userContext.user_id,
       action: 'UPDATE_LOCALIZATION',
