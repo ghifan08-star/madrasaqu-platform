@@ -246,6 +246,33 @@ export class AccessControlRepository {
     return await this.put('roles', data) as Role;
   }
 
+  async createRoleWithGrantsAtomic(
+    schoolId: string | null,
+    actorId: string,
+    data: { code: string; name: string; description?: string },
+    grants: Array<{ permissionId: string; dataScopeId: string }>
+  ): Promise<Role | null> {
+    if (isPostgresDatabaseActive()) {
+      const row = await (getDatabaseClient() as PostgresDatabaseClient).queryOne<{ role: Role }>(
+        'SELECT role_create_with_grants_atomic($1::uuid,$2::uuid,$3::text,$4::text,$5::text,$6::jsonb) AS role',
+        [schoolId, actorId, data.code, data.name, data.description ?? null, JSON.stringify(grants)]
+      );
+      if (!row?.role) throw new Error('Role creation failed');
+      return row.role;
+    }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Authorization storage unavailable');
+      const { data: role, error } = await client.rpc('role_create_with_grants_atomic', {
+        p_school_id: schoolId, p_actor_id: actorId, p_code: data.code, p_name: data.name,
+        p_description: data.description ?? null, p_grants: grants,
+      });
+      if (error || !role) throw new Error(`Role creation failed: ${error?.message || 'no row returned'}`);
+      return role as Role;
+    }
+    return null;
+  }
+
   async updateRole(id: string, updates: Partial<Role>): Promise<Role | null> {
     return await this.patch('roles', id, updates) as Role | null;
   }

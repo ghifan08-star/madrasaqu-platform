@@ -140,6 +140,13 @@ export class AccessControlService {
       await this.assertGrantWithinAuthority(grant.permissionId, grant.dataScopeId, userContext);
     }
 
+    const atomicRole = await accessControlRepository.createRoleWithGrantsAtomic(
+      targetSchoolId, userContext.user_id,
+      { code: data.code, name: data.name, description: data.description },
+      data.permissions || []
+    );
+    if (atomicRole) return (await this.getRoleById(atomicRole.id, userContext)) || atomicRole;
+
     const role = await accessControlRepository.createRole({
       school_id: targetSchoolId,
       code: data.code.toUpperCase(),
