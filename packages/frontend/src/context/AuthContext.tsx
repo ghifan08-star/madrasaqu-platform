@@ -4,7 +4,7 @@
 // ========================================================================
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api, setApiAuthToken, setApiActiveBranchId, setApiActiveSchoolId } from '../api/client.js';
+import { api, ApiError, setApiAuthToken, setApiActiveBranchId, setApiActiveSchoolId } from '../api/client.js';
 import { UserContext, Location } from '../types/index.js';
 import {
   isDemoModeActive,
@@ -17,6 +17,7 @@ import {
 interface AuthContextType {
   userContext: UserContext | null;
   loading: boolean;
+  sessionError: string | null;
   branches: Location[];
   activeBranch: Location | null;
   isDemoMode: boolean;
@@ -37,8 +38,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [activeBranch, setActiveBranch] = useState<Location | null>(null);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(() => isDemoModeActive());
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
-  const fetchBranches = async (schoolId: string | null) => {
+  const fetchBranches = async (schoolId: string | null, strict = false) => {
     if (!schoolId) {
       setBranches([]);
       setActiveBranch(null);
@@ -50,11 +52,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return list;
     } catch (err) {
       console.error('Failed to load branches', err);
+      if (strict) throw err;
       return [];
     }
   };
 
   const refreshContext = async () => {
+    setLoading(true);
+    setSessionError(null);
     if (isDemoModeActive()) {
       setUserContext(DEMO_USER_CONTEXT);
       setBranches(DEMO_BRANCHES);
@@ -71,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setApiActiveBranchId(context.active_location_id || null);
 
       if (context.school_id) {
-        const branchList = await fetchBranches(context.school_id);
+        const branchList = await fetchBranches(context.school_id, true);
         if (branchList && context.active_location_id) {
           const matched = branchList.find(b => b.id === context.active_location_id);
           setActiveBranch(matched || branchList[0] || null);
@@ -80,8 +85,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
     } catch (err) {
-      console.warn('Session expired or invalid', err);
-      logout();
+      console.warn('Session refresh failed', err);
+      setUserContext(null);
+      if (err instanceof ApiError && err.status === 401) {
+        logout();
+      } else {
+        setSessionError('Sesi belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+      }
     } finally {
       setLoading(false);
     }
@@ -156,6 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (schoolId: string, userId: string, password: string) => {
+    setSessionError(null);
     // If was in demo mode, disable it for genuine login
     if (isDemoModeActive()) {
       setDemoModeActive(false);
@@ -184,6 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    setSessionError(null);
     if (isDemoModeActive()) {
       setDemoModeActive(false);
       setIsDemoMode(false);
@@ -218,6 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         userContext,
         loading,
+        sessionError,
         branches,
         activeBranch,
         isDemoMode,

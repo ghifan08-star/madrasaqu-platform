@@ -128,9 +128,9 @@ configRouter.put('/settings/:key', (req, _res, next) => {
 // ------------------------------------------------------------------------
 // Platform Master Catalog (Available Modules)
 // ------------------------------------------------------------------------
-configRouter.get('/platform-catalog', async (req: Request, res: Response): Promise<void> => {
+configRouter.get('/platform-catalog', requirePermission('features.view'), async (req: Request, res: Response): Promise<void> => {
   try {
-    const features = await configService.getPlatformFeatures();
+    const features = (await configService.getPlatformFeatures()).filter(feature => req.userContext!.is_super_admin || feature.is_enabled);
     const settings = (await configService.getPlatformSettings()).filter(setting => req.userContext!.is_super_admin || setting.is_public);
     res.json({ success: true, data: { features, settings } });
   } catch (err: any) {

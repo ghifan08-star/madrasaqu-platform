@@ -99,6 +99,8 @@ peopleRouter.post('/upload', requirePermission('users.create'), async (req: Requ
 
     const result = await storageService.uploadFile({
       schoolId,
+      uploadedBy: req.userContext!.user_id,
+      locationId: req.userContext!.active_location_id,
       category: category || 'documents',
       fileName: fileName || 'document.pdf',
       mimeType: fileType,
@@ -123,7 +125,7 @@ peopleRouter.post('/storage/signed-url', requirePermission('users.create'), asyn
       res.status(400).json({ success: false, error: { message: 'School ID required' } });
       return;
     }
-    const signedUrl = await storageService.getSignedUrl(schoolId, storagePath, expiresInSeconds);
+    const signedUrl = await storageService.getSignedUrl(schoolId, req.userContext!.user_id, storagePath, expiresInSeconds);
     res.json({
       success: true,
       data: { signed_url: signedUrl },

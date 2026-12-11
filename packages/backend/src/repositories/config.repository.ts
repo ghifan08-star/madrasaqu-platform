@@ -9,6 +9,7 @@ import {
   PlatformFeature,
   SchoolFeature,
   SchoolSetting,
+  School,
 } from '../types/index.js';
 
 export class ConfigRepository {
@@ -32,11 +33,29 @@ export class ConfigRepository {
   }
 
   async getPlatformSetting(key: string): Promise<PlatformSetting | null> {
+    if (this.pg) return this.pg.queryOne<PlatformSetting>('SELECT * FROM platform_settings WHERE key=$1', [key]);
+    if (isSupabaseDatabaseActive()) {
+      const { data, error } = await getSupabaseClient()!.from('platform_settings').select('*').eq('key', key).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data as PlatformSetting | null;
+    }
     const list = this.mem.findAll('platform_settings', (row: PlatformSetting) => row.key === key);
     return list[0] || null;
   }
 
   async setPlatformSetting(key: string, value: string): Promise<PlatformSetting> {
+    if (this.pg) return (await this.pg.queryOne<PlatformSetting>(
+      `INSERT INTO platform_settings(key,value,data_type,is_public) VALUES($1,$2,'STRING',false)
+       ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW() RETURNING *`, [key, value]))!;
+    if (isSupabaseDatabaseActive()) {
+      const existing = await this.getPlatformSetting(key);
+      const query = existing
+        ? getSupabaseClient()!.from('platform_settings').update({ value }).eq('key', key)
+        : getSupabaseClient()!.from('platform_settings').insert({ key, value, data_type: 'STRING', is_public: false });
+      const { data, error } = await query.select().single();
+      if (error || !data) throw new Error(error?.message || 'Pengaturan platform gagal disimpan');
+      return data as PlatformSetting;
+    }
     const existing = await this.getPlatformSetting(key);
     if (existing) {
       return this.mem.update('platform_settings', existing.id, { value }) as PlatformSetting;
@@ -166,6 +185,44 @@ export class ConfigRepository {
     }
     await this.setSchoolSetting(schoolId, 'academic_session_start_month', String(startMonth), 'ACADEMIC', 'NUMBER');
     await this.setSchoolSetting(schoolId, 'academic_session_end_month', String(endMonth), 'ACADEMIC', 'NUMBER');
+  }
+
+  async updateLocalizationAtomic(schoolId: string, updates: Partial<School>, audit?: { userId: string; oldValues: Record<string, unknown> }): Promise<School> {
+    if (!this.pg) throw new Error('Atomic localization requires PostgreSQL');
+    const allowed = ['currency', 'currency_symbol', 'currency_position', 'decimal_places', 'date_format', 'time_format', 'timezone', 'locale'] as const;
+    const entries = allowed.filter(key => updates[key] !== undefined).map(key => [key, updates[key]] as const);
+    if (entries.length === 0) throw new Error('Tidak ada pengaturan untuk disimpan');
+    const client = await this.pg.getPool().connect();
+    try {
+      await client.query('BEGIN');
+      const columns = entries.map(([key], index) => `"${key}"=$${index + 2}`).join(',');
+      const result = await client.query<School>(`UPDATE schools SET ${columns},updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING *`,
+        [schoolId, ...entries.map(([, value]) => value)]);
+      if (!result.rows[0]) throw new Error('Sekolah tidak ditemukan');
+      for (const [key, value] of entries) {
+        const settingKey = key === 'currency' ? 'currency_code' : key;
+        await client.query(
+          `INSERT INTO school_settings(school_id,setting_key,setting_value,category,data_type)
+           VALUES($1,$2,$3,'GENERAL',$4)
+           ON CONFLICT(school_id,setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()`,
+          [schoolId, settingKey, String(value), key === 'decimal_places' ? 'NUMBER' : 'STRING']
+        );
+      }
+      if (audit) {
+        await client.query(
+          `INSERT INTO audit_logs(school_id,user_id,action,module,entity_name,record_id,old_values,new_values)
+           VALUES($1,$2,'UPDATE_LOCALIZATION','CONFIG','school_localization',$1::text,$3::jsonb,$4::jsonb)`,
+          [schoolId, audit.userId, JSON.stringify(audit.oldValues), JSON.stringify(updates)]
+        );
+      }
+      await client.query('COMMIT');
+      return result.rows[0];
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async setSchoolSetting(

@@ -167,9 +167,9 @@ export class SchoolRepository {
           .update({ deleted_at: new Date().toISOString() })
           .eq('id', id);
         if (!error) return true;
-        console.warn('[SchoolRepository] Supabase softDelete warning:', error.message);
+        throw new Error(error.message);
       } catch (err: any) {
-        console.warn('[SchoolRepository] Supabase softDelete failed, falling back to in-memory:', err.message);
+        throw new Error(`School archive failed: ${err.message}`);
       }
     }
     return this.mem.softDelete('schools', id);

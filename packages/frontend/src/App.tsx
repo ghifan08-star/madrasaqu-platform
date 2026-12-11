@@ -5,7 +5,7 @@ import { LoginScreen } from './components/auth/LoginScreen.js';
 import { AppShell } from './components/layout/AppShell.js';
 
 export const App: React.FC = () => {
-  const { userContext, loading } = useAuth();
+  const { userContext, loading, sessionError, refreshContext, logout } = useAuth();
 
   if (loading) {
     return (
@@ -51,6 +51,18 @@ export const App: React.FC = () => {
   }
 
   if (!userContext) {
+    if (sessionError) return (
+      <main className="min-h-screen w-screen bg-[#F1F5F9] dark:bg-slate-950 flex items-center justify-center p-4">
+        <div role="status" className="card-clean max-w-sm w-full p-6 text-slate-800 dark:text-slate-100">
+          <h1 className="text-lg font-semibold">Sesi belum dapat dimuat</h1>
+          <p className="mt-2 text-sm">{sessionError}</p>
+          <div className="mt-5 flex gap-3">
+            <button type="button" onClick={() => void refreshContext()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Coba lagi</button>
+            <button type="button" onClick={logout} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Masuk ulang</button>
+          </div>
+        </div>
+      </main>
+    );
     return <LoginScreen />;
   }
 

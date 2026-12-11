@@ -173,19 +173,29 @@ export class ConfigService {
     if (data.timezone) updates.timezone = data.timezone.trim();
     if (data.locale) updates.locale = data.locale.trim();
 
-    const updated = await schoolRepository.update(schoolId, updates);
+    const updated = isPostgresDatabaseActive()
+      ? await configRepository.updateLocalizationAtomic(schoolId, updates, { userId: userContext.user_id, oldValues: {
+          currency: oldSchool.currency,
+          currency_symbol: oldSchool.currency_symbol,
+          currency_position: oldSchool.currency_position,
+          decimal_places: oldSchool.decimal_places,
+          timezone: oldSchool.timezone,
+        } })
+      : await schoolRepository.update(schoolId, updates);
 
     // Also sync structured keys into school_settings table
-    if (updates.currency) await this.updateSchoolSetting(schoolId, 'currency_code', updates.currency, 'GENERAL', 'STRING');
-    if (updates.currency_symbol) await this.updateSchoolSetting(schoolId, 'currency_symbol', updates.currency_symbol, 'GENERAL', 'STRING');
-    if (updates.currency_position) await this.updateSchoolSetting(schoolId, 'currency_position', updates.currency_position, 'GENERAL', 'STRING');
-    if (typeof updates.decimal_places === 'number') await this.updateSchoolSetting(schoolId, 'decimal_places', String(updates.decimal_places), 'GENERAL', 'NUMBER');
-    if (updates.date_format) await this.updateSchoolSetting(schoolId, 'date_format', updates.date_format, 'GENERAL', 'STRING');
-    if (updates.time_format) await this.updateSchoolSetting(schoolId, 'time_format', updates.time_format, 'GENERAL', 'STRING');
-    if (updates.timezone) await this.updateSchoolSetting(schoolId, 'timezone', updates.timezone, 'GENERAL', 'STRING');
-    if (updates.locale) await this.updateSchoolSetting(schoolId, 'locale', updates.locale, 'GENERAL', 'STRING');
+    if (!isPostgresDatabaseActive()) {
+      if (updates.currency) await this.updateSchoolSetting(schoolId, 'currency_code', updates.currency, 'GENERAL', 'STRING');
+      if (updates.currency_symbol) await this.updateSchoolSetting(schoolId, 'currency_symbol', updates.currency_symbol, 'GENERAL', 'STRING');
+      if (updates.currency_position) await this.updateSchoolSetting(schoolId, 'currency_position', updates.currency_position, 'GENERAL', 'STRING');
+      if (typeof updates.decimal_places === 'number') await this.updateSchoolSetting(schoolId, 'decimal_places', String(updates.decimal_places), 'GENERAL', 'NUMBER');
+      if (updates.date_format) await this.updateSchoolSetting(schoolId, 'date_format', updates.date_format, 'GENERAL', 'STRING');
+      if (updates.time_format) await this.updateSchoolSetting(schoolId, 'time_format', updates.time_format, 'GENERAL', 'STRING');
+      if (updates.timezone) await this.updateSchoolSetting(schoolId, 'timezone', updates.timezone, 'GENERAL', 'STRING');
+      if (updates.locale) await this.updateSchoolSetting(schoolId, 'locale', updates.locale, 'GENERAL', 'STRING');
+    }
 
-    await auditRepository.log({
+    if (!isPostgresDatabaseActive()) await auditRepository.log({
       school_id: schoolId,
       user_id: userContext.user_id,
       action: 'UPDATE_LOCALIZATION',

@@ -29,6 +29,8 @@ const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export interface UploadOptions {
   schoolId: string;
+  uploadedBy: string;
+  locationId?: string | null;
   category?: 'documents' | 'photos' | 'receipts' | 'admissions' | 'assignments';
   fileName: string;
   mimeType?: string;
@@ -46,7 +48,7 @@ export interface UploadResult {
 }
 
 export class StorageService {
-  private inMemoryFiles: Map<string, { buffer: Buffer; mimeType: string }> = new Map();
+  private inMemoryFiles: Map<string, { buffer: Buffer; mimeType: string; schoolId: string; uploadedBy: string }> = new Map();
   private bucketChecked = false;
 
   private async ensureBucket(): Promise<void> {
@@ -55,26 +57,29 @@ export class StorageService {
     if (!client || !isSupabaseDatabaseActive()) return;
 
     try {
-      const { data: buckets } = await client.storage.listBuckets();
+      const { data: buckets, error: listError } = await client.storage.listBuckets();
+      if (listError) throw listError;
       const exists = buckets?.some(b => b.name === BUCKET_NAME);
       if (!exists) {
-        await client.storage.createBucket(BUCKET_NAME, {
+        const { error: createError } = await client.storage.createBucket(BUCKET_NAME, {
           public: false,
           fileSizeLimit: MAX_FILE_SIZE_BYTES,
         });
+        if (createError) throw createError;
       }
       this.bucketChecked = true;
     } catch (err: any) {
-      console.warn('[StorageService] Bucket check/create note:', err.message);
+      throw new Error(`Penyimpanan berkas belum siap: ${err.message}`);
     }
   }
 
   async uploadFile(options: UploadOptions): Promise<UploadResult> {
-    const { schoolId, category = 'documents', fileName } = options;
+    const { schoolId, category = 'documents', fileName, uploadedBy } = options;
 
     if (!schoolId) {
       throw new Error('School ID is required for tenant storage isolation.');
     }
+    if (!uploadedBy) throw new Error('Pemilik berkas wajib diketahui');
     if (!['documents', 'photos', 'receipts', 'admissions', 'assignments'].includes(category)) {
       throw new Error('Kategori berkas tidak valid');
     }
@@ -109,20 +114,36 @@ export class StorageService {
           .from(BUCKET_NAME)
           .upload(storagePath, buffer, {
             contentType: mimeType,
-            upsert: true,
+            upsert: false,
           });
 
         if (error) {
           throw new Error(`Penyimpanan berkas gagal: ${error.message}`);
         } else {
+          const { error: metadataError } = await client.from('school_storage_objects').insert({
+            storage_path: storagePath,
+            school_id: schoolId,
+            uploaded_by: uploadedBy,
+            location_id: options.locationId || null,
+            category,
+          });
+          if (metadataError) {
+            await client.storage.from(BUCKET_NAME).remove([storagePath]);
+            throw new Error(`Kepemilikan berkas gagal dicatat: ${metadataError.message}`);
+          }
           // Generate initial signed URL (expires in 24 hours)
-          const { data: signedData } = await client.storage
+          const { data: signedData, error: signError } = await client.storage
             .from(BUCKET_NAME)
             .createSignedUrl(storagePath, 86400);
+          if (signError || !signedData?.signedUrl) {
+            await client.storage.from(BUCKET_NAME).remove([storagePath]);
+            await client.from('school_storage_objects').delete().eq('storage_path', storagePath);
+            throw new Error(signError?.message || 'Tautan berkas gagal dibuat');
+          }
 
           return {
             storage_path: storagePath,
-            file_url: signedData?.signedUrl || storagePath,
+            file_url: signedData.signedUrl,
             file_name: cleanFileName,
             file_size: buffer.length,
             mime_type: mimeType,
@@ -132,7 +153,7 @@ export class StorageService {
         throw err;
       }
     } else if (process.env.NODE_ENV === 'test') {
-      this.inMemoryFiles.set(storagePath, { buffer, mimeType });
+      this.inMemoryFiles.set(storagePath, { buffer, mimeType, schoolId, uploadedBy });
     } else {
       throw new Error('Penyimpanan berkas belum tersedia');
     }
@@ -147,7 +168,7 @@ export class StorageService {
     };
   }
 
-  async getSignedUrl(schoolId: string, storagePath: string, expiresInSeconds: number = 3600): Promise<string> {
+  async getSignedUrl(schoolId: string, uploadedBy: string, storagePath: string, expiresInSeconds: number = 3600): Promise<string> {
     if (!storagePath || typeof storagePath !== 'string') throw new Error('Path berkas wajib diisi');
 
     // Enforce strict tenant isolation on storage path
@@ -159,6 +180,9 @@ export class StorageService {
     const client = getSupabaseClient();
     if (client && isSupabaseDatabaseActive()) {
       try {
+        const { data: object, error: ownerError } = await client.from('school_storage_objects')
+          .select('storage_path').eq('storage_path', storagePath).eq('school_id', schoolId).eq('uploaded_by', uploadedBy).maybeSingle();
+        if (ownerError || !object) throw new Error('Akses berkas ditolak');
         const { data, error } = await client.storage
           .from(BUCKET_NAME)
           .createSignedUrl(storagePath, expiresInSeconds);
@@ -171,28 +195,22 @@ export class StorageService {
         throw err;
       }
     }
-    if (process.env.NODE_ENV === 'test' && this.inMemoryFiles.has(storagePath)) return storagePath;
+    if (process.env.NODE_ENV === 'test' && this.inMemoryFiles.get(storagePath)?.uploadedBy === uploadedBy) return storagePath;
     throw new Error('Berkas tidak tersedia');
   }
 
   async deleteFile(schoolId: string, storagePath: string): Promise<boolean> {
-    if (!storagePath.startsWith(`schools/${schoolId}/`)) {
+    if (!storagePath.startsWith(`schools/${schoolId}/`) || storagePath.includes('..') || storagePath.includes('\\')) {
       throw new Error('Access denied: cross-tenant document deletion.');
     }
-
-    this.inMemoryFiles.delete(storagePath);
-
     const client = getSupabaseClient();
     if (client && isSupabaseDatabaseActive()) {
-      try {
-        const { error } = await client.storage.from(BUCKET_NAME).remove([storagePath]);
-        return !error;
-      } catch (err: any) {
-        console.warn('[StorageService] Failed to delete file from Supabase:', err.message);
-      }
+      const { data, error } = await client.storage.from(BUCKET_NAME).remove([storagePath]);
+      if (error) throw new Error(`Penghapusan berkas gagal: ${error.message}`);
+      return Boolean(data?.length);
     }
-
-    return true;
+    if (process.env.NODE_ENV === 'test') return this.inMemoryFiles.delete(storagePath);
+    throw new Error('Penyimpanan berkas belum tersedia');
   }
 }
 
