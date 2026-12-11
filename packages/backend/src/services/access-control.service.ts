@@ -470,21 +470,22 @@ export class AccessControlService {
       }
     }
 
-    await accessControlRepository.clearUserRoles(userId);
-
-    for (const rid of roleIds) {
-      await accessControlRepository.assignRoleToUser(userId, rid, schoolId, userContext.user_id);
+    const persisted = await accessControlRepository.replaceUserRolesAtomic(userId, schoolId, userContext.user_id, roleIds);
+    if (!persisted) {
+      await accessControlRepository.clearUserRoles(userId);
+      for (const rid of roleIds) {
+        await accessControlRepository.assignRoleToUser(userId, rid, schoolId, userContext.user_id);
+      }
+      await auditRepository.log({
+        school_id: schoolId,
+        user_id: userContext.user_id,
+        action: 'ASSIGN_USER_ROLES',
+        module: 'RBAC',
+        entity_name: 'user_roles',
+        record_id: userId,
+        new_values: { roleIds },
+      });
     }
-
-    await auditRepository.log({
-      school_id: schoolId,
-      user_id: userContext.user_id,
-      action: 'ASSIGN_USER_ROLES',
-      module: 'RBAC',
-      entity_name: 'user_roles',
-      record_id: userId,
-      new_values: { roleIds },
-    });
 
     return accessControlRepository.getUserRoles(userId);
   }

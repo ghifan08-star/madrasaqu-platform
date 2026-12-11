@@ -445,6 +445,26 @@ export class AccessControlRepository {
     }
   }
 
+  async replaceUserRolesAtomic(userId: string, schoolId: string, actorId: string, roleIds: string[]): Promise<boolean> {
+    if (isPostgresDatabaseActive()) {
+      await (getDatabaseClient() as PostgresDatabaseClient).queryOne(
+        'SELECT user_roles_replace_atomic($1::uuid,$2::uuid,$3::uuid,$4::jsonb) AS count',
+        [userId, schoolId, actorId, JSON.stringify(roleIds)]
+      );
+      return true;
+    }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Authorization storage unavailable');
+      const { error } = await client.rpc('user_roles_replace_atomic', {
+        p_user_id: userId, p_school_id: schoolId, p_actor_id: actorId, p_role_ids: roleIds,
+      });
+      if (error) throw new Error(`User role replacement failed: ${error.message}`);
+      return true;
+    }
+    return false;
+  }
+
   async clearUserLocationAccess(userId: string): Promise<void> {
     const existing = await this.all('user_location_access', (row: UserLocationAccess) => row.user_id === userId);
     for (const item of existing) {
