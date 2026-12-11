@@ -76,6 +76,7 @@ import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { usePermission } from '../../hooks/usePermission.js';
 import { WorkspacePalette, WorkspaceModule } from './WorkspacePalette.js';
+import { hasModuleAccess, requiredModulePermissions } from './modulePermissions.js';
 
 interface SidebarProps {
   isMobileOpen?: boolean;
@@ -103,7 +104,7 @@ interface NavCategory {
 export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile, forceCollapsedOnNarrow = false }) => {
   const { openTab, activeTabId, tabs } = useWorkspace();
   const { hasPermission, isSuperAdmin } = usePermission();
-  const { userContext, activeBranch } = useAuth();
+  const { userContext, activeBranch, isDemoMode } = useAuth();
 
   // Find active module key from current tab
   const activeModuleKey = tabs.find(t => t.id === activeTabId)?.moduleKey;
@@ -1184,6 +1185,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   // Helper to filter permitted items dynamically
   const filterItem = (item: NavItem) => {
     if (item.superAdminOnly && !isSuperAdmin) return false;
+    if (isDemoMode) return true;
+    const required = requiredModulePermissions(item.key);
+    if (required !== undefined) return hasModuleAccess(item.key, hasPermission);
     if (item.permission && !hasPermission(item.permission)) return false;
     return true;
   };

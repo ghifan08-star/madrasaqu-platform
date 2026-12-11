@@ -13,6 +13,8 @@ import { WorkspaceOverflowModal } from '../workspace/WorkspaceOverflowModal.js';
 import { ToastContainer } from '../common/Toast.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { useAuth } from '../../context/AuthContext.js';
+import { usePermission } from '../../hooks/usePermission.js';
+import { hasModuleAccess, requiredModulePermissions } from './modulePermissions.js';
 
 // Module Components
 import { DashboardModule } from '../../modules/dashboard/DashboardModule.js';
@@ -211,6 +213,7 @@ class ModuleErrorBoundary extends React.Component<ModuleErrorBoundaryProps, Modu
 export const AppShell: React.FC = () => {
   const { tabs, activeTabId, openTab } = useWorkspace();
   const { isDemoMode, userContext } = useAuth();
+  const { hasPermission } = usePermission();
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
   type WorkspaceMode = 'automatic' | 'desktop' | 'mobile';
   const preferenceKey = `madrasaqu.workspace.mode:${import.meta.env.MODE}:${userContext?.school_id || 'platform'}:${userContext?.user_id || 'anonymous'}`;
@@ -237,6 +240,12 @@ export const AppShell: React.FC = () => {
   };
 
   const renderModuleContent = (moduleKey: string, tabId: string) => {
+    const required = requiredModulePermissions(moduleKey);
+    if (!hasModuleAccess(moduleKey, hasPermission, isDemoMode)) {
+      return <div role="status" className="card-clean p-6 text-sm text-slate-700 dark:text-slate-200">
+        Akses modul memerlukan izin {required?.join(' dan ')}. Hubungi pengelola sekolah bila tugas Anda memerlukan akses ini.
+      </div>;
+    }
     switch (moduleKey) {
       // Dashboard
       case 'school_setup':
