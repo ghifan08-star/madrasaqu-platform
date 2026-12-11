@@ -51,10 +51,16 @@ export class StorageService {
   private inMemoryFiles: Map<string, { buffer: Buffer; mimeType: string; schoolId: string; uploadedBy: string }> = new Map();
   private bucketChecked = false;
 
+  constructor(private readonly cloudClientOverride?: ReturnType<typeof getSupabaseClient>) {}
+
+  private getCloudClient() {
+    return this.cloudClientOverride || (isSupabaseDatabaseActive() ? getSupabaseClient() : null);
+  }
+
   private async ensureBucket(): Promise<void> {
     if (this.bucketChecked) return;
-    const client = getSupabaseClient();
-    if (!client || !isSupabaseDatabaseActive()) return;
+    const client = this.getCloudClient();
+    if (!client) return;
 
     try {
       const { data: buckets, error: listError } = await client.storage.listBuckets();
@@ -106,8 +112,8 @@ export class StorageService {
     const year = new Date().getFullYear();
     const storagePath = `schools/${schoolId}/${category}/${year}/${fileId}-${cleanFileName}`;
 
-    const client = getSupabaseClient();
-    if (client && isSupabaseDatabaseActive()) {
+    const client = this.getCloudClient();
+    if (client) {
       try {
         await this.ensureBucket();
         const { error } = await client.storage
@@ -177,8 +183,8 @@ export class StorageService {
     }
 
     if (!Number.isInteger(expiresInSeconds) || expiresInSeconds < 1 || expiresInSeconds > 3600) throw new Error('Masa berlaku tautan tidak valid');
-    const client = getSupabaseClient();
-    if (client && isSupabaseDatabaseActive()) {
+    const client = this.getCloudClient();
+    if (client) {
       try {
         const { data: object, error: ownerError } = await client.from('school_storage_objects')
           .select('storage_path').eq('storage_path', storagePath).eq('school_id', schoolId).eq('uploaded_by', uploadedBy).maybeSingle();
@@ -203,8 +209,8 @@ export class StorageService {
     if (!storagePath.startsWith(`schools/${schoolId}/`) || storagePath.includes('..') || storagePath.includes('\\')) {
       throw new Error('Access denied: cross-tenant document deletion.');
     }
-    const client = getSupabaseClient();
-    if (client && isSupabaseDatabaseActive()) {
+    const client = this.getCloudClient();
+    if (client) {
       const { data, error } = await client.storage.from(BUCKET_NAME).remove([storagePath]);
       if (error) throw new Error(`Penghapusan berkas gagal: ${error.message}`);
       return Boolean(data?.length);
