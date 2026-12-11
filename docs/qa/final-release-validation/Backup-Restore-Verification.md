@@ -9,4 +9,9 @@
 
 Putaran pertama sempat gagal pada **skrip pembanding** karena nama tabel ledger diasumsikan `_migrations`; ledger sebenarnya `_schema_migrations`. Dump dan restore tidak gagal; pembanding dikoreksi dan lulus. File dump sementara putaran kedua dihapus setelah tes; database disposable dibiarkan untuk inspeksi lokal. Tes ini membuktikan logical dump/restore dari database kecil, bukan keberhasilan backup eksternal, PITR, restore data production, atau konsistensi object storage.
 
+| Putaran terbaru | Sumber → target disposable | Hasil |
+|---|---|---|
+| 3 | `madrasaqu_corrective_057_clean` → `madrasaqu_release_restore_052` | `pg_dump -Fc` dan `pg_restore --exit-on-error` lulus. Perbandingan seluruh 130 tabel: 939 baris, 57 migration, 9 credential fiktif termasuk hash, 156 permission; checksum isi setiap tabel sama, 0 FK tidak tervalidasi. |
+| Upgrade 056→057 | Clone dump sumber → `madrasaqu_release_upgrade_052`; fungsi dan ledger 057 dilepas hanya pada clone untuk merepresentasikan baseline 056 | Migration engine menerapkan 057 saja (56 skipped). 130 tabel, 939 baris, permission dan hash tetap cocok; nama 57 migration lengkap, fungsi `role_create_with_grants_atomic` hadir. Timestamp ledger yang baru memang berbeda. Snapshot production representatif tetap belum tersedia. |
+
 Sebelum release: uji backup terjadwal, enkripsi, retensi, salinan di lokasi terpisah, restore berkala, waktu pemulihan, serta kecocokan seluruh objek file dan metadata. [Dokumentasi PostgreSQL](https://www.postgresql.org/docs/current/app-pgdump.html) menyebut dump satu database dan tidak menjadikannya satu-satunya strategi backup rutin produksi; kebutuhan cluster/global roles dan WAL harus dinilai.

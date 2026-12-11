@@ -46,6 +46,22 @@ for(const label of ['finance','staff','student','parent']) {
 assert.equal((await call('/api/v1/people/designations')).status,401);
 assert.equal((await call(`/api/v1/users/${who('admin').userId}`,tokens.foreign_admin)).status,403,'Foreign direct user ID');
 assert.equal((await call(`/api/v1/users/${who('foreign_admin').userId}`,tokens.admin)).status,403,'DPA direct foreign user ID');
+const taxonomy = [
+  ['user_categories','REL-CAT-1211','/api/v1/people/categories'],
+  ['user_subcategories','REL-SUB-1211','/api/v1/people/subcategories'],
+  ['user_tags','REL-TAG-1211','/api/v1/people/tags'],
+  ['user_labels','REL-LABEL-1211','/api/v1/people/labels'],
+] as const;
+for (const [table,code,path] of taxonomy) {
+  const activeClause=table==='user_categories'||table==='user_subcategories'?' AND deleted_at IS NULL':" AND status='ACTIVE'";
+  const row=(await pool.query<{id:string;school_id:string}>(`SELECT id,school_id FROM ${table} WHERE code=$1${activeClause}`,[code])).rows[0];
+  assert.ok(row,`${table} browser record persisted in PostgreSQL`);
+  assert.equal(row.school_id,record.school_id);
+  const own=await call(path,tokens.admin),other=await call(path,tokens.foreign_admin);
+  assert.equal(own.status,200); assert.equal(other.status,200);
+  assert.ok(own.body.data.some((x:any)=>x.id===row.id),`${table} API readback`);
+  assert.ok(!other.body.data.some((x:any)=>x.id===row.id),`${table} foreign tenant isolation`);
+}
 const otherBranch=(await pool.query<{id:string}>("SELECT id FROM locations WHERE school_id=$1 AND location_code='NOI-EXT'",[record.school_id])).rows[0];
 assert.ok(otherBranch);
 assert.equal((await call('/api/v1/people/students',tokens.branch_admin,'GET',undefined,{'x-branch-id':otherBranch.id})).status,403,'Branch admin foreign branch header');
@@ -76,7 +92,7 @@ const deleted=await call(`/api/v1/people/designations/${id}`,tokens.admin,'DELET
 assert.equal(deleted.status,200);
 assert.equal(deleted.body.data.deleted,true);
 assert.ok(!(await call('/api/v1/people/designations',tokens.admin)).body.data.some((x:any)=>x.id===id));
-console.log(JSON.stringify({database:'postgresql',designation:{id:record.id,pg:true,api:true,foreignInvisible:true,crud:true},security:{anonymous:401,finance:403,staff:403,student:403,parent:403,directTenant:403,branchHeader:403,foreignWrite:400},domains:domainResults},null,2));
+console.log(JSON.stringify({database:'postgresql',designation:{id:record.id,pg:true,api:true,foreignInvisible:true,crud:true},taxonomy:{browserCreated:taxonomy.length,pgReadback:true,apiReadback:true,foreignInvisible:true},security:{anonymous:401,finance:403,staff:403,student:403,parent:403,directTenant:403,branchHeader:403,foreignWrite:400},domains:domainResults},null,2));
 await pool.end();
 }
 main().catch(async error => { console.error(error); await pool.end(); process.exitCode=1; });

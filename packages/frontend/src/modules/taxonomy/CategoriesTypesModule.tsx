@@ -123,7 +123,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
     setErrorMessage(null);
 
     try {
-      await api.post(`/people/categories/${selectedCatId}/subcategories`, subFormData);
+      await api.post('/people/subcategories', { ...subFormData, category_id: selectedCatId });
       setIsSubModalOpen(false);
       await loadData();
     } catch (err: any) {

@@ -1,12 +1,12 @@
 # 56-Page Technical Retest Results
 
-Seluruh 56 halaman dibuka melalui browser non-Demo memakai akun admin sekolah fiktif pada backend dan PostgreSQL lokal. Heading atau empty state tampak dan batch browser mencatat 0 console error. Status **PASS browser smoke** hanya membuktikan halaman dapat dibuka; interaksi CRUD, filter, export, permission negatif, dan persistence tiap halaman tetap **NOT TESTED** kecuali baris 1.
+Seluruh 56 halaman dibuka melalui browser non-Demo memakai akun admin sekolah fiktif pada backend dan PostgreSQL lokal. Heading atau empty state tampak dan batch browser mencatat 0 console error. Status **PASS browser smoke** hanya membuktikan halaman dapat dibuka. Baris 1–3 kini memiliki transaksi browser dan readback tertentu; operasi lain pada halaman tersebut serta workflow 53 halaman sisanya tetap **NOT TESTED**.
 
 | # | Halaman | Status | Bukti parsial / alasan spesifik |
 |---:|---|---|---|
 | 1 | Jabatan & Struktur Staf | PASS create/read persistence; NOT TESTED interaksi lain | Browser admin membuat jabatan fiktif; PostgreSQL dan API readback cocok; refresh, login ulang, restart backend tetap menampilkan record; tenant asing tidak melihatnya. Update/delete/filter browser belum diuji. |
-| 2 | Kategori & Klasifikasi | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
-| 3 | Label & Tag Entitas | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
+| 2 | Kategori & Klasifikasi | PASS create/read kategori dan subkategori; NOT TESTED operasi lain | Browser membuat kategori dan subkategori fiktif. POST subkategori semula `Not Found` karena URL frontend salah; diperbaiki lalu create berhasil. PG dan API readback tenant sah/asing, refresh browser lulus. Update/delete/filter belum diuji. |
+| 3 | Label & Tag Entitas | PASS create/read tag dan label; NOT TESTED operasi lain | Browser membuat tag dan label fiktif; PG dan API readback tenant sah/asing, refresh browser lulus. Update/delete/filter belum diuji. |
 | 4 | Kelompok Mata Pelajaran | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
 | 5 | Konfigurasi Jam Pelajaran | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
 | 6 | Jadwal Pelajaran Siswa | PASS browser smoke; NOT TESTED workflow | Halaman non-Demo terbuka dengan heading/empty state dan tanpa console error pada batch 56; operasi lengkap, data positif, dan permission negatif halaman ini belum diuji. |
