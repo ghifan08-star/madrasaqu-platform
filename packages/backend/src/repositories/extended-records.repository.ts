@@ -55,6 +55,19 @@ export class ExtendedRecordsRepository {
     return data as T;
   }
 
+  private async cloudInsertMany<T>(table: string, records: Record<string, any>[], columns: string[]): Promise<T[]> {
+    if (records.length === 0) return [];
+    const client = getSupabaseClient();
+    if (!client) throw new Error('Extended records storage unavailable');
+    const picked = records.map(record => pickCols(record, columns));
+    const keys = [...new Set(picked.flatMap(record => Object.keys(record)))];
+    const payload = picked.map(record => Object.fromEntries(keys.map(key => [key, record[key] ?? null])));
+    const { data, error } = await client.from(table).insert(payload).select();
+    if (error) throw new Error(`Extended records batch save failed: ${error.message}`);
+    if (!data || data.length !== records.length) throw new Error('Extended records batch result is uncertain; verify readback before retrying');
+    return data as T[];
+  }
+
   private async insertManyPostgres<T extends Record<string, any>>(table: string, records: Record<string, any>[], columns: string[]): Promise<T[]> {
     if (!this.pg) throw new Error('PostgreSQL storage unavailable');
     if (records.length === 0) return [];
@@ -122,6 +135,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<StudentPreviousAcademicRecord, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StudentPreviousAcademicRecord[]> {
     if (this.pg) return this.insertManyPostgres('student_previous_academic_records', records, PREV_RECORD_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('student_previous_academic_records', records, PREV_RECORD_COLS);
     const results: StudentPreviousAcademicRecord[] = [];
     for (const rec of records) {
       results.push(await this.insertPreviousRecord(rec));
@@ -166,6 +180,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<StudentAchievement, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StudentAchievement[]> {
     if (this.pg) return this.insertManyPostgres('student_achievements', records, ACHIEVEMENT_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('student_achievements', records, ACHIEVEMENT_COLS);
     const results: StudentAchievement[] = [];
     for (const rec of records) {
       results.push(await this.insertAchievement(rec));
@@ -204,6 +219,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<StaffQualification, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffQualification[]> {
     if (this.pg) return this.insertManyPostgres('staff_qualifications', records, QUALIFICATION_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('staff_qualifications', records, QUALIFICATION_COLS);
     const results: StaffQualification[] = [];
     for (const rec of records) {
       results.push(await this.insertQualification(rec));
@@ -250,6 +266,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<StaffProfessionalExperience, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffProfessionalExperience[]> {
     if (this.pg) return this.insertManyPostgres('staff_professional_experience', records, EXPERIENCE_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('staff_professional_experience', records, EXPERIENCE_COLS);
     const results: StaffProfessionalExperience[] = [];
     for (const rec of records) {
       results.push(await this.insertExperience(rec));
@@ -296,6 +313,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<StaffCertification, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<StaffCertification[]> {
     if (this.pg) return this.insertManyPostgres('staff_certifications', records, CERTIFICATION_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('staff_certifications', records, CERTIFICATION_COLS);
     const results: StaffCertification[] = [];
     for (const rec of records) {
       results.push(await this.insertCertification(rec));
@@ -342,6 +360,7 @@ export class ExtendedRecordsRepository {
     records: Array<Omit<UserDocument, 'id' | 'created_at' | 'updated_at'>>
   ): Promise<UserDocument[]> {
     if (this.pg) return this.insertManyPostgres('user_documents', records, DOCUMENT_COLS);
+    if (isSupabaseDatabaseActive()) return this.cloudInsertMany('user_documents', records, DOCUMENT_COLS);
     const results: UserDocument[] = [];
     for (const rec of records) {
       results.push(await this.insertDocument(rec));
