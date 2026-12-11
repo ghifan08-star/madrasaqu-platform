@@ -23,6 +23,21 @@ import {
 export class AdmissionsRepository {
   private mem = getMemoryDbClient();
 
+  private async nextDisplaySequence(table: 'admission_enquiries' | 'admission_applications', schoolId: string): Promise<number> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ cnt: string }>(`SELECT COUNT(*)::text AS cnt FROM ${table} WHERE school_id=$1`, [schoolId]);
+      return Number(row?.cnt || 0) + 1;
+    }
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Admissions storage unavailable');
+      const { count, error } = await client.from(table).select('id', { count: 'exact', head: true }).eq('school_id', schoolId);
+      if (error || count === null) throw new Error(error?.message || 'Admissions count unavailable');
+      return count + 1;
+    }
+    return this.mem.findAll(table, (row: { school_id: string }) => row.school_id === schoolId).length + 1;
+  }
+
   private get pg(): PostgresDatabaseClient | null {
     if (isPostgresDatabaseActive()) {
       const client = getDatabaseClient();
@@ -63,11 +78,13 @@ export class AdmissionsRepository {
           .select('*')
           .eq('school_id', schoolId)
           .order('name');
-        if (!error && data && data.length > 0) return data as AdmissionSource[];
+        if (error) throw new Error(error.message);
+        return (data || []) as AdmissionSource[];
       } catch (err) {
-        console.warn('[AdmissionsRepository.getSources] Supabase fallback:', err);
+        throw new Error(`Admissions sources unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions sources unavailable');
 
     return this.mem.findAll('admission_sources', (r: AdmissionSource) => r.school_id === schoolId);
   }
@@ -101,11 +118,13 @@ export class AdmissionsRepository {
           .insert(record)
           .select()
           .single();
-        if (!error && data) return data as AdmissionSource;
+        if (error || !data) throw new Error(error?.message || 'Source insert returned no row');
+        return data as AdmissionSource;
       } catch (err) {
-        console.warn('[AdmissionsRepository.createSource] Supabase fallback:', err);
+        throw new Error(`Admissions source save failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions source storage unavailable');
 
     return this.mem.insert('admission_sources', record) as AdmissionSource;
   }
@@ -169,8 +188,9 @@ export class AdmissionsRepository {
         if (filters?.sessionId) query = query.eq('academic_session_id', filters.sessionId);
 
         const { data, error } = await query;
-        if (!error && data) {
-          let list = data as AdmissionEnquiry[];
+        if (error) throw new Error(error.message);
+        {
+          let list = (data || []) as AdmissionEnquiry[];
           if (filters?.search) {
             const q = filters.search.toLowerCase();
             list = list.filter(
@@ -185,9 +205,10 @@ export class AdmissionsRepository {
           return list;
         }
       } catch (err) {
-        console.warn('[AdmissionsRepository.getEnquiries] Supabase fallback:', err);
+        throw new Error(`Admissions enquiries unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions enquiries unavailable');
 
     return this.mem.findAll('admission_enquiries', (e: AdmissionEnquiry) => {
       if (e.school_id !== schoolId || e.deleted_at) return false;
@@ -234,11 +255,13 @@ export class AdmissionsRepository {
           .eq('id', id)
           .is('deleted_at', null)
           .maybeSingle();
-        if (!error && data) return data as AdmissionEnquiry;
+        if (error) throw new Error(error.message);
+        return data as AdmissionEnquiry | null;
       } catch (err) {
-        console.warn('[AdmissionsRepository.getEnquiryById] Supabase fallback:', err);
+        throw new Error(`Admissions enquiry unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions enquiry unavailable');
 
     const item = this.mem.findById('admission_enquiries', id) as AdmissionEnquiry | null;
     if (item && item.school_id === schoolId && !item.deleted_at) return item;
@@ -248,9 +271,7 @@ export class AdmissionsRepository {
   async createEnquiry(enquiry: Partial<AdmissionEnquiry>): Promise<AdmissionEnquiry> {
     const id = enquiry.id || crypto.randomUUID();
     const year = new Date().getFullYear();
-    const count = this.pg
-      ? Number((await this.pg.queryOne<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM admission_enquiries WHERE school_id = $1', [enquiry.school_id!]))?.cnt || 0) + 1
-      : this.mem.findAll('admission_enquiries', () => true).length + 1;
+    const count = await this.nextDisplaySequence('admission_enquiries', enquiry.school_id!);
     const randomSuffix = crypto.randomBytes(2).toString('hex').toUpperCase();
     const enquiryNumber =
       enquiry.enquiry_number ||
@@ -317,11 +338,13 @@ export class AdmissionsRepository {
           .insert(record)
           .select()
           .single();
-        if (!error && data) return data as AdmissionEnquiry;
+        if (error || !data) throw new Error(error?.message || 'Enquiry insert returned no row');
+        return data as AdmissionEnquiry;
       } catch (err) {
-        console.warn('[AdmissionsRepository.createEnquiry] Supabase fallback:', err);
+        throw new Error(`Admissions enquiry save failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions enquiry storage unavailable');
 
     return this.mem.insert('admission_enquiries', record) as AdmissionEnquiry;
   }
@@ -347,11 +370,13 @@ export class AdmissionsRepository {
           .eq('id', id)
           .select()
           .maybeSingle();
-        if (!error && data) return data as AdmissionEnquiry;
+        if (error) throw new Error(error.message);
+        return data as AdmissionEnquiry | null;
       } catch (err) {
-        console.warn('[AdmissionsRepository.updateEnquiry] Supabase fallback:', err);
+        throw new Error(`Admissions enquiry update failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions enquiry storage unavailable');
 
     const current = await this.getEnquiryById(schoolId, id);
     if (!current) return null;
@@ -385,11 +410,13 @@ export class AdmissionsRepository {
           .eq('school_id', schoolId)
           .eq('enquiry_id', enquiryId)
           .order('followup_date', { ascending: false });
-        if (!error && data) return data as AdmissionFollowup[];
+        if (error) throw new Error(error.message);
+        return (data || []) as AdmissionFollowup[];
       } catch (err) {
-        console.warn('[AdmissionsRepository.getFollowups] Supabase fallback:', err);
+        throw new Error(`Admissions follow-ups unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions follow-ups unavailable');
 
     return this.mem.findAll('admission_followups', (f: AdmissionFollowup) => f.school_id === schoolId && f.enquiry_id === enquiryId);
   }
@@ -431,11 +458,13 @@ export class AdmissionsRepository {
           .insert(record)
           .select()
           .single();
-        if (!error && data) return data as AdmissionFollowup;
+        if (error || !data) throw new Error(error?.message || 'Follow-up insert returned no row');
+        return data as AdmissionFollowup;
       } catch (err) {
-        console.warn('[AdmissionsRepository.createFollowup] Supabase fallback:', err);
+        throw new Error(`Admissions follow-up save failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions follow-up storage unavailable');
 
     return this.mem.insert('admission_followups', record) as AdmissionFollowup;
   }
@@ -499,8 +528,9 @@ export class AdmissionsRepository {
         if (filters?.sessionId) query = query.eq('academic_session_id', filters.sessionId);
 
         const { data, error } = await query;
-        if (!error && data) {
-          let list = data as AdmissionApplication[];
+        if (error) throw new Error(error.message);
+        {
+          let list = (data || []) as AdmissionApplication[];
           if (filters?.search) {
             const q = filters.search.toLowerCase();
             list = list.filter(
@@ -515,9 +545,10 @@ export class AdmissionsRepository {
           return list;
         }
       } catch (err) {
-        console.warn('[AdmissionsRepository.getApplications] Supabase fallback:', err);
+        throw new Error(`Admissions applications unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions applications unavailable');
 
     return this.mem.findAll('admission_applications', (a: AdmissionApplication) => {
       if (a.school_id !== schoolId || a.deleted_at) return false;
@@ -564,11 +595,13 @@ export class AdmissionsRepository {
           .eq('id', id)
           .is('deleted_at', null)
           .maybeSingle();
-        if (!error && data) return data as AdmissionApplication;
+        if (error) throw new Error(error.message);
+        return data as AdmissionApplication | null;
       } catch (err) {
-        console.warn('[AdmissionsRepository.getApplicationById] Supabase fallback:', err);
+        throw new Error(`Admissions application unavailable: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions application unavailable');
 
     const item = this.mem.findById('admission_applications', id) as AdmissionApplication | null;
     if (item && item.school_id === schoolId && !item.deleted_at) return item;
@@ -578,9 +611,7 @@ export class AdmissionsRepository {
   async createApplication(app: Partial<AdmissionApplication>): Promise<AdmissionApplication> {
     const id = app.id || crypto.randomUUID();
     const year = new Date().getFullYear();
-    const count = this.pg
-      ? Number((await this.pg.queryOne<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM admission_applications WHERE school_id = $1', [app.school_id!]))?.cnt || 0) + 1
-      : this.mem.findAll('admission_applications', () => true).length + 1;
+    const count = await this.nextDisplaySequence('admission_applications', app.school_id!);
     const randomSuffix = crypto.randomBytes(2).toString('hex').toUpperCase();
     const appNumber =
       app.application_number ||
@@ -655,11 +686,13 @@ export class AdmissionsRepository {
           .insert(record)
           .select()
           .single();
-        if (!error && data) return data as AdmissionApplication;
+        if (error || !data) throw new Error(error?.message || 'Application insert returned no row');
+        return data as AdmissionApplication;
       } catch (err) {
-        console.warn('[AdmissionsRepository.createApplication] Supabase fallback:', err);
+        throw new Error(`Admissions application save failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions application storage unavailable');
 
     return this.mem.insert('admission_applications', record) as AdmissionApplication;
   }
@@ -687,11 +720,13 @@ export class AdmissionsRepository {
           .eq('id', id)
           .select()
           .maybeSingle();
-        if (!error && data) return data as AdmissionApplication;
+        if (error) throw new Error(error.message);
+        return data as AdmissionApplication | null;
       } catch (err) {
-        console.warn('[AdmissionsRepository.updateApplication] Supabase fallback:', err);
+        throw new Error(`Admissions application update failed: ${String(err)}`);
       }
     }
+    if (isSupabaseDatabaseActive()) throw new Error('Admissions application storage unavailable');
 
     const current = await this.getApplicationById(schoolId, id);
     if (!current) return null;
