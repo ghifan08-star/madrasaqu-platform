@@ -261,16 +261,16 @@ export class UserRepository {
         const { data, error } = await query;
         if (error) {
           markSupabaseUnreachable(error.message);
-        } else if (data && data.length > 0) {
-          rawUsers = data as User[];
+          throw new Error(error.message);
         }
+        rawUsers = (data || []) as User[];
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[UserRepository] Supabase findUsers failed, falling back to in-memory:', err.message);
+        throw new Error(`User lookup failed: ${err.message}`);
       }
     }
 
-    if (!isPostgresDatabaseActive() && rawUsers.length === 0) {
+    if (!isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) {
       rawUsers = this.mem.findAll('users', (row: User) => {
         if (filters.schoolId !== undefined) {
           if (filters.schoolId === null) {
@@ -551,12 +551,12 @@ export class UserRepository {
         const { data, error } = await query.maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-        } else if (data) {
-          return this.hydrateUser(data as User);
+          throw new Error(error.message);
         }
+        return data ? this.hydrateUser(data as User) : null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[UserRepository] Supabase findById failed, falling back to in-memory:', err.message);
+        throw new Error(`User lookup failed: ${err.message}`);
       }
     }
 
@@ -599,12 +599,12 @@ export class UserRepository {
         const { data, error } = await query.maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-        } else if (data) {
-          return this.findById((data as User).id);
+          throw new Error(error.message);
         }
+        return data ? this.findById((data as User).id, schoolId) : null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[UserRepository] Supabase findByUsername failed, falling back to in-memory:', err.message);
+        throw new Error(`User lookup failed: ${err.message}`);
       }
     }
 
@@ -640,24 +640,28 @@ export class UserRepository {
 
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
-        const { data, error } = await getSupabaseClient()!
+        let query = getSupabaseClient()!
           .from('users')
           .select('*')
           .ilike('email', clean)
-          .is('deleted_at', null)
-          .maybeSingle();
-        if (!error && data) return this.findById((data as User).id);
+          .is('deleted_at', null);
+        if (schoolId !== undefined) query = schoolId === null ? query.is('school_id', null) : query.eq('school_id', schoolId);
+        const { data, error } = await query.maybeSingle();
+        if (error) throw new Error(error.message);
+        return data ? this.findById((data as User).id, schoolId) : null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[UserRepository] Supabase findByEmail failed, falling back to in-memory:', err.message);
+        throw new Error(`User lookup failed: ${err.message}`);
       }
     }
 
-    const list = this.mem.findAll('users', (row: User) => 
-      row.email?.toLowerCase() === clean && !row.deleted_at
-    );
+    const list = this.mem.findAll('users', (row: User) => {
+      if (row.email?.toLowerCase() !== clean || row.deleted_at) return false;
+      if (schoolId === null) return row.school_id === null;
+      return schoolId === undefined || row.school_id === schoolId;
+    });
     if (list.length === 0) return null;
-    return this.findById(list[0].id);
+    return this.findById(list[0].id, schoolId);
   }
 
   async create(data: Omit<User, 'id' | 'created_at' | 'updated_at'>): Promise<User> {
@@ -678,19 +682,16 @@ export class UserRepository {
         const now = new Date().toISOString();
         const userRecord: User = { ...data, id, created_at: now, updated_at: now } as User;
         const { data: ins, error } = await getSupabaseClient()!.from('users').insert(userRecord).select().single();
-        if (!error && ins) {
-          created = ins as User;
-        } else {
-          created = this.mem.insert('users', data) as User;
-        }
+        if (error || !ins) throw new Error(error?.message || 'User insert returned no row');
+        created = ins as User;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        created = this.mem.insert('users', data) as User;
+        throw new Error(`User insert failed: ${err.message}`);
       }
     } else {
       created = this.mem.insert('users', data) as User;
     }
-    this.mem.getTable('users').set(created.id, created);
+    if (!isSupabaseDatabaseActive()) this.mem.getTable('users').set(created.id, created);
     return (await this.findById(created.id)) || created;
   }
 
@@ -705,12 +706,17 @@ export class UserRepository {
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
-        await getSupabaseClient()!
+        const { data, error } = await getSupabaseClient()!
           .from('users')
           .update({ ...updates, updated_at: new Date().toISOString() })
-          .eq('id', id);
+          .eq('id', id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        return data ? this.findById(id) : null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
+        throw new Error(`User update failed: ${err.message}`);
       }
     }
     const updated = this.mem.update('users', id, updates) as User | null;
@@ -724,12 +730,16 @@ export class UserRepository {
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
-        await getSupabaseClient()!
+        const { data, error } = await getSupabaseClient()!
           .from('users')
           .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-          .eq('id', id);
+          .eq('id', id)
+          .select('id');
+        if (error) throw new Error(error.message);
+        return Boolean(data?.length);
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
+        throw new Error(`User archive failed: ${err.message}`);
       }
     }
     return this.mem.softDelete('users', id);
@@ -740,9 +750,9 @@ export class UserRepository {
       return (getDatabaseClient() as PostgresDatabaseClient).delete('users', id);
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      const { error } = await getSupabaseClient()!.from('users').delete().eq('id', id);
+      const { data, error } = await getSupabaseClient()!.from('users').delete().eq('id', id).select('id');
       if (error) throw new Error('User storage unavailable');
-      return true;
+      return Boolean(data?.length);
     }
     return this.mem.delete('users', id);
   }

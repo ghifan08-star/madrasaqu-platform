@@ -54,13 +54,12 @@ export class LocationRepository {
         const { data, error } = await query.order('location_name', { ascending: true });
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[LocationRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as Location[];
+          throw new Error(error.message);
         }
+        return (data || []) as Location[];
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[LocationRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`Location lookup failed: ${err.message}`);
       }
     }
 
@@ -98,13 +97,12 @@ export class LocationRepository {
         const { data, error } = await query.maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[LocationRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as Location;
+          throw new Error(error.message);
         }
+        return data as Location | null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[LocationRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`Location lookup failed: ${err.message}`);
       }
     }
 
@@ -133,13 +131,12 @@ export class LocationRepository {
           .maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[LocationRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as Location;
+          throw new Error(error.message);
         }
+        return data as Location | null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[LocationRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`Location lookup failed: ${err.message}`);
       }
     }
 
@@ -175,13 +172,12 @@ export class LocationRepository {
           .maybeSingle();
         if (error) {
           markSupabaseUnreachable(error.message);
-          console.warn('[LocationRepository] Supabase query warning:', error.message);
-        } else if (data) {
-          return data as Location;
+          throw new Error(error.message);
         }
+        return data as Location | null;
       } catch (err: any) {
         markSupabaseUnreachable(err.message);
-        console.warn('[LocationRepository] Supabase connection failed, falling back to in-memory:', err.message);
+        throw new Error(`Location lookup failed: ${err.message}`);
       }
     }
 
@@ -220,9 +216,9 @@ export class LocationRepository {
           .select()
           .single();
         if (!error && inserted) return inserted as Location;
-        if (error) console.warn('[LocationRepository] Supabase insert warning:', error.message);
+        throw new Error(error?.message || 'Branch insert returned no row');
       } catch (err: any) {
-        console.warn('[LocationRepository] Supabase insert failed, falling back to in-memory:', err.message);
+        throw new Error(`Branch insert failed: ${err.message}`);
       }
     }
     return this.mem.insert('locations', data) as Location;
@@ -240,10 +236,10 @@ export class LocationRepository {
           .eq('id', id)
           .select()
           .maybeSingle();
-        if (!error && updated) return updated as Location | null;
-        if (error) console.warn('[LocationRepository] Supabase update warning:', error.message);
+        if (error) throw new Error(error.message);
+        return updated as Location | null;
       } catch (err: any) {
-        console.warn('[LocationRepository] Supabase update failed, falling back to in-memory:', err.message);
+        throw new Error(`Branch update failed: ${err.message}`);
       }
     }
     return this.mem.update('locations', id, updates) as Location | null;
@@ -255,14 +251,15 @@ export class LocationRepository {
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
-        const { error } = await getSupabaseClient()!
+        const { data, error } = await getSupabaseClient()!
           .from('locations')
           .update({ deleted_at: new Date().toISOString() })
-          .eq('id', id);
-        if (!error) return true;
-        console.warn('[LocationRepository] Supabase softDelete warning:', error.message);
+          .eq('id', id)
+          .select('id');
+        if (error) throw new Error(error.message);
+        return Boolean(data?.length);
       } catch (err: any) {
-        console.warn('[LocationRepository] Supabase softDelete failed, falling back to in-memory:', err.message);
+        throw new Error(`Branch archive failed: ${err.message}`);
       }
     }
     return this.mem.softDelete('locations', id);

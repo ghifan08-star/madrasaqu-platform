@@ -162,11 +162,12 @@ export class SchoolRepository {
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       try {
-        const { error } = await getSupabaseClient()!
+        const { data, error } = await getSupabaseClient()!
           .from('schools')
           .update({ deleted_at: new Date().toISOString() })
-          .eq('id', id);
-        if (!error) return true;
+          .eq('id', id)
+          .select('id');
+        if (!error) return Boolean(data?.length);
         throw new Error(error.message);
       } catch (err: any) {
         throw new Error(`School archive failed: ${err.message}`);

@@ -216,16 +216,16 @@ export class CredentialsRepository {
       return res > 0;
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
-      const { error } = await getSupabaseClient()!.from('user_credentials').delete().eq('user_id', userId);
+      const { data, error } = await getSupabaseClient()!.from('user_credentials').delete().eq('user_id', userId).select('id');
       if (error) throw new Error('Authentication storage unavailable');
-      return true;
+      return Boolean(data?.length);
     }
     const mem = getMemoryDbClient();
     const creds = await this.findByUserId(userId);
     for (const c of creds) {
       mem.delete('user_credentials', c.id);
     }
-    return true;
+    return creds.length > 0;
   }
 }
 
