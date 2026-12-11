@@ -507,7 +507,12 @@ export class AccessControlService {
     ) {
       throw new Error('You do not have permission to manage access scopes');
     }
-
+    if (!userContext.is_super_admin && userContext.school_id !== schoolId) {
+      throw new Error('Cross-tenant location assignment denied');
+    }
+    if (!await userRepository.findById(userId, schoolId)) {
+      throw new Error('User not found in tenant');
+    }
     // SERVER-SIDE GUARDS FOR SELF-MODIFICATION
     if (userId === userContext.user_id && !userContext.is_super_admin) {
       // 1. SELF-LOCKOUT GUARD: Cannot remove all locations
@@ -523,21 +528,27 @@ export class AccessControlService {
       }
     }
 
-    await accessControlRepository.clearUserLocationAccess(userId);
-
-    for (const [idx, lid] of locationIds.entries()) {
-      await accessControlRepository.assignLocationToUser(userId, lid, schoolId, idx === 0, userContext.user_id);
+    const locations = await accessControlRepository.getScopeLocations(schoolId);
+    if (new Set(locationIds).size !== locationIds.length || locationIds.some(id => !locations.some(location => location.id === id))) {
+      throw new Error('Location unavailable in tenant');
     }
 
-    await auditRepository.log({
-      school_id: schoolId,
-      user_id: userContext.user_id,
-      action: 'UPDATE_LOCATION_ACCESS',
-      module: 'RBAC',
-      entity_name: 'user_location_access',
-      record_id: userId,
-      new_values: { locationIds },
-    });
+    const persisted = await accessControlRepository.replaceUserLocationAccessAtomic(userId, schoolId, userContext.user_id, locationIds);
+    if (!persisted) {
+      await accessControlRepository.clearUserLocationAccess(userId);
+      for (const [idx, lid] of locationIds.entries()) {
+        await accessControlRepository.assignLocationToUser(userId, lid, schoolId, idx === 0, userContext.user_id);
+      }
+      await auditRepository.log({
+        school_id: schoolId,
+        user_id: userContext.user_id,
+        action: 'UPDATE_LOCATION_ACCESS',
+        module: 'RBAC',
+        entity_name: 'user_location_access',
+        record_id: userId,
+        new_values: { locationIds },
+      });
+    }
 
     return accessControlRepository.getUserLocationAccess(userId);
   }
