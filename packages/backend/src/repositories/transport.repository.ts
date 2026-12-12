@@ -1234,19 +1234,19 @@ export class TransportRepository {
 
   async createStop(data: Omit<TransportRouteStop, 'id' | 'created_at' | 'updated_at'>): Promise<TransportRouteStop> {
     if (this.pg) {
-      return this.pg.insert<TransportRouteStop>('transport_route_stops', {
-        school_id: data.school_id,
-        route_id: data.route_id,
-        stop_name: data.stop_name,
-        stop_code: data.stop_code || null,
-        address_landmark: data.address_landmark || (data as any).landmark || null,
-        sequence_number: data.sequence_number,
-        pickup_time: data.pickup_time || null,
-        drop_time: data.drop_time || null,
-        latitude: data.latitude ?? null,
-        longitude: data.longitude ?? null,
-        status: data.status || 'ACTIVE',
-        notes: data.notes || null,
+      return this.pg.withTransaction(async (client) => {
+        await client.query('SELECT id FROM transport_routes WHERE school_id=$1 AND id=$2 FOR UPDATE', [data.school_id, data.route_id]);
+        await this.moveArchivedStopSequences(client, data.school_id, data.route_id);
+        const inserted = await client.query<TransportRouteStop>(
+          `INSERT INTO transport_route_stops (school_id,route_id,stop_name,stop_code,address_landmark,sequence_number,
+            pickup_time,drop_time,latitude,longitude,status,notes)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+          [data.school_id, data.route_id, data.stop_name, data.stop_code || null,
+            data.address_landmark || (data as any).landmark || null, data.sequence_number,
+            data.pickup_time || null, data.drop_time || null, data.latitude ?? null,
+            data.longitude ?? null, data.status || 'ACTIVE', data.notes || null]
+        );
+        return inserted.rows[0];
       });
     }
 
@@ -1314,7 +1314,19 @@ export class TransportRepository {
 
   async deleteStop(schoolId: string, stopId: string): Promise<boolean> {
     if (this.pg) {
-      return this.pg.softDelete('transport_route_stops', stopId);
+      return this.pg.withTransaction(async (client) => {
+        const found = await client.query<{ route_id: string }>(
+          'SELECT route_id FROM transport_route_stops WHERE school_id=$1 AND id=$2 AND deleted_at IS NULL', [schoolId, stopId]);
+        if (!found.rows[0]) return false;
+        const routeId = found.rows[0].route_id;
+        await client.query('SELECT id FROM transport_routes WHERE school_id=$1 AND id=$2 FOR UPDATE', [schoolId, routeId]);
+        const result = await client.query(
+          `UPDATE transport_route_stops SET deleted_at=NOW(), updated_at=NOW(),
+             sequence_number=(SELECT LEAST(0,MIN(sequence_number))-1 FROM transport_route_stops WHERE route_id=$3)
+           WHERE school_id=$1 AND id=$2 AND route_id=$3 AND deleted_at IS NULL`,
+          [schoolId, stopId, routeId]);
+        return (result.rowCount ?? 0) > 0;
+      });
     }
 
     this.mem.update('transport_route_stops', stopId, { deleted_at: new Date().toISOString() });
@@ -1335,15 +1347,26 @@ export class TransportRepository {
   async reorderStops(schoolId: string, routeId: string, stopIdsInOrder: string[]): Promise<TransportRouteStop[]> {
     if (this.pg) {
       await this.pg.withTransaction(async (client) => {
+        await client.query('SELECT id FROM transport_routes WHERE school_id=$1 AND id=$2 FOR UPDATE', [schoolId, routeId]);
+        await this.moveArchivedStopSequences(client, schoolId, routeId);
+        const active = await client.query<{ id: string }>(
+          'SELECT id FROM transport_route_stops WHERE school_id=$1 AND route_id=$2 AND deleted_at IS NULL', [schoolId, routeId]);
+        if (active.rows.length !== stopIdsInOrder.length || new Set(stopIdsInOrder).size !== stopIdsInOrder.length ||
+          stopIdsInOrder.some(id => !active.rows.some(row => row.id === id))) {
+          throw new Error('Stop order must contain every active stop in this route exactly once');
+        }
+        const floor = await client.query<{ minimum: number }>(
+          'SELECT LEAST(0,MIN(sequence_number)) AS minimum FROM transport_route_stops WHERE route_id=$1', [routeId]);
+        const minimum = Number(floor.rows[0]?.minimum || 0);
         for (let i = 0; i < stopIdsInOrder.length; i++) {
           await client.query(
-            'UPDATE transport_route_stops SET sequence_number = $1 WHERE school_id = $2 AND route_id = $3 AND id = $4',
-            [-(i + 1), schoolId, routeId, stopIdsInOrder[i]]
+            'UPDATE transport_route_stops SET sequence_number = $1 WHERE school_id = $2 AND route_id = $3 AND id = $4 AND deleted_at IS NULL',
+            [minimum - i - 1, schoolId, routeId, stopIdsInOrder[i]]
           );
         }
         for (let i = 0; i < stopIdsInOrder.length; i++) {
           await client.query(
-            'UPDATE transport_route_stops SET sequence_number = $1, updated_at = NOW() WHERE school_id = $2 AND route_id = $3 AND id = $4',
+            'UPDATE transport_route_stops SET sequence_number = $1, updated_at = NOW() WHERE school_id = $2 AND route_id = $3 AND id = $4 AND deleted_at IS NULL',
             [i + 1, schoolId, routeId, stopIdsInOrder[i]]
           );
         }
@@ -1375,6 +1398,20 @@ export class TransportRepository {
     }
 
     return this.findStopsByRoute(schoolId, routeId);
+  }
+
+  /** Preserve archived stops while freeing their positive sequence numbers under the existing unique constraint. */
+  private async moveArchivedStopSequences(client: { query: (sql: string, values?: any[]) => Promise<any> }, schoolId: string, routeId: string): Promise<void> {
+    const archived = await client.query(
+      'SELECT id FROM transport_route_stops WHERE school_id=$1 AND route_id=$2 AND deleted_at IS NOT NULL ORDER BY id',
+      [schoolId, routeId]);
+    const floor = await client.query(
+      'SELECT LEAST(0,MIN(sequence_number)) AS minimum FROM transport_route_stops WHERE route_id=$1', [routeId]);
+    const minimum = Number(floor.rows[0]?.minimum || 0);
+    for (let i = 0; i < archived.rows.length; i++) {
+      await client.query('UPDATE transport_route_stops SET sequence_number=$1 WHERE id=$2',
+        [minimum - i - 1, archived.rows[i].id]);
+    }
   }
 
   // ======================================================================

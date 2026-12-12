@@ -273,6 +273,7 @@ transportRouter.get(
 transportRouter.get(
   '/routes',
   requirePermission('transport.route.view'),
+  transportScope('transport.route.view', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -295,6 +296,7 @@ transportRouter.get(
 transportRouter.get(
   '/routes/:id',
   requirePermission('transport.route.view'),
+  transportScope('transport.route.view', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -350,6 +352,7 @@ transportRouter.post(
 transportRouter.put(
   '/routes/:id',
   requirePermission('transport.route.update'),
+  transportScope('transport.route.update', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -388,6 +391,7 @@ transportRouter.put(
 transportRouter.get(
   '/routes/:id/stops',
   requirePermission('transport.route_stops.view'),
+  transportScope('transport.route_stops.view', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const stops = await transportService.listRouteStops(req.userContext!.school_id!, getParam(req, 'id'));
@@ -401,6 +405,7 @@ transportRouter.get(
 transportRouter.post(
   '/routes/:id/stops',
   requirePermission('transport.route_stops.manage'),
+  transportScope('transport.route_stops.manage', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -425,8 +430,9 @@ transportRouter.post(
 );
 
 transportRouter.put(
-  '/routes/:id/stops/:stopId',
+  '/routes/:id/stops/:stopId([0-9a-fA-F-]{36})',
   requirePermission('transport.route_stops.manage'),
+  transportScope('transport.route_stops.manage', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const stop = await transportService.updateRouteStop(
@@ -443,8 +449,9 @@ transportRouter.put(
 );
 
 transportRouter.delete(
-  '/routes/:id/stops/:stopId',
+  '/routes/:id/stops/:stopId([0-9a-fA-F-]{36})',
   requirePermission('transport.route_stops.manage'),
+  transportScope('transport.route_stops.manage', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const deleted = await transportService.deleteRouteStop(
@@ -462,6 +469,7 @@ transportRouter.delete(
 transportRouter.put(
   '/routes/:id/stops/reorder',
   requirePermission('transport.route_stops.manage'),
+  transportScope('transport.route_stops.manage', 'route'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({

@@ -416,6 +416,9 @@ export class TransportService {
     updates: Partial<TransportRouteStop>
   ): Promise<TransportRouteStop> {
     await this.getRoute(schoolId, routeId);
+    if (!(await transportRepository.findStopsByRoute(schoolId, routeId)).some(stop => stop.id === stopId)) {
+      throw new Error('Route stop not found on this route');
+    }
     const updated = await transportRepository.updateStop(schoolId, stopId, updates);
     if (!updated) throw new Error('Route stop not found');
     return updated;
@@ -423,6 +426,9 @@ export class TransportService {
 
   async deleteRouteStop(schoolId: string, routeId: string, stopId: string): Promise<boolean> {
     await this.getRoute(schoolId, routeId);
+    if (!(await transportRepository.findStopsByRoute(schoolId, routeId)).some(stop => stop.id === stopId)) {
+      throw new Error('Route stop not found on this route');
+    }
     return transportRepository.deleteStop(schoolId, stopId);
   }
 

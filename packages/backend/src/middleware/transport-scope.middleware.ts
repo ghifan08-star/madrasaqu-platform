@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { transportRepository } from '../repositories/transport.repository.js';
 
 /** Object checks accompany the existing capability guard; no role-name grants. */
-export function transportScope(permissionCode: string | string[], kind: 'vehicle' | 'trip') {
+export function transportScope(permissionCode: string | string[], kind: 'vehicle' | 'trip' | 'route') {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const context = req.userContext!;
@@ -18,7 +18,8 @@ export function transportScope(permissionCode: string | string[], kind: 'vehicle
       if (id) {
         const record = kind === 'vehicle'
           ? await transportRepository.findVehicleById(context.school_id!, id)
-          : await transportRepository.findTripById(context.school_id!, id);
+          : kind === 'route' ? await transportRepository.findRouteById(context.school_id!, id)
+            : await transportRepository.findTripById(context.school_id!, id);
         if (!record?.location_id || !allowed.includes(record.location_id)) {
           res.status(403).json({ success: false, error: { code: 'DATA_SCOPE_VIOLATION', message: 'Object outside permitted branches' } });
           return;
