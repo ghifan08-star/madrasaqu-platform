@@ -13,3 +13,5 @@ Branch lokal `fix/first-customer-uat-corrective`. Baseline validasi `7dda06c`; c
 Paket lokal `docs/qa/Madrasaqu-Final-Operational-Validation-2026-12-12.zip` memuat matriks/laporan existing, checkpoint 51–66 dan skrip uji `release-*.ts`; tidak memuat file password fixture atau secret. Arsip diuji dengan `unzip -t`.
 
 Checkpoint lanjutan setelah `803a6c5`: tes entitlement owner `release-feature-owner-http.ts` (mode normal → restart → `MQ_READBACK_ONLY=1` → `MQ_RESTORE_FIXTURE=1`) dan refund penuh `release-fee-full-refund-http.ts` (mode normal → restart → readback). Semua hanya untuk PG disposable 55439; jangan jalankan pada production.
+
+Mode tambahan `release-platform-owner-http.ts`: `MQ_ACTIVATE_TEST=1` menguji aktivasi tenant fiktif melalui owner dan mengembalikan setup jika tes gagal; setelah restart, `MQ_ACTIVATION_READBACK=1` membuktikan status/audit.

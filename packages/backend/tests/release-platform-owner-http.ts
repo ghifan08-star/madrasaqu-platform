@@ -74,6 +74,50 @@ async function main() {
   assert.ok(plans.body.data.some((p: any) => p.code === 'Pro' && p.is_active));
   const target = (await pool.query<{ id: string; school_code: string }>("SELECT id,school_code FROM schools WHERE school_code='GWI'")).rows[0];
   assert.ok(target);
+  if (process.env.MQ_ACTIVATION_READBACK === '1') {
+    const preview = await call(`/saas/tenants/${target.id}/activation-preview`, ownerLogin.token);
+    assert.equal(preview.status, 200);
+    assert.equal(preview.body.data.before, 'ACTIVE');
+    const school = (await pool.query<{ status: string }>('SELECT status FROM schools WHERE id=$1', [target.id])).rows[0];
+    assert.equal(school.status, 'ACTIVE');
+    const audit = (await pool.query<{ count: string }>(
+      "SELECT count(*) FROM audit_logs WHERE school_id=$1 AND action='ACTIVATE' AND record_id=$2",
+      [target.id, target.id])).rows[0];
+    assert.equal(Number(audit.count), 1);
+    console.log(JSON.stringify({ activationAfterRestart: true, status: school.status, auditRows: Number(audit.count) }));
+    return;
+  }
+  if (process.env.MQ_ACTIVATE_TEST === '1') {
+    const initial = (await pool.query<{ status: string }>('SELECT status FROM schools WHERE id=$1', [target.id])).rows[0];
+    assert.equal(initial.status, 'ACTIVE');
+    await pool.query("UPDATE schools SET status='INACTIVE' WHERE id=$1", [target.id]);
+    try {
+      const preview = await call(`/saas/tenants/${target.id}/activation-preview`, ownerLogin.token);
+      assert.equal(preview.status, 200);
+      assert.equal(preview.body.data.before, 'INACTIVE');
+      const body = { expected_status: 'INACTIVE', confirm_school_code: 'GWI', reason: 'Disposable owner activation QA' };
+      const denied = await call(`/saas/tenants/${target.id}/activate`, admin.token, 'PUT', body);
+      assert.equal(denied.status, 403);
+      const wrong = await call(`/saas/tenants/${target.id}/activate`, ownerLogin.token, 'PUT',
+        { ...body, confirm_school_code: 'DPA' });
+      assert.equal(wrong.status, 409);
+      const updated = await call(`/saas/tenants/${target.id}/activate`, ownerLogin.token, 'PUT', body);
+      assert.equal(updated.status, 200, JSON.stringify(updated.body.error || {}));
+      const stale = await call(`/saas/tenants/${target.id}/activate`, ownerLogin.token, 'PUT', body);
+      assert.equal(stale.status, 409);
+      const after = (await pool.query<{ status: string }>('SELECT status FROM schools WHERE id=$1', [target.id])).rows[0];
+      assert.equal(after.status, 'ACTIVE');
+      const audit = (await pool.query<{ count: string }>(
+        "SELECT count(*) FROM audit_logs WHERE school_id=$1 AND action='ACTIVATE' AND record_id=$2",
+        [target.id, target.id])).rows[0];
+      assert.ok(Number(audit.count) >= 1);
+      console.log(JSON.stringify({ activation: true, schoolAdminDenied: denied.status,
+        wrongCode: wrong.status, staleWrite: stale.status, status: after.status, auditRows: Number(audit.count) }));
+    } finally {
+      await pool.query("UPDATE schools SET status='ACTIVE' WHERE id=$1 AND status='INACTIVE'", [target.id]);
+    }
+    return;
+  }
   const current = await call(`/saas/tenants/${target.id}/subscription`, ownerLogin.token);
   assert.equal(current.status, 200);
   if (process.env.MQ_READBACK_ONLY === '1') {
