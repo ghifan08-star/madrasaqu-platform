@@ -10,6 +10,8 @@ Retest tambahan halaman **9**: `fees.reports.export:ONE_LOCATION` pada admin cab
 
 Halaman **25 GPS** diuji lagi pada API PostgreSQL disposable: tanpa perangkat/provider, `GET /transport/tracking` mengembalikan `NOT_CONFIGURED`, `is_live=false`, `last_known_location=null`; Student 403 dan anonim 401. Kendaraan/rute/trip tetap 200 untuk admin sah. Frontend permission gate juga menolak `gps_tracking` ketika `transport.gps.view` tidak diberikan tetapi tetap membuka dashboard/rute/trip dengan grant masing-masing. Tidak ada koordinat palsu atau pembelian provider. Status live GPS tetap **BLOCKED provider** sebagai fitur opsional; ini bukan bukti bahwa transportasi inti gagal.
 
+Halaman **27–30** kini memiliki tes lifecycle HTTP/PG baru pada fixture fiktif: kategori, subkategori, UOM dan merek masing-masing dibuat (201), diperbarui (200), dibaca pada PostgreSQL/list tenant sah, ditolak untuk PUT oleh tenant lain (400) dan Student (403), lalu diarsipkan secara soft delete (200, `deleted_at` terisi dan tidak tampil di list). Relasi subkategori→kategori benar. Browser create sebelumnya lulus; browser edit/hapus/filter masih belum, sehingga keempat halaman tetap PARTIAL.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
