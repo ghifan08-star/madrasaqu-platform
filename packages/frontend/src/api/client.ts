@@ -56,10 +56,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(endpoint: string, options: RequestInit = {}, preserveEnvelope = false): Promise<T> {
   // If Interactive Demo Sandbox Mode is active, handle client-side without calling backend
   if (isDemoModeActive()) {
-    return handleDemoRequest<T>(endpoint, options);
+    const demoData = await handleDemoRequest<any>(endpoint, options);
+    return (preserveEnvelope
+      ? { success: true, data: demoData, total: Array.isArray(demoData) ? demoData.length : 0 }
+      : demoData) as T;
   }
 
   const url = `${API_BASE_URL}${endpoint}`;
@@ -123,7 +126,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     throw new ApiError(errorMsg, errorCode, response.status, data?.error?.details);
   }
 
-  return data.data as T;
+  return (preserveEnvelope ? data : data.data) as T;
+}
+
+function withQuery(endpoint: string, params?: Record<string, any>): string {
+  if (!params) return endpoint;
+  const filtered = Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '');
+  return filtered.length > 0 ? `${endpoint}?${new URLSearchParams(filtered as any).toString()}` : endpoint;
 }
 
 export const api = {
@@ -136,16 +145,10 @@ export const api = {
     return response.blob();
   },
   get: <T>(endpoint: string, params?: Record<string, any>) => {
-    let url = endpoint;
-    if (params) {
-      const filtered = Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '');
-      if (filtered.length > 0) {
-        const query = new URLSearchParams(filtered as any).toString();
-        url += `?${query}`;
-      }
-    }
-    return request<T>(url, { method: 'GET' });
+    return request<T>(withQuery(endpoint, params), { method: 'GET' });
   },
+  getEnvelope: <T>(endpoint: string, params?: Record<string, any>) =>
+    request<T>(withQuery(endpoint, params), { method: 'GET' }, true),
 
   post: <T>(endpoint: string, body?: any, options?: { idempotencyKey?: string }) => {
     return request<T>(endpoint, {

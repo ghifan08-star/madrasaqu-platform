@@ -63,7 +63,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
       if (endDate) params.end_date = endDate;
 
       const [ledgerRes, locRes] = await Promise.all([
-        api.get<{ data: InventoryStockLedger[]; total: number }>('/inventory/ledger', params),
+        api.getEnvelope<{ data: InventoryStockLedger[]; total: number }>('/inventory/ledger', params),
         api.get<Location[]>('/locations').catch(() => branches || []),
       ]);
 
@@ -327,7 +327,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-bold">
                         <span className={isPositive ? 'text-emerald-700' : 'text-rose-700'}>
-                          {isPositive ? `+${entry.quantity}` : `-${entry.quantity}`}
+                          {isPositive ? '+' : '-'}{Math.abs(Number(entry.quantity)).toLocaleString('id-ID')}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right font-mono text-slate-500">
@@ -356,7 +356,7 @@ export const StockLedgerModule: React.FC<{ tabId?: string }> = () => {
         {/* Pagination */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-slate-50 text-xs text-slate-600">
           <div>
-            Showing <span className="font-bold">{entries.length}</span> of{' '}
+            Showing <span className="font-bold">{filteredEntries.length}</span> matching on this page of{' '}
             <span className="font-bold">{total}</span> total ledger logs
           </div>
           <div className="flex items-center gap-2">
