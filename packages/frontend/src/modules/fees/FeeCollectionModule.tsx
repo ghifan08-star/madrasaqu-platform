@@ -212,7 +212,15 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
         { idempotencyKey: paymentRequestKey.current.key });
       paymentRequestKey.current = null;
 
-      setCompletedReceipt(res.receipt);
+      // The POST returns the persisted receipt before its student and class
+      // projections are hydrated. Read it back before printing the voucher.
+      let receipt = res.receipt;
+      try {
+        receipt = await api.get<FeeReceipt>(`/fees/receipts/${res.receipt.id}`);
+      } catch (readbackError) {
+        console.error('[FeeCollectionModule] Receipt readback error:', readbackError);
+      }
+      setCompletedReceipt(receipt);
       setIsReceiptModalOpen(true);
 
       // Refresh student's demands
@@ -554,25 +562,29 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 <div>
                   <span className="text-slate-400">Siswa:</span>
                   <p className="font-bold text-slate-900">
-                    {completedReceipt.student?.full_name || completedReceipt.student?.first_name}
+                    {completedReceipt.student?.full_name ||
+                      [completedReceipt.student?.first_name, completedReceipt.student?.last_name].filter(Boolean).join(' ') ||
+                      selectedStudent?.full_name || '—'}
                   </p>
                 </div>
                 <div>
                   <span className="text-slate-400">NIS:</span>
                   <p className="font-bold font-mono text-slate-900">
-                    {completedReceipt.admission_number || '—'}
+                    {completedReceipt.admission_number || selectedStudent?.admission_number || '—'}
                   </p>
                 </div>
                 <div>
                   <span className="text-slate-400">Kelas dan Rombel:</span>
                   <p className="font-bold text-slate-900">
-                    {completedReceipt.class_name || 'Class'} ({completedReceipt.section_name || 'A'})
+                    {completedReceipt.class_name || selectedStudent?.class_name || '—'}
+                    {(completedReceipt.section_name || selectedStudent?.section_name) &&
+                      ` (${completedReceipt.section_name || selectedStudent?.section_name})`}
                   </p>
                 </div>
                 <div>
                   <span className="text-slate-400">Metode Pembayaran:</span>
                   <p className="font-bold text-slate-900">
-                    {completedReceipt.payment?.payment_mode || 'Cash'}
+                    {completedReceipt.payment?.payment_mode || paymentMode}
                   </p>
                 </div>
               </div>
