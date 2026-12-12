@@ -103,8 +103,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
     const loadClassSections = async () => {
       try {
         const csList = await api.get<AcademicClassSection[]>('/academics/class-sections', {
-          academic_session_id: selectedSessionId,
-          location_id: activeBranch?.id || undefined,
+          sessionId: selectedSessionId,
         });
         setClassSections(csList || []);
 

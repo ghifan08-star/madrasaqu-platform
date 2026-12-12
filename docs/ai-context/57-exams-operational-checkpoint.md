@@ -1,0 +1,7 @@
+# Checkpoint 57 — Ujian, leger dan rapor PostgreSQL lokal
+
+Lanjutan `34341f6` pada branch `fix/first-customer-uat-corrective`. Database hanya `madrasaqu_corrective_057_clean` disposable, dengan fixture sekolah DPA; tidak ada tindakan production, push, merge atau deployment. Perubahan owner/Antigravity dibiarkan.
+
+Browser admin DPA membuat ujian `REL-EXAM-1212`, satu struktur untuk kelas/rombel fixture dengan satu mapel (maksimum 100, batas lulus 75), satu jadwal, lalu mengisi nilai 85 bagi `ADM-2026-9068`. Setelah browser refresh, nilai tetap 85/A/PASS. Leger awalnya tidak menawarkan kelas karena frontend mengirim `academic_session_id` padahal route `/academics/class-sections` membutuhkan `sessionId`. Query diselaraskan dengan kontrak route dan modul ujian lain. Browser retest kemudian menunjukkan kelas/rombel, siswa, 85/100, A/PASS. Hasil fiktif diterbitkan dan rapor resmi terbuka dengan nama, NIS, kelas, mapel, dan nilai benar. Browser refresh memulihkan sesi akun.
+
+SQL read-only pada PG lokal: masing-masing satu `exam_master`, `exam_structures`, `exam_structure_subjects`, `exam_schedules`, `exam_marks` (85), `exam_results` (85%, A, PASS, PUBLISHED), dan `exam_result_details`. `npm run build` lulus. Hasil ini hanya membuktikan jalur positif admin/fixture; role/tenant negatif, cetak PDF, rollback, variasi nilai, serta readback setelah backend restart khusus ujian tetap terbuka pada matriks.
