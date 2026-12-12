@@ -313,6 +313,14 @@ export class FeesService {
     return this.repo.findDemands(schoolId, filters);
   }
 
+  async getAdjustments(schoolId: string, locationId?: string) {
+    const adjustments = await this.repo.findAdjustments(schoolId);
+    if (!locationId) return adjustments;
+    const demands = await this.repo.findDemands(schoolId, { locationId });
+    const visibleDemandIds = new Set(demands.map(demand => demand.id));
+    return adjustments.filter(adjustment => visibleDemandIds.has(adjustment.student_fee_demand_id));
+  }
+
   async getDemandById(schoolId: string, id: string) {
     const demand = await this.repo.findDemandById(schoolId, id);
     if (!demand) throw new Error('Fee Demand not found');

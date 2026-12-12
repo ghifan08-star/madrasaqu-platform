@@ -44,27 +44,8 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
   const loadAdjustments = async () => {
     try {
       setLoading(true);
-      // Query adjustments from backend
-      const demands = await api.get<StudentFeeDemand[]>('/fees/demands');
-      const allAdjustments: FeeDemandAdjustment[] = [];
-      for (const d of demands || []) {
-        if (d.discount_amount > 0 || d.waiver_amount > 0) {
-          allAdjustments.push({
-            id: `ADJ-${d.id.slice(0, 8)}`,
-            school_id: d.school_id,
-            student_fee_demand_id: d.id,
-            student_user_id: d.student_user_id,
-            adjustment_type: d.waiver_amount > 0 ? 'WAIVER' : 'DISCOUNT',
-            discount_name: d.waiver_amount > 0 ? 'Management Waiver' : 'Concession',
-            amount: d.waiver_amount > 0 ? d.waiver_amount : d.discount_amount,
-            reason: 'Administrative adjustment',
-            status: 'APPROVED',
-            created_at: d.updated_at || d.created_at,
-            updated_at: d.updated_at || d.created_at,
-          });
-        }
-      }
-      setAdjustments(allAdjustments);
+      const records = await api.get<FeeDemandAdjustment[]>('/fees/adjustments');
+      setAdjustments(records || []);
     } catch (err) {
       console.error('[FeeDiscountsModule] Error loading adjustments:', err);
     } finally {

@@ -217,6 +217,17 @@ router.post('/demands/:id/adjustments', authorizeFees('fees.adjustments.create')
   }
 });
 
+router.get('/adjustments', authorizeFees('fees.read'), async (req: Request, res: Response) => {
+  try {
+    const schoolId = getSchoolId(req);
+    const locationId = req.query.locationId ? String(req.query.locationId) : undefined;
+    const adjustments = await feesService.getAdjustments(schoolId, locationId);
+    res.json({ success: true, data: adjustments });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: { message: err.message || 'Failed to fetch fee adjustments' } });
+  }
+});
+
 // ------------------------------------------------------------------------
 // 4. Collections & Payments
 // ------------------------------------------------------------------------
