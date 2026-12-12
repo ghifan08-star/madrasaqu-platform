@@ -9,3 +9,5 @@ Branch lokal `fix/first-customer-uat-corrective`. Baseline validasi `7dda06c`; c
 5. Sebelum keputusan release pelanggan, buat backup+restore rehearsal snapshot representatif, uji upgrade/rollback, verifikasi runtime Render/Hostinger/Supabase aktual dan object storage provider. VPS/DR adalah kesiapan migrasi masa depan, bukan gate otomatis pada infrastruktur existing. Push `main` dapat memicu Hostinger dan Render; jangan lakukan sampai izin eksplisit dan blocker P1 ditutup.
 
 **Rekomendasi saat handover: NO-GO / BLOCKED.** Mandat ini mengizinkan pekerjaan lokal saja. Daftar keputusan owner dikumpulkan di `Remaining-Release-Blockers.md`.
+
+Paket lokal `docs/qa/Madrasaqu-Final-Operational-Validation-2026-12-12.zip` memuat matriks/laporan existing, checkpoint 51–66 dan skrip uji `release-*.ts`; tidak memuat file password fixture atau secret. Arsip diuji dengan `unzip -t`.
