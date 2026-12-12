@@ -176,20 +176,22 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
       setSubjectPerformance([]);
       setMarksProgress([]);
     }
-  }, [selectedExamId, selectedClassId, selectedSectionId, activeTab]);
+  }, [selectedSessionId, selectedExamId, selectedClassId, selectedSectionId, activeTab]);
 
   const fetchReportData = async () => {
     setLoading(true);
     try {
       if (activeTab === 'ledger') {
         const queryParams = new URLSearchParams({
-          exam_id: selectedExamId,
-          class_id: selectedClassId,
+          examId: selectedExamId,
+          academicSessionId: selectedSessionId,
+          classId: selectedClassId,
         });
-        if (selectedSectionId) queryParams.append('section_id', selectedSectionId);
+        if (selectedSectionId) queryParams.append('sectionId', selectedSectionId);
 
-        const res = await api.get<ExamResult[]>(`/exams/results?${queryParams.toString()}`);
-        setResultsLedger(res || []);
+        const res = await api.get<{ results: ExamResult[] }>(`/exams/results?${queryParams.toString()}`);
+        if (!Array.isArray(res?.results)) throw new Error('Invalid exam results response');
+        setResultsLedger(res.results);
       } else if (activeTab === 'analytics') {
         const queryParams = new URLSearchParams({
           examId: selectedExamId,
