@@ -2,15 +2,18 @@ import { Request, Response, NextFunction } from 'express';
 import { transportRepository } from '../repositories/transport.repository.js';
 
 /** Object checks accompany the existing capability guard; no role-name grants. */
-export function transportScope(permissionCode: string, kind: 'vehicle' | 'trip') {
+export function transportScope(permissionCode: string | string[], kind: 'vehicle' | 'trip') {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const context = req.userContext!;
       if (context.is_super_admin) { next(); return; }
-      const permission = context.permissions.find(p => p.code === permissionCode);
+      const codes = Array.isArray(permissionCode) ? permissionCode : [permissionCode];
+      const permission = context.permissions.find(p => codes.includes(p.code));
       if (!permission) { res.status(403).json({ success: false }); return; }
       if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
-      const allowed = context.permitted_location_ids;
+      const allowed = permission.scope_code === 'ONE_LOCATION'
+        ? [context.active_location_id].filter((id): id is string => Boolean(id))
+        : context.permitted_location_ids;
       const id = req.params.id as string | undefined;
       if (id) {
         const record = kind === 'vehicle'

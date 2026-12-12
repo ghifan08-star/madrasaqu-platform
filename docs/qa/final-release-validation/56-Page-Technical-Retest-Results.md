@@ -14,6 +14,10 @@ Halaman **27–30** kini memiliki tes lifecycle HTTP/PG baru pada fixture fiktif
 
 Halaman **44–45**: penulis dan penerbit fiktif dibuat, diubah namanya, diberi status INACTIVE, dibaca kembali lewat PG/API, dan ditolak pada PUT oleh tenant asing (400) serta Student (403). API list tenant asing tidak memuat record DPA. Route existing menyediakan GET/POST/PUT, tetapi **tidak menyediakan DELETE** untuk penulis/penerbit; penghapusan bukan operasi existing yang dapat diwajibkan tanpa keputusan produk. Pencarian UI dan form edit browser masih PARTIAL.
 
+Retest scope laporan **20/26**: admin cabang `ONE_LOCATION` semula menerima 2 kendaraan dalam laporan kapasitas tanpa selector, termasuk 1 di luar cabang aktif. Setelah middleware transport dipasang pada dashboard dan laporan, admin sekolah tetap melihat 2, admin cabang hanya 1, selector cabang asing 403, Student 403, anonim 401. Dashboard cabang 200. Halaman tetap PARTIAL untuk variasi laporan/ekspor browser.
+
+Retest scope stok/laporan **27–35/34**: satu baris stok fiktif sementara dibuat pada cabang kedua. Sebelum perbaikan, laporan valuasi admin cabang tanpa selector memuat baris cabang lain. Setelah query lokasi dipersempit server, valuasi, low-stock, daftar stok dan dashboard hanya menampilkan/agregasi cabang sah; selector asing 403, admin sekolah tetap melihat keseluruhan. Baris uji dihapus. Ledger memakai middleware scope yang sama; variasi ekspor/pagination dan browser tetap PARTIAL.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |

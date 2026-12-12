@@ -37,6 +37,7 @@ const optionalUuidSchema = z.preprocess(
 transportRouter.get(
   '/dashboard',
   requirePermission(['transport.dashboard.view', 'transport.vehicle.view']),
+  transportScope(['transport.dashboard.view', 'transport.vehicle.view'], 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -708,6 +709,7 @@ transportRouter.get(
 transportRouter.get(
   '/reports/capacity',
   requirePermission('transport.reports.view'),
+  transportScope('transport.reports.view', 'vehicle'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const locationId = req.query.location_id as string | undefined;

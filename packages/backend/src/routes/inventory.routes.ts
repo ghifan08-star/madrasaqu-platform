@@ -3,7 +3,7 @@
 // REST API v1 for Inventory Masters, Catalog, Stock, Ledger, POs and SOs
 // ========================================================================
 
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { inventoryService } from '../services/inventory.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
@@ -14,6 +14,27 @@ export const inventoryRouter = Router();
 
 inventoryRouter.use(authMiddleware);
 inventoryRouter.use(tenantIsolationMiddleware);
+
+/** Branch-scoped inventory reads must not widen to every location when selector is omitted. */
+function inventoryLocationScope(codes: string[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const context = req.userContext!;
+    if (context.is_super_admin) { next(); return; }
+    const permission = context.permissions.find(p => codes.includes(p.code));
+    if (!permission) { res.status(403).json({ success: false }); return; }
+    if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+    const allowed = permission.scope_code === 'ONE_LOCATION'
+      ? [context.active_location_id].filter((id): id is string => Boolean(id))
+      : permission.scope_code === 'SELECTED_LOCATIONS' ? context.permitted_location_ids : [];
+    const location = req.query.location_id || req.query.locationId || context.active_location_id;
+    if (typeof location !== 'string' || !allowed.includes(location)) {
+      res.status(403).json({ success: false, error: { code: 'DATA_SCOPE_VIOLATION', message: 'A permitted branch is required' } });
+      return;
+    }
+    req.query.location_id = location;
+    next();
+  };
+}
 
 // Helper for single request param
 function getParam(req: Request, key: string): string {
@@ -27,6 +48,7 @@ function getParam(req: Request, key: string): string {
 inventoryRouter.get(
   '/dashboard',
   requirePermission(['inventory.dashboard.view', 'inventory.stock.view', 'inventory.product.view']),
+  inventoryLocationScope(['inventory.dashboard.view', 'inventory.stock.view', 'inventory.product.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -42,6 +64,7 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/reports/valuation',
   requirePermission(['inventory.reports.view', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.reports.view', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -57,6 +80,7 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/reports/low-stock',
   requirePermission(['inventory.reports.view', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.reports.view', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -672,6 +696,7 @@ inventoryRouter.delete(
 inventoryRouter.get(
   '/stock',
   requirePermission(['inventory.stock.view', 'inventory.dashboard.view']),
+  inventoryLocationScope(['inventory.stock.view', 'inventory.dashboard.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -722,6 +747,7 @@ inventoryRouter.post(
 inventoryRouter.get(
   '/ledger',
   requirePermission(['inventory.ledger.view', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.ledger.view', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
