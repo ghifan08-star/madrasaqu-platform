@@ -23,3 +23,12 @@ test('sensitive workspace requires all entry permissions, including persisted ta
   assert.equal(hasModuleAccess('fee_collection', grants([]), true), true);
   assert.equal(hasModuleAccess('communication_inbox', grants([])), true);
 });
+
+test('GPS permission can be withheld without disabling core transport modules', () => {
+  const coreTransport = grants(['transport.vehicle.view', 'transport.route.view', 'transport.trip.view']);
+  assert.equal(hasModuleAccess('gps_tracking', coreTransport), false);
+  assert.equal(hasModuleAccess('transport_dashboard', coreTransport), true);
+  assert.equal(hasModuleAccess('route_master', coreTransport), true);
+  assert.equal(hasModuleAccess('daily_trips', coreTransport), true);
+  assert.equal(hasModuleAccess('gps_tracking', grants(['transport.gps.view'])), true);
+});

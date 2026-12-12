@@ -8,6 +8,8 @@ Retest lanjutan halaman **56** menemukan dan memperbaiki kebocoran log audit lin
 
 Retest tambahan halaman **9**: `fees.reports.export:ONE_LOCATION` pada admin cabang mengizinkan laporan cabang sendiri 200 dan menolak selector cabang kedua 403. Ekspor melalui UI serta variasi laporan tetap belum diuji.
 
+Halaman **25 GPS** diuji lagi pada API PostgreSQL disposable: tanpa perangkat/provider, `GET /transport/tracking` mengembalikan `NOT_CONFIGURED`, `is_live=false`, `last_known_location=null`; Student 403 dan anonim 401. Kendaraan/rute/trip tetap 200 untuk admin sah. Frontend permission gate juga menolak `gps_tracking` ketika `transport.gps.view` tidak diberikan tetapi tetap membuka dashboard/rute/trip dengan grant masing-masing. Tidak ada koordinat palsu atau pembelian provider. Status live GPS tetap **BLOCKED provider** sebagai fitur opsional; ini bukan bukti bahwa transportasi inti gagal.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
