@@ -213,6 +213,9 @@ export class StorageService {
     if (client) {
       const { data, error } = await client.storage.from(BUCKET_NAME).remove([storagePath]);
       if (error) throw new Error(`Penghapusan berkas gagal: ${error.message}`);
+      const { error: metadataError } = await client.from('school_storage_objects')
+        .delete().eq('storage_path', storagePath);
+      if (metadataError) throw new Error(`Kepemilikan berkas gagal dihapus: ${metadataError.message}`);
       return Boolean(data?.length);
     }
     if (process.env.NODE_ENV === 'test') return this.inMemoryFiles.delete(storagePath);

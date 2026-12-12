@@ -53,6 +53,16 @@ test('cloud storage signs only a registered object for its uploader and school',
   await assert.rejects(service.getSignedUrl(schoolId, uploadedBy, `schools/${schoolId}/documents/unknown`), /Akses berkas ditolak/);
 });
 
+test('cloud storage delete clears object and ownership metadata', async () => {
+  const mock = mockCloud();
+  const service = new StorageService(mock.client as any);
+  const schoolId = randomUUID(); const uploadedBy = randomUUID();
+  const uploaded = await service.uploadFile(makeUpload(schoolId, uploadedBy));
+  assert.equal(await service.deleteFile(schoolId, uploaded.storage_path), true);
+  assert.equal(mock.objects.has(uploaded.storage_path), false);
+  assert.equal(mock.metadata.has(uploaded.storage_path), false);
+});
+
 for (const fault of ['upload', 'metadata', 'sign'] as const) {
   test(`cloud storage ${fault} failure cannot report success or leave an owned object`, async () => {
     const mock = mockCloud(fault);
