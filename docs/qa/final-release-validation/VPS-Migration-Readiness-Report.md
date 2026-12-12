@@ -4,7 +4,7 @@
 
 | Area | Status | Bukti dan langkah sebelum cutover |
 |---|---|---|
-| PostgreSQL standar | PASS lokal | Clean migration 001–057; dump/restore custom archive dengan checksum seluruh tabel, UUID, FK, permission dan hash fiktif cocok. Snapshot production representatif belum diuji. |
+| PostgreSQL standar | PASS fixture lokal; PARTIAL snapshot representatif | Clean migration 001–057 dan dump/restore fixture fiktif cocok. Snapshot production 047 diuji pada clone: upgrade 048–057 lulus dengan 127 tabel bisnis lama identik, tetapi full restore gagal pada dua FK karena 8+1 referensi yatim yang dikonfirmasi read-only pada sumber. Koreksi data dan ulang restore diperlukan sebelum cutover apa pun. |
 | Secret/env | PASS source, BLOCKED operasi | `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `HOST`, `PORT` via environment; simpan file env di luar web root dengan izin OS ketat. Jangan memasukkan nilai nyata ke Git/ZIP/log. |
 | Foto/dokumen | BLOCKED | PostgreSQL langsung dan Supabase Storage dapat dikonfigurasi bersama: client Storage dibuat bila `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` ada, sedangkan repository tetap memilih `DATABASE_URL`. Render saat diperiksa tidak memiliki dua key Storage. Bucket `school-documents` harus privat, ada sebelumnya atau service role berhak membuatnya; service role harus dapat upload/remove/createSignedUrl serta menulis/membaca metadata migration 051. Mock Storage dan authorization HTTP 6/6 lulus, provider aktif belum diuji. Objek lama tanpa metadata tidak mendapat signed URL. Butuh inventaris objek, checksum, owner/cabang, kebijakan sharing/backfill dan adapter object storage portabel sebelum memutus provider. |
 | Frontend | BLOCKED operasi | Build Vite lokal lulus. `VITE_API_URL` disetel ke domain API baru pada build cutover; Hostinger lama tetap berjalan sampai cutover yang disetujui. PWA/cache diuji pada domain baru. |
@@ -15,6 +15,8 @@
 | Load 10 sekolah | BLOCKED | Baseline hanya 200 health requests/10 klien loopback; tidak mewakili 10 tenant atau transaksi. |
 
 ## Konfigurasi contoh, belum diterapkan
+
+Proyek Supabase staging Free yang disiapkan untuk pengujian Storage bersifat sementara. Setelah uji selesai, tutup hanya dengan persetujuan owner sesuai `Antigravity-Deployment-Handover.md`. Tidak ada URL/key staging pada environment production atau konfigurasi cutover; operasional saat ini ditargetkan tetap memakai satu proyek Supabase utama. Rencana VPS mempertahankan PostgreSQL standar dan tidak membutuhkan proyek staging.
 
 File environment di luar checkout/web root (placeholder, tanpa secret):
 
