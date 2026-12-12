@@ -28,6 +28,7 @@ if [[ -z "$MADRASAQU_SOURCE_DSN" ]]; then
 fi
 
 export MADRASAQU_SOURCE_DSN
+printf 'Capturing read-only public schema snapshot; wait for verification to finish...\n'
 if ! python3 - "$target" <<'PY'
 import os, subprocess, sys
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -55,6 +56,10 @@ then
   exit 1
 fi
 chmod 600 "$target"
-pg_restore --list "$target" >/dev/null
+if ! pg_restore --file=/dev/null "$target"; then
+  rm -f -- "$target"
+  printf 'Snapshot archive is incomplete; output removed. Retry with a new filename.\n' >&2
+  exit 1
+fi
 printf 'Snapshot verified at %s (%s bytes). Keep it outside Git/ZIP.\n' "$target" "$(stat -f %z "$target")"
 unset MADRASAQU_SOURCE_DSN
