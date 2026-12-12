@@ -34,11 +34,18 @@ async function login(label: string) {
 }
 
 async function main() {
-  const [admin, foreignAdmin, finance, student, parent] = await Promise.all(
-    ['admin', 'foreign_admin', 'finance', 'student', 'parent'].map(login));
+  const [admin, foreignAdmin, branchAdmin, finance, student, parent] = await Promise.all(
+    ['admin', 'foreign_admin', 'branch_admin', 'finance', 'student', 'parent'].map(login));
   const report = '/fees/reports/daily_collection';
   assert.equal((await request(report, admin)).status, 200, 'School admin fee report');
   assert.equal((await request(report, foreignAdmin)).status, 200, 'Foreign admin own fee report');
+  const otherBranch = (await pool.query<{ id: string }>(
+    "SELECT id FROM locations WHERE school_id=$1 AND location_code='NOI-EXT'",
+    ['a0000000-0000-0000-0000-000000000001'])).rows[0];
+  assert.ok(otherBranch);
+  assert.equal((await request(report, branchAdmin)).status, 200, 'Branch admin own fee report');
+  assert.equal((await request(`${report}?locationId=${otherBranch.id}`, branchAdmin)).status, 403,
+    'Branch admin must not export another branch fee report');
   for (const [label, token] of [['finance', finance], ['student', student], ['parent', parent]] as const) {
     assert.equal((await request(report, token)).status, 403, `${label} must not export fee report`);
   }
@@ -60,7 +67,7 @@ async function main() {
   assert.equal((await request('/audit?limit=5', admin)).status, 200, 'School audit read');
   assert.equal((await request('/audit?limit=5', student)).status, 403, 'Student audit read');
   assert.equal((await request('/audit?limit=5', parent)).status, 403, 'Parent audit read');
-  console.log(JSON.stringify({ feeReport: 'authorized and denied', deliveryReport: 'tenant and role denied',
+  console.log(JSON.stringify({ feeReport: 'authorized, branch and role denied', deliveryReport: 'tenant and role denied',
     audit: 'authorized and denied', database: 'disposable PostgreSQL' }));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => pool.end());

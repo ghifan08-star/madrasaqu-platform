@@ -6,6 +6,8 @@ Retest API langsung setelah checkpoint `2278bfd` menambah bukti halaman **9** (o
 
 Retest lanjutan halaman **56** menemukan dan memperbaiki kebocoran log audit lintas cabang untuk admin cabang `ONE_LOCATION`. Tes HTTP awal FAIL pada log fiktif cabang kedua; sesudah perbaikan, daftar dan selector direct ID/cabang asing ditolak, admin sekolah serta tenant lain tetap hanya melihat scope sah. Regression test otomatis memeriksa `ONE_LOCATION`, `SELECTED_LOCATIONS`, dan `ALL_LOCATIONS`; status halaman tetap PARTIAL untuk ekspor/pagination browser.
 
+Retest tambahan halaman **9**: `fees.reports.export:ONE_LOCATION` pada admin cabang mengizinkan laporan cabang sendiri 200 dan menolak selector cabang kedua 403. Ekspor melalui UI serta variasi laporan tetap belum diuji.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
