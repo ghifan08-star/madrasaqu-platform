@@ -1,6 +1,6 @@
 # ALFALAH Reconciliation Report
 
-**Status: BLOCKED untuk kronologi historis; PASS untuk validasi 13/13 baris CSV read-only yang telah dilakukan owner pada audit sebelumnya.** Tidak ada query atau mutasi production baru pada sesi final validation ini. CSV mentah tetap di luar repository/ZIP; ringkasan tersamarkan ada pada `docs/qa/comprehensive-technical-audit/Production-ALFALAH-CSV-Validation.md` dan `ALFALAH-Data-Reconciliation.md`.
+**Status: BLOCKED untuk kronologi historis; PASS untuk validasi 13/13 baris CSV read-only yang telah dilakukan owner pada audit sebelumnya.** Query baru pada sesi final validation ini hanya `SELECT` agregat/metadata constraint; tidak ada mutasi production. CSV mentah tetap di luar repository/ZIP; ringkasan tersamarkan ada pada `docs/qa/comprehensive-technical-audit/Production-ALFALAH-CSV-Validation.md` dan `ALFALAH-Data-Reconciliation.md`.
 
 Sekolah/kampus ALFALAH dan FK terkait tervalidasi pada filter sebelumnya. Kategori/buku/copy Extended, vendor UAT, SKU Extended, sesi `TA-2026-27`, profil/enrollment `AF-26-001`, relasi wali–siswa FATHER, dan enquiry PPDB muncul dalam PostgreSQL. `LIB-2026-000001` pada filter adalah copy Extended; copy Phase 1 tidak ditemukan sebagai record terpisah. `product_id=NULL` pada SKU Extended sesuai schema saat ini. Vendor tersimpan, sehingga spinner CAT-16 setelah refresh tidak membuktikan gagal simpan.
 
@@ -14,3 +14,5 @@ Identifier Phase 1 terarah untuk member/copy lain, kategori, produk/SKU, issue, 
 4. Jangan reimport, membuat ulang, menghapus, mereset nomor, atau memperbaiki nilai historis production dari program ini.
 
 Nilai sekolah campuran IDR/₹/en-IN/Asia/Kolkata dan `ALF-PST.school_id_code=NULL` tetap keputusan koreksi data historis; source untuk pencatatan baru telah diperbaiki, tetapi perubahan nilai lama memerlukan persetujuan owner.
+
+Snapshot production read-only 12 Desember menemukan 8 copy perpustakaan dan 1 stop transportasi yatim pada `school_code=MAK`, dikonfirmasi `SELECT` agregat production. Temuan integritas ini dicatat terpisah sebagai RL-10 di `Remaining-Release-Blockers.md`; tidak ada bukti yang menghubungkannya dengan record ALFALAH yang belum ditemukan. Jangan menggunakan temuan ini untuk menyimpulkan data historis ALFALAH terhapus.
