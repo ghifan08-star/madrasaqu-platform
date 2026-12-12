@@ -1,0 +1,9 @@
+# Checkpoint 60 — Transportasi pada PostgreSQL disposable
+
+Lanjutan `b31bf18` pada branch `fix/first-customer-uat-corrective`. Database lokal `madrasaqu_corrective_057_clean` di port 55439, backend port 4000, Vite port 5179; seluruh akun/data fiktif. Tidak ada akses atau mutasi production, push, merge atau deployment. Perubahan owner/Antigravity tetap tidak disentuh.
+
+Skrip `packages/backend/tests/release-transport-http.ts` membuat kendaraan `QA-BUS-C2B4CD57`, profil dan penugasan pengemudi staf fixture, rute `QA Route C2B4CD57`, halte, alokasi siswa hasil PPDB/enrollment, lalu trip PICKUP scheduled→started→completed. PostgreSQL `transport_trips` mencatat COMPLETED dan API admin membaca rute; direct vehicle ID dari tenant GWI ditolak 404. Setelah backend dimatikan dan dijalankan ulang, mode readback skrip membuktikan kendaraan/trip yang sama tetap tersedia melalui API, status PG/API COMPLETED dan tenant asing tetap 404.
+
+Browser admin membaca data yang sama pada Dasbor Transportasi (2 kendaraan termasuk seed, 1 rute, 1 siswa, 1 trip), Pengemudi & Petugas, Halte, Alokasi, Catatan Rute Harian, serta laporan kapasitas/penumpang/trip. Kapasitas bus fixture 1/20 atau 5%; penumpang menampilkan NIS/kelas/rute/halte/kendaraan dan trip COMPLETED. Browser menunjukkan GPS `NOT_CONFIGURED`/No GPS ID; ini prerequisite provider, bukan bukti telemetri live. Refresh browser kembali ke workspace default, sedangkan data transport tetap dibaca melalui API setelah restart.
+
+Baris 20–26 worklist 56 halaman kini mempunyai bukti fungsi parsial/konfigurasi spesifik. Sisa 23 halaman masih smoke-only. Operasi update/delete, permission cabang/role lain, rollback/concurrency, ekspor CSV dan GPS provider belum diuji; repository Transportasi tetap `NOT TESTED operasi penuh`. Tidak ada perubahan kode aplikasi pada checkpoint ini.
