@@ -16,7 +16,7 @@
 
 ## Konfigurasi contoh, belum diterapkan
 
-Proyek Supabase staging Free yang disiapkan untuk pengujian Storage bersifat sementara. Setelah uji selesai, tutup hanya dengan persetujuan owner sesuai `Antigravity-Deployment-Handover.md`. Tidak ada URL/key staging pada environment production atau konfigurasi cutover; operasional saat ini ditargetkan tetap memakai satu proyek Supabase utama. Rencana VPS mempertahankan PostgreSQL standar dan tidak membutuhkan proyek staging.
+Proyek Supabase staging Free yang dipakai untuk pengujian Storage telah dihapus permanen setelah uji dan persetujuan owner; dashboard organisasi kembali hanya menampilkan proyek utama. Tidak ada URL/key staging pada environment production atau konfigurasi cutover; operasional saat ini ditargetkan tetap memakai satu proyek Supabase utama. Rencana VPS mempertahankan PostgreSQL standar dan tidak membutuhkan proyek staging.
 
 File environment di luar checkout/web root (placeholder, tanpa secret):
 
