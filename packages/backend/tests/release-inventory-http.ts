@@ -49,6 +49,38 @@ async function main() {
     "SELECT id FROM locations WHERE school_id=$1 AND location_code='DEL-MAIN'", [schoolId],
   )).rows[0];
   assert.ok(location);
+  if (process.env.MQ_BROWSER_READBACK === '1') {
+    const masterChecks = [
+      ['/inventory/categories', 'REL-INV-C-BROWSER-12'],
+      ['/inventory/subcategories', 'REL-INV-S-BROWSER-12'],
+      ['/inventory/uoms', 'REL-INV-U-BROWSER-12'],
+      ['/inventory/brands', 'REL-INV-B-BROWSER-12'],
+    ] as const;
+    for (const [path, code] of masterChecks) {
+      const own = await request(path, admin), other = await request(path, foreign);
+      assert.equal(own.status, 200); assert.equal(other.status, 200);
+      assert.ok(own.body.data.some((row: any) => row.code === code), code);
+      assert.ok(!other.body.data.some((row: any) => row.code === code), `${code} tenant isolation`);
+    }
+    const sku = (await pool.query<{ id: string }>(
+      "SELECT id FROM skus WHERE school_id=$1 AND sku_code='REL-INV-SKU-A608723A'", [schoolId])).rows[0];
+    assert.ok(sku);
+    const stock = await request(`/inventory/stock?location_id=${location.id}&sku_id=${sku.id}`, admin);
+    const ledger = await request(`/inventory/ledger?location_id=${location.id}&sku_id=${sku.id}`, admin);
+    const incoming = await request('/inventory/stock-in', admin), outgoing = await request('/inventory/stock-out', admin);
+    const adjustments = await request('/inventory/adjustments', admin);
+    for (const response of [stock, ledger, incoming, outgoing, adjustments]) assert.equal(response.status, 200);
+    assert.equal(Number(stock.body.data.find((row: any) => row.sku_id === sku.id)?.quantity), 8);
+    assert.ok(incoming.body.data.some((row: any) => row.notes === 'Browser QA stock in 12 Dec'));
+    assert.ok(outgoing.body.data.some((row: any) => row.notes === 'Browser QA stock out 12 Dec'));
+    assert.ok(adjustments.body.data.some((row: any) => row.notes === 'Browser QA stock adjustment 12 Dec'));
+    assert.deepEqual(ledger.body.data.slice(0, 3).map((row: any) => Number(row.quantity)), [-1, -1, 2]);
+    const denied = await request(`/inventory/stock?location_id=${location.id}&sku_id=${sku.id}`, student);
+    assert.equal(denied.status, 403);
+    console.log(JSON.stringify({ readbackAfterRestart: true, masters: masterChecks.length,
+      stock: 8, browserMovements: [-1, -1, 2], foreignVisible: false, studentDenied: denied.status }));
+    return;
+  }
   if (process.env.MQ_READBACK_ONLY === '1') {
     const existing = (await pool.query<{ id: string; sku_code: string }>(
       "SELECT id,sku_code FROM skus WHERE school_id=$1 AND sku_code LIKE 'REL-INV-SKU-%' ORDER BY created_at DESC LIMIT 1", [schoolId],
