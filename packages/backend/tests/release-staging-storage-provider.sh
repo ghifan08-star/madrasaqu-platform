@@ -11,6 +11,8 @@ fi
 
 python3 - "$repo_root" "$project_ref" <<'PY'
 import getpass
+import base64
+import json
 import os
 import subprocess
 import sys
@@ -55,9 +57,16 @@ status = run_redacted(['npm', '--workspace=packages/backend', 'run', 'db:migrate
 if status:
     raise SystemExit(status)
 
-key = getpass.getpass('Staging service_role key (hidden): ')
+key = getpass.getpass('Staging LEGACY service_role key (hidden): ')
 if not key:
     raise SystemExit('Refused: staging service_role key is empty')
+try:
+    payload = key.split('.')[1]
+    claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+except (IndexError, ValueError, json.JSONDecodeError):
+    raise SystemExit('Refused: use the staging Legacy API Keys > service_role key')
+if claims.get('role') != 'service_role' or claims.get('ref') != ref:
+    raise SystemExit('Refused: key is not the service_role key for this staging project')
 environment['SUPABASE_URL'] = f'https://{ref}.supabase.co'
 environment['SUPABASE_SERVICE_ROLE_KEY'] = key
 environment['MQ_STAGING_SERVICE_ROLE_KEY'] = key

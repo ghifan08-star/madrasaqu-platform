@@ -12,9 +12,13 @@ const parsed = new URL(dsn);
 const username = decodeURIComponent(parsed.username);
 const direct = parsed.hostname === `db.${ref}.supabase.co`;
 const pooler = parsed.hostname.endsWith('.pooler.supabase.com') && username.endsWith(`.${ref}`);
+let keyClaims: { role?: string; ref?: string } = {};
+try { keyClaims = JSON.parse(Buffer.from(key.split('.')[1] || '', 'base64url').toString('utf8')); }
+catch { /* The guard below rejects non-JWT keys. */ }
 if (process.env.MQ_STAGING_STORAGE_TEST !== '1' || !/^[a-z]{20}$/.test(ref) ||
     (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') ||
-    parsed.pathname !== '/postgres' || (!direct && !pooler) || !key) {
+    parsed.pathname !== '/postgres' || (!direct && !pooler) ||
+    keyClaims.role !== 'service_role' || keyClaims.ref !== ref) {
   throw new Error('Isolated staging guard failed');
 }
 
