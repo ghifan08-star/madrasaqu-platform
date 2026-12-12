@@ -9,6 +9,7 @@ import { AuditLog, User } from '../types/index.js';
 export interface AuditFilters {
   schoolId?: string | null;
   locationId?: string;
+  locationIds?: string[];
   userId?: string;
   recordId?: string;
   module?: string;
@@ -45,6 +46,7 @@ export class AuditRepository {
       if (filters.schoolId === null) clauses.push('a.school_id IS NULL');
       else if (filters.schoolId) add('a.school_id', filters.schoolId);
       if (filters.locationId) add('a.location_id', filters.locationId);
+      if (filters.locationIds) { params.push(filters.locationIds); clauses.push(`a.location_id = ANY($${params.length}::uuid[])`); }
       if (filters.userId) add('a.user_id', filters.userId);
       if (filters.recordId) add('a.record_id', filters.recordId);
       if (filters.module) add('a.module', filters.module);
@@ -60,6 +62,7 @@ export class AuditRepository {
       if (filters.schoolId === null) query = query.is('school_id', null);
       else if (filters.schoolId) query = query.eq('school_id', filters.schoolId);
       if (filters.locationId) query = query.eq('location_id', filters.locationId);
+      if (filters.locationIds) query = query.in('location_id', filters.locationIds);
       if (filters.userId) query = query.eq('user_id', filters.userId);
       if (filters.recordId) query = query.eq('record_id', filters.recordId);
       if (filters.module) query = query.eq('module', filters.module);
@@ -80,6 +83,7 @@ export class AuditRepository {
       }
 
       if (filters.locationId && row.location_id !== filters.locationId) return false;
+      if (filters.locationIds && !filters.locationIds.includes(row.location_id || '')) return false;
       if (filters.userId && row.user_id !== filters.userId) return false;
       if (filters.recordId && row.record_id !== filters.recordId) return false;
       if (filters.module && row.module.toLowerCase() !== filters.module.toLowerCase()) return false;

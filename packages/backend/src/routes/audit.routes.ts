@@ -27,6 +27,6 @@ auditRouter.get('/', requirePermission('audit.view'), async (req: Request, res: 
     const result = await auditService.listAuditLogs(filters, req.userContext!);
     res.json({ success: true, data: result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: { message: err.message } });
+    res.status(err?.status === 403 ? 403 : 400).json({ success: false, error: { message: err.message } });
   }
 });

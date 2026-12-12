@@ -4,6 +4,24 @@ Seluruh 56 halaman dibuka melalui browser non-Demo memakai akun admin sekolah fi
 
 Retest API langsung setelah checkpoint `2278bfd` menambah bukti halaman **9** (otorisasi laporan biaya), **18** (laporan pengiriman direct ID lintas tenant/role), dan **56** (audit admin vs siswa/wali). `release-report-access-http.ts` lulus pada PostgreSQL disposable; ketiga halaman tetap PARTIAL karena ekspor/interaksi browser dan variasi filter atau cabang belum lengkap.
 
+Retest lanjutan halaman **56** menemukan dan memperbaiki kebocoran log audit lintas cabang untuk admin cabang `ONE_LOCATION`. Tes HTTP awal FAIL pada log fiktif cabang kedua; sesudah perbaikan, daftar dan selector direct ID/cabang asing ditolak, admin sekolah serta tenant lain tetap hanya melihat scope sah. Regression test otomatis memeriksa `ONE_LOCATION`, `SELECTED_LOCATIONS`, dan `ALL_LOCATIONS`; status halaman tetap PARTIAL untuk ekspor/pagination browser.
+
+**Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
+
+| Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
+|---|---|
+| 1–6 | 1–3 edit/hapus/filter master; 4 edit/hapus grup dan role negatif; 5 versi jam berikutnya serta validasi batas; 6 hapus slot, aktivasi versi, cetak/ekspor dan role negatif. |
+| 7–11 | 7 edit/hapus/filter tarif serta izin negatif; 8 cetak fisik kuitansi dan akses role; 9 ekspor, variasi adjustment dan filter lintas cabang; 10 approval keringanan lain; 11 form browser refund dan approval. |
+| 12–15 | 12 variasi status/shortcut cetak; 13 recalculate/filter dan tenant/role negatif; 14 PDF/cetak dan akses portal; 15 multi-siswa, variasi analitik dan cetak. |
+| 16–19 | 16 jadwal/kegagalan kirim dan role; 17 cari/tanggal/duplikasi/batal/ekspor; 18 kanal eksternal yang memerlukan provider; 19 filter unread dan variasi role/parent. |
+| 20–26 | 20 pengaturan/pencarian; 21 edit pengemudi/masa berlaku; 22 urut/hapus halte; 23 edit alokasi dan cabang negatif; 24 batal/insiden; **25 GPS live BLOCKED perangkat/provider**; 26 ekspor dan variasi laporan. |
+| 27–35 | 27–30 edit/hapus/filter master; 31 PO/vendor; 32 penerima siswa/staf/SO; 33 variasi opname; 34 ekspor/pagination >50/role negatif; 35 pembayaran kasir, retur, form browser dan variasi diskon. |
+| 36–42 | 36 form/edit/hapus kategori aset; 37 tata ruang lain; 38 form/role; 39 mutasi lintas cabang; 40 variasi provider/biaya; 41 lelang/approval; 42 ekspor, warranty, filter dan laporan disposal. |
+| 43–50 | 43 pengaturan/shortcut; 44–45 edit/hapus/cari/role; 46 renew, reservasi, denda, konkurensi dan cabang/tenant negatif; 47 cancel/antrean multianggota; 48 waiver/partial payment; 49 lost/replacement/disposal; 50 kunjungan fisik, ekspor/filter/aging. |
+| 51–56 | 51 form edit settings, refresh/relogin; 52 toggle browser owner dan variasi entitlement; 53 ekspor/pagination; 54–55 simpan role dan cakupan melalui browser; 56 ekspor/pagination browser setelah perbaikan isolasi audit cabang. |
+
+Skenario keamanan lintas halaman yang masih harus diuji operasional: direct URL/tab/API/ID/ekspor pada role, tenant, cabang dan kelas yang tidak sah; portal siswa/wali hanya untuk hubungan sah; entitlement efektif; serta upload/download/objek lama/signed URL lewat konfigurasi Storage utama setelah izin production. Uji setiap operasi sesuai kemampuan fitur existing dan prerequisite yang sah; status PARTIAL tidak berarti operasi tersebut rusak.
+
 | # | Halaman | Status | Bukti parsial / alasan spesifik |
 |---:|---|---|---|
 | 1 | Jabatan & Struktur Staf | PASS create/read persistence; NOT TESTED interaksi lain | Browser admin membuat jabatan fiktif; PostgreSQL dan API readback cocok; refresh, login ulang, restart backend tetap menampilkan record; tenant asing tidak melihatnya. Update/delete/filter browser belum diuji. |

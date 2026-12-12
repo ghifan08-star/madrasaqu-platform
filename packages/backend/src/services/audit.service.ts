@@ -11,11 +11,23 @@ export class AuditService {
     filters: Omit<AuditFilters, 'schoolId'>,
     userContext: UserContext
   ): Promise<{ logs: AuditLog[]; total: number }> {
+    const deny = () => { throw Object.assign(new Error('Audit access outside authorized scope'), { status: 403 }); };
+    if (!userContext.is_super_admin && !userContext.school_id) deny();
     const targetSchoolId = userContext.is_super_admin ? undefined : userContext.school_id;
+    const { locationIds: _untrustedLocationIds, ...safeFilters } = filters;
+    const scope = userContext.permissions.find(permission => permission.code === 'audit.view')?.scope_code;
+    let locationIds: string[] | undefined;
+    if (!userContext.is_super_admin) {
+      if (scope === 'ONE_LOCATION') locationIds = [userContext.active_location_id].filter((id): id is string => Boolean(id));
+      else if (scope === 'SELECTED_LOCATIONS') locationIds = [...new Set(userContext.permitted_location_ids)];
+      else if (scope !== 'ALL_LOCATIONS' && scope !== 'ALL_SCHOOLS') deny();
+      if (locationIds && (!locationIds.length || (filters.locationId && !locationIds.includes(filters.locationId)))) deny();
+    }
 
     return auditRepository.findLogs({
-      ...filters,
+      ...safeFilters,
       schoolId: targetSchoolId,
+      locationIds,
     });
   }
 
