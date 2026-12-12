@@ -30,12 +30,14 @@ Retest terarah **1–4**: `release-master-academic-lifecycle-http.ts` menguji li
 
 Retest terarah **5–6**: `release-timetable-remaining-http.ts` membuktikan preview periode sah, empat batas waktu tidak sah ditolak 400, penghapusan sel membuat versi baru dengan satu detail lebih sedikit, lalu aktivasi versi asal memulihkan tepat satu jadwal ACTIVE tanpa kehilangan dua detail awal. Student ditolak untuk hapus/aktivasi dan tenant asing ditolak pada riwayat. Cetak/ekspor dan interaksi browser masih belum diuji.
 
+Retest keuangan **7–9**: `release-fee-master-report-remaining-http.ts` menguji tarif dan struktur baru lewat create→update→filter→PostgreSQL readback→delete/archive; tarif yang masih dirujuk struktur tidak boleh dihapus. Student ditolak untuk mutasi, tenant asing ditolak pada ID/list. Kuitansi direct ID sah 200, Student/tenant asing 403, anonim 401. Lima proyeksi laporan (`daily_collection`, `monthly_collection`, `head_wise`, `class_wise`, `payment_mode`) mengembalikan data terstruktur untuk admin, Student 403, dan admin cabang tidak boleh memilih cabang asing. Tes awal hanya berbeda pada ekspektasi status 403 vs 400/404; setelah disesuaikan retest lulus. Cetak browser dan ekspor masih terbuka.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
 |---|---|
 | 1–6 | 1–3 interaksi edit/hapus/filter browser (API/PG lifecycle dan filter tersedia lulus); 4 edit/hapus grup browser (API/PG dan role negatif lulus); 5 validasi batas dan versi pada browser (API/PG batas dan versi baru lulus); 6 hapus slot/aktivasi versi browser, cetak/ekspor (API/PG dan role negatif lulus). |
-| 7–11 | 7 edit/hapus/filter tarif serta izin negatif; 8 cetak fisik kuitansi dan akses role; 9 ekspor, variasi adjustment dan filter lintas cabang; 10 approval keringanan lain; 11 form browser refund dan approval. |
+| 7–11 | 7 interaksi edit/hapus/filter browser (API/PG lifecycle dan role negatif lulus); 8 cetak fisik kuitansi (direct ID/role lulus); 9 ekspor browser dan variasi adjustment (lima proyeksi laporan dan cabang negatif lulus); 10 approval keringanan bila kontrak existing mendukung; 11 form browser refund dan approval bila kontrak existing mendukung. |
 | 12–15 | 12 variasi status/shortcut cetak; 13 recalculate/filter dan tenant/role negatif; 14 PDF/cetak dan akses portal; 15 multi-siswa, variasi analitik dan cetak. |
 | 16–19 | 16 jadwal/kegagalan kirim dan role; 17 cari/tanggal/duplikasi/batal/ekspor; 18 kanal eksternal yang memerlukan provider; 19 filter unread dan variasi role/parent. |
 | 20–26 | 20 pengaturan/pencarian; 21 edit pengemudi/masa berlaku; 22 urut/hapus halte; 23 edit alokasi dan cabang negatif; 24 batal/insiden; **25 GPS live BLOCKED perangkat/provider**; 26 ekspor dan variasi laporan. |
