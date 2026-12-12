@@ -32,13 +32,17 @@ Retest terarah **5–6**: `release-timetable-remaining-http.ts` membuktikan prev
 
 Retest keuangan **7–9**: `release-fee-master-report-remaining-http.ts` menguji tarif dan struktur baru lewat create→update→filter→PostgreSQL readback→delete/archive; tarif yang masih dirujuk struktur tidak boleh dihapus. Student ditolak untuk mutasi, tenant asing ditolak pada ID/list. Kuitansi direct ID sah 200, Student/tenant asing 403, anonim 401. Lima proyeksi laporan (`daily_collection`, `monthly_collection`, `head_wise`, `class_wise`, `payment_mode`) mengembalikan data terstruktur untuk admin, Student 403, dan admin cabang tidak boleh memilih cabang asing. Tes awal hanya berbeda pada ekspektasi status 403 vs 400/404; setelah disesuaikan retest lulus. Cetak browser dan ekspor masih terbuka.
 
+Retest ujian/rapor **12–15**: `release-exam-report-remaining-http.ts` membaca hasil PUBLISHED, filter siswa yang cocok dan tidak cocok, rapor direct ID, laporan performa mata pelajaran, status entri nilai, dan dashboard pada fixture PostgreSQL. Student/Parent 403 untuk dua laporan; anonim 401; rapor tenant asing tidak mengungkap data. Kelas fixture hanya memiliki satu enrollment; cetak/PDF browser dan multi-siswa tetap terbuka.
+
+Fixture ujian DRAFT baru kemudian dibuat untuk **13**. `release-exam-recalculate-http.ts` menyimpan nilai 60, membaca hasil dinamis 60 yang belum terbit, memperbarui nilai menjadi 90, lalu hasil dinamis berubah menjadi 90 tanpa membuat snapshot PUBLISHED. PostgreSQL `exam_marks` membaca 90; Student tidak dapat menulis nilai dan tenant asing tidak memperoleh hasil. Tes awal memakai nama field hasil yang keliru; fixture DRAFT awal diarsipkan melalui API lokal, retest lulus. Variasi multi-siswa dan cetak browser tetap terbuka.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
 |---|---|
 | 1–6 | 1–3 interaksi edit/hapus/filter browser (API/PG lifecycle dan filter tersedia lulus); 4 edit/hapus grup browser (API/PG dan role negatif lulus); 5 validasi batas dan versi pada browser (API/PG batas dan versi baru lulus); 6 hapus slot/aktivasi versi browser, cetak/ekspor (API/PG dan role negatif lulus). |
 | 7–11 | 7 interaksi edit/hapus/filter browser (API/PG lifecycle dan role negatif lulus); 8 cetak fisik kuitansi (direct ID/role lulus); 9 ekspor browser dan variasi adjustment (lima proyeksi laporan dan cabang negatif lulus); 10 approval keringanan bila kontrak existing mendukung; 11 form browser refund dan approval bila kontrak existing mendukung. |
-| 12–15 | 12 variasi status/shortcut cetak; 13 recalculate/filter dan tenant/role negatif; 14 PDF/cetak dan akses portal; 15 multi-siswa, variasi analitik dan cetak. |
+| 12–15 | 12 variasi status/shortcut cetak; 13 perhitungan ulang dan filter browser (API/PG serta role/tenant negatif lulus); 14 PDF/cetak browser dan akses portal (direct ID tenant negatif lulus); 15 multi-siswa, variasi analitik dan cetak (laporan dan dashboard API lulus). |
 | 16–19 | 16 jadwal/kegagalan kirim dan role; 17 cari/tanggal/duplikasi/batal/ekspor; 18 kanal eksternal yang memerlukan provider; 19 filter unread dan variasi role/parent. |
 | 20–26 | 20 pengaturan/pencarian; 21 edit pengemudi/masa berlaku; 22 urut/hapus halte; 23 edit alokasi dan cabang negatif; 24 batal/insiden; **25 GPS live BLOCKED perangkat/provider**; 26 ekspor dan variasi laporan. |
 | 27–35 | 27–30 edit/hapus/filter master; 31 PO/vendor; 32 penerima siswa/staf/SO; 33 variasi opname; 34 ekspor/pagination >50/role negatif; 35 pembayaran kasir, retur, form browser dan variasi diskon. |
