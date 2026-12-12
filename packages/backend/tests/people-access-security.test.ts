@@ -238,6 +238,11 @@ describe('People + Access & Security Foundation (36 Acceptance Tests)', () => {
     const student1Hydrated = await userRepository.findById(student1.id, schoolAId);
     assert.strictEqual(student1Hydrated?.parents?.length, 2, 'Student 1 must have 2 parents linked');
 
+    const crossTenantUnlink = await peopleService.unlinkParentStudent(schoolBId, mother.id, student1.id, directorAContext.user_id);
+    assert.strictEqual(crossTenantUnlink, false, 'Another school must not unlink this relationship by direct IDs');
+    const afterCrossTenantAttempt = await userRepository.findById(student1.id, schoolAId);
+    assert.strictEqual(afterCrossTenantAttempt?.parents?.length, 2);
+
     // Verify unlinking works cleanly
     const unlinked = await peopleService.unlinkParentStudent(schoolAId, mother.id, student1.id, directorAContext.user_id);
     assert.strictEqual(unlinked, true);

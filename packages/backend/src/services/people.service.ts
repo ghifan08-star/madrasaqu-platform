@@ -1385,7 +1385,7 @@ export class PeopleService {
     studentUserId: string,
     actorId?: string
   ): Promise<boolean> {
-    const ok = await profileRepository.unlinkParentStudent(parentUserId, studentUserId);
+    const ok = await profileRepository.unlinkParentStudent(schoolId, parentUserId, studentUserId);
 
     if (ok && actorId) {
       await auditRepository.log({

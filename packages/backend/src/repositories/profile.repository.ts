@@ -424,18 +424,28 @@ export class ProfileRepository {
     }) as ParentStudentRelationship;
   }
 
-  async unlinkParentStudent(parentUserId: string, studentUserId: string): Promise<boolean> {
+  async unlinkParentStudent(schoolId: string, parentUserId: string, studentUserId: string): Promise<boolean> {
     if (this.pg) {
       const count = await this.pg.execute(
-        'DELETE FROM parent_student_relationships WHERE parent_user_id = $1 AND student_user_id = $2',
-        [parentUserId, studentUserId]
+        'DELETE FROM parent_student_relationships WHERE school_id = $1 AND parent_user_id = $2 AND student_user_id = $3',
+        [schoolId, parentUserId, studentUserId]
       );
       return count > 0;
     }
 
+    if (isSupabaseDatabaseActive()) {
+      const client = getSupabaseClient();
+      if (!client) throw new Error('Parent relationship storage unavailable');
+      const { data, error } = await client.from('parent_student_relationships')
+        .delete().eq('school_id', schoolId).eq('parent_user_id', parentUserId)
+        .eq('student_user_id', studentUserId).select('id');
+      if (error) throw new Error('Parent relationship storage unavailable');
+      return (data?.length || 0) > 0;
+    }
+
     const existing = this.mem.findAll(
       'parent_student_relationships',
-      (row: ParentStudentRelationship) => row.parent_user_id === parentUserId && row.student_user_id === studentUserId
+      (row: ParentStudentRelationship) => row.school_id === schoolId && row.parent_user_id === parentUserId && row.student_user_id === studentUserId
     );
     if (existing.length > 0) {
       return this.mem.delete('parent_student_relationships', existing[0].id);
