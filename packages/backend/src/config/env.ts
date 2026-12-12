@@ -75,7 +75,7 @@ export const isDatabaseConfigured = (): boolean => {
     return parsed.hostname === '127.0.0.1' && (
       (parsed.port === '55432' && /^\/madrasaqu_(rbac|04b)_test$/.test(parsed.pathname)) ||
       (parsed.port === '55433' && /^\/madrasaqu_06_(test|acl_test)$/.test(parsed.pathname)) ||
-      (parsed.port === '55439' && /^\/(?:madrasaqu_audit|madrasaqu_corrective_(?:clean|051_clean|057_clean))$/.test(parsed.pathname))
+      (parsed.port === '55439' && /^\/(?:madrasaqu_audit|madrasaqu_corrective_(?:clean|051_clean|057_clean)|madrasaqu_release_production_clone_047)$/.test(parsed.pathname))
     );
   }
   return true;
