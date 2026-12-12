@@ -4,7 +4,7 @@
 // Disposals, and Aggregated Metrics
 // ========================================================================
 
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { assetService } from '../services/asset.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
@@ -22,12 +22,88 @@ function getParam(req: Request, key: string): string {
   return Array.isArray(val) ? val[0] : val;
 }
 
+/** Enforce the permission's persisted branch scope, including direct asset IDs. */
+function assetLocationScope(codes: string[], source: 'query' | 'body' | 'id') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Asset outside permitted branches' } });
+    try {
+      const context = req.userContext!;
+      if (context.is_super_admin) { next(); return; }
+      const permission = context.permissions.find(p => codes.includes(p.code));
+      if (!permission) { deny(); return; }
+      if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+      const allowed = permission.scope_code === 'ONE_LOCATION'
+        ? [context.active_location_id].filter((id): id is string => Boolean(id))
+        : permission.scope_code === 'SELECTED_LOCATIONS' ? context.permitted_location_ids : [];
+      let location: unknown;
+      if (source === 'id') {
+        const asset = await assetService.getAssetById(getParam(req, 'id'), context.school_id!);
+        location = asset?.current_location_id;
+        if (req.method === 'PUT' && req.body?.current_location_id && req.body.current_location_id !== location) {
+          deny(); return;
+        }
+      } else if (source === 'body') {
+        location = req.body?.current_location_id;
+      } else {
+        location = req.query.location_id || context.active_location_id;
+        if (typeof location === 'string') req.query.location_id = location;
+      }
+      if (typeof location !== 'string' || !allowed.includes(location)) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
+/** Restrict lifecycle rows and object mutations to assets in permitted branches. */
+function assetLifecycleScope(codes: string[], record: 'none' | 'asset' | 'assignment' | 'maintenance' = 'none') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Asset outside permitted branches' } });
+    try {
+      const context = req.userContext!;
+      if (context.is_super_admin) { next(); return; }
+      const permission = context.permissions.find(p => codes.includes(p.code));
+      if (!permission) { deny(); return; }
+      if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+      const locations = permission.scope_code === 'ONE_LOCATION'
+        ? [context.active_location_id].filter((id): id is string => Boolean(id))
+        : permission.scope_code === 'SELECTED_LOCATIONS' ? context.permitted_location_ids : [];
+      const assets = (await Promise.all(locations.map(location_id =>
+        assetService.getAssets(context.school_id!, { location_id })))).flat();
+      const allowed = new Set(assets.map(asset => asset.id));
+      res.locals.allowedAssetIds = allowed;
+      let assetId = req.body?.asset_id || req.query.asset_id;
+      if (record === 'asset') assetId = assetId || getParam(req, 'id');
+      if (record === 'assignment') {
+        const rows = await assetService.getAssignments(context.school_id!);
+        assetId = rows.find(row => row.id === getParam(req, 'id'))?.asset_id;
+      }
+      if (record === 'maintenance') {
+        const rows = await assetService.getMaintenanceRecords(context.school_id!);
+        assetId = rows.find(row => row.id === getParam(req, 'id'))?.asset_id;
+      }
+      if ((record !== 'none' || req.body?.asset_id || req.query.asset_id) &&
+        (typeof assetId !== 'string' || !allowed.has(assetId))) { deny(); return; }
+      if (req.body?.to_location_id && !locations.includes(req.body.to_location_id)) { deny(); return; }
+      if (req.body?.location_id && !locations.includes(req.body.location_id)) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
+function scopedAssetRows<T extends { asset_id: string }>(res: Response, rows: T[]): T[] {
+  const allowed = res.locals.allowedAssetIds as Set<string> | undefined;
+  return allowed ? rows.filter(row => allowed.has(row.asset_id)) : rows;
+}
+
 // ----------------------------------------------------------------------
 // 1. Dashboard Metrics
 // ----------------------------------------------------------------------
 assetRouter.get(
   '/dashboard',
   requirePermission(['assets.dashboard.view', 'assets.master.view']),
+  assetLocationScope(['assets.dashboard.view', 'assets.master.view'], 'query'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -183,6 +259,7 @@ assetRouter.delete(
 assetRouter.get(
   '/assets',
   requirePermission(['assets.master.view', 'assets.dashboard.view', 'assets.reports.view']),
+  assetLocationScope(['assets.master.view', 'assets.dashboard.view', 'assets.reports.view'], 'query'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -241,6 +318,7 @@ const CreateAssetSchema = z.object({
 assetRouter.post(
   '/assets',
   requirePermission(['assets.master.manage']),
+  assetLocationScope(['assets.master.manage'], 'body'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -260,6 +338,7 @@ assetRouter.post(
 assetRouter.get(
   '/assets/:id',
   requirePermission(['assets.master.view']),
+  assetLocationScope(['assets.master.view'], 'id'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -275,6 +354,7 @@ assetRouter.get(
 assetRouter.put(
   '/assets/:id',
   requirePermission(['assets.master.manage']),
+  assetLocationScope(['assets.master.manage'], 'id'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -294,6 +374,7 @@ assetRouter.put(
 assetRouter.delete(
   '/assets/:id',
   requirePermission(['assets.master.manage']),
+  assetLocationScope(['assets.master.manage'], 'id'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -312,13 +393,14 @@ assetRouter.delete(
 assetRouter.get(
   '/assignments',
   requirePermission(['assets.assignment.manage', 'assets.master.view']),
+  assetLifecycleScope(['assets.assignment.manage', 'assets.master.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
       const assetId = (req.query.asset_id as string)?.trim() || undefined;
       const userId = (req.query.user_id as string)?.trim() || undefined;
       const assignments = await assetService.getAssignments(schoolId, assetId, userId);
-      res.json({ success: true, data: assignments });
+      res.json({ success: true, data: scopedAssetRows(res, assignments) });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -338,6 +420,7 @@ const AssignAssetSchema = z.object({
 assetRouter.post(
   '/assignments',
   requirePermission(['assets.assignment.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.assignment.manage', 'assets.master.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -363,6 +446,7 @@ const ReturnAssetSchema = z.object({
 assetRouter.post(
   '/assignments/:id/return',
   requirePermission(['assets.assignment.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.assignment.manage', 'assets.master.manage'], 'assignment'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -386,12 +470,13 @@ assetRouter.post(
 assetRouter.get(
   '/movements',
   requirePermission(['assets.movement.manage', 'assets.master.view']),
+  assetLifecycleScope(['assets.movement.manage', 'assets.master.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
       const assetId = (req.query.asset_id as string)?.trim() || undefined;
       const movements = await assetService.getMovements(schoolId, assetId);
-      res.json({ success: true, data: movements });
+      res.json({ success: true, data: scopedAssetRows(res, movements) });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -413,6 +498,7 @@ const TransferAssetSchema = z.object({
 assetRouter.post(
   '/movements',
   requirePermission(['assets.movement.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.movement.manage', 'assets.master.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -435,13 +521,14 @@ assetRouter.post(
 assetRouter.get(
   '/maintenance',
   requirePermission(['assets.maintenance.manage', 'assets.master.view']),
+  assetLifecycleScope(['assets.maintenance.manage', 'assets.master.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
       const assetId = (req.query.asset_id as string)?.trim() || undefined;
       const status = (req.query.status as string)?.trim() || undefined;
       const records = await assetService.getMaintenanceRecords(schoolId, assetId, status);
-      res.json({ success: true, data: records });
+      res.json({ success: true, data: scopedAssetRows(res, records) });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -463,6 +550,7 @@ const ScheduleMaintenanceSchema = z.object({
 assetRouter.post(
   '/maintenance',
   requirePermission(['assets.maintenance.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.maintenance.manage', 'assets.master.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -490,6 +578,7 @@ const CompleteMaintenanceSchema = z.object({
 assetRouter.put(
   '/maintenance/:id/complete',
   requirePermission(['assets.maintenance.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.maintenance.manage', 'assets.master.manage'], 'maintenance'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -513,11 +602,12 @@ assetRouter.put(
 assetRouter.get(
   '/disposals',
   requirePermission(['assets.disposal.manage', 'assets.reports.view']),
+  assetLifecycleScope(['assets.disposal.manage', 'assets.reports.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
       const disposals = await assetService.getDisposals(schoolId);
-      res.json({ success: true, data: disposals });
+      res.json({ success: true, data: scopedAssetRows(res, disposals) });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -538,6 +628,7 @@ const DisposeAssetSchema = z.object({
 assetRouter.post(
   '/disposals',
   requirePermission(['assets.disposal.manage']),
+  assetLifecycleScope(['assets.disposal.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;

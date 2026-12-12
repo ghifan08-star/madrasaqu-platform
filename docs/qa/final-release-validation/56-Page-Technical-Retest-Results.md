@@ -20,6 +20,8 @@ Retest scope stok/laporan **27–35/34**: satu baris stok fiktif sementara dibua
 
 Retest direct ID **31–35**: daftar PO/SO/stock-in/out/adjustment sekarang menerima 200 untuk scope cabang sah dan menolak selector asing 403. PO dan SO fiktif cabang kedua dibuat oleh admin sekolah; GET PO dengan UUID oleh admin cabang semula 200 (kebocoran), lalu ditolak 403 setelah perbaikan scope objek. GET, receive/fulfill, cancel PO/SO lintas cabang ditolak 403; Student ditolak, admin sekolah tetap 200. Order uji dibatalkan dan vendor diarsipkan. Browser dan variasi pembayaran/retur tetap PARTIAL.
 
+Retest keamanan **36–42**: aset fiktif cabang kedua semula dapat dibaca admin cabang lewat direct UUID (200). Scope aset kini membatasi dashboard/daftar, direct ID, create/update/delete, serta daftar dan mutasi assignment, movement, maintenance, disposal berdasarkan cabang aset yang tersimpan. Tes HTTP/PG lokal menunjukkan direct ID dan mutasi asing 403, daftar tidak memuat aset/assignment/maintenance/movement asing, selector cabang asing 403, admin sekolah tetap dapat membuat serta menyelesaikan lifecycle; fixture aset diarsipkan setelah tes. `release-asset-branch-scope-http.ts` lulus. Form browser dan variasi lain tetap PARTIAL.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
