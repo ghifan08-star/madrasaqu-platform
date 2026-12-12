@@ -26,11 +26,15 @@ Retest perpustakaan **46–47**: `release-library-renew-cancel-http.ts` pada Pos
 
 Retest denda **48**: copy fiktif dipinjam dan dikembalikan terlambat sehingga denda Rp55 muncul. Pembayaran parsial Rp27,50 menurunkan saldo menjadi Rp27,50; waiver dengan alasan menutup saldo ke Rp0 tanpa menghapus nilai yang telah dibayar. PostgreSQL dan API readback cocok; Student mendapat 403 untuk pembayaran dan tenant asing tidak melihat denda. Satu denda fixture yang tertinggal akibat kegagalan awal pada query tes ditutup melalui API lokal dengan alasan audit; data production tidak disentuh. `release-library-fine-partial-waive-http.ts` PASS. Form browser dan variasi nominal tetap PARTIAL.
 
+Retest terarah **1–4**: `release-master-academic-lifecycle-http.ts` menguji lima master (jabatan, kategori, subkategori, tag, label) dan grup mata pelajaran melalui create→update→PostgreSQL readback→filter yang tersedia→delete/archive. Akun Student ditolak, tenant asing tidak dapat mengubah/membaca data fixture. Update grup mengosongkan relasi subject item dan kemudian menghapus grup. Tes awal salah mengasumsikan semua tabel soft delete; fixture yang tertinggal dibersihkan lewat API dan retest lulus. Interaksi edit/hapus/filter browser tetap belum diuji.
+
+Retest terarah **5–6**: `release-timetable-remaining-http.ts` membuktikan preview periode sah, empat batas waktu tidak sah ditolak 400, penghapusan sel membuat versi baru dengan satu detail lebih sedikit, lalu aktivasi versi asal memulihkan tepat satu jadwal ACTIVE tanpa kehilangan dua detail awal. Student ditolak untuk hapus/aktivasi dan tenant asing ditolak pada riwayat. Cetak/ekspor dan interaksi browser masih belum diuji.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
 |---|---|
-| 1–6 | 1–3 edit/hapus/filter master; 4 edit/hapus grup dan role negatif; 5 versi jam berikutnya serta validasi batas; 6 hapus slot, aktivasi versi, cetak/ekspor dan role negatif. |
+| 1–6 | 1–3 interaksi edit/hapus/filter browser (API/PG lifecycle dan filter tersedia lulus); 4 edit/hapus grup browser (API/PG dan role negatif lulus); 5 validasi batas dan versi pada browser (API/PG batas dan versi baru lulus); 6 hapus slot/aktivasi versi browser, cetak/ekspor (API/PG dan role negatif lulus). |
 | 7–11 | 7 edit/hapus/filter tarif serta izin negatif; 8 cetak fisik kuitansi dan akses role; 9 ekspor, variasi adjustment dan filter lintas cabang; 10 approval keringanan lain; 11 form browser refund dan approval. |
 | 12–15 | 12 variasi status/shortcut cetak; 13 recalculate/filter dan tenant/role negatif; 14 PDF/cetak dan akses portal; 15 multi-siswa, variasi analitik dan cetak. |
 | 16–19 | 16 jadwal/kegagalan kirim dan role; 17 cari/tanggal/duplikasi/batal/ekspor; 18 kanal eksternal yang memerlukan provider; 19 filter unread dan variasi role/parent. |
