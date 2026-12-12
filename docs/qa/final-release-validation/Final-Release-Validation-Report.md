@@ -70,3 +70,7 @@ Keputusan owner dikelompokkan sekali pada dokumen blocker: hak dokumen legacy/sh
 - **Perbaikan P1 tenant:** `unlinkParentStudent` sebelumnya menghapus relasi hanya menurut parent/student ID. Query PostgreSQL dan cabang memori/Supabase kini mensyaratkan school ID; HTTP direct ID tenant asing tidak menghapus row, tes service 36/36 lulus.
 
 Bukti executable: `packages/backend/tests/release-parent-portal-http.ts` dan `release-platform-owner-http.ts` dengan guard PostgreSQL disposable dan mode `MQ_READBACK_ONLY=1`. Keduanya tidak mengandung password fixture.
+
+- **Entitlement fitur:** platform owner PUT `notifications_whatsapp` pada DPA 200, API/PG dan audit row cocok setelah restart; admin sekolah ditolak 400 tanpa perubahan. Toggle fixture dipulihkan ke nilai awal lewat API. Bukti `release-feature-owner-http.ts`; form browser owner belum diuji.
+
+- **Refund penuh SPP:** `release-fee-full-refund-http.ts` menjalankan refund CASH 100000 pada payment kedua, retry key sama menghasilkan satu row, PG payment REFUNDED dan demand UNPAID/paid 0; tenant asing tidak melihatnya. API/PG readback setelah restart lulus.
