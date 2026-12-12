@@ -269,4 +269,22 @@ describe('Communication Module — Complete Functional Suite', () => {
     const statsB = await communicationService.getDashboardStats(schoolB);
     assert.equal(statsB.total_communications, 0);
   });
+
+  it('13. Branch dashboard counts only recipients of visible communications', async () => {
+    const branchNotice = await communicationService.publishCommunication(schoolA, authorA, {
+      title: 'Branch fixture',
+      message: 'Local fixture only',
+      location_id: locationA,
+      communication_type: 'NOTICE',
+      delivery_channel: 'IN_APP',
+      audience_type: 'SPECIFIC_USERS',
+      audience_filters: { user_ids: [testRecipientUserId] },
+    });
+    assert.equal(branchNotice.recipientCount, 1);
+    const branchStats = await communicationService.getDashboardStats(schoolA, locationA);
+    const schoolStats = await communicationService.getDashboardStats(schoolA);
+    assert.equal(branchStats.total_recipients, 1);
+    assert.equal(schoolStats.total_recipients, 2);
+    assert.ok(schoolStats.total_communications > branchStats.total_communications);
+  });
 });

@@ -1,0 +1,7 @@
+# Checkpoint 59 — Komunikasi IN_APP dan agregasi cabang
+
+Lanjutan `3047b01` pada database PostgreSQL disposable `madrasaqu_corrective_057_clean`; fixture DPA/GWI saja. Backend/Vite lokal dijalankan ulang; tidak ada production mutation, push, merge atau deployment. Perubahan owner/Antigravity tetap terpisah.
+
+HTTP admin DPA membuat dua pesan IN_APP fiktif, masing-masing kepada satu akun siswa fixture: pesan sekolah `QA IN_APP 6EBF8C5D` dan pesan cabang Dwarka `QA IN_APP 02F65EEE`. Preview audience=1, draft→publish berhasil, `communications` DELIVERED dan `communication_recipients` DELIVERED→READ→ACKNOWLEDGED pada PG. Tenant GWI direct ID mendapat 403 dan inboxnya tidak memuat penerima DPA. Browser admin Riwayat menampilkan pesan cabang dengan 1 read/1 ack; laporan menampilkan recipient, kanal dan 100% read/ack. Browser siswa setelah logout admin, login dan refresh tetap menampilkan dua pesan beserta status.
+
+Dasbor cabang awalnya menampilkan 1 pengumuman namun 2 penerima: agregasi recipient tidak memfilter komunikasi sesuai cabang. Repository PG kini menghubungkan recipient ke komunikasi aktif yang sesuai cabang; adapter Supabase dan memory memakai ID komunikasi terlihat. HTTP readback setelah restart menunjukkan cabang 1/1, sekolah 2/2; branch admin tanpa selector menerima 1/1. Browser retest menunjukkan penerima cabang 1. `communication.test.ts` 13/13 lulus dan backend `tsc` lulus. Pengiriman gateway eksternal, schedule/cancel/template browser, atomicity publish dan provider Supabase tetap terbuka.

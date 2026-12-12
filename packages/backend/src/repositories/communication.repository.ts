@@ -861,8 +861,10 @@ export class CommunicationRepository {
                   COUNT(*) FILTER (WHERE read_status = 'UNREAD')::int AS unread,
                   COUNT(*) FILTER (WHERE acknowledgement_status = 'PENDING')::int AS unack,
                   COUNT(*) FILTER (WHERE delivery_status = 'DELIVERED')::int AS delivered
-           FROM communication_recipients WHERE school_id = $1`,
-          [schoolId]
+           FROM communication_recipients r
+           JOIN communications c ON c.id = r.communication_id AND c.school_id = r.school_id
+           WHERE r.school_id = $1 AND c.deleted_at IS NULL${locationId ? ' AND c.location_id = $2' : ''}`,
+          locationId ? [schoolId, locationId] : [schoolId]
         ),
       ]);
       const comms = commRes.rows;
@@ -901,11 +903,15 @@ export class CommunicationRepository {
           defaultStats.failed_count = comms.filter(c => c.status === 'FAILED').length;
         }
 
-        // Recipients stats
-        const { data: recs } = await getSupabaseClient()!
-          .from('communication_recipients')
-          .select('id, delivery_status, read_status, acknowledgement_status')
-          .eq('school_id', schoolId);
+        // Count recipients only for communications included in this branch view.
+        const commIds = (comms || []).map(c => c.id);
+        const { data: recs } = commIds.length
+          ? await getSupabaseClient()!
+              .from('communication_recipients')
+              .select('id, delivery_status, read_status, acknowledgement_status')
+              .eq('school_id', schoolId)
+              .in('communication_id', commIds)
+          : { data: [] };
 
         if (recs) {
           defaultStats.total_recipients = recs.length;
@@ -934,7 +940,8 @@ export class CommunicationRepository {
     defaultStats.published_count = memComms.filter((c: Communication) => c.status === 'DELIVERED' || c.status === 'SENT').length;
     defaultStats.failed_count = memComms.filter((c: Communication) => c.status === 'FAILED').length;
 
-    const memRecs = this.mem.findAll('communication_recipients', (r: CommunicationRecipient) => r.school_id === schoolId);
+    const visibleCommIds = new Set(memComms.map((c: Communication) => c.id));
+    const memRecs = this.mem.findAll('communication_recipients', (r: CommunicationRecipient) => r.school_id === schoolId && visibleCommIds.has(r.communication_id));
     defaultStats.total_recipients = memRecs.length;
     defaultStats.unread_count = memRecs.filter((r: CommunicationRecipient) => r.read_status === 'UNREAD').length;
     defaultStats.unacknowledged_count = memRecs.filter((r: CommunicationRecipient) => r.acknowledgement_status === 'PENDING').length;
