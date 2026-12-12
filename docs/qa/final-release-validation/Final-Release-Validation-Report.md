@@ -74,3 +74,5 @@ Bukti executable: `packages/backend/tests/release-parent-portal-http.ts` dan `re
 - **Entitlement fitur:** platform owner PUT `notifications_whatsapp` pada DPA 200, API/PG dan audit row cocok setelah restart; admin sekolah ditolak 400 tanpa perubahan. Toggle fixture dipulihkan ke nilai awal lewat API. Bukti `release-feature-owner-http.ts`; form browser owner belum diuji.
 
 - **Refund penuh SPP:** `release-fee-full-refund-http.ts` menjalankan refund CASH 100000 pada payment kedua, retry key sama menghasilkan satu row, PG payment REFUNDED dan demand UNPAID/paid 0; tenant asing tidak melihatnya. API/PG readback setelah restart lulus.
+
+- **Rollback rehearsal lokal:** clone dari dump fixture 057 diubah sengaja, dibuang dan dipulihkan; 130 tabel/1.289 row/57 migration/10 credential hash/156 permission identik pada checksum seluruh tabel, 0 FK tidak tervalidasi. Lihat `Backup-Restore-Verification.md`. Ini belum menggantikan clone production representatif.

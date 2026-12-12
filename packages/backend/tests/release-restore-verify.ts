@@ -7,8 +7,8 @@ const restored = new URL(process.env.MADRASAQU_RESTORE_URL || '');
 if (process.env.NODE_ENV !== 'test' || process.env.MADRASAQU_LOCAL_PG_TEST !== '1' ||
   source.hostname !== '127.0.0.1' || source.port !== '55439' || source.pathname !== '/madrasaqu_corrective_057_clean' ||
   restored.hostname !== '127.0.0.1' || restored.port !== '55439' ||
-  !['/madrasaqu_release_restore_052','/madrasaqu_release_upgrade_052'].includes(restored.pathname)) {
-  throw new Error('Only the two named disposable PostgreSQL databases are permitted');
+  !['/madrasaqu_release_restore_052','/madrasaqu_release_upgrade_052','/madrasaqu_release_rollback_053'].includes(restored.pathname)) {
+  throw new Error('Only the named disposable PostgreSQL databases are permitted');
 }
 
 const left = new pg.Client({ connectionString: source.toString(), ssl: false });

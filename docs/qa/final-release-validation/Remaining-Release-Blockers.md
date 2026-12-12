@@ -21,3 +21,9 @@ P1 keamanan, integritas dan Storage operasional yang belum lulus menahan release
 3. Formula/default produk dan koreksi nilai historis lokalisasi; tidak mengubah data lama tanpa keputusan.
 4. RPO/RTO, retensi/backup eksternal, target concurrency/latensi 10 sekolah, model object storage VPS.
 5. Tindakan pemulihan ALFALAH per UUID hanya setelah kronologi terbukti.
+
+## Pemeriksaan akses provider dan backup 12 Desember
+
+Chrome yang terhubung saat diperiksa menampilkan akun Supabase tanpa organisasi/proyek Madrasaqu; Render meminta login. Tidak ada dashboard production yang diubah. Pencarian nama file pada Documents/Codex/Projects/Downloads/Desktop menemukan hanya dump PostgreSQL disposable lokal (`/private/tmp/mq-release-052.dump` dan satu dump fixture terdahulu), bukan snapshot production representatif. Rollback dump/restore clone lokal PASS pada 1.289 row, tetapi RL-02 dan sisi representatif RL-07 tetap memerlukan akses akun yang benar.
+
+Tindakan owner yang konkret: masuk sendiri ke akun Supabase organisasi Madrasaqu dan Render pada browser yang terhubung, tanpa mengirim password/key ke chat; tunjukkan organisasi/proyek Supabase dan service Render yang benar. Periksa kuota proyek gratis sebelum membuat staging ([dokumentasi Supabase](https://supabase.com/docs/guides/platform/billing-faq) saat ini menyebut dua proyek Free aktif untuk Owner/Admin lintas organisasi), jangan memilih upgrade berbayar. Untuk snapshot, ambil backup `pg_dump -Fc` melalui koneksi **read-only** production ke lokasi privat di luar repo, atau berikan salinan yang sudah disanitasi; jangan unggah credentials ke chat. Restore dilakukan hanya ke PostgreSQL disposable lokal. Bucket, objek lama, metadata owner dan konfigurasi Storage diperiksa read-only dahulu; tidak ada backfill atau perubahan env production tanpa izin terpisah.
