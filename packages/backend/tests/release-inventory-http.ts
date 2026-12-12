@@ -49,6 +49,22 @@ async function main() {
     "SELECT id FROM locations WHERE school_id=$1 AND location_code='DEL-MAIN'", [schoolId],
   )).rows[0];
   assert.ok(location);
+  if (process.env.MQ_READBACK_ONLY === '1') {
+    const existing = (await pool.query<{ id: string; sku_code: string }>(
+      "SELECT id,sku_code FROM skus WHERE school_id=$1 AND sku_code LIKE 'REL-INV-SKU-%' ORDER BY created_at DESC LIMIT 1", [schoolId],
+    )).rows[0];
+    assert.ok(existing);
+    const stock = await request(`/inventory/stock?location_id=${location.id}&sku_id=${existing.id}`, admin);
+    const ledger = await request(`/inventory/ledger?location_id=${location.id}&sku_id=${existing.id}`, admin);
+    assert.equal(stock.status, 200);
+    assert.equal(ledger.status, 200);
+    assert.equal(Number(stock.body.data.find((row: any) => row.sku_id === existing.id)?.quantity), 10);
+    assert.equal(ledger.body.total, 4);
+    const pgStock = (await pool.query<{ quantity: string }>('SELECT quantity FROM inventory_stock WHERE school_id=$1 AND location_id=$2 AND sku_id=$3', [schoolId, location.id, existing.id])).rows[0];
+    assert.equal(Number(pgStock?.quantity), 10);
+    console.log(JSON.stringify({ database: 'postgresql', mode: 'readback-after-restart', sku: existing.sku_code, quantity: 10, ledger: 4 }));
+    return;
+  }
   const tag = randomUUID().slice(0, 8).toUpperCase();
   const category = await created('/inventory/categories', admin, { code: `REL-INV-C-${tag}`, name: `QA Category ${tag}` });
   const subcategory = await created('/inventory/subcategories', admin, { category_id: category.id, code: `REL-INV-S-${tag}`, name: `QA Subcategory ${tag}` });
