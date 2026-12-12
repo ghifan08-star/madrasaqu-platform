@@ -24,6 +24,8 @@ Retest keamanan **36–42**: aset fiktif cabang kedua semula dapat dibaca admin 
 
 Retest perpustakaan **46–47**: `release-library-renew-cancel-http.ts` pada PostgreSQL disposable membatalkan reservasi fiktif dan memeriksa `CANCELLED` di tabel; tenant asing tidak melihat reservasi dan Student tidak boleh membatalkan. Copy fiktif baru dipinjam, diperpanjang satu kali, `due_date` bertambah, API dan PostgreSQL cocok, lalu dikembalikan; Student tidak boleh memperpanjang. Copy uji ditandai selesai. Antrean multianggota, konkurensi dan form browser masih PARTIAL.
 
+Retest denda **48**: copy fiktif dipinjam dan dikembalikan terlambat sehingga denda Rp55 muncul. Pembayaran parsial Rp27,50 menurunkan saldo menjadi Rp27,50; waiver dengan alasan menutup saldo ke Rp0 tanpa menghapus nilai yang telah dibayar. PostgreSQL dan API readback cocok; Student mendapat 403 untuk pembayaran dan tenant asing tidak melihat denda. Satu denda fixture yang tertinggal akibat kegagalan awal pada query tes ditutup melalui API lokal dengan alasan audit; data production tidak disentuh. `release-library-fine-partial-waive-http.ts` PASS. Form browser dan variasi nominal tetap PARTIAL.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |
@@ -35,7 +37,7 @@ Retest perpustakaan **46–47**: `release-library-renew-cancel-http.ts` pada Pos
 | 20–26 | 20 pengaturan/pencarian; 21 edit pengemudi/masa berlaku; 22 urut/hapus halte; 23 edit alokasi dan cabang negatif; 24 batal/insiden; **25 GPS live BLOCKED perangkat/provider**; 26 ekspor dan variasi laporan. |
 | 27–35 | 27–30 edit/hapus/filter master; 31 PO/vendor; 32 penerima siswa/staf/SO; 33 variasi opname; 34 ekspor/pagination >50/role negatif; 35 pembayaran kasir, retur, form browser dan variasi diskon. |
 | 36–42 | 36 form/edit/hapus kategori aset; 37 tata ruang lain; 38 form/role; 39 mutasi lintas cabang; 40 variasi provider/biaya; 41 lelang/approval; 42 ekspor, warranty, filter dan laporan disposal. |
-| 43–50 | 43 pengaturan/shortcut; 44–45 form edit/cari UI (DELETE tidak tersedia dalam API existing); 46 variasi reservasi/denda, konkurensi dan cabang negatif (renew API/PG sudah lulus); 47 antrean multianggota (cancel API/PG sudah lulus); 48 waiver/partial payment; 49 lost/replacement/disposal; 50 kunjungan fisik, ekspor/filter/aging. |
+| 43–50 | 43 pengaturan/shortcut; 44–45 form edit/cari UI (DELETE tidak tersedia dalam API existing); 46 variasi reservasi/denda, konkurensi dan cabang negatif (renew API/PG sudah lulus); 47 antrean multianggota (cancel API/PG sudah lulus); 48 form browser serta variasi nominal (partial payment/waiver API/PG sudah lulus); 49 lost/replacement/disposal; 50 kunjungan fisik, ekspor/filter/aging. |
 | 51–56 | 51 form edit settings, refresh/relogin; 52 toggle browser owner dan variasi entitlement; 53 ekspor/pagination; 54–55 simpan role dan cakupan melalui browser; 56 ekspor/pagination browser setelah perbaikan isolasi audit cabang. |
 
 Skenario keamanan lintas halaman yang masih harus diuji operasional: direct URL/tab/API/ID/ekspor pada role, tenant, cabang dan kelas yang tidak sah; portal siswa/wali hanya untuk hubungan sah; entitlement efektif; serta upload/download/objek lama/signed URL lewat konfigurasi Storage utama setelah izin production. Uji setiap operasi sesuai kemampuan fitur existing dan prerequisite yang sah; status PARTIAL tidak berarti operasi tersebut rusak.
