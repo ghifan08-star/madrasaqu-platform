@@ -2,6 +2,8 @@
 
 Seluruh 56 halaman dibuka melalui browser non-Demo memakai akun admin sekolah fiktif pada backend dan PostgreSQL lokal. Heading atau empty state tampak dan batch browser mencatat 0 console error. Kini 56/56 baris memiliki transaksi/readback, filter atau tes prerequisite/otorisasi tertentu yang dijelaskan per baris; **ini bukan PASS operasi lengkap tiap halaman**. Bila status utama diklasifikasikan menurut cakupan fungsional halaman: **PASS lengkap 0, PARTIAL 55, FAIL 0, BLOCKED 1, NOT TESTED seluruh halaman 0**. Operasi tambahan yang tercantum tetap belum diuji. Baris 27–33 kini juga memakai form browser dan dicek lewat PostgreSQL/API setelah restart.
 
+Retest API langsung setelah checkpoint `2278bfd` menambah bukti halaman **9** (otorisasi laporan biaya), **18** (laporan pengiriman direct ID lintas tenant/role), dan **56** (audit admin vs siswa/wali). `release-report-access-http.ts` lulus pada PostgreSQL disposable; ketiga halaman tetap PARTIAL karena ekspor/interaksi browser dan variasi filter atau cabang belum lengkap.
+
 | # | Halaman | Status | Bukti parsial / alasan spesifik |
 |---:|---|---|---|
 | 1 | Jabatan & Struktur Staf | PASS create/read persistence; NOT TESTED interaksi lain | Browser admin membuat jabatan fiktif; PostgreSQL dan API readback cocok; refresh, login ulang, restart backend tetap menampilkan record; tenant asing tidak melihatnya. Update/delete/filter browser belum diuji. |
