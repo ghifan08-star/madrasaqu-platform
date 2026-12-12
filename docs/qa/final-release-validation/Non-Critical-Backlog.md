@@ -7,5 +7,7 @@
 | Grant/revoke satuan dan metadata role + audit atomik | NOT TESTED | Operasi penggantian massal dan create awal sudah atomik; jalur satuan tetap backlog, evaluasi sebelum dipakai untuk mutasi kritis. |
 | Copy/UI validasi, empty/error/loading state di halaman sekunder | NOT TESTED | Catat berdasarkan retest browser 56 halaman, bukan redesign. |
 | SKU tanpa produk dan filter | EXPECTED BEHAVIOR pada schema saat ini | Keputusan business invariant owner tetap diperlukan sebelum mengubah logic. |
+| Toggle fitur tampak bagi admin sekolah yang tidak boleh mengubah entitlement | NOT TESTED perbaikan UI | API menolak PUT (400) dan PG utuh; sembunyikan/nonaktifkan kontrol dengan penjelasan hanya setelah memeriksa kebijakan UI platform owner. |
+| Dialog cakupan cabang menampilkan `Release QA null` | NOT TESTED perbaikan UI | Nama belakang null tergabung sebagai teks pada heading dialog; fungsi scope dan data PG tidak terpengaruh. |
 
 Backlog tidak dapat dipakai untuk menurunkan status P1 pada daftar blocker. Program 07–12 tidak dimulai.
