@@ -547,6 +547,12 @@ export class FeesRepository {
   // 3. Student Fee Demands (Authoritative Receivables)
   // ======================================================================
   async findDemands(schoolId: string, filters?: FeeDemandFilters): Promise<StudentFeeDemand[]> {
+    const search = filters?.search?.toLocaleLowerCase('id-ID');
+    const matchesSearch = (demand: StudentFeeDemand) => !search || [
+      demand.demand_number, demand.billing_period,
+      demand.student?.first_name, demand.student?.last_name,
+      `${demand.student?.first_name || ''} ${demand.student?.last_name || ''}`,
+    ].some(value => value?.toLocaleLowerCase('id-ID').includes(search));
     if (this.pg) {
       const params: any[] = [schoolId];
       let where = 'd.school_id = $1 AND d.deleted_at IS NULL';
@@ -651,7 +657,7 @@ export class FeesRepository {
 
       const { data, error } = await q;
       if (!error && data) {
-        return (data as StudentFeeDemand[]).map((d) => this.enrichDemand(d));
+        return (data as StudentFeeDemand[]).map((d) => this.enrichDemand(d)).filter(matchesSearch);
       }
     }
 
@@ -670,7 +676,7 @@ export class FeesRepository {
       return true;
     }) as StudentFeeDemand[];
 
-    return list.map((d) => this.enrichDemand(d));
+    return list.map((d) => this.enrichDemand(d)).filter(matchesSearch);
   }
 
   async findDemandById(schoolId: string, id: string): Promise<StudentFeeDemand | null> {

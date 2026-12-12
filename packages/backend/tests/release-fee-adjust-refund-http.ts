@@ -30,7 +30,7 @@ async function login(label: string) {
 async function main() {
   const health = await fetch('http://127.0.0.1:4000/health').then(r => r.json()) as any;
   assert.equal(health.database.mode, 'postgresql');
-  const admin = await login('admin'), foreign = await login('foreign_admin');
+  const admin = await login('admin'), branchAdmin = await login('branch_admin'), foreign = await login('foreign_admin');
   const schoolId = 'a0000000-0000-0000-0000-000000000001';
   if (process.env.MQ_READBACK_ONLY === '1') {
     const refunds = await call('/fees/refunds', admin), ownDemands = await call('/fees/demands', admin), otherRefunds = await call('/fees/refunds', foreign);
@@ -42,17 +42,42 @@ async function main() {
     const fixtureAdjustment = adjustments.body.data.find((x: any) => x.discount_name === 'Beasiswa QA disposable');
     assert.ok(fixtureAdjustment);
     assert.equal(fixtureAdjustment.reason, 'Uji keringanan pada fixture lokal');
+    const browserWaiver = adjustments.body.data.find((x: any) => x.discount_name === 'Waiver browser QA');
+    assert.ok(browserWaiver);
+    assert.equal(browserWaiver.adjustment_type, 'WAIVER');
+    assert.equal(Number(browserWaiver.amount), 5000);
+    const waiverInPg = (await pool.query<{ id: string; amount: string }>(
+      "SELECT id, amount FROM fee_demand_adjustments WHERE school_id=$1 AND discount_name='Waiver browser QA'", [schoolId])).rows;
+    assert.equal(waiverInPg.length, 1);
+    assert.equal(waiverInPg[0].id, browserWaiver.id);
+    assert.equal(Number(waiverInPg[0].amount), 5000);
+    const search = await call('/fees/demands?search=DEM-2026-00003', admin);
+    assert.equal(search.status, 200);
+    assert.ok(search.body.data.length > 0);
+    assert.ok(search.body.data.every((x: any) => x.demand_number.includes('DEM-2026-00003')));
+    const studentSearch = await call('/fees/demands?search=CalonQA', admin);
+    assert.equal(studentSearch.status, 200);
+    assert.ok(studentSearch.body.data.some((x: any) => x.demand_number === 'DEM-2026-00003'));
+    const foreignSearch = await call('/fees/demands?search=DEM-2026-00003', foreign);
+    assert.equal(foreignSearch.status, 200);
+    assert.equal(foreignSearch.body.data.length, 0);
+    const branchAdjustments = await call('/fees/adjustments', branchAdmin);
+    assert.equal(branchAdjustments.status, 200);
+    assert.ok(branchAdjustments.body.data.some((x: any) => x.id === fixtureAdjustment.id));
     const noida = (await pool.query<{ id: string }>("SELECT id FROM locations WHERE school_id=$1 AND location_code='NOI-EXT'", [schoolId])).rows[0];
     assert.ok(noida);
     const otherBranch = await call(`/fees/adjustments?locationId=${noida.id}`, admin);
     assert.equal(otherBranch.status, 200);
     assert.ok(!otherBranch.body.data.some((x: any) => x.id === fixtureAdjustment.id));
+    const deniedBranch = await call(`/fees/adjustments?locationId=${noida.id}`, branchAdmin);
+    assert.equal(deniedBranch.status, 403);
     assert.ok(!otherRefunds.body.data.some((x: any) => x.id === fixtureRefund.id));
     assert.ok(!otherAdjustments.body.data.some((x: any) => x.id === fixtureAdjustment.id));
     const pgRefund = (await pool.query<{ refund_amount: string }>('SELECT refund_amount FROM fee_refunds WHERE id=$1 AND school_id=$2', [fixtureRefund.id, schoolId])).rows[0];
     assert.equal(Number(pgRefund.refund_amount), 10000);
     console.log(JSON.stringify({ readbackAfterRestart: true, refund: fixtureRefund.id, adjustment: fixtureAdjustment.id,
-      amount: 10000, foreignVisible: false, otherBranchVisible: false }));
+      amount: 10000, waiver: browserWaiver.id, searchCount: search.body.data.length,
+      foreignVisible: false, otherBranchVisible: false, branchWrongSelector: deniedBranch.status }));
     return;
   }
   const demand = (await pool.query<{ id: string; student_user_id: string; net_amount: string; paid_amount: string }>(

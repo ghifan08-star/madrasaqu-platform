@@ -154,7 +154,7 @@ router.delete('/structures/:id', authorizeFees('fees.structures.delete'), async 
 router.get('/demands', authorizeFees('fees.read'), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
-    const { studentUserId, academicSessionId, locationId, classId, sectionId, feeHeadId, status, startDate, endDate } = req.query;
+    const { studentUserId, academicSessionId, locationId, classId, sectionId, feeHeadId, status, startDate, endDate, search } = req.query;
     const demands = await feesService.getDemands(schoolId, {
       studentUserId: studentUserId ? String(studentUserId) : undefined,
       academicSessionId: academicSessionId ? String(academicSessionId) : undefined,
@@ -165,6 +165,7 @@ router.get('/demands', authorizeFees('fees.read'), async (req: Request, res: Res
       status: status ? String(status) : undefined,
       startDate: startDate ? String(startDate) : undefined,
       endDate: endDate ? String(endDate) : undefined,
+      search: search ? String(search).trim() : undefined,
     });
     res.json({ success: true, data: demands });
   } catch (err: any) {

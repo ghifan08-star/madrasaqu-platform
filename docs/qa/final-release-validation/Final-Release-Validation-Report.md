@@ -1,6 +1,6 @@
 # Final Release Validation Report — Madrasaqu
 
-**Tanggal:** 11 Desember 2026 WIB
+**Tanggal:** 11 Desember 2026 WIB; validasi operasional lanjutan 12 Desember 2026 WIB
 **Branch:** `fix/first-customer-uat-corrective`
 **Status keseluruhan:** **BLOCKED / NO-GO** untuk release pelanggan dan migrasi VPS. Tidak ada push, merge, deployment, migrasi atau mutasi production.
 
@@ -15,8 +15,8 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | Gate | Status | Bukti dan batas |
 |---|---|---|
 | Build/typecheck backend+frontend | PASS | `npm run build`; warning PostCSS dan bundle besar nonkritis. |
-| Full automated backend | PASS | `npm run test:backend` setelah checkpoint 55: 322/322 tes, 28 suite; sebagian memakai memory engine. Jalankan dengan izin lokal karena IPC `tsx` ditolak sandbox biasa. |
-| Frontend focused regression | PASS | 7/7 pada sesi ini, termasuk gate permission navigasi dan tanggal; browser menguji ulang refresh sesi terbatas dan dasbor keuangan. |
+| Full automated backend | PASS | Gate ulang 12 Desember: `npm run test:backend` 323/323 tes, 28 suite; sebagian memakai memory engine. Test HTTP/PG operasional pada checkpoint 59–66 dijalankan terpisah. |
+| Frontend focused regression | PASS | Gate ulang 12 Desember: `node --import tsx --test packages/frontend/tests/*.test.ts` 7/7; browser retest keringanan, statistik nilai, POS dan modul terkait pada fixture non-Demo. |
 | Clean migration PostgreSQL | PASS | 001–057 pada disposable lokal; 130 tabel, 156 permission. |
 | Upgrade migration | PASS lokal, BLOCKED representatif | Clone terkini dari fixture 939 baris dikondisikan ke baseline 056; 057 terpasang, 56 migration skipped, seluruh tabel bisnis cocok. Snapshot production-like tidak tersedia. |
 | Backup/restore | PASS lokal, BLOCKED production-like | Dump/restore terbaru 130 tabel/939 baris/9 hash credential/156 permission; checksum isi semua tabel cocok. Lihat `Backup-Restore-Verification.md`. |
@@ -25,6 +25,8 @@ Perbaikan yang sudah terverifikasi lokal mencakup scope Teacher, storage ownersh
 | Browser | PASS smoke 56/56 dan fungsi parsial 56/56, BLOCKED operasi penuh | Seluruh 56 halaman worklist dibuka pada akun admin sekolah non-Demo dengan heading/empty state dan 0 console error batch. Setiap baris kini memiliki transaksi/readback, filter atau prerequisite/otorisasi tertentu yang tercatat; bukti tidak setara uji semua operasi/form. Halaman 27–33 mendapat transaksi API/PG tetapi formulir browser belum. Update/delete/filter serta role negatif browser halaman lain belum lengkap. |
 | Provider staging Supabase | BLOCKED | Tidak ada lingkungan/provider terisolasi yang dapat dipakai; tidak diklaim lulus. |
 | Load 10 sekolah | BLOCKED | Health PG lokal 200 request/10 klien bukan 10 tenant; sizing CPU/RAM/storage belum valid. |
+
+Gate build backend/frontend ulang 12 Desember lulus (`npm run build`, TypeScript keduanya); warning PostCSS dan ukuran bundle tetap nonkritis. Clean/upgrade migration dan backup/restore pada tabel ini memakai bukti checkpoint terdahulu karena sesi lanjutan tidak mengubah migration/schema. Upgrade snapshot production representatif, Storage provider staging, dan load 10 tenant tetap BLOCKED; tidak dinaikkan menjadi PASS oleh regresi lokal. File tes HTTP operasional menjaga guard `NODE_ENV=test`, flag lokal, loopback 55439 dan nama database disposable; password fixture tetap di `/private/tmp`, tidak masuk Git/ZIP.
 
 ## Disposition 14 kelompok audit
 
