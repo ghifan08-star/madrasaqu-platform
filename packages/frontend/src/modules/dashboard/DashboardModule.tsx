@@ -38,7 +38,7 @@ import {
 import { useAuth } from '../../context/AuthContext.js';
 import { useWorkspace } from '../../context/WorkspaceContext.js';
 import { api } from '../../api/client.js';
-import { formatCurrency } from '../../utils/currency.js';
+import { useCurrency } from '../../utils/currency.js';
 import { Badge } from '../../components/common/Badge.js';
 import { useTheme } from '../../context/ThemeContext.js';
 import { usePermission } from '../../hooks/usePermission.js';
@@ -105,6 +105,7 @@ interface MonthlyRevenueItem {
 
 export const DashboardModule: React.FC = () => {
   const { userContext, activeBranch, isDemoMode } = useAuth();
+  const { format } = useCurrency();
   const { openTab } = useWorkspace();
   const { isDark } = useTheme();
   const { hasPermission } = usePermission();
@@ -222,7 +223,7 @@ export const DashboardModule: React.FC = () => {
         const [usersRes, feesRes, paymentsRes] = await Promise.all([
           api.get<any[]>('/users').catch(() => null),
           api.get<any>('/fees/dashboard').catch(() => null),
-          api.get<any[]>('/fees/payments').catch(() => null),
+          api.get<any[]>('/fees/receipts').catch(() => null),
         ]);
         setUserDataAvailable(isDemoMode || Array.isArray(usersRes));
         setFinancialDataAvailable(isDemoMode || feesRes !== null);
@@ -262,16 +263,18 @@ export const DashboardModule: React.FC = () => {
         });
 
         if (Array.isArray(paymentsRes) && paymentsRes.length > 0) {
-          const mappedTx: TransactionItem[] = paymentsRes.slice(0, 5).map((p: any, idx: number) => ({
-            id: p.id || `tx-${idx}`,
-            studentName: p.student_name || (isDemoMode ? `Siswa Terdaftar #${idx + 1}` : 'Siswa'),
-            studentNis: p.admission_number || (p.student_id ? p.student_id.slice(0, 8).toUpperCase() : (isDemoMode ? `2024${1000 + idx}` : '—')),
-            className: p.class_name || (isDemoMode ? 'X-IPA 1' : '—'),
-            feeTitle: p.fee_head_name || (isDemoMode ? 'Pembayaran SPP' : '—'),
-            paymentDate: p.payment_date || (isDemoMode ? 'Hari ini' : '—'),
-            paymentMethod: p.payment_mode || (isDemoMode ? 'Virtual Account' : '—'),
-            amount: Number(p.total_amount || (isDemoMode ? 450000 : 0)),
-            status: p.status === 'SUCCESS' ? 'LUNAS' : p.status === 'PARTIAL' ? 'CICILAN' : 'MENUNGGU',
+          const mappedTx: TransactionItem[] = paymentsRes.slice(0, 5).map((r: any, idx: number) => ({
+            id: r.id || `tx-${idx}`,
+            studentName: r.student?.full_name ||
+              [r.student?.first_name, r.student?.last_name].filter(Boolean).join(' ') ||
+              (isDemoMode ? `Siswa Terdaftar #${idx + 1}` : 'Siswa'),
+            studentNis: r.admission_number || r.roll_number || (isDemoMode ? `2024${1000 + idx}` : '—'),
+            className: [r.class_name, r.section_name].filter(Boolean).join(' • ') || (isDemoMode ? 'X-IPA 1' : '—'),
+            feeTitle: 'Pembayaran biaya pendidikan',
+            paymentDate: r.receipt_date || r.payment?.payment_date || (isDemoMode ? 'Hari ini' : '—'),
+            paymentMethod: r.payment?.payment_mode || (isDemoMode ? 'Virtual Account' : '—'),
+            amount: Number(r.total_amount || (isDemoMode ? 450000 : 0)),
+            status: r.payment?.status === 'SUCCESS' ? 'LUNAS' : r.payment?.status === 'PARTIAL' ? 'CICILAN' : 'MENUNGGU',
           }));
           setRecentTransactions(mappedTx);
         } else if (!isDemoMode) {
@@ -511,7 +514,7 @@ export const DashboardModule: React.FC = () => {
           {/* Baris 2: Angka Utama */}
           <div className="mt-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
-              {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : formatCurrency(animatedRevenue)}
+              {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : format(animatedRevenue)}
             </h2>
           </div>
 
@@ -521,11 +524,11 @@ export const DashboardModule: React.FC = () => {
               <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>{isDemoMode ? '+12.1%' : 'Realisasi tersedia'}</span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target: {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : formatCurrency(kpiData.targetAmount)}</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Target: {!isDemoMode && !financialDataAvailable ? 'Belum tersedia' : format(kpiData.targetAmount)}</span>
           </div>
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>{isDemoMode ? <>Kasir Masuk: <strong className="text-slate-700 dark:text-slate-200">894 Kuitansi</strong></> : <>Tunggakan: <strong>{financialDataAvailable ? formatCurrency(kpiData.overdueAmount) : 'Belum tersedia'}</strong></>}</span>
+            <span>{isDemoMode ? <>Kasir Masuk: <strong className="text-slate-700 dark:text-slate-200">894 Kuitansi</strong></> : <>Tunggakan: <strong>{financialDataAvailable ? format(kpiData.overdueAmount) : 'Belum tersedia'}</strong></>}</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">{targetPercentage}% Capaian</span>
           </div>
         </div>
@@ -643,7 +646,7 @@ export const DashboardModule: React.FC = () => {
                     {isHovered && (
                       <div className="absolute -top-16 z-30 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] shadow-theme-lg whitespace-nowrap animate-in fade-in duration-150 pointer-events-none border border-slate-700">
                         <div className="font-bold text-blue-300">{item.month} 2026</div>
-                        <div className="font-mono text-white font-semibold">{formatCurrency(item.amount)}</div>
+                        <div className="font-mono text-white font-semibold">{format(item.amount)}</div>
                         <div className="text-[10px] text-slate-400">Target: {item.percentage}% tercapai</div>
                       </div>
                     )}
@@ -752,7 +755,7 @@ export const DashboardModule: React.FC = () => {
           </div>
 
           <p className="text-center text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed mb-4">
-            Alhamdulillah, realisasi SPP bulan ini mencapai <strong className="text-slate-800 dark:text-slate-200 font-semibold">{formatCurrency(kpiData.monthCollection)}</strong>, berada di jalur target optimal.
+            Alhamdulillah, realisasi SPP bulan ini mencapai <strong className="text-slate-800 dark:text-slate-200 font-semibold">{format(kpiData.monthCollection)}</strong>, berada di jalur target optimal.
           </p>
 
           {/* 3 Metrics Bottom Stats Grid ala _ui_ref */}
@@ -1089,7 +1092,7 @@ export const DashboardModule: React.FC = () => {
                     </td>
 
                     <td className="py-3 px-2 font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
-                      {formatCurrency(tx.amount)}
+                      {format(tx.amount)}
                     </td>
 
                     <td className="py-3 px-2 text-right whitespace-nowrap">
