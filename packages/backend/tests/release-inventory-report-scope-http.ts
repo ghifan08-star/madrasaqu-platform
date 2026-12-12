@@ -50,7 +50,15 @@ async function main(){
     assert.ok(Number(schoolDashboard.body.data.total_stock_units)>Number(ownDashboard.body.data.total_stock_units),
       'School aggregate should include more units than branch aggregate');
     assert.equal((await get(`/inventory/dashboard?location_id=${other.id}`,branch)).status,403);
-    console.log(JSON.stringify({reports:2,stockList:true,dashboard:true,branchIsolation:true}));
+    for(const path of ['/inventory/purchase-orders','/inventory/sales-orders',
+      '/inventory/stock-in','/inventory/stock-out','/inventory/adjustments']) {
+      assert.equal((await get(path,branch)).status,200,`${path} own scope`);
+      assert.equal((await get(path,admin)).status,200,`${path} school scope`);
+      assert.equal((await get(`${path}?location_id=${other.id}`,branch)).status,403,
+        `${path} foreign selector`);
+    }
+    console.log(JSON.stringify({reports:2,stockList:true,dashboard:true,
+      otherLists:5,branchIsolation:true}));
   } finally {
     await pool.query('DELETE FROM inventory_stock WHERE id=$1',[id]);
   }

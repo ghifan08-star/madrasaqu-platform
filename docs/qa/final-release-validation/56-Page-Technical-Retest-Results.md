@@ -18,6 +18,8 @@ Retest scope laporan **20/26**: admin cabang `ONE_LOCATION` semula menerima 2 ke
 
 Retest scope stok/laporan **27–35/34**: satu baris stok fiktif sementara dibuat pada cabang kedua. Sebelum perbaikan, laporan valuasi admin cabang tanpa selector memuat baris cabang lain. Setelah query lokasi dipersempit server, valuasi, low-stock, daftar stok dan dashboard hanya menampilkan/agregasi cabang sah; selector asing 403, admin sekolah tetap melihat keseluruhan. Baris uji dihapus. Ledger memakai middleware scope yang sama; variasi ekspor/pagination dan browser tetap PARTIAL.
 
+Retest direct ID **31–35**: daftar PO/SO/stock-in/out/adjustment sekarang menerima 200 untuk scope cabang sah dan menolak selector asing 403. PO dan SO fiktif cabang kedua dibuat oleh admin sekolah; GET PO dengan UUID oleh admin cabang semula 200 (kebocoran), lalu ditolak 403 setelah perbaikan scope objek. GET, receive/fulfill, cancel PO/SO lintas cabang ditolak 403; Student ditolak, admin sekolah tetap 200. Order uji dibatalkan dan vendor diarsipkan. Browser dan variasi pembayaran/retur tetap PARTIAL.
+
 **Worklist yang masih menahan PASS lengkap, dikelompokkan menurut nomor halaman:**
 
 | Halaman | Operasi/skenario spesifik yang belum terbukti penuh |

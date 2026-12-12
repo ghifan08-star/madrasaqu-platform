@@ -42,6 +42,30 @@ function getParam(req: Request, key: string): string {
   return Array.isArray(val) ? val[0] : val;
 }
 
+/** Direct order IDs and mutations must use the persisted object's branch. */
+function inventoryOrderScope(codes: string[], kind: 'purchase' | 'sales') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Order outside permitted branches' } });
+    try {
+      const context = req.userContext!;
+      if (context.is_super_admin) { next(); return; }
+      const permission = context.permissions.find(p => codes.includes(p.code));
+      if (!permission) { deny(); return; }
+      if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+      const allowed = permission.scope_code === 'ONE_LOCATION'
+        ? [context.active_location_id].filter((id): id is string => Boolean(id))
+        : permission.scope_code === 'SELECTED_LOCATIONS' ? context.permitted_location_ids : [];
+      const id = getParam(req, 'id');
+      const order = kind === 'purchase'
+        ? await inventoryService.getPurchaseOrderById(id, context.school_id!)
+        : await inventoryService.getSalesOrderById(id, context.school_id!);
+      if (!order?.location_id || !allowed.includes(order.location_id)) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
 // ----------------------------------------------------------------------
 // 1. Dashboard & Reports
 // ----------------------------------------------------------------------
@@ -781,6 +805,7 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/purchase-orders',
   requirePermission(['inventory.purchase_order.view', 'inventory.purchase_order.manage']),
+  inventoryLocationScope(['inventory.purchase_order.view', 'inventory.purchase_order.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -800,6 +825,7 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/purchase-orders/:id',
   requirePermission(['inventory.purchase_order.view', 'inventory.purchase_order.manage']),
+  inventoryOrderScope(['inventory.purchase_order.view', 'inventory.purchase_order.manage'], 'purchase'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -855,6 +881,7 @@ inventoryRouter.post(
 inventoryRouter.post(
   '/purchase-orders/:id/receive',
   requirePermission('inventory.purchase_order.manage'),
+  inventoryOrderScope(['inventory.purchase_order.manage'], 'purchase'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -889,6 +916,7 @@ inventoryRouter.post(
 inventoryRouter.post(
   '/purchase-orders/:id/cancel',
   requirePermission('inventory.purchase_order.manage'),
+  inventoryOrderScope(['inventory.purchase_order.manage'], 'purchase'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -906,6 +934,7 @@ inventoryRouter.post(
 inventoryRouter.get(
   '/sales-orders',
   requirePermission(['inventory.sales_order.view', 'inventory.sales_order.manage']),
+  inventoryLocationScope(['inventory.sales_order.view', 'inventory.sales_order.manage']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -925,6 +954,7 @@ inventoryRouter.get(
 inventoryRouter.get(
   '/sales-orders/:id',
   requirePermission(['inventory.sales_order.view', 'inventory.sales_order.manage']),
+  inventoryOrderScope(['inventory.sales_order.view', 'inventory.sales_order.manage'], 'sales'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -982,6 +1012,7 @@ inventoryRouter.post(
 inventoryRouter.post(
   '/sales-orders/:id/fulfill',
   requirePermission('inventory.sales_order.manage'),
+  inventoryOrderScope(['inventory.sales_order.manage'], 'sales'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({
@@ -1015,6 +1046,7 @@ inventoryRouter.post(
 inventoryRouter.post(
   '/sales-orders/:id/cancel',
   requirePermission('inventory.sales_order.manage'),
+  inventoryOrderScope(['inventory.sales_order.manage'], 'sales'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -1032,6 +1064,7 @@ inventoryRouter.post(
 inventoryRouter.get(
   '/stock-in',
   requirePermission(['inventory.stock.manage', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.stock.manage', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -1084,6 +1117,7 @@ inventoryRouter.post(
 inventoryRouter.get(
   '/stock-out',
   requirePermission(['inventory.stock.manage', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.stock.manage', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -1137,6 +1171,7 @@ inventoryRouter.post(
 inventoryRouter.get(
   '/adjustments',
   requirePermission(['inventory.stock.manage', 'inventory.stock.view']),
+  inventoryLocationScope(['inventory.stock.manage', 'inventory.stock.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
