@@ -497,7 +497,11 @@ export class AccessControlService {
     return accessControlRepository.getUserRoles(userId);
   }
 
-  async getUserLocationAccess(userId: string): Promise<UserLocationAccess[]> {
+  async getUserLocationAccess(userId: string, userContext: UserContext): Promise<UserLocationAccess[] | null> {
+    const schoolId = userContext.school_id;
+    if (!schoolId && !userContext.is_super_admin) return null;
+    const targetUser = await userRepository.findById(userId, schoolId);
+    if (!targetUser) return null;
     return accessControlRepository.getUserLocationAccess(userId);
   }
 

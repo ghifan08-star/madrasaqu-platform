@@ -143,7 +143,11 @@ rolesRouter.put('/user-assignments/:userId', requirePermission(['user_roles.mana
 
 rolesRouter.get('/user-scopes/:userId', requirePermission(['access_scope.view', 'roles.view']), async (req: Request, res: Response): Promise<void> => {
   try {
-    const access = await accessControlService.getUserLocationAccess(req.params.userId as string);
+    const access = await accessControlService.getUserLocationAccess(req.params.userId as string, req.userContext!);
+    if (!access) {
+      res.status(404).json({ success: false, error: { message: 'User not found' } });
+      return;
+    }
     res.json({ success: true, data: access });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });
