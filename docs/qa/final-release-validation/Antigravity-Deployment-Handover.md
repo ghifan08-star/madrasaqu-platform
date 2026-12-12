@@ -15,3 +15,5 @@ Paket lokal `docs/qa/Madrasaqu-Final-Operational-Validation-2026-12-12.zip` memu
 Checkpoint lanjutan setelah `803a6c5`: tes entitlement owner `release-feature-owner-http.ts` (mode normal → restart → `MQ_READBACK_ONLY=1` → `MQ_RESTORE_FIXTURE=1`) dan refund penuh `release-fee-full-refund-http.ts` (mode normal → restart → readback). Semua hanya untuk PG disposable 55439; jangan jalankan pada production.
 
 Mode tambahan `release-platform-owner-http.ts`: `MQ_ACTIVATE_TEST=1` menguji aktivasi tenant fiktif melalui owner dan mengembalikan setup jika tes gagal; setelah restart, `MQ_ACTIVATION_READBACK=1` membuktikan status/audit.
+
+Dashboard Supabase owner read-only 12 Desember: satu proyek Free aktif `madrasaqu-db`, tidak ada bucket/policy Storage, tabel ownership 051 belum ada, ledger 47 migration. Formulir proyek Free kedua tersedia tetapi staging belum dibuat. Snapshot read-only dapat diambil owner dengan `packages/backend/tests/release-capture-readonly-snapshot.sh` ke `/private/tmp`; jangan masukkan URL/password ke chat atau Git. Restore/upgrade 048–057 hanya pada clone disposable. Render masih menunggu login owner dan verifikasi env terbaru.
