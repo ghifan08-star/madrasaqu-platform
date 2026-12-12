@@ -211,7 +211,7 @@ export class ConfigRepository {
       if (audit) {
         await client.query(
           `INSERT INTO audit_logs(school_id,user_id,action,module,entity_name,record_id,old_values,new_values)
-           VALUES($1,$2,'UPDATE_LOCALIZATION','CONFIG','school_localization',$1::text,$3::jsonb,$4::jsonb)`,
+           VALUES($1::uuid,$2,'UPDATE_LOCALIZATION','CONFIG','school_localization',$1::text,$3::jsonb,$4::jsonb)`,
           [schoolId, audit.userId, JSON.stringify(audit.oldValues), JSON.stringify(updates)]
         );
       }
