@@ -1,0 +1,9 @@
+# Checkpoint 74 — halaman keuangan 9–11
+
+13 Desember 2026, setelah `df0008a`. Browser admin fiktif, API lokal dan PostgreSQL disposable; production tidak disentuh. Perubahan owner/Antigravity tetap dipertahankan.
+
+- Halaman 9: ledger tanggal PostgreSQL dan refund penuh diperbaiki pada checkpoint 73. Browser mencari NIS tepat satu siswa, memfilter kelas dan rombel, menampilkan empty state saat `Only Overdue` karena due date belum lewat, dan shortcut membuka loket. API direct ledger: admin sekolah/cabang/finance 200; teacher/student/parent 403; GWI dengan UUID DPA 200 kosong; admin cabang memilih Noida 403. Tidak ada tombol ekspor pada halaman ini; lima proyeksi laporan API telah diuji pada halaman laporan terpisah.
+- Halaman 10: browser menolak nominal DISCOUNT kosong (validasi minimal 1), lalu menyimpan DISCOUNT 100 pada `DEM-2026-00003`. PostgreSQL menunjukkan tepat satu row APPROVED; WAIVER 5000 dan DISCOUNT 10000 terdahulu sudah lulus dengan API/PG/restart/idempotency/tenant-cabang negatif. Approval bertingkat lain tidak terdapat dalam kontrak existing.
+- Halaman 11: browser memilih `PAY-2026-00002` dengan sisa 90000, menolak refund 90001, lalu menyimpan CASH 1000 `REF-2026-00003`. Daftar setelah refresh tetap memuatnya. PostgreSQL: satu refund COMPLETED, payment `refunded_amount=11000` dan PARTIALLY_REFUNDED. API ledger 11 entri, saldo 195900 = PG demand net 284900 dikurangi paid net 89000. Refund parsial/penuh, idempotency, tenant negatif dan restart dari checkpoint terdahulu tetap berlaku. Approval bertingkat lain tidak terdapat dalam kontrak existing.
+
+Matriks kini **11 PASS, 44 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional**. Halaman 8 tetap PARTIAL untuk hasil cetak PDF/fisik. Build backend/frontend dan full backend 326/326 PASS sebelum dua transaksi browser ini; verifikasi API/PG sesudah transaksi PASS. Lanjut ke kelompok ujian/rapor pada worklist tetap; jangan ulang uji keuangan ini kecuali regresi terkait.
