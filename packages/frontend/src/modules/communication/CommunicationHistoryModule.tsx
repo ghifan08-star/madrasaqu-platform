@@ -48,6 +48,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
   const [locationId, setLocationId] = useState<string>(activeBranch?.id || '');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
+  const [filterRevision, setFilterRevision] = useState(0);
 
   const [viewingComm, setViewingComm] = useState<Communication | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +87,7 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
 
   useEffect(() => {
     loadHistory(1);
-  }, [locationId, status, communicationType]);
+  }, [locationId, status, communicationType, filterRevision]);
 
   const handleCancelScheduled = async (id: string) => {
     if (!confirm('Are you sure you want to cancel this scheduled communication?')) return;
@@ -260,13 +261,16 @@ export const CommunicationHistoryModule: React.FC<CommunicationHistoryModuleProp
           <Button variant="secondary" size="sm" onClick={() => loadHistory(1)}>
             Apply Dates
           </Button>
-          {(startDate || endDate || search) && (
+          {(startDate || endDate || search || status || communicationType || locationId !== (activeBranch?.id || '')) && (
             <button
               onClick={() => {
                 setStartDate('');
                 setEndDate('');
                 setSearch('');
-                loadHistory(1);
+                setStatus('');
+                setCommunicationType('');
+                setLocationId(activeBranch?.id || '');
+                setFilterRevision((revision) => revision + 1);
               }}
               className="text-2xs text-slate-500 hover:text-slate-800 underline ml-2"
             >
