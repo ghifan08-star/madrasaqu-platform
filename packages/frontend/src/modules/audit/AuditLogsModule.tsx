@@ -12,6 +12,9 @@ import { Card } from '../../components/common/Card.js';
 import { Badge } from '../../components/common/Badge.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Select } from '../../components/common/Select.js';
+import { Button } from '../../components/common/Button.js';
+
+const PAGE_SIZE = 100;
 
 interface AuditLogsModuleProps {
   tabId: string;
@@ -23,21 +26,27 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
   const [total, setTotal] = useState(0);
   const [selectedAction, setSelectedAction] = useState('');
   const [selectedModule, setSelectedModule] = useState('');
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [viewingLog, setViewingLog] = useState<AuditLog | null>(null);
 
   const loadLogs = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const data = await api.get<{ logs: AuditLog[]; total: number }>('/audit', {
         action: selectedAction || undefined,
         module: selectedModule || undefined,
-        limit: 100,
+        limit: PAGE_SIZE,
+        offset: page * PAGE_SIZE,
       });
       setLogs(data.logs);
       setTotal(data.total);
     } catch (err) {
       console.error('Failed to load audit logs', err);
+      setLogs([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -45,7 +54,9 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
 
   useEffect(() => {
     loadLogs();
-  }, [selectedAction, selectedModule, userContext?.school_id]);
+  }, [selectedAction, selectedModule, page, userContext?.school_id]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const getActionBadgeVariant = (action: string) => {
     switch (action) {
@@ -86,7 +97,7 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
           <Select
             value={selectedAction}
-            onChange={e => setSelectedAction(e.target.value)}
+            onChange={e => { setSelectedAction(e.target.value); setPage(0); }}
             options={[
               { value: '', label: 'All Actions' },
               { value: 'LOGIN', label: 'LOGIN' },
@@ -98,7 +109,7 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
           />
           <Select
             value={selectedModule}
-            onChange={e => setSelectedModule(e.target.value)}
+            onChange={e => { setSelectedModule(e.target.value); setPage(0); }}
             options={[
               { value: '', label: 'All Modules' },
               { value: 'AUTH', label: 'AUTH' },
@@ -132,6 +143,12 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400 font-sans">
                     Memuat jejak audit...
+                  </td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-rose-600 font-sans">
+                    Jejak audit gagal dimuat. Coba ganti filter atau buka ulang halaman.
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
@@ -179,6 +196,18 @@ export const AuditLogsModule: React.FC<AuditLogsModuleProps> = ({ tabId: _tabId 
               )}
             </tbody>
           </table>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 bg-slate-50 text-xs text-slate-600">
+          <span aria-live="polite">
+            {total === 0 ? '0' : `${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + logs.length}`} dari {total} catatan
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" disabled={page === 0 || loading}
+              onClick={() => setPage(current => Math.max(0, current - 1))}>Sebelumnya</Button>
+            <span>Halaman {page + 1} dari {totalPages}</span>
+            <Button variant="outline" size="sm" disabled={page + 1 >= totalPages || loading}
+              onClick={() => setPage(current => current + 1)}>Berikutnya</Button>
+          </div>
         </div>
       </Card>
 
