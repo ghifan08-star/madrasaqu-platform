@@ -417,6 +417,21 @@ const AssignAssetSchema = z.object({
   remarks: z.string().optional().nullable(),
 });
 
+assetRouter.get(
+  '/assignment-recipients',
+  requirePermission(['assets.assignment.manage', 'assets.master.manage']),
+  assetLifecycleScope(['assets.assignment.manage', 'assets.master.manage']),
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const assetId = z.string().uuid().parse(req.query.asset_id);
+      const recipients = await assetService.getAssignmentRecipients(req.userContext!.school_id!, assetId);
+      res.json({ success: true, data: recipients });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: { message: err.message } });
+    }
+  }
+);
+
 assetRouter.post(
   '/assignments',
   requirePermission(['assets.assignment.manage', 'assets.master.manage']),

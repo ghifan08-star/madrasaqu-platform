@@ -25,12 +25,15 @@ import { Badge } from '../../components/common/Badge.js';
 import { Modal } from '../../components/common/Modal.js';
 import { api } from '../../api/client.js';
 import { formatLocationDisplay } from '../../utils/locations.js';
-import { Asset, AssetAssignment, AssetCondition, User as UserType } from '../../types/index.js';
+import { Asset, AssetAssignment, AssetCondition } from '../../types/index.js';
+
+type StaffRecipient = { id: string; first_name: string; last_name?: string | null; username: string };
 
 export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
   const [assignments, setAssignments] = useState<AssetAssignment[]>([]);
   const [availableAssets, setAvailableAssets] = useState<Asset[]>([]);
-  const [users, setUsers] = useState<UserType[]>([]);
+  const [users, setUsers] = useState<StaffRecipient[]>([]);
+  const [recipientsLoading, setRecipientsLoading] = useState(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'RETURNED'>('ACTIVE');
@@ -60,16 +63,27 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
     loadAssignments();
   }, []);
 
+  useEffect(() => {
+    if (!isAssignModalOpen || !selectedAssetId) { setUsers([]); return; }
+    let current = true;
+    setRecipientsLoading(true);
+    setUsers([]);
+    setSelectedUserId('');
+    api.get<StaffRecipient[]>('/assets/assignment-recipients', { asset_id: selectedAssetId })
+      .then(data => { if (current) setUsers(data || []); })
+      .catch(() => { if (current) { setUsers([]); setAssignError('Daftar pegawai cabang gagal dimuat.'); } })
+      .finally(() => { if (current) setRecipientsLoading(false); });
+    return () => { current = false; };
+  }, [isAssignModalOpen, selectedAssetId]);
+
   const loadPrerequisites = async () => {
     try {
-      const [assetsData, usersData] = await Promise.all([
-        api.get<Asset[]>('/assets/assets', { status: 'AVAILABLE' }),
-        api.get<UserType[]>('/users'),
-      ]);
+      const assetsData = await api.get<Asset[]>('/assets/assets', { status: 'AVAILABLE' });
       setAvailableAssets(assetsData || []);
-      setUsers(usersData || []);
+      return assetsData || [];
     } catch (err) {
-      console.error('Failed to load available assets or users', err);
+      console.error('Failed to load available assets', err);
+      return [];
     }
   };
 
@@ -86,9 +100,9 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
   };
 
   const handleOpenAssignModal = async () => {
-    await loadPrerequisites();
-    setSelectedAssetId(availableAssets[0]?.id || '');
-    setSelectedUserId(users[0]?.id || '');
+    const assets = await loadPrerequisites();
+    setSelectedAssetId(assets[0]?.id || '');
+    setSelectedUserId('');
     setAssignDate(new Date().toISOString().split('T')[0]);
     setExpectedReturnDate('');
     setConditionAtAssign('GOOD');
@@ -363,12 +377,12 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Tugaskan kepada Guru / Pegawai *</label>
             <Select
-              options={users.map((u) => ({
-                value: u.id,
-                label: `${u.first_name} ${u.last_name} (${u.email})`,
-              }))}
+              options={[{ value: '', label: recipientsLoading ? 'Memuat pegawai...' : 'Pilih guru atau pegawai' },
+                ...users.map((u) => ({ value: u.id,
+                  label: `${u.first_name} ${u.last_name || ''} (${u.username})`.trim() }))]}
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
+              disabled={recipientsLoading || users.length === 0}
             />
           </div>
 

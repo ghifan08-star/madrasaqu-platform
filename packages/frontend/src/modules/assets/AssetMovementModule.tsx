@@ -49,16 +49,19 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
     loadMovements();
   }, []);
 
-  const loadPrerequisites = async () => {
+  const loadPrerequisites = async (): Promise<Asset[]> => {
     try {
       const [assetsData, locsData] = await Promise.all([
         api.get<Asset[]>('/assets/assets'),
         api.get<Location[]>('/locations'),
       ]);
-      setAssets(assetsData || []);
+      const movable = (assetsData || []).filter(asset => asset.status !== 'DISPOSED' && asset.status !== 'RETIRED');
+      setAssets(movable);
       setLocations(locsData || []);
+      return movable;
     } catch (err) {
       console.error('Failed to load assets or locations', err);
+      return [];
     }
   };
 
@@ -75,8 +78,8 @@ export const AssetMovementModule: React.FC<{ tabId?: string }> = () => {
   };
 
   const handleOpenTransferModal = async () => {
-    await loadPrerequisites();
-    setSelectedAssetId(assets[0]?.id || '');
+    const movable = await loadPrerequisites();
+    setSelectedAssetId(movable[0]?.id || '');
     setToLocationId(locations[0]?.id || '');
     setToBuilding('');
     setToRoom('');

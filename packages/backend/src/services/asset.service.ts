@@ -18,6 +18,7 @@ import {
   User,
 } from '../types/index.js';
 import { AssetRepository, assetRepository } from '../repositories/asset.repository.js';
+import { userRepository } from '../repositories/user.repository.js';
 import { getMemoryDbClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 
 export class AssetService {
@@ -302,6 +303,14 @@ export class AssetService {
     return this.repo.getAssignments(schoolId, assetId, userId);
   }
 
+  async getAssignmentRecipients(schoolId: string, assetId: string) {
+    const asset = await this.getAssetById(assetId, schoolId);
+    const staff = await userRepository.findStaff({ schoolId, locationId: asset.current_location_id,
+      status: 'ACTIVE' });
+    return staff.map(person => ({ id: person.id, first_name: person.first_name,
+      last_name: person.last_name, username: person.username }));
+  }
+
   async assignAsset(
     schoolId: string,
     data: {
@@ -315,6 +324,10 @@ export class AssetService {
       assigned_by?: string;
     }, insideMemory = false): Promise<AssetAssignment> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.assignAsset(schoolId, data, true));
+    const recipients = await this.getAssignmentRecipients(schoolId, data.asset_id);
+    if (!recipients.some(person => person.id === data.assigned_to_user_id)) {
+      throw new Error('Asset custodian must be active staff in the asset school and branch');
+    }
     if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('ASSIGN', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 
@@ -417,8 +430,11 @@ export class AssetService {
       moved_by?: string;
     }, insideMemory = false): Promise<AssetMovement> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.transferAsset(schoolId, data, true));
-    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('TRANSFER', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
+    if (asset.status === 'DISPOSED' || asset.status === 'RETIRED') {
+      throw new Error('Disposed or retired assets cannot be transferred');
+    }
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('TRANSFER', schoolId, data.asset_id, data);
 
     const movement = await this.repo.createMovement({
       school_id: schoolId,
