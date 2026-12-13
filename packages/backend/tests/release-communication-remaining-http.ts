@@ -41,6 +41,16 @@ async function main() {
   const scheduled = await call('/communication/schedule', admin, 'POST', input);
   assert.equal(scheduled.status, 200, JSON.stringify(scheduled.body.error || {}));
   const id = scheduled.body.data.id as string;
+  const createdAt = (await pool.query<{ created_at: Date }>(
+    'SELECT created_at FROM communications WHERE id=$1', [id])).rows[0].created_at;
+  const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(createdAt);
+  const sameDay = await call(`/communication?startDate=${localDay}&endDate=${localDay}&page=1&pageSize=50`, admin);
+  assert.equal(sameDay.status, 200);
+  assert.ok(sameDay.body.data.some((row: any) => row.id === id), 'Date-only end must include the whole Indonesian day');
+  const previousDay = new Date(Date.parse(`${localDay}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  const previous = await call(`/communication?startDate=${previousDay}&endDate=${previousDay}&page=1&pageSize=50`, admin);
+  assert.equal(previous.status, 200);
+  assert.ok(!previous.body.data.some((row: any) => row.id === id));
   const search = await call(`/communication?search=${tag}&status=SCHEDULED&page=1&pageSize=5`, admin);
   assert.equal(search.status, 200);
   assert.ok(search.body.data.some((row: any) => row.id === id));
@@ -65,6 +75,6 @@ async function main() {
   assert.ok(!inbox.body.data.some((row: any) => row.communication_id === id));
   assert.equal((await call('/communication/inbox/me?readStatus=UNREAD', parent)).status, 200);
   console.log(JSON.stringify({ schedule: true, cancel: true, duplicateDraftEditDelete: true,
-    searchAndPagination: true, inboxUnread: true, pgReadback: true, roleDenied: true, tenantDenied: true }));
+    searchAndPagination: true, inclusiveCalendarDay: true, inboxUnread: true, pgReadback: true, roleDenied: true, tenantDenied: true }));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => pool.end());

@@ -1,0 +1,9 @@
+# Checkpoint 78 — komunikasi, tanggal riwayat, dan inbox wali
+
+13 Desember 2026. Melanjutkan `e46cb68` pada `fix/first-customer-uat-corrective`. PostgreSQL disposable `127.0.0.1:55439/madrasaqu_corrective_057_clean`, backend test port 4000, dan Vite port 5179 aktif kembali; fixture/password tetap di `/private/tmp`, di luar Git. File modified/untracked owner dan Antigravity tidak disentuh.
+
+Browser non-Demo admin DPA membuktikan pencarian `D8255A77`, filter Cancelled/Notice, duplikasi pesan menjadi DRAFT dan penghapusan draft fixture. Saat tanggal awal/akhir sama-sama 12 Desember, riwayat sebelumnya kosong walau pesan 12 Desember tampil tanpa filter. Akar masalah: `endDate` date-only dibandingkan dengan timestamp pukul 00:00 hari itu. Repository kini menerjemahkan tanggal kalender menjadi batas WIB awal hari dan batas eksklusif awal hari berikutnya untuk PostgreSQL, Supabase, dan memory; timestamp lengkap tetap memakai semantik sebelumnya. Setelah backend restart dan login ulang, browser menampilkan pesan 12 Desember. `release-communication-remaining-http.ts` menambah cek hari yang sama dan hari sebelumnya pada PostgreSQL disposable: PASS. `npm run build:backend`: PASS.
+
+Browser login wali fiktif DPA menampilkan satu pesan `QA Parent 1C113129` READ/ACKNOWLEDGED. Filter Unread kosong, filter Acknowledged menampilkan pesan, dan refresh tetap mempertahankan status. Tes API/PG hubungan wali dan isolasi tenant pada checkpoint sebelumnya tetap menjadi bukti terpisah. Matriks 56 halaman diperbarui pada halaman 17 dan 19; hitungan status keseluruhan tetap 13 PASS, 42 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional.
+
+Berikutnya: lanjutkan kelompok komunikasi pada browser penjadwalan/batal dan variasi role/dasbor yang masih terbuka; lalu transportasi. Kanal SMS/email/WhatsApp memerlukan provider eksternal dan tidak diklaim lulus. Jangan ulang Storage staging, koreksi FK, atau backup historis. Tidak ada push, deployment, atau mutasi production.

@@ -47,6 +47,21 @@ export interface CommunicationFilters {
   endDate?: string;
 }
 
+// Date inputs represent Indonesian calendar days, while timestamp inputs keep
+// their exact boundary. Use an exclusive next-day bound to include all hours.
+function communicationDateBounds(filters?: CommunicationFilters) {
+  const isDay = (value?: string) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const nextDay = (day: string) => {
+    const [year, month, date] = day.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, date + 1)).toISOString().slice(0, 10);
+  };
+  return {
+    start: isDay(filters?.startDate) ? `${filters!.startDate}T00:00:00+07:00` : filters?.startDate,
+    end: isDay(filters?.endDate) ? `${nextDay(filters!.endDate!)}T00:00:00+07:00` : filters?.endDate,
+    endExclusive: isDay(filters?.endDate),
+  };
+}
+
 export interface ResolvedRecipient {
   userId: string;
   name: string;
@@ -77,6 +92,7 @@ export class CommunicationRepository {
     limit: number = 50,
     offset: number = 0
   ): Promise<{ data: Communication[]; total: number }> {
+    const dateBounds = communicationDateBounds(filters);
     if (this.pg) {
       const params: any[] = [schoolId];
       let where = 'school_id = $1 AND deleted_at IS NULL';
@@ -105,13 +121,13 @@ export class CommunicationRepository {
         const idx = params.length;
         where += ` AND (title ILIKE $${idx} OR message ILIKE $${idx})`;
       }
-      if (filters?.startDate) {
-        params.push(filters.startDate);
+      if (dateBounds.start) {
+        params.push(dateBounds.start);
         where += ` AND created_at >= $${params.length}::timestamptz`;
       }
-      if (filters?.endDate) {
-        params.push(filters.endDate);
-        where += ` AND created_at <= $${params.length}::timestamptz`;
+      if (dateBounds.end) {
+        params.push(dateBounds.end);
+        where += ` AND created_at ${dateBounds.endExclusive ? '<' : '<='} $${params.length}::timestamptz`;
       }
       const limitIdx = params.length + 1;
       const offsetIdx = params.length + 2;
@@ -158,11 +174,11 @@ export class CommunicationRepository {
         if (filters?.search) {
           q = q.or(`title.ilike.%${filters.search}%,message.ilike.%${filters.search}%`);
         }
-        if (filters?.startDate) {
-          q = q.gte('created_at', filters.startDate);
+        if (dateBounds.start) {
+          q = q.gte('created_at', dateBounds.start);
         }
-        if (filters?.endDate) {
-          q = q.lte('created_at', filters.endDate);
+        if (dateBounds.end) {
+          q = dateBounds.endExclusive ? q.lt('created_at', dateBounds.end) : q.lte('created_at', dateBounds.end);
         }
 
         q = q.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
@@ -192,8 +208,10 @@ export class CommunicationRepository {
           const matchMsg = (row.message || '').toLowerCase().includes(s);
           if (!matchTitle && !matchMsg) return false;
         }
-        if (filters?.startDate && new Date(row.created_at) < new Date(filters.startDate)) return false;
-        if (filters?.endDate && new Date(row.created_at) > new Date(filters.endDate)) return false;
+        if (dateBounds.start && new Date(row.created_at) < new Date(dateBounds.start)) return false;
+        if (dateBounds.end && (dateBounds.endExclusive
+          ? new Date(row.created_at) >= new Date(dateBounds.end)
+          : new Date(row.created_at) > new Date(dateBounds.end))) return false;
         return true;
       });
 
