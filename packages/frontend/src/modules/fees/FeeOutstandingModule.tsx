@@ -63,6 +63,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [sections, setSections] = useState<SectionItem[]>([]);
   const [classSections, setClassSections] = useState<AcademicClassSection[]>([]);
+  const [ledgerError, setLedgerError] = useState(false);
 
   // Filter state
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
@@ -184,7 +185,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
 
         const existing = studentMap.get(d.student_user_id) || {
           student_user_id: d.student_user_id,
-          student_name: d.student?.full_name || d.student?.first_name || 'Student',
+          student_name: d.student?.full_name || [d.student?.first_name, d.student?.last_name].filter(Boolean).join(' ') || 'Student',
           admission_number: d.admission_number,
           roll_number: d.roll_number,
           class_name: d.class?.name || 'Class',
@@ -245,6 +246,8 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
 
   const handleOpenLedger = async (student: StudentDuesSummary) => {
     setSelectedStudentForLedger(student);
+    setLedgerItems([]);
+    setLedgerError(false);
     setIsLedgerOpen(true);
     try {
       setLoadingLedger(true);
@@ -252,6 +255,7 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
       setLedgerItems(items || []);
     } catch (err) {
       console.error('[FeeOutstandingModule] Error loading student ledger:', err);
+      setLedgerError(true);
     } finally {
       setLoadingLedger(false);
     }
@@ -502,6 +506,12 @@ export const FeeOutstandingModule: React.FC<FeeOutstandingModuleProps> = () => {
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                         Memuat buku besar keuangan...
+                      </td>
+                    </tr>
+                  ) : ledgerError ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-red-600">
+                        Catatan biaya gagal dimuat. Silakan coba lagi.
                       </td>
                     </tr>
                   ) : ledgerItems.length === 0 ? (

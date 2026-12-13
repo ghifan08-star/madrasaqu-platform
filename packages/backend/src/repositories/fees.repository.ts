@@ -39,6 +39,11 @@ export interface FeeHeadFilters {
   search?: string;
 }
 
+// PostgreSQL returns TIMESTAMPTZ as Date; PostgREST and Demo return strings.
+function feeLedgerDate(value: Date | string): string {
+  return (value instanceof Date ? value.toISOString() : value).slice(0, 10);
+}
+
 export interface FeeStructureFilters {
   academicSessionId?: string;
   locationId?: string;
@@ -1713,7 +1718,7 @@ export class FeesRepository {
     for (const adj of adjustments) {
       if (adj.status === 'APPROVED') {
         rawItems.push({
-          date: adj.approved_at ? adj.approved_at.split('T')[0] : adj.created_at.split('T')[0],
+          date: feeLedgerDate(adj.approved_at || adj.created_at),
           type: adj.adjustment_type === 'WAIVER' ? 'WAIVER' : 'DISCOUNT',
           reference_no: `ADJ-${adj.id.slice(0, 8).toUpperCase()}`,
           description: `${adj.adjustment_type}: ${adj.reason}`,
@@ -1725,7 +1730,8 @@ export class FeesRepository {
 
     // Payments reduce receivable (Credit)
     for (const p of payments) {
-      if (p.status === 'SUCCESS' || p.status === 'PARTIALLY_REFUNDED') {
+      // A fully refunded payment still happened; the refund is a separate debit.
+      if (p.status === 'SUCCESS' || p.status === 'PARTIALLY_REFUNDED' || p.status === 'REFUNDED') {
         rawItems.push({
           date: p.payment_date,
           type: 'PAYMENT',
