@@ -77,7 +77,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
   const [formLocationId, setFormLocationId] = useState<string>('');
   const [formCustomerType, setFormCustomerType] = useState<SalesOrderCustomerType>('STUDENT');
   const [formCustomerName, setFormCustomerName] = useState<string>('');
-  const [formPaymentStatus, setFormPaymentStatus] = useState<SalesOrderPaymentStatus>('PAID');
+  const [formPaymentStatus, setFormPaymentStatus] = useState<SalesOrderPaymentStatus>('PENDING');
   const [formOrderDate, setFormOrderDate] = useState<string>('');
   const [formNotes, setFormNotes] = useState<string>('');
   const [formLines, setFormLines] = useState<SOLineForm[]>([]);
@@ -167,7 +167,7 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
     setFormLocationId(loc);
     setFormCustomerType('STUDENT');
     setFormCustomerName('');
-    setFormPaymentStatus('PAID');
+    setFormPaymentStatus('PENDING');
     setFormOrderDate(new Date().toISOString().split('T')[0]);
     setFormNotes('');
     setFormLines([

@@ -346,12 +346,17 @@ export const PurchaseOrdersModule: React.FC<{ tabId?: string }> = () => {
             <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button variant="primary" size="sm" onClick={openCreateModal}>
+          <Button variant="primary" size="sm" onClick={openCreateModal}
+            disabled={loading || vendors.length === 0 || skus.length === 0 || locations.length === 0}>
             <Plus className="w-4 h-4 mr-1" />
             Buat Pesanan Pembelian
           </Button>
         </div>
       </div>
+
+      {!loading && vendors.length === 0 && (
+        <p className="text-xs text-amber-700">Tambahkan pemasok aktif, lalu pilih Refresh sebelum membuat pesanan.</p>
+      )}
 
       {successMsg && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center gap-2">

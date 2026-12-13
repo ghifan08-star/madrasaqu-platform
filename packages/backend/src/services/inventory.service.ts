@@ -10,6 +10,7 @@
 
 import { getMemoryDbClient, isPostgresDatabaseActive, isSupabaseDatabaseActive } from '../db/client.js';
 import { inventoryRepository } from '../repositories/inventory.repository.js';
+import { userRepository } from '../repositories/user.repository.js';
 import {
   InventoryCategory,
   InventorySubcategory,
@@ -601,6 +602,9 @@ export class InventoryService {
     if (!data.customer_name || !data.items || data.items.length === 0) {
       throw new Error('Customer name and at least one line item are required');
     }
+    if (data.customer_id && !await userRepository.findById(data.customer_id, schoolId)) {
+      throw new Error('Customer does not belong to this school');
+    }
 
     const year = new Date().getFullYear();
     const randomHex = Math.floor(100000 + Math.random() * 900000);
@@ -752,6 +756,9 @@ export class InventoryService {
   ): Promise<InventoryStockOut> {
     if (!data.items || data.items.length === 0) throw new Error('At least one item is required for Stock Out');
     if (data.items.some(i => !Number.isFinite(i.quantity) || i.quantity <= 0 || (i.unit_price !== undefined && (!Number.isFinite(i.unit_price) || i.unit_price < 0)))) throw new Error('Invalid stock-out quantity or price');
+    if (data.issued_to_id && !await userRepository.findById(data.issued_to_id, schoolId)) {
+      throw new Error('Recipient does not belong to this school');
+    }
 
     const year = new Date().getFullYear();
     const randomHex = Math.floor(100000 + Math.random() * 900000);
