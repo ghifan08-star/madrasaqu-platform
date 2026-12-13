@@ -1,0 +1,5 @@
+# Checkpoint 82 — master inventaris 27–30
+
+13 Desember 2026, dari checkpoint `afa06b6`. Backend dan frontend lokal menggunakan PostgreSQL disposable pada port 55439. Empat halaman master inventaris 27–30 diuji melalui browser non-Demo. Masing-masing fixture existing diubah nama dan dicari kembali; subkategori juga difilter memakai kategori induknya. Empat fixture baru khusus pengujian arsip dibuat lalu dihapus melalui dialog UI. PostgreSQL langsung membaca nama baru yang aktif serta `deleted_at IS NOT NULL` untuk masing-masing arsip; relasi parent subkategori tetap sah. Tes API lifecycle, Student 403 dan tenant asing dari checkpoint sebelumnya tetap menjadi bukti otorisasi, tanpa pengulangan identik.
+
+Matriks kini 27 PASS, 28 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional. Dari inventaris 80 operasi/skenario bernama, 58 masih terbuka. Berikutnya selesaikan halaman 31–35 dalam kelompok inventaris/pengadaan, lalu pindah ke aset. Tidak ada perubahan production, push, merge, deployment, atau pembersihan file owner/Antigravity.
