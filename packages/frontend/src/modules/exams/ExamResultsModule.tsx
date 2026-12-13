@@ -215,7 +215,12 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
     if (onNavigate) {
       onNavigate('report-cards');
     } else {
-      openTab('report-cards', 'Report Cards', 'FileText');
+      openTab('report-cards', 'Report Cards', 'FileText', {
+        sessionId: selectedSessionId,
+        examId: selectedExamId,
+        classId: selectedClassId,
+        sectionId: selectedSectionId,
+      });
     }
   };
 

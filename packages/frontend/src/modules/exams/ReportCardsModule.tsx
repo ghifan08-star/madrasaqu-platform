@@ -38,9 +38,10 @@ interface ReportCardsModuleProps {
   onNavigate?: (moduleKey: string) => void;
 }
 
-export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate }) => {
+export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onNavigate }) => {
   const { activeBranch } = useAuth();
-  const { openTab } = useWorkspace();
+  const { openTab, tabs } = useWorkspace();
+  const navigation = tabs.find(tab => tab.id === tabId)?.params;
 
   // Filters
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -50,10 +51,10 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
   const [classSections, setClassSections] = useState<AcademicClassSection[]>([]);
   const [students, setStudents] = useState<StudentAcademicEnrollment[]>([]);
 
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
-  const [selectedExamId, setSelectedExamId] = useState<string>('');
-  const [selectedClassId, setSelectedClassId] = useState<string>('');
-  const [selectedSectionId, setSelectedSectionId] = useState<string>('');
+  const [selectedSessionId, setSelectedSessionId] = useState<string>(navigation?.sessionId || '');
+  const [selectedExamId, setSelectedExamId] = useState<string>(navigation?.examId || '');
+  const [selectedClassId, setSelectedClassId] = useState<string>(navigation?.classId || '');
+  const [selectedSectionId, setSelectedSectionId] = useState<string>(navigation?.sectionId || '');
   const [selectedStudentUserId, setSelectedStudentUserId] = useState<string>('');
 
   // Report Card Payload
@@ -77,9 +78,9 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ onNavigate
         setExams(examsRes || []);
 
         const activeSess = sessRes?.find((s) => s.status === 'ACTIVE') || sessRes?.[0];
-        if (activeSess) setSelectedSessionId(activeSess.id);
+        if (activeSess && !navigation?.sessionId) setSelectedSessionId(activeSess.id);
 
-        if (examsRes && examsRes.length > 0) {
+        if (examsRes && examsRes.length > 0 && !navigation?.examId) {
           setSelectedExamId(examsRes[0].id);
         }
       } catch (err) {

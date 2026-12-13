@@ -43,11 +43,11 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
   const [recentExams, setRecentExams] = useState<ExamMaster[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const navigateTo = (moduleKey: string, title: string, icon: string) => {
+  const navigateTo = (moduleKey: string, title: string, icon: string, params?: Record<string, string>) => {
     if (onNavigate) {
       onNavigate(moduleKey);
     } else {
-      openTab(moduleKey, title, icon);
+      openTab(moduleKey, title, icon, params);
     }
   };
 
@@ -396,7 +396,10 @@ export const ExamDashboardModule: React.FC<ExamDashboardModuleProps> = ({ onNavi
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => navigateTo('report-cards', 'Report Cards', 'FileText')}
+                            onClick={() => navigateTo('report-cards', 'Report Cards', 'FileText', {
+                              sessionId: selectedSessionId,
+                              examId: ex.id,
+                            })}
                             className="h-7 text-[11px] text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100"
                           >
                             Rapor
