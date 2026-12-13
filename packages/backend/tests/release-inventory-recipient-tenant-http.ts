@@ -45,6 +45,11 @@ async function main() {
   const sku = (await pool.query<{ id: string }>('SELECT id FROM skus WHERE school_id=$1 LIMIT 1',
     [ownMe.school_id])).rows[0];
   assert.ok(location && sku);
+  const recipients = await call(`/inventory/stock-out/recipients?location_id=${location.id}&type=STUDENT`, admin);
+  assert.equal(recipients.status, 200, JSON.stringify(recipients.body));
+  assert.ok(Array.isArray(recipients.body.data));
+  assert.ok(recipients.body.data.every((person: any) => person.id && person.name && !person.email && !person.password_hash));
+  assert.equal((await call(`/inventory/stock-out/recipients?location_id=${location.id}&type=STUDENT`, student)).status, 403);
   const before = await pool.query<{ count: string }>('SELECT count(*) FROM inventory_stock_out WHERE school_id=$1',
     [ownMe.school_id]);
   const deniedIssue = await call('/inventory/stock-out', admin, { location_id: location.id,
@@ -61,9 +66,13 @@ async function main() {
   const otherBranch = (await pool.query<{ id: string }>(
     "SELECT id FROM locations WHERE school_id=$1 AND location_code='NOI-EXT'", [ownMe.school_id])).rows[0];
   assert.ok(otherBranch);
+  assert.equal((await call(`/inventory/stock-out/recipients?location_id=${otherBranch.id}&type=STUDENT`, branch)).status, 403);
+  assert.equal((await call('/inventory/stock-out', branch, { location_id: otherBranch.id,
+    issued_to_type: 'GENERAL', items: [{ sku_id: sku.id, quantity: 1, unit_price: 1000 }] })).status, 403);
   assert.equal((await call('/inventory/ledger', student)).status, 403);
   assert.equal((await call(`/inventory/ledger?location_id=${otherBranch.id}`, branch)).status, 403);
   console.log(JSON.stringify({ foreignRecipientDenied: true, foreignCustomerDenied: true,
-    rejectedIssueDidNotMutate: true, ledgerStudentDenied: true, ledgerOtherBranchDenied: true }));
+    rejectedIssueDidNotMutate: true, ledgerStudentDenied: true, ledgerOtherBranchDenied: true,
+    recipientListSanitized: true, recipientListBranchScoped: true, stockOutBranchMutationDenied: true }));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => pool.end());

@@ -12,13 +12,18 @@ Branch `fix/first-customer-uat-corrective`; checkpoint ini melanjutkan `82-inven
 
 Satu percobaan awal tes negatif keliru memakai ID kosong dari bentuk respons `/auth/me` sehingga sempat membuat stock-out fixture `ISS-2026-876523`. Setelah identitas fixture diperbaiki, transaksi percobaan itu dibatalkan **hanya pada database disposable** dengan transaksi lokal bersyarat: satu baris saldo dikembalikan 9→10, satu ledger dan satu header fixture dihapus. PostgreSQL memverifikasi header 0, ledger fixture pagination 0, saldo SKU terkait 10. Tidak ada data pelanggan atau production yang disentuh.
 
-Matriks 56 halaman sekarang: 30 PASS, 25 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional; 50 operasi/skenario bernama masih terbuka. Baris 31, 33, 34 sekarang PASS. Baris 32 dan 35 tetap PARTIAL secara jujur.
+Checkpoint awal `2d0dae7`: matriks 30 PASS, 25 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional; 50 operasi/skenario bernama terbuka. Baris 31, 33, 34 PASS. Baris 32 dan 35 saat itu PARTIAL.
+
+## Lanjutan setelah checkpoint awal
+
+- Halaman 32: `GET /inventory/stock-out/recipients` yang memerlukan `inventory.stock.manage` mengembalikan ID/nama/username siswa atau pegawai aktif pada cabang sah. Form mengharuskan pemilihan penerima personal dan menyimpan `issued_to_id`; default General tidak mengklaim penerima personal. Service memvalidasi jenis, tenant, cabang, dan keaktifan penerima sebelum mutasi. Readback PostgreSQL serta browser setelah login ulang membuktikan `ISS-2026-439118` untuk CalonQA (siswa) dan `ISS-2026-932262` untuk Release QA (pegawai), masing-masing ledger −1 dan nama ditampilkan pada detail. Student/selector cabang asing/POST cabang asing ditolak 403; UUID tenant asing ditolak 400. Backend/frontend build dan tes `release-inventory-recipient-tenant-http.ts` PASS. Baris 32 kini PASS.
+- Halaman 35: browser membuat SO `SO-2026-544912` lalu membatalkannya. PostgreSQL membaca CANCELLED/PENDING dan 0 ledger untuk SO tersebut. Baris 35 tetap PARTIAL karena penerimaan pembayaran dan retur tidak ada sebagai workflow existing; pemilihan status PAID manual tidak membuktikan pembayaran.
+- Matriks terkini: **31 PASS, 24 PARTIAL, 0 FAIL, 1 BLOCKED; 47 operasi/skenario bernama terbuka**. Tidak ada perubahan production.
 
 ## Lanjutan tetap
 
-1. Halaman 32: pilih dan simpan penerima siswa/pegawai yang sah secara terstruktur dengan scope tenant/cabang. Form saat ini hanya memilih *jenis* dan tidak mengisi `issued_to_id`. Jangan mengklaim penyerahan ke orang tertentu dari data tersebut.
-2. Halaman 35: uji pembatalan SO lewat browser. Status PAID sekarang pilihan manual tanpa bukti pembayaran/kuitansi; penerimaan kas dan retur belum tersedia sebagai operasi existing. Jangan menandainya sebagai kasir pembayaran lengkap tanpa keputusan produk dan pengujian.
-3. Teruskan kelompok aset 36–42, perpustakaan 43–50, settings/permission/portal/SaaS 51–56, dan baris PARTIAL lain pada matriks. Uji operasi bernama yang belum selesai, bukan ulangi PASS.
-4. Setelah pekerjaan lokal selesai, jalankan regression penuh, perbarui laporan serta handover Antigravity. Koreksi FK, Storage utama, migration dan deployment production tetap tahap terpisah dengan persetujuan owner.
+1. Halaman 35: Status PAID masih pilihan manual tanpa bukti pembayaran/kuitansi; penerimaan kas dan retur tidak tersedia sebagai operasi existing. Jangan menandainya sebagai kasir pembayaran lengkap tanpa keputusan produk dan pengujian.
+2. Teruskan kelompok aset 36–42, perpustakaan 43–50, settings/permission/portal/SaaS 51–56, dan baris PARTIAL lain pada matriks. Uji operasi bernama yang belum selesai, bukan ulangi PASS.
+3. Setelah pekerjaan lokal selesai, jalankan regression penuh, perbarui laporan serta handover Antigravity. Koreksi FK, Storage utama, migration dan deployment production tetap tahap terpisah dengan persetujuan owner.
 
 Perubahan owner/Antigravity yang sudah kotor sebelum checkpoint sengaja tidak disentuh atau di-stage. Tidak ada secret dalam dokumen ini.

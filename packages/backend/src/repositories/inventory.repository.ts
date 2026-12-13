@@ -2619,6 +2619,10 @@ export class InventoryRepository {
                 TO_CHAR(so.issue_date, 'YYYY-MM-DD') AS issue_date,
                 so.issued_to_type, so.issued_to_id, so.notes, so.created_by, so.created_at,
                 row_to_json(loc.*) AS location,
+                CASE WHEN recipient.id IS NULL THEN NULL ELSE json_build_object(
+                  'id', recipient.id, 'first_name', recipient.first_name,
+                  'last_name', recipient.last_name
+                ) END AS issued_to_user,
                 COALESCE(
                   (SELECT json_agg(
                     json_build_object(
@@ -2643,6 +2647,7 @@ export class InventoryRepository {
                 ) AS items
          FROM inventory_stock_out so
          LEFT JOIN locations loc ON loc.id = so.location_id
+         LEFT JOIN users recipient ON recipient.id = so.issued_to_id AND recipient.school_id = so.school_id
          WHERE ${where}
          ORDER BY so.created_at DESC`,
         params
@@ -2672,6 +2677,10 @@ export class InventoryRepository {
 
       for (const s of list) {
         s.location = this.mem.findById('locations', s.location_id) as Location;
+        if (s.issued_to_id) {
+          const person = this.mem.findById('users', s.issued_to_id) as User | null;
+          if (person?.school_id === schoolId) s.issued_to_user = person;
+        }
         const details = this.mem.findAll('inventory_stock_out_details', (d: InventoryStockOutDetail) => d.stock_out_id === s.id);
         for (const it of details) {
           it.sku = this.mem.findById('skus', it.sku_id) as SKU;

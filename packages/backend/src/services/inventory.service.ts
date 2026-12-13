@@ -741,6 +741,17 @@ export class InventoryService {
     return inventoryRepository.getStockIns(schoolId, locationId);
   }
 
+  async getStockOutRecipients(schoolId: string, locationId: string, type: 'STUDENT' | 'STAFF') {
+    const people = type === 'STUDENT'
+      ? await userRepository.findStudents({ schoolId, locationId, status: 'ACTIVE' })
+      : await userRepository.findStaff({ schoolId, locationId, status: 'ACTIVE' });
+    return people.map(person => ({
+      id: person.id,
+      name: [person.first_name, person.last_name].filter(Boolean).join(' '),
+      username: person.username,
+    }));
+  }
+
   async createStockOut(
     schoolId: string,
     locationId: string,
@@ -756,8 +767,15 @@ export class InventoryService {
   ): Promise<InventoryStockOut> {
     if (!data.items || data.items.length === 0) throw new Error('At least one item is required for Stock Out');
     if (data.items.some(i => !Number.isFinite(i.quantity) || i.quantity <= 0 || (i.unit_price !== undefined && (!Number.isFinite(i.unit_price) || i.unit_price < 0)))) throw new Error('Invalid stock-out quantity or price');
-    if (data.issued_to_id && !await userRepository.findById(data.issued_to_id, schoolId)) {
-      throw new Error('Recipient does not belong to this school');
+    if (data.issued_to_id) {
+      const recipientType = data.issued_to_type;
+      if (recipientType !== 'STUDENT' && recipientType !== 'STAFF') {
+        throw new Error('A person recipient requires student or staff type');
+      }
+      const eligible = await this.getStockOutRecipients(schoolId, locationId, recipientType);
+      if (!eligible.some(person => person.id === data.issued_to_id)) {
+        throw new Error('Recipient does not belong to this school and branch');
+      }
     }
 
     const year = new Date().getFullYear();

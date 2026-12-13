@@ -55,7 +55,11 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
   // Create Modal
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
   const [formLocationId, setFormLocationId] = useState<string>('');
-  const [formIssuedToType, setFormIssuedToType] = useState<string>('STUDENT');
+  const [formIssuedToType, setFormIssuedToType] = useState<string>('GENERAL');
+  const [formRecipientId, setFormRecipientId] = useState<string>('');
+  const [recipients, setRecipients] = useState<Array<{ id: string; name: string; username: string }>>([]);
+  const [recipientsLoading, setRecipientsLoading] = useState<boolean>(false);
+  const [recipientError, setRecipientError] = useState<string>('');
   const [formIssueDate, setFormIssueDate] = useState<string>('');
   const [formNotes, setFormNotes] = useState<string>('');
   const [formLines, setFormLines] = useState<StockOutLineForm[]>([]);
@@ -66,6 +70,23 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
   useEffect(() => {
     loadData();
   }, [selectedLocation]);
+
+  useEffect(() => {
+    if (!isCreateOpen || !formLocationId || !['STUDENT', 'STAFF'].includes(formIssuedToType)) {
+      setRecipients([]);
+      setRecipientError('');
+      return;
+    }
+    let current = true;
+    setRecipientsLoading(true);
+    setRecipientError('');
+    api.get<Array<{ id: string; name: string; username: string }>>('/inventory/stock-out/recipients', {
+      location_id: formLocationId, type: formIssuedToType,
+    }).then(data => { if (current) setRecipients(data || []); })
+      .catch(() => { if (current) { setRecipients([]); setRecipientError('Daftar penerima gagal dimuat. Coba lagi.'); } })
+      .finally(() => { if (current) setRecipientsLoading(false); });
+    return () => { current = false; };
+  }, [isCreateOpen, formLocationId, formIssuedToType]);
 
   const loadData = async () => {
     try {
@@ -103,7 +124,8 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
       ? selectedLocation
       : (activeLocs[0]?.id || locations[0]?.id || '');
     setFormLocationId(loc);
-    setFormIssuedToType('STUDENT');
+    setFormIssuedToType('GENERAL');
+    setFormRecipientId('');
     setFormIssueDate(new Date().toISOString().split('T')[0]);
     setFormNotes('');
     setFormLines([
@@ -160,6 +182,11 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
         setErrorMsg('Please select an issuing branch / warehouse');
         return;
       }
+      if (['STUDENT', 'STAFF'].includes(formIssuedToType) &&
+        (!formRecipientId || !recipients.some(person => person.id === formRecipientId))) {
+        setErrorMsg('Pilih penerima dari cabang yang sah sebelum menyimpan.');
+        return;
+      }
 
       if (formLines.length === 0) {
         setErrorMsg('Please add at least one line item to issue');
@@ -189,6 +216,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
       await api.post('/inventory/stock-out', {
         location_id: formLocationId,
         issued_to_type: formIssuedToType || undefined,
+        issued_to_id: formRecipientId || undefined,
         issue_date: formIssueDate || undefined,
         notes: formNotes || undefined,
         items: formLines.map(l => ({
@@ -369,7 +397,7 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
               </label>
               <Select
                 value={formLocationId}
-                onChange={e => setFormLocationId(e.target.value)}
+                onChange={e => { setFormLocationId(e.target.value); setFormRecipientId(''); }}
                 options={getLocationSelectOptions(locations, { activeOnly: true })}
                 required
               />
@@ -380,16 +408,35 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
               </label>
               <Select
                 value={formIssuedToType}
-                onChange={e => setFormIssuedToType(e.target.value)}
+                onChange={e => { setFormIssuedToType(e.target.value); setFormRecipientId(''); }}
                 options={[
+                  { value: 'GENERAL', label: 'General Internal Consumption' },
                   { value: 'STUDENT', label: 'Student' },
                   { value: 'STAFF', label: 'Staff Member / Teacher' },
                   { value: 'DEPARTMENT', label: 'School Department' },
-                  { value: 'GENERAL', label: 'General Internal Consumption' },
                 ]}
               />
             </div>
           </div>
+
+          {['STUDENT', 'STAFF'].includes(formIssuedToType) && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Penerima di cabang ini *</label>
+              <Select
+                value={formRecipientId}
+                onChange={e => setFormRecipientId(e.target.value)}
+                options={[
+                  { value: '', label: recipientsLoading ? 'Memuat penerima...' : 'Pilih penerima' },
+                  ...recipients.map(person => ({ value: person.id, label: `${person.name} (${person.username})` })),
+                ]}
+                disabled={recipientsLoading || Boolean(recipientError)}
+                required
+              />
+              {recipientError && <p className="text-xs text-rose-600 mt-1">{recipientError}</p>}
+              {!recipientsLoading && !recipientError && recipients.length === 0 &&
+                <p className="text-xs text-amber-700 mt-1">Tidak ada penerima aktif pada cabang ini.</p>}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -552,6 +599,16 @@ export const StockOutModule: React.FC<{ tabId?: string }> = () => {
                 <span className="text-slate-400 block">Recipient Type:</span>
                 <span className="font-semibold text-slate-900">{viewingIssue.issued_to_type || 'General'}</span>
               </div>
+              {viewingIssue.issued_to_id && (
+                <div>
+                  <span className="text-slate-400 block">Penerima:</span>
+                  <span className="font-semibold text-slate-900">
+                    {viewingIssue.issued_to_user
+                      ? [viewingIssue.issued_to_user.first_name, viewingIssue.issued_to_user.last_name].filter(Boolean).join(' ')
+                      : viewingIssue.issued_to_id}
+                  </span>
+                </div>
+              )}
               <div>
                 <span className="text-slate-400 block">Tanggal Pengeluaran:</span>
                 <span className="font-semibold text-slate-900">{formatIndonesianDate(viewingIssue.issue_date)}</span>

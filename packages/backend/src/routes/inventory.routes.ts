@@ -36,6 +36,25 @@ function inventoryLocationScope(codes: string[]) {
   };
 }
 
+function inventoryBodyLocationScope(code: string) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const context = req.userContext!;
+    if (context.is_super_admin) { next(); return; }
+    const permission = context.permissions.find(p => p.code === code);
+    if (!permission) { res.status(403).json({ success: false }); return; }
+    if (['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(permission.scope_code)) { next(); return; }
+    const allowed = permission.scope_code === 'ONE_LOCATION'
+      ? [context.active_location_id].filter((id): id is string => Boolean(id))
+      : permission.scope_code === 'SELECTED_LOCATIONS' ? context.permitted_location_ids : [];
+    if (typeof req.body?.location_id !== 'string' || !allowed.includes(req.body.location_id)) {
+      res.status(403).json({ success: false,
+        error: { code: 'DATA_SCOPE_VIOLATION', message: 'A permitted branch is required' } });
+      return;
+    }
+    next();
+  };
+}
+
 // Helper for single request param
 function getParam(req: Request, key: string): string {
   const val = req.params[key];
@@ -1115,6 +1134,26 @@ inventoryRouter.post(
 );
 
 inventoryRouter.get(
+  '/stock-out/recipients',
+  requirePermission('inventory.stock.manage'),
+  inventoryLocationScope(['inventory.stock.manage']),
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const parsed = z.object({
+        location_id: z.string().uuid(),
+        type: z.enum(['STUDENT', 'STAFF']),
+      }).parse(req.query);
+      const data = await inventoryService.getStockOutRecipients(
+        req.userContext!.school_id!, parsed.location_id, parsed.type
+      );
+      res.json({ success: true, data });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: { message: err.message } });
+    }
+  }
+);
+
+inventoryRouter.get(
   '/stock-out',
   requirePermission(['inventory.stock.manage', 'inventory.stock.view']),
   inventoryLocationScope(['inventory.stock.manage', 'inventory.stock.view']),
@@ -1133,6 +1172,7 @@ inventoryRouter.get(
 inventoryRouter.post(
   '/stock-out',
   requirePermission('inventory.stock.manage'),
+  inventoryBodyLocationScope('inventory.stock.manage'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schema = z.object({

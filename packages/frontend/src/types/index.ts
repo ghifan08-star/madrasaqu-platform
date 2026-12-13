@@ -2169,7 +2169,7 @@ export interface InventoryStockOut {
   created_by?: string | null;
   created_at: string;
   so?: SalesOrder;
-  issued_to_user?: { id: string; first_name: string; last_name: string; email: string };
+  issued_to_user?: { id: string; first_name: string; last_name: string; email?: string };
   location?: Location;
   items?: InventoryStockOutDetail[];
 }
