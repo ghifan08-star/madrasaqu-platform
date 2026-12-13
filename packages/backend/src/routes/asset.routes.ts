@@ -640,6 +640,19 @@ const DisposeAssetSchema = z.object({
   remarks: z.string().optional().nullable(),
 });
 
+assetRouter.get(
+  '/disposal-approvers',
+  requirePermission('assets.disposal.manage'),
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const approvers = await assetService.getDisposalApprovers(req.userContext!.school_id!);
+      res.json({ success: true, data: approvers });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: { message: err.message } });
+    }
+  }
+);
+
 assetRouter.post(
   '/disposals',
   requirePermission(['assets.disposal.manage']),

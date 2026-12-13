@@ -492,8 +492,11 @@ export class AssetService {
     }, insideMemory = false
   ): Promise<AssetMaintenance> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.scheduleMaintenance(schoolId, data, true));
-    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_START', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
+    if (asset.status === 'DISPOSED' || asset.status === 'RETIRED') {
+      throw new Error('Disposed or retired assets cannot be serviced');
+    }
+    if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('MAINTAIN_START', schoolId, data.asset_id, data);
 
     const record = await this.repo.createMaintenanceRecord({
       school_id: schoolId,
@@ -570,6 +573,12 @@ export class AssetService {
     return this.repo.getDisposals(schoolId);
   }
 
+  async getDisposalApprovers(schoolId: string) {
+    const staff = await userRepository.findStaff({ schoolId, status: 'ACTIVE' });
+    return staff.map(person => ({ id: person.id, first_name: person.first_name,
+      last_name: person.last_name, username: person.username }));
+  }
+
   async disposeAsset(
     schoolId: string,
     data: {
@@ -584,6 +593,12 @@ export class AssetService {
       created_by?: string;
     }, insideMemory = false): Promise<AssetDisposal> {
     if (!insideMemory && !isPostgresDatabaseActive() && !isSupabaseDatabaseActive()) return getMemoryDbClient().withTransaction(() => this.disposeAsset(schoolId, data, true));
+    if (data.approved_by) {
+      const approvers = await this.getDisposalApprovers(schoolId);
+      if (!approvers.some(person => person.id === data.approved_by)) {
+        throw new Error('Recorded approver must be active school staff');
+      }
+    }
     if (isPostgresDatabaseActive() || isSupabaseDatabaseActive()) return this.repo.executeLifecycle('DISPOSE', schoolId, data.asset_id, data);
     const asset = await this.getAssetById(data.asset_id, schoolId);
 

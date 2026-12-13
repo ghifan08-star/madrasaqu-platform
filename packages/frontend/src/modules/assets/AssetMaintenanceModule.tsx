@@ -67,16 +67,19 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
     loadRecords();
   }, []);
 
-  const loadPrerequisites = async () => {
+  const loadPrerequisites = async (): Promise<Asset[]> => {
     try {
       const [assetsData, vendorsData] = await Promise.all([
         api.get<Asset[]>('/assets/assets'),
         api.get<InventoryVendor[]>('/inventory/vendors').catch(() => []),
       ]);
-      setAssets(assetsData || []);
+      const serviceable = (assetsData || []).filter(asset => asset.status !== 'DISPOSED' && asset.status !== 'RETIRED');
+      setAssets(serviceable);
       setVendors(vendorsData || []);
+      return serviceable;
     } catch (err) {
       console.error('Failed to load assets or vendors', err);
+      return [];
     }
   };
 
@@ -93,8 +96,8 @@ export const AssetMaintenanceModule: React.FC<{ tabId?: string }> = () => {
   };
 
   const handleOpenScheduleModal = async () => {
-    await loadPrerequisites();
-    setSelectedAssetId(assets[0]?.id || '');
+    const serviceable = await loadPrerequisites();
+    setSelectedAssetId(serviceable[0]?.id || '');
     setMaintenanceType('PREVENTIVE');
     setServiceDate(new Date().toISOString().split('T')[0]);
     setVendorId('');

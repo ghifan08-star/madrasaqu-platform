@@ -24,14 +24,16 @@ import { Badge } from '../../components/common/Badge.js';
 import { Modal } from '../../components/common/Modal.js';
 import { api } from '../../api/client.js';
 import { useCurrency } from '../../utils/currency.js';
-import { Asset, AssetDisposal, User } from '../../types/index.js';
+import { Asset, AssetDisposal } from '../../types/index.js';
+
+type ApproverCandidate = { id: string; first_name: string; last_name?: string | null; username: string };
 
 export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
   const { symbol, format } = useCurrency();
 
   const [disposals, setDisposals] = useState<AssetDisposal[]>([]);
   const [eligibleAssets, setEligibleAssets] = useState<Asset[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<ApproverCandidate[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
 
@@ -52,11 +54,11 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
     loadDisposals();
   }, []);
 
-  const loadPrerequisites = async () => {
+  const loadPrerequisites = async (): Promise<Asset[]> => {
     try {
       const [assetsData, usersData] = await Promise.all([
         api.get<Asset[]>('/assets/assets'),
-        api.get<User[]>('/users'),
+        api.get<ApproverCandidate[]>('/assets/disposal-approvers'),
       ]);
       // Filter out already disposed, assigned, or under maintenance assets
       const eligible = (assetsData || []).filter(
@@ -64,8 +66,10 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
       );
       setEligibleAssets(eligible);
       setUsers(usersData || []);
+      return eligible;
     } catch (err) {
       console.error('Failed to load eligible assets or approvers', err);
+      return [];
     }
   };
 
@@ -82,13 +86,13 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
   };
 
   const handleOpenDisposeModal = async () => {
-    await loadPrerequisites();
-    setSelectedAssetId(eligibleAssets[0]?.id || '');
+    const eligible = await loadPrerequisites();
+    setSelectedAssetId(eligible[0]?.id || '');
     setDisposalDate(new Date().toISOString().split('T')[0]);
     setDisposalReason('');
     setDisposalMethod('SCRAP_SALE');
     setDisposalValue('0');
-    setApprovedBy(users[0]?.id || '');
+    setApprovedBy('');
     setRemarks('');
     setDisposeError('');
     setIsDisposeModalOpen(true);
@@ -316,10 +320,10 @@ export const AssetDisposalModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Authorizing Approver</label>
               <Select
-                options={users.map((u) => ({
+                options={[{ value: '', label: 'Penyetuju belum dicatat' }, ...users.map((u) => ({
                   value: u.id,
-                  label: `${u.first_name} ${u.last_name}`,
-                }))}
+                  label: `${u.first_name} ${u.last_name || ''} (${u.username})`.trim(),
+                }))]}
                 value={approvedBy}
                 onChange={(e) => setApprovedBy(e.target.value)}
               />

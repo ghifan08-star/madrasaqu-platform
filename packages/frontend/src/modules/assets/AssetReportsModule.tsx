@@ -41,6 +41,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
   const [selectedLocation, setSelectedLocation] = useState<string>('');
   const [search, setSearch] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string>('');
 
   // Data sets
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -67,6 +68,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
 
   const loadReportData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const [assetsData, asgData, maintData, dispData] = await Promise.all([
         api.get<Asset[]>('/assets/assets', { location_id: selectedLocation || undefined }),
@@ -80,10 +82,33 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       setDisposals(dispData || []);
     } catch (err) {
       console.error('Failed to load asset report datasets', err);
+      setLoadError('Data laporan gagal dimuat. Segarkan sebelum ekspor.');
+      setAssets([]);
+      setAssignments([]);
+      setMaintenance([]);
+      setDisposals([]);
     } finally {
       setLoading(false);
     }
   };
+
+  const term = search.trim().toLowerCase();
+  const matches = (...values: Array<string | null | undefined>) =>
+    !term || values.some(value => (value || '').toLowerCase().includes(term));
+  const visibleAssets = assets.filter(asset => matches(asset.asset_code, asset.asset_name,
+    asset.category?.name, asset.room_number, asset.room));
+  const visibleAssignments = assignments.filter(asg =>
+    (!selectedLocation || asg.location_id === selectedLocation) &&
+    matches(asg.asset?.asset_code, asg.asset?.asset_name,
+      asg.assigned_to_user?.first_name, asg.assigned_to_user?.last_name));
+  const visibleMaintenance = maintenance.filter(record =>
+    (!selectedLocation || record.asset?.current_location_id === selectedLocation) &&
+    matches(record.asset?.asset_code, record.asset?.asset_name,
+      record.issue_description, record.service_provider, record.maintenance_type));
+  const visibleDisposals = disposals.filter(record =>
+    (!selectedLocation || record.asset?.current_location_id === selectedLocation) &&
+    matches(record.asset?.asset_code, record.asset?.asset_name,
+      record.disposal_reason, record.disposal_method));
 
   // CSV Export utility
   const exportToCSV = () => {
@@ -93,7 +118,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
 
     if (activeTab === 'master') {
       headers = ['Asset Code', 'Asset Name', 'Category', 'Branch', 'Room', 'Condition', 'Status', 'Purchase Date', 'Cost', 'Warranty End'];
-      rows = assets.map((a) => [
+      rows = visibleAssets.map((a) => [
         a.asset_code,
         `"${a.asset_name.replace(/"/g, '""')}"`,
         a.category?.name || 'Uncategorized',
@@ -107,7 +132,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
     } else if (activeTab === 'custody') {
       headers = ['Asset Code', 'Asset Name', 'Custodian', 'Email', 'Branch', 'Issue Date', 'Expected Return', 'Condition', 'Status'];
-      rows = assignments.map((asg) => [
+      rows = visibleAssignments.map((asg) => [
         asg.asset?.asset_code || '',
         `"${(asg.asset?.asset_name || '').replace(/"/g, '""')}"`,
         `"${asg.assigned_to_user?.first_name || ''} ${asg.assigned_to_user?.last_name || ''}"`,
@@ -120,7 +145,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
     } else if (activeTab === 'maintenance') {
       headers = ['Asset Code', 'Asset Name', 'Service Type', 'Date', 'Vendor / Technician', 'Issue Description', 'Work Performed', 'Cost', 'Status'];
-      rows = maintenance.map((m) => [
+      rows = visibleMaintenance.map((m) => [
         m.asset?.asset_code || '',
         `"${(m.asset?.asset_name || '').replace(/"/g, '""')}"`,
         m.maintenance_type,
@@ -133,7 +158,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
     } else if (activeTab === 'warranty') {
       headers = ['Asset Code', 'Asset Name', 'Category', 'Branch', 'Vendor', 'Warranty End Date', 'Status'];
-      rows = assets.filter((a) => a.warranty_end_date).map((a) => [
+      rows = visibleAssets.filter((a) => a.warranty_end_date).map((a) => [
         a.asset_code,
         `"${a.asset_name.replace(/"/g, '""')}"`,
         a.category?.name || '',
@@ -144,7 +169,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
     } else if (activeTab === 'disposals') {
       headers = ['Asset Code', 'Asset Name', 'Disposal Date', 'Method', 'Reason', 'Recovery Value', 'Approver'];
-      rows = disposals.map((d) => [
+      rows = visibleDisposals.map((d) => [
         d.asset?.asset_code || '',
         `"${(d.asset?.asset_name || '').replace(/"/g, '""')}"`,
         d.disposal_date,
@@ -155,14 +180,15 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
     }
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const csvUrl = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', csvUrl);
     link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(csvUrl), 60_000);
   };
 
   const locationOptions = getLocationSelectOptions(locations, {
@@ -190,12 +216,14 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
             Refresh
           </Button>
 
-          <Button variant="primary" onClick={exportToCSV}>
+          <Button variant="primary" onClick={exportToCSV} disabled={loading || Boolean(loadError)}>
             <Download className="w-4 h-4 mr-1.5" />
             Ekspor CSV
           </Button>
         </div>
       </div>
+
+      {loadError && <p className="text-sm text-rose-700" role="alert">{loadError}</p>}
 
       {/* Report Selector Tabs */}
       <div className="flex items-center gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
@@ -260,7 +288,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {assets.map((a) => (
+                {visibleAssets.map((a) => (
                   <tr key={a.id} className="hover:bg-gray-50/70">
                     <td className="py-3 px-4 font-mono text-xs font-semibold text-blue-600">{a.asset_code}</td>
                     <td className="py-3 px-4">
@@ -299,7 +327,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {assignments.map((asg) => (
+                {visibleAssignments.map((asg) => (
                   <tr key={asg.id} className="hover:bg-gray-50/70">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-gray-900">{asg.asset?.asset_name}</div>
@@ -342,7 +370,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {maintenance.map((m) => (
+                {visibleMaintenance.map((m) => (
                   <tr key={m.id} className="hover:bg-gray-50/70">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-gray-900">{m.asset?.asset_name}</div>
@@ -378,7 +406,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {assets
+                {visibleAssets
                   .filter((a) => a.warranty_end_date)
                   .map((a) => {
                     const isExpired = new Date(a.warranty_end_date!) < new Date();
@@ -420,7 +448,7 @@ export const AssetReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {disposals.map((d) => (
+                {visibleDisposals.map((d) => (
                   <tr key={d.id} className="hover:bg-gray-50/70">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-gray-900">{d.asset?.asset_name}</div>
