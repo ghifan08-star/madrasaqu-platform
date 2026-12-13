@@ -32,6 +32,7 @@ type ReportTab = 'CAPACITY' | 'VEHICLES' | 'STUDENTS' | 'TRIPS' | 'EXPIRIES';
 export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ tabId }) => {
   const [activeTab, setActiveTab] = useState<ReportTab>('CAPACITY');
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState('');
 
   // Report datasets
   const [capacityReport, setCapacityReport] = useState<TransportCapacityReportItem[]>([]);
@@ -47,6 +48,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
   const loadReportData = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       if (activeTab === 'CAPACITY') {
         const res = await api.get<any>('/transport/reports/capacity');
         const list: TransportCapacityReportItem[] = Array.isArray(res) ? res : (res?.data || []);
@@ -67,14 +69,16 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
         const list: TransportTrip[] = Array.isArray(res) ? res : (res?.data || []);
         setTrips(list);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error loading report data:', err);
+      setLoadError(err?.message || 'Data laporan tidak dapat dimuat.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleExportCSV = () => {
+    if (loading || loadError) return;
     let headers: string[] = [];
     let rows: string[][] = [];
     let filename = `transport_${activeTab.toLowerCase()}_report.csv`;
@@ -143,17 +147,16 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
       ]);
     }
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((r) => r.map((field) => `"${(field || '').replace(/"/g, '""')}"`).join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((r) => r.map((field) =>
+      `"${String(field ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+    const csvUrl = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', csvUrl);
     link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(csvUrl), 60_000);
   };
 
   return (
@@ -172,7 +175,7 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
           </div>
         </div>
 
-        <Button variant="secondary" size="sm" onClick={handleExportCSV} icon={<Download className="w-3.5 h-3.5" />}>
+        <Button variant="secondary" size="sm" onClick={handleExportCSV} disabled={loading || !!loadError} icon={<Download className="w-3.5 h-3.5" />}>
           Ekspor CSV
         </Button>
       </div>
@@ -234,6 +237,11 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
       <Card className="bg-white border border-slate-200 overflow-hidden shadow-2xs">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-400">Memuat ringkasan laporan...</div>
+        ) : loadError ? (
+          <div role="alert" className="p-12 text-center space-y-3">
+            <p className="text-sm text-rose-700">{loadError}</p>
+            <Button variant="secondary" size="sm" onClick={loadReportData}>Coba Lagi</Button>
+          </div>
         ) : activeTab === 'CAPACITY' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
@@ -320,6 +328,37 @@ export const TransportReportsModule: React.FC<TransportReportsModuleProps> = ({ 
                     <td className="p-3">
                       <Badge variant={a.status === 'ACTIVE' ? 'emerald' : 'slate'}>{a.status}</Badge>
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : activeTab === 'VEHICLES' ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold">
+                  <th className="p-3">Kendaraan</th>
+                  <th className="p-3">Registrasi</th>
+                  <th className="p-3">Jenis</th>
+                  <th className="p-3">Kapasitas</th>
+                  <th className="p-3">Merek / Model</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Pengemudi</th>
+                  <th className="p-3">Rute</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {vehicles.map((vehicle) => (
+                  <tr key={vehicle.id} className="hover:bg-slate-50/50">
+                    <td className="p-3 font-bold text-slate-900">{vehicle.vehicle_number}</td>
+                    <td className="p-3 font-mono">{vehicle.registration_number}</td>
+                    <td className="p-3">{vehicle.vehicle_type}</td>
+                    <td className="p-3">{vehicle.capacity}</td>
+                    <td className="p-3">{`${vehicle.make || ''} ${vehicle.model || ''}`.trim() || 'N/A'}</td>
+                    <td className="p-3"><Badge variant={vehicle.status === 'ACTIVE' ? 'emerald' : 'slate'}>{vehicle.status}</Badge></td>
+                    <td className="p-3">{vehicle.current_driver?.username || 'Belum ditugaskan'}</td>
+                    <td className="p-3">{vehicle.current_route?.route_name || 'Belum ditugaskan'}</td>
                   </tr>
                 ))}
               </tbody>

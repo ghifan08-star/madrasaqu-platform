@@ -51,6 +51,10 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
   const [notes, setNotes] = useState<string>('');
   const [formError, setFormError] = useState<string>('');
   const [saving, setSaving] = useState<boolean>(false);
+  const [cancelTripId, setCancelTripId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState('');
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     loadMetadata();
@@ -168,14 +172,25 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
     }
   };
 
-  const handleCancelTrip = async (tripId: string) => {
-    const reason = window.prompt('Enter reason for cancelling trip:');
-    if (reason === null) return;
+  const handleCancelTrip = (tripId: string) => {
+    setCancelTripId(tripId);
+    setCancelReason('');
+    setCancelError('');
+  };
+
+  const submitCancelTrip = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!cancelTripId || cancelling) return;
     try {
-      await api.put(`/transport/trips/${tripId}/cancel`, { notes: reason });
-      loadTrips();
+      setCancelling(true);
+      setCancelError('');
+      await api.put(`/transport/trips/${cancelTripId}/cancel`, { notes: cancelReason.trim() });
+      setCancelTripId(null);
+      await loadTrips();
     } catch (err: any) {
-      alert(err.message || 'Error cancelling trip');
+      setCancelError(err.message || 'Perjalanan tidak dapat dibatalkan. Coba lagi.');
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -476,6 +491,26 @@ export const DailyTripsModule: React.FC<DailyTripsModuleProps> = ({ tabId }) => 
           </form>
         </Modal>
       )}
+      <Modal
+        isOpen={!!cancelTripId}
+        onClose={() => { if (!cancelling) setCancelTripId(null); }}
+        title="Batalkan Perjalanan"
+        subtitle="Perjalanan yang dibatalkan tetap tercatat dalam riwayat."
+        maxWidth="sm"
+      >
+        <form onSubmit={submitCancelTrip} className="space-y-4">
+          <div>
+            <label htmlFor="trip-cancel-reason" className="block text-xs font-semibold text-slate-700 mb-1">Alasan pembatalan (opsional)</label>
+            <textarea id="trip-cancel-reason" rows={3} value={cancelReason} onChange={(event) => setCancelReason(event.target.value)}
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md" placeholder="Catatan pembatalan perjalanan" />
+          </div>
+          {cancelError && <p role="alert" className="text-xs text-rose-700">{cancelError}</p>}
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <Button variant="secondary" size="sm" type="button" onClick={() => setCancelTripId(null)} disabled={cancelling}>Kembali</Button>
+            <Button variant="primary" size="sm" type="submit" disabled={cancelling}>{cancelling ? 'Membatalkan...' : 'Batalkan Perjalanan'}</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

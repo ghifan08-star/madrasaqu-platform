@@ -466,6 +466,10 @@ export class TransportService {
     userId?: string,
     userContext?: any
   ): Promise<StudentTransportAssignment> {
+    const student = await userRepository.findById(data.student_user_id, schoolId);
+    if (!student) {
+      throw new Error('Student does not belong to this school tenant.');
+    }
     // 0. Resolve and validate Academic Session
     let resolvedSessionId = (typeof data.academic_session_id === 'string' && data.academic_session_id.trim() !== '')
       ? data.academic_session_id.trim()
@@ -505,6 +509,9 @@ export class TransportService {
     const resolvedLocationId = await this.validateAndResolveLocation(schoolId, effectiveLocationInput, userContext);
     if (!resolvedLocationId) {
       throw new Error('Location ID is required for student transport assignment.');
+    }
+    if (route.location_id !== resolvedLocationId) {
+      throw new Error('Transport route and assignment must belong to the same branch.');
     }
 
     // 2. Resolve Vehicle (from input or route's assigned vehicle)

@@ -1638,6 +1638,29 @@ export class TransportRepository {
     return { data: hydrated, total: totalCount };
   }
 
+  async findAssignmentLocationById(schoolId: string, id: string): Promise<string | null> {
+    if (this.pg) {
+      const row = await this.pg.queryOne<{ location_id: string }>(
+        'SELECT location_id FROM student_transport_assignments WHERE school_id = $1 AND id = $2 AND deleted_at IS NULL',
+        [schoolId, id]
+      );
+      return row?.location_id || null;
+    }
+    if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+      const { data, error } = await getSupabaseClient()!
+        .from('student_transport_assignments')
+        .select('location_id')
+        .eq('school_id', schoolId)
+        .eq('id', id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.location_id || null;
+    }
+    const assignment = this.mem.findById('student_transport_assignments', id) as StudentTransportAssignment | null;
+    return assignment?.school_id === schoolId && !assignment.deleted_at ? assignment.location_id : null;
+  }
+
   async createAssignment(data: Omit<StudentTransportAssignment, 'id' | 'created_at' | 'updated_at'>): Promise<StudentTransportAssignment> {
     if (this.pg) {
       const inserted = await this.pg.insert<StudentTransportAssignment>('student_transport_assignments', {

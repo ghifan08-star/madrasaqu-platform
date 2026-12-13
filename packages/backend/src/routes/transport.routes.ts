@@ -512,6 +512,7 @@ transportRouter.get(
 transportRouter.get(
   '/student-assignments',
   requirePermission('transport.student_assignment.view'),
+  transportScope('transport.student_assignment.view', 'assignment'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -575,6 +576,7 @@ transportRouter.post(
 transportRouter.put(
   '/student-assignments/:id/end',
   requirePermission('transport.student_assignment.update'),
+  transportScope('transport.student_assignment.update', 'assignment'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const endDate = req.body?.end_date as string | undefined;

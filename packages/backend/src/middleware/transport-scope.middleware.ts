@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { transportRepository } from '../repositories/transport.repository.js';
 
 /** Object checks accompany the existing capability guard; no role-name grants. */
-export function transportScope(permissionCode: string | string[], kind: 'vehicle' | 'trip' | 'route') {
+export function transportScope(permissionCode: string | string[], kind: 'vehicle' | 'trip' | 'route' | 'assignment') {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const context = req.userContext!;
@@ -16,7 +16,9 @@ export function transportScope(permissionCode: string | string[], kind: 'vehicle
         : context.permitted_location_ids;
       const id = req.params.id as string | undefined;
       if (id) {
-        const record = kind === 'vehicle'
+        const record = kind === 'assignment'
+          ? { location_id: await transportRepository.findAssignmentLocationById(context.school_id!, id) }
+          : kind === 'vehicle'
           ? await transportRepository.findVehicleById(context.school_id!, id)
           : kind === 'route' ? await transportRepository.findRouteById(context.school_id!, id)
             : await transportRepository.findTripById(context.school_id!, id);
