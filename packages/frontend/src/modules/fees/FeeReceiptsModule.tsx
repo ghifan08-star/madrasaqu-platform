@@ -14,6 +14,11 @@ import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
 
+const receiptStudentName = (receipt: FeeReceipt): string =>
+  receipt.student?.full_name ||
+  [receipt.student?.first_name, receipt.student?.last_name].filter(Boolean).join(' ') ||
+  'Siswa';
+
 interface FeeReceiptsModuleProps {
   tabId?: string;
 }
@@ -165,7 +170,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                     <td className="px-4 py-3 font-mono font-bold text-indigo-600">{r.receipt_number}</td>
                     <td className="px-4 py-3 text-slate-600">{r.receipt_date}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      {r.student?.full_name || r.student?.first_name || 'Student'}
+                      {receiptStudentName(r)}
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-slate-500">
                       {r.admission_number || '—'}
@@ -215,7 +220,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
             <div className="p-6 border border-slate-300 rounded-xl bg-white space-y-4 shadow-xs">
               <div className="text-center border-b pb-4 border-slate-200">
                 <h2 className="text-base font-bold text-slate-900 uppercase">
-                  {selectedReceipt.school?.name || 'Madrasaqu'}
+                  {selectedReceipt.school?.school_name || selectedReceipt.school?.name || 'Madrasaqu'}
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Bukti Pembayaran Biaya Pendidikan
@@ -236,7 +241,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                 <div>
                   <span className="text-slate-400">Nama Siswa:</span>
                   <p className="font-bold text-slate-900">
-                    {selectedReceipt.student?.full_name || selectedReceipt.student?.first_name}
+                    {receiptStudentName(selectedReceipt)}
                   </p>
                 </div>
                 <div>
