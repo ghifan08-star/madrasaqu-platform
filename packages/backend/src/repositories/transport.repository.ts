@@ -1325,6 +1325,22 @@ export class TransportRepository {
              sequence_number=(SELECT LEAST(0,MIN(sequence_number))-1 FROM transport_route_stops WHERE route_id=$3)
            WHERE school_id=$1 AND id=$2 AND route_id=$3 AND deleted_at IS NULL`,
           [schoolId, stopId, routeId]);
+        if ((result.rowCount ?? 0) > 0) {
+          const remaining = await client.query<{ id: string }>(
+            'SELECT id FROM transport_route_stops WHERE school_id=$1 AND route_id=$2 AND deleted_at IS NULL ORDER BY sequence_number',
+            [schoolId, routeId]);
+          const floor = await client.query<{ minimum: number }>(
+            'SELECT LEAST(0,MIN(sequence_number)) AS minimum FROM transport_route_stops WHERE route_id=$1', [routeId]);
+          const minimum = Number(floor.rows[0]?.minimum || 0);
+          for (let i = 0; i < remaining.rows.length; i++) {
+            await client.query('UPDATE transport_route_stops SET sequence_number=$1 WHERE id=$2',
+              [minimum - i - 1, remaining.rows[i].id]);
+          }
+          for (let i = 0; i < remaining.rows.length; i++) {
+            await client.query('UPDATE transport_route_stops SET sequence_number=$1, updated_at=NOW() WHERE id=$2',
+              [i + 1, remaining.rows[i].id]);
+          }
+        }
         return (result.rowCount ?? 0) > 0;
       });
     }

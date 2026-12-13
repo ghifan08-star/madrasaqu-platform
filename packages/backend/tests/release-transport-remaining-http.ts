@@ -34,6 +34,10 @@ async function main() {
   const oldStops = (await pool.query<{ id: string; sequence_number: number }>(
     'SELECT id,sequence_number FROM transport_route_stops WHERE route_id=$1 AND deleted_at IS NULL ORDER BY sequence_number', [route.id])).rows;
   assert.equal(oldStops.length, 1);
+  if (oldStops[0].sequence_number !== 1) {
+    const normalized = await call(`/transport/routes/${route.id}/stops/reorder`, admin, 'PUT', { stop_ids: [oldStops[0].id] });
+    assert.equal(normalized.status, 200, JSON.stringify(normalized.body.error || {}));
+  }
   const profileBefore = (await pool.query<{ license_number: string; license_expiry: string | null }>(
     "SELECT license_number,license_expiry FROM transport_driver_profiles WHERE school_id='a0000000-0000-0000-0000-000000000001' AND user_id=$1", [staff.userId])).rows[0];
   assert.ok(profileBefore);
@@ -59,6 +63,11 @@ async function main() {
   } finally {
     const deleted = await call(`/transport/routes/${route.id}/stops/${stopId}`, admin, 'DELETE');
     assert.equal(deleted.status, 200, JSON.stringify(deleted.body.error || {}));
+    const afterDelete = (await pool.query<{ id: string; sequence_number: number }>(
+      'SELECT id,sequence_number FROM transport_route_stops WHERE route_id=$1 AND deleted_at IS NULL ORDER BY sequence_number',
+      [route.id])).rows;
+    assert.deepEqual(afterDelete, [{ id: oldStops[0].id, sequence_number: 1 }],
+      'Deleting the first stop must compact the remaining sequence in the same transaction');
     const restore = await call(`/transport/routes/${route.id}/stops/reorder`, admin, 'PUT', { stop_ids: [oldStops[0].id] });
     assert.equal(restore.status, 200, JSON.stringify(restore.body.error || {}));
   }
@@ -71,6 +80,6 @@ async function main() {
   assert.equal(cancelled.status, 200, JSON.stringify(cancelled.body.error || {}));
   assert.equal((await pool.query<{ status: string }>('SELECT status FROM transport_trips WHERE id=$1', [tripId])).rows[0].status, 'CANCELLED');
   console.log(JSON.stringify({ driverExpiryUpdated: true, stopReorderedAndDeleted: true,
-    tripCancelled: true, pgReadback: true, roleDenied: true, tenantDenied: true }));
+    stopSequenceCompacted: true, tripCancelled: true, pgReadback: true, roleDenied: true, tenantDenied: true }));
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => pool.end());
