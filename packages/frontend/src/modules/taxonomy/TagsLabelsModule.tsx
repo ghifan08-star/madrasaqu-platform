@@ -9,6 +9,7 @@ import {
   Tag,
   Plus,
   Search,
+  Edit2,
   Trash2,
   RefreshCw,
   Palette
@@ -41,11 +42,11 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
   const [search, setSearch] = useState('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     code: '',
     name: '',
     color: '#3b82f6',
-    description: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -71,11 +72,22 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
   }, [userContext?.school_id]);
 
   const handleOpenCreate = () => {
+    setEditingId(null);
     setFormData({
       code: '',
       name: '',
       color: '#3b82f6',
-      description: '',
+    });
+    setErrorMessage(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (item: UserTag | UserLabel) => {
+    setEditingId(item.id);
+    setFormData({
+      code: item.code,
+      name: item.name,
+      color: item.color,
     });
     setErrorMessage(null);
     setIsModalOpen(true);
@@ -88,7 +100,11 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
 
     try {
       const endpoint = activeTab === 'TAGS' ? '/people/tags' : '/people/labels';
-      await api.post(endpoint, formData);
+      if (editingId) {
+        await api.put(`${endpoint}/${editingId}`, formData);
+      } else {
+        await api.post(endpoint, formData);
+      }
       setIsModalOpen(false);
       await loadData();
     } catch (err: any) {
@@ -191,20 +207,19 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
                 <th className="py-3 px-4">Nama</th>
                 <th className="py-3 px-4">Kode</th>
                 <th className="py-3 px-4">Color Hex</th>
-                <th className="py-3 px-4">Deskripsi</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-10 text-slate-400 dark:text-slate-500">
+                  <td colSpan={5} className="text-center py-10 text-slate-400 dark:text-slate-500">
                     Memuat {activeTab.toLowerCase()}...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-10 text-slate-400 dark:text-slate-500">
+                  <td colSpan={5} className="text-center py-10 text-slate-400 dark:text-slate-500">
                     No {activeTab.toLowerCase()} found.
                   </td>
                 </tr>
@@ -235,13 +250,15 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
                         {item.color}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-slate-500 dark:text-slate-400 max-w-sm">
-                      {item.description || '—'}
-                    </td>
                     <td className="py-3 px-4 text-right">
+                      <Button variant="ghost" size="sm" aria-label={`Edit ${activeTab === 'TAGS' ? 'tag' : 'label'} ${item.name}`}
+                        onClick={() => handleOpenEdit(item)}>
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Button>
                       <Button
                         variant="danger"
                         size="sm"
+                        aria-label={`Hapus ${activeTab === 'TAGS' ? 'tag' : 'label'} ${item.name}`}
                         onClick={() => handleDelete(item.id, item.name)}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -259,7 +276,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={`Add New ${activeTab === 'TAGS' ? 'Tag' : 'Label'}`}
+        title={`${editingId ? 'Edit' : 'Add New'} ${activeTab === 'TAGS' ? 'Tag' : 'Label'}`}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
@@ -284,6 +301,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
             <Input
               required
+              disabled={!!editingId}
               value={formData.code}
               onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
               placeholder="contoh: TAG-CT"
@@ -318,15 +336,6 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
             </div>
           </div>
 
-          <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deskripsi</label>
-            <Input
-              value={formData.description}
-              onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Konteks operasional atau tujuan penggunaan"
-            />
-          </div>
-
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
@@ -340,7 +349,7 @@ export const TagsLabelsModule: React.FC<TagsLabelsModuleProps> = () => {
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Saving...' : `Create ${activeTab === 'TAGS' ? 'Tag' : 'Label'}`}
+              {submitting ? 'Saving...' : `${editingId ? 'Update' : 'Create'} ${activeTab === 'TAGS' ? 'Tag' : 'Label'}`}
             </Button>
           </div>
         </form>

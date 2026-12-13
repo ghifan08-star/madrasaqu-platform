@@ -48,6 +48,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
   // Subcategory Modal
   const [isSubModalOpen, setIsSubModalOpen] = useState(false);
   const [selectedCatId, setSelectedCatId] = useState<string>('');
+  const [editingSubId, setEditingSubId] = useState<string | null>(null);
   const [subFormData, setSubFormData] = useState({
     code: '',
     name: '',
@@ -87,11 +88,32 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
 
   const handleOpenCreateSubcategory = (catId: string) => {
     setSelectedCatId(catId);
+    setEditingSubId(null);
     setSubFormData({
       code: '',
       name: '',
       description: '',
     });
+    setErrorMessage(null);
+    setIsSubModalOpen(true);
+  };
+
+  const handleOpenEditCategory = (cat: UserCategory) => {
+    setEditingCatId(cat.id);
+    setCatFormData({
+      code: cat.code,
+      name: cat.name,
+      applicable_user_type: cat.applicable_user_type || 'STAFF',
+      description: cat.description || '',
+    });
+    setErrorMessage(null);
+    setIsCatModalOpen(true);
+  };
+
+  const handleOpenEditSubcategory = (sub: UserSubcategory) => {
+    setSelectedCatId(sub.category_id);
+    setEditingSubId(sub.id);
+    setSubFormData({ code: sub.code, name: sub.name, description: sub.description || '' });
     setErrorMessage(null);
     setIsSubModalOpen(true);
   };
@@ -123,7 +145,11 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
     setErrorMessage(null);
 
     try {
-      await api.post('/people/subcategories', { ...subFormData, category_id: selectedCatId });
+      if (editingSubId) {
+        await api.put(`/people/subcategories/${editingSubId}`, { ...subFormData, category_id: selectedCatId });
+      } else {
+        await api.post('/people/subcategories', { ...subFormData, category_id: selectedCatId });
+      }
       setIsSubModalOpen(false);
       await loadData();
     } catch (err: any) {
@@ -247,9 +273,14 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah Subkategori</span>
                   </Button>
+                  <Button size="sm" variant="secondary" aria-label={`Edit kategori ${cat.name}`}
+                    onClick={() => handleOpenEditCategory(cat)}>
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </Button>
                   <Button
                     size="sm"
                     variant="danger"
+                    aria-label={`Hapus kategori ${cat.name}`}
                     onClick={() => handleDeleteCategory(cat.id, cat.name)}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -274,14 +305,17 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
                           <div className="font-semibold text-slate-800 dark:text-slate-200">{sub.name}</div>
                           <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">{sub.code}</div>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleDeleteSubcategory(sub.id, sub.name)}
-                          className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button size="sm" variant="ghost" aria-label={`Edit subkategori ${sub.name}`}
+                            onClick={() => handleOpenEditSubcategory(sub)}>
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button size="sm" variant="ghost" aria-label={`Hapus subkategori ${sub.name}`}
+                            onClick={() => handleDeleteSubcategory(sub.id, sub.name)}
+                            className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -377,7 +411,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
       <Modal
         isOpen={isSubModalOpen}
         onClose={() => setIsSubModalOpen(false)}
-        title="Tambah Subkategori"
+        title={editingSubId ? 'Edit Subkategori' : 'Tambah Subkategori'}
       >
         <form onSubmit={handleSubSubmit} className="space-y-4">
           {errorMessage && (
@@ -400,6 +434,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Kode *</label>
             <Input
               required
+              disabled={!!editingSubId}
               value={subFormData.code}
               onChange={e => setSubFormData({ ...subFormData, code: e.target.value.toUpperCase() })}
               placeholder="contoh: SUB-SR"
@@ -428,7 +463,7 @@ export const CategoriesTypesModule: React.FC<CategoriesTypesModuleProps> = () =>
               variant="primary"
               disabled={submitting}
             >
-              {submitting ? 'Saving...' : 'Create Subcategory'}
+              {submitting ? 'Saving...' : editingSubId ? 'Update Subcategory' : 'Create Subcategory'}
             </Button>
           </div>
         </form>
