@@ -722,6 +722,11 @@ export class PeopleService {
       if (input.academic_session_id) {
         session = await academicRepository.findSessionById(input.academic_session_id, schoolId);
       }
+      if (!session && input.academic_session) {
+        const requestedName = input.academic_session.trim().toLowerCase();
+        session = (await academicRepository.findSessions(schoolId, { includeInactive: true }))
+          .find(item => item.name.trim().toLowerCase() === requestedName) || null;
+      }
       if (!session) {
         session = currentSession;
       }

@@ -17,6 +17,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
+import { rankExamResults } from './exam-ranking.js';
 import { api } from '../../api/client.js';
 import {
   ExamMaster,
@@ -224,7 +225,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
   };
 
   // Filtered Ledger
-  const filteredLedger = resultsLedger.filter((res) => {
+  const filteredLedger = rankExamResults(resultsLedger).filter(({ result: res }) => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     const sName = ((res.student as any)?.full_name || `${(res.student as any)?.first_name || ''} ${(res.student as any)?.last_name || ''}`).toLowerCase();
@@ -500,7 +501,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredLedger.map((res, index) => {
+                  filteredLedger.map(({ result: res, rank }) => {
                     const studentName = (res.student as any)?.full_name || `${(res.student as any)?.first_name || ''} ${(res.student as any)?.last_name || ''}`;
                     const admNo = (res.student as any)?.admission_number || res.admission_number || '—';
                     const rollNo = res.roll_number || '—';
@@ -539,7 +540,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-center font-bold text-slate-800">
-                          #{index + 1}
+                          #{rank}
                         </td>
                       </tr>
                     );

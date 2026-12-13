@@ -1,0 +1,9 @@
+# Checkpoint 76 — tiga siswa dan peringkat ujian
+
+13 Desember 2026, setelah `24e9249`. Backend/API, browser dan PostgreSQL disposable; production tidak disentuh. Fixture/password tetap di `/private/tmp`, tidak masuk Git.
+
+Tes `release-exam-multi-student-http.ts` awalnya menemukan POST siswa 201 tanpa `student_academic_enrollments`: sesi fiktif bernama valid berstatus ACTIVE tetapi `is_current=false`, sementara service hanya memakai current session dan mengabaikan nama sesi yang dikirim. Service kini mencari sesi berdasarkan nama tersebut sebelum fallback ke current. Student fiktif pertama yang sudah tercipta tanpa enrollment ditautkan lewat endpoint akademik sah; student kedua dibuat ulang melalui endpoint siswa dan langsung memperoleh enrollment. Tidak ada data production yang disentuh.
+
+Ujian DRAFT `REL-CALC-7E1DCCEB` menerima nilai 90, 80 dan 70; API 3 hasil belum diterbitkan, PostgreSQL memuat enrollment dan mark, Student ditolak menulis nilai (403), tenant asing tidak membaca hasil. Browser leger menunjukkan 3 peserta, 2 PASS/1 FAIL, pass rate 66,7%. Browser analitik menghitung rata-rata 80% tetapi semula menampilkan ranking urutan enrollment 90/#1, 70/#2, 80/#3. Frontend kini mengurutkan skor sebelum memberi peringkat, menjaga rank global saat filter; browser retest 90/#1, 80/#2, 70/#3. Filter NIS siswa 70 tetap menunjukkan #3. Integrasi API/PG guarded lulus dua kali pada fixture yang sama, full backend regression **326/326 PASS**, tes frontend **9/9 PASS**, build backend/frontend PASS.
+
+Status matriks tetap **13 PASS, 42 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional**. Halaman 15 masih PARTIAL untuk hasil file cetak; halaman 14 untuk PDF/cetak dan akses portal. Jalur PDF/cetak belum mendapat bukti output karena dialog browser otomasi sebelumnya tidak dapat diselesaikan. Tidak ada perubahan business logic nilai, KKM, status hasil atau Mode Demo.
