@@ -8,6 +8,7 @@ import {
   LibraryRepository,
   libraryRepository,
 } from '../repositories/library.repository.js';
+import { userRepository } from '../repositories/user.repository.js';
 import {
   LibrarySettings,
   LibraryCategory,
@@ -190,6 +191,10 @@ export class LibraryService {
 
   async registerMember(schoolId: string, payload: Partial<LibraryMember>): Promise<LibraryMember> {
     if (!payload.user_id) throw new Error('User selection is required.');
+    const person = await userRepository.findById(payload.user_id, schoolId);
+    if (!person || person.school_id !== schoolId || person.status !== 'ACTIVE') {
+      throw new Error('Active library member must belong to the current school.');
+    }
     return this.repo.createMember(schoolId, payload);
   }
 

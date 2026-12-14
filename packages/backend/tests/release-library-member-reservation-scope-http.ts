@@ -31,6 +31,18 @@ async function login(label: string) {
 }
 async function main() {
   const [admin, branch] = await Promise.all(['admin', 'branch_admin'].map(login));
+  const foreignUser = (await pool.query<{ id: string }>(
+    "SELECT id FROM users WHERE school_id IS NOT NULL AND school_id<>'a0000000-0000-0000-0000-000000000001' AND deleted_at IS NULL LIMIT 1")).rows[0];
+  assert.ok(foreignUser);
+  try {
+    const crossTenant = await call('/library/members', admin, 'POST', {
+      user_id: foreignUser.id, membership_type: 'STAFF', remarks: 'Forbidden cross-tenant fixture' });
+    console.log(JSON.stringify({ crossTenantMemberRegistration: crossTenant.status }));
+    assert.equal(crossTenant.status, 400);
+  } finally {
+    await pool.query('DELETE FROM library_members WHERE user_id=$1 AND school_id=$2',
+      [foreignUser.id, 'a0000000-0000-0000-0000-000000000001']);
+  }
   const userId = randomUUID();
   const memberId = randomUUID();
   const username = `release_library_noida_${userId.slice(0, 8)}`;
