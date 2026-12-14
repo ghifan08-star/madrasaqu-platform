@@ -4,7 +4,7 @@
 // Lost/Damaged, Settings, and Dashboard Aggregations
 // ========================================================================
 
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { libraryService } from '../services/library.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
@@ -22,6 +22,76 @@ function getParam(req: Request, key: string): string {
   return Array.isArray(val) ? val[0] : val;
 }
 
+/** Library titles/settings are schoolwide; physical copies and loans follow branch scope. */
+function allowedLibraryLocations(req: Request, codes: string[]): Set<string> | undefined {
+  const context = req.userContext!;
+  if (context.is_super_admin) return undefined;
+  const grants = context.permissions.filter(permission => codes.includes(permission.code));
+  if (grants.some(grant => ['ALL_LOCATIONS', 'ALL_SCHOOLS'].includes(grant.scope_code))) return undefined;
+  const allowed = new Set<string>();
+  for (const grant of grants) {
+    if (grant.scope_code === 'ONE_LOCATION' && context.active_location_id) allowed.add(context.active_location_id);
+    if (grant.scope_code === 'SELECTED_LOCATIONS') {
+      for (const id of context.permitted_location_ids || []) allowed.add(id);
+    }
+  }
+  return allowed;
+}
+
+function libraryCopyScope(codes: string[], source: 'list' | 'body' | 'id' | 'barcode' | 'issue') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Library copy outside permitted branches' } });
+    try {
+      const allowed = allowedLibraryLocations(req, codes);
+      res.locals.allowedLibraryLocations = allowed;
+      if (!allowed) { next(); return; }
+      let locationId: string | undefined;
+      if (source === 'list') locationId = typeof req.query.location_id === 'string' ? req.query.location_id : undefined;
+      if (source === 'body') locationId = req.body?.location_id;
+      if (source === 'id' || source === 'barcode') {
+        const copy = source === 'id'
+          ? await libraryService.getCopyById(req.userContext!.school_id!, getParam(req, 'id'))
+          : await libraryService.getCopyByBarcode(req.userContext!.school_id!, getParam(req, 'code'));
+        locationId = copy?.location_id;
+        if (source === 'id' && req.body?.location_id && !allowed.has(req.body.location_id)) { deny(); return; }
+      }
+      if (source === 'issue') {
+        const issue = req.body?.book_copy_id
+          ? null : await libraryService.repo.findIssueById(req.userContext!.school_id!, getParam(req, 'id'));
+        const copyId = req.body?.book_copy_id || issue?.book_copy_id;
+        const copy = copyId ? await libraryService.getCopyById(req.userContext!.school_id!, copyId) : null;
+        locationId = copy?.location_id;
+      }
+      if (locationId && !allowed.has(locationId)) { deny(); return; }
+      if (source !== 'list' && !locationId) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
+function libraryFineScope(codes: string[], directId = false) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Library fine outside permitted branches' } });
+    try {
+      const allowed = allowedLibraryLocations(req, codes);
+      if (!allowed) { next(); return; }
+      const schoolId = req.userContext!.school_id!;
+      const copies = await libraryService.getCopies(schoolId);
+      const allowedCopies = new Set(copies.filter(copy => allowed.has(copy.location_id)).map(copy => copy.id));
+      const lost = await libraryService.getLostDamaged(schoolId);
+      const fineToCopy = new Map(lost.filter(record => record.fine_id)
+        .map(record => [record.fine_id!, record.book_copy_id]));
+      const fines = await libraryService.getFines(schoolId);
+      const visible = fines.filter(fine => allowedCopies.has(fine.issue?.book_copy_id || fineToCopy.get(fine.id) || ''));
+      res.locals.visibleLibraryFines = visible;
+      if (directId && !visible.some(fine => fine.id === getParam(req, 'id'))) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
 // ----------------------------------------------------------------------
 // 1. Dashboard Metrics
 // ----------------------------------------------------------------------
@@ -31,7 +101,8 @@ libraryRouter.get(
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
-      const metrics = await libraryService.getDashboardMetrics(schoolId);
+      const allowed = allowedLibraryLocations(req, ['library.dashboard.view', 'library.books.view']);
+      const metrics = await libraryService.getDashboardMetrics(schoolId, allowed ? [...allowed] : undefined);
       res.json({ success: true, data: metrics });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
@@ -340,6 +411,7 @@ libraryRouter.put(
 libraryRouter.get(
   '/copies',
   requirePermission(['library.books.view', 'library.copies.manage']),
+  libraryCopyScope(['library.books.view', 'library.copies.manage'], 'list'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -350,7 +422,8 @@ libraryRouter.get(
         search: (req.query.search as string)?.trim() || undefined,
       };
       const copies = await libraryService.getCopies(schoolId, filters);
-      res.json({ success: true, data: copies });
+      const allowed = res.locals.allowedLibraryLocations as Set<string> | undefined;
+      res.json({ success: true, data: allowed ? copies.filter(copy => allowed.has(copy.location_id)) : copies });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -360,6 +433,7 @@ libraryRouter.get(
 libraryRouter.get(
   '/copies/barcode/:code',
   requirePermission(['library.books.view', 'library.copies.manage', 'library.issue.manage']),
+  libraryCopyScope(['library.books.view', 'library.copies.manage', 'library.issue.manage'], 'barcode'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -375,6 +449,7 @@ libraryRouter.get(
 libraryRouter.get(
   '/copies/:id',
   requirePermission(['library.books.view', 'library.copies.manage']),
+  libraryCopyScope(['library.books.view', 'library.copies.manage'], 'id'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -390,6 +465,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/copies',
   requirePermission(['library.copies.manage']),
+  libraryCopyScope(['library.copies.manage'], 'body'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -436,6 +512,7 @@ libraryRouter.post(
 libraryRouter.put(
   '/copies/:id',
   requirePermission(['library.copies.manage']),
+  libraryCopyScope(['library.copies.manage'], 'id'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -548,6 +625,7 @@ libraryRouter.put(
 libraryRouter.get(
   '/issues',
   requirePermission(['library.issue.manage', 'library.dashboard.view', 'library.reports.view']),
+  libraryCopyScope(['library.issue.manage', 'library.dashboard.view', 'library.reports.view'], 'list'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -558,7 +636,9 @@ libraryRouter.get(
         status: (req.query.status as string)?.trim() || undefined,
       };
       const issues = await libraryService.getIssues(schoolId, filters);
-      res.json({ success: true, data: issues });
+      const allowed = res.locals.allowedLibraryLocations as Set<string> | undefined;
+      res.json({ success: true, data: allowed
+        ? issues.filter(issue => allowed.has(issue.book_copy?.location_id || '')) : issues });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -568,6 +648,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/issues',
   requirePermission(['library.issue.manage']),
+  libraryCopyScope(['library.issue.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -592,6 +673,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/issues/:id/return',
   requirePermission(['library.issue.manage']),
+  libraryCopyScope(['library.issue.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -617,6 +699,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/issues/:id/renew',
   requirePermission(['library.issue.manage']),
+  libraryCopyScope(['library.issue.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -695,6 +778,7 @@ libraryRouter.post(
 libraryRouter.get(
   '/fines',
   requirePermission(['library.fines.manage', 'library.dashboard.view', 'library.reports.view']),
+  libraryFineScope(['library.fines.manage', 'library.dashboard.view', 'library.reports.view']),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -703,7 +787,9 @@ libraryRouter.get(
         status: (req.query.status as string)?.trim() || undefined,
       };
       const fines = await libraryService.getFines(schoolId, filters);
-      res.json({ success: true, data: fines });
+      const visible = res.locals.visibleLibraryFines as typeof fines | undefined;
+      res.json({ success: true, data: visible
+        ? fines.filter(fine => visible.some(row => row.id === fine.id)) : fines });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -713,6 +799,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/fines/:id/pay',
   requirePermission(['library.fines.manage']),
+  libraryFineScope(['library.fines.manage'], true),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -738,6 +825,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/fines/:id/waive',
   requirePermission(['library.fines.manage']),
+  libraryFineScope(['library.fines.manage'], true),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -764,11 +852,14 @@ libraryRouter.post(
 libraryRouter.get(
   '/lost-damaged',
   requirePermission(['library.books.manage', 'library.copies.manage', 'library.reports.view']),
+  libraryCopyScope(['library.books.manage', 'library.copies.manage', 'library.reports.view'], 'list'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
       const records = await libraryService.getLostDamaged(schoolId);
-      res.json({ success: true, data: records });
+      const allowed = res.locals.allowedLibraryLocations as Set<string> | undefined;
+      res.json({ success: true, data: allowed
+        ? records.filter(record => allowed.has(record.book_copy?.location_id || '')) : records });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -778,6 +869,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/lost-damaged/lost',
   requirePermission(['library.copies.manage']),
+  libraryCopyScope(['library.copies.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -804,6 +896,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/lost-damaged/damaged',
   requirePermission(['library.copies.manage']),
+  libraryCopyScope(['library.copies.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -829,6 +922,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/lost-damaged/dispose',
   requirePermission(['library.copies.manage']),
+  libraryCopyScope(['library.copies.manage'], 'issue'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;

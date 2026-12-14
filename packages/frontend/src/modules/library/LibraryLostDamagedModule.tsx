@@ -406,7 +406,8 @@ export const LibraryLostDamagedModule: React.FC<{ tabId?: string }> = () => {
               options={[
                 { value: '', label: '-- Select Copy (Accession # / Title) --' },
                 ...copies
-                  .filter((c) => activeModal === 'DISPOSE' || c.status !== 'LOST')
+                  .filter((c) => c.status !== 'DISPOSED' &&
+                    (activeModal === 'DISPOSE' ? c.status !== 'ISSUED' : c.status !== 'LOST'))
                   .map((c) => ({
                     value: c.id,
                     label: `${c.accession_number} — ${c.book?.title} [Status: ${c.status}, Cond: ${c.condition}]`,

@@ -552,6 +552,9 @@ export class LibraryService {
   ): Promise<LibraryLostDamaged> {
     const copy = await this.repo.findCopyById(schoolId, params.book_copy_id);
     if (!copy) throw new Error('Book copy not found.');
+    if (copy.status === 'DISPOSED' || copy.status === 'LOST') {
+      throw new Error('Disposed or already lost copies cannot be reported lost again.');
+    }
 
     let fineId: string | undefined;
     if (params.charge_fine && params.replacement_cost && params.responsible_member_id) {
@@ -606,6 +609,9 @@ export class LibraryService {
   ): Promise<LibraryLostDamaged> {
     const copy = await this.repo.findCopyById(schoolId, params.book_copy_id);
     if (!copy) throw new Error('Book copy not found.');
+    if (copy.status === 'DISPOSED' || copy.status === 'LOST') {
+      throw new Error('Disposed or lost copies cannot be reported damaged.');
+    }
 
     let fineId: string | undefined;
     if (params.charge_fine && params.repair_cost && params.responsible_member_id) {
@@ -648,6 +654,9 @@ export class LibraryService {
   ): Promise<LibraryLostDamaged> {
     const copy = await this.repo.findCopyById(schoolId, params.book_copy_id);
     if (!copy) throw new Error('Book copy not found.');
+    if (copy.status === 'DISPOSED') {
+      throw new Error('Book copy is already disposed.');
+    }
     if (copy.status === 'ISSUED') {
       throw new Error('Cannot dispose copy while currently issued to a member.');
     }
@@ -669,8 +678,8 @@ export class LibraryService {
   // 13. Dashboard Metrics
   // ======================================================================
 
-  async getDashboardMetrics(schoolId: string): Promise<LibraryDashboardMetrics> {
-    return this.repo.getDashboardMetrics(schoolId);
+  async getDashboardMetrics(schoolId: string, locationIds?: string[]): Promise<LibraryDashboardMetrics> {
+    return this.repo.getDashboardMetrics(schoolId, locationIds);
   }
 }
 

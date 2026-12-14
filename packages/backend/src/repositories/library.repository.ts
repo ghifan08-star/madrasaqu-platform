@@ -2317,14 +2317,48 @@ export class LibraryRepository {
   // 12. Dashboard Metrics
   // ======================================================================
 
-  async getDashboardMetrics(schoolId: string): Promise<LibraryDashboardMetrics> {
-    const books = await this.findBooks(schoolId);
-    const copies = await this.findCopies(schoolId);
-    const issues = await this.findIssues(schoolId);
-    const members = await this.findMembers(schoolId);
-    const fines = await this.findFines(schoolId);
-    const reservations = await this.findReservations(schoolId);
+  async getDashboardMetrics(schoolId: string, locationIds?: string[]): Promise<LibraryDashboardMetrics> {
+    const allBooks = await this.findBooks(schoolId);
+    const allCopies = await this.findCopies(schoolId);
+    const allIssues = await this.findIssues(schoolId);
+    const allMembers = await this.findMembers(schoolId);
+    const allFines = await this.findFines(schoolId);
+    const allReservations = await this.findReservations(schoolId);
     const categories = await this.findCategories(schoolId);
+
+    const copies = locationIds ? allCopies.filter(copy => locationIds.includes(copy.location_id)) : allCopies;
+    const copyIds = new Set(copies.map(copy => copy.id));
+    const books = locationIds ? allBooks.filter(book => copies.some(copy => copy.book_id === book.id)) : allBooks;
+    const issues = locationIds ? allIssues.filter(issue => copyIds.has(issue.book_copy_id)) : allIssues;
+    const issueIds = new Set(issues.map(issue => issue.id));
+    let memberUserIds = new Set<string>();
+    if (locationIds) {
+      if (this.pg) {
+        const access = await this.pg.query<{ user_id: string }>(
+          'SELECT DISTINCT user_id FROM user_location_access WHERE school_id=$1 AND location_id=ANY($2::uuid[])',
+          [schoolId, locationIds]);
+        memberUserIds = new Set(access.rows.map(row => row.user_id));
+      } else if (isSupabaseDatabaseActive() && getSupabaseClient()) {
+        const { data, error } = await getSupabaseClient()!.from('user_location_access')
+          .select('user_id').eq('school_id', schoolId).in('location_id', locationIds);
+        if (error) throw new Error(error.message);
+        memberUserIds = new Set((data || []).map(row => row.user_id));
+      } else {
+        memberUserIds = new Set(this.mem.find<{ school_id: string; location_id: string; user_id: string }>(
+          'user_location_access', row => row.school_id === schoolId && locationIds.includes(row.location_id))
+          .map(row => row.user_id));
+      }
+      for (const issue of issues) memberUserIds.add(issue.member_user_id);
+    }
+    const members = locationIds
+      ? allMembers.filter(member => memberUserIds.has(member.user_id)) : allMembers;
+    const lost = locationIds ? await this.findLostDamaged(schoolId) : [];
+    const fineToCopy = new Map(lost.filter(record => record.fine_id)
+      .map(record => [record.fine_id!, record.book_copy_id]));
+    const fines = locationIds ? allFines.filter(fine =>
+      (fine.issue_id ? issueIds.has(fine.issue_id) : copyIds.has(fineToCopy.get(fine.id) || ''))) : allFines;
+    const reservations = locationIds ? allReservations.filter(reservation =>
+      memberUserIds.has(reservation.member_user_id) && books.some(book => book.id === reservation.book_id)) : allReservations;
 
     const now = new Date().toISOString().split('T')[0];
 
