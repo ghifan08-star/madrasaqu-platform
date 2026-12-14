@@ -6,7 +6,7 @@
 // ========================================================================
 
 import crypto from 'crypto';
-import { getSupabaseClient, isSupabaseDatabaseActive } from '../db/client.js';
+import { getDatabaseClient, getSupabaseClient, isPostgresDatabaseActive, isSupabaseDatabaseActive, PostgresDatabaseClient } from '../db/client.js';
 
 export const BUCKET_NAME = 'school-documents';
 
@@ -55,6 +55,55 @@ export class StorageService {
 
   private getCloudClient() {
     return this.cloudClientOverride || (isSupabaseDatabaseActive() ? getSupabaseClient() : null);
+  }
+
+  private getDirectPostgresClient(): PostgresDatabaseClient | null {
+    if (this.cloudClientOverride || !isPostgresDatabaseActive()) return null;
+    const db = getDatabaseClient();
+    return db instanceof PostgresDatabaseClient ? db : null;
+  }
+
+  private async recordOwnership(
+    client: any,
+    row: { storage_path: string; school_id: string; uploaded_by: string; location_id: string | null; category: string }
+  ): Promise<void> {
+    const pgDb = this.getDirectPostgresClient();
+    if (pgDb) {
+      await pgDb.execute(
+        'INSERT INTO school_storage_objects (storage_path, school_id, uploaded_by, location_id, category) VALUES ($1, $2, $3, $4, $5)',
+        [row.storage_path, row.school_id, row.uploaded_by, row.location_id, row.category]
+      );
+      return;
+    }
+    const { error } = await client.from('school_storage_objects').insert(row);
+    if (error) throw new Error(error.message);
+  }
+
+  private async verifyOwnership(client: any, storagePath: string, schoolId: string, uploadedBy: string): Promise<boolean> {
+    const pgDb = this.getDirectPostgresClient();
+    if (pgDb) {
+      const row = await pgDb.queryOne<{ storage_path: string }>(
+        'SELECT storage_path FROM school_storage_objects WHERE storage_path = $1 AND school_id = $2 AND uploaded_by = $3 LIMIT 1',
+        [storagePath, schoolId, uploadedBy]
+      );
+      return Boolean(row);
+    }
+    const { data, error } = await client.from('school_storage_objects')
+      .select('storage_path').eq('storage_path', storagePath).eq('school_id', schoolId).eq('uploaded_by', uploadedBy).maybeSingle();
+    return !error && Boolean(data);
+  }
+
+  private async removeOwnership(client: any, storagePath: string, schoolId: string): Promise<void> {
+    const pgDb = this.getDirectPostgresClient();
+    if (pgDb) {
+      await pgDb.execute(
+        'DELETE FROM school_storage_objects WHERE storage_path = $1 AND school_id = $2',
+        [storagePath, schoolId]
+      );
+      return;
+    }
+    const { error } = await client.from('school_storage_objects').delete().eq('storage_path', storagePath);
+    if (error) throw new Error(error.message);
   }
 
   private async ensureBucket(): Promise<void> {
@@ -126,16 +175,17 @@ export class StorageService {
         if (error) {
           throw new Error(`Penyimpanan berkas gagal: ${error.message}`);
         } else {
-          const { error: metadataError } = await client.from('school_storage_objects').insert({
-            storage_path: storagePath,
-            school_id: schoolId,
-            uploaded_by: uploadedBy,
-            location_id: options.locationId || null,
-            category,
-          });
-          if (metadataError) {
+          try {
+            await this.recordOwnership(client, {
+              storage_path: storagePath,
+              school_id: schoolId,
+              uploaded_by: uploadedBy,
+              location_id: options.locationId || null,
+              category,
+            });
+          } catch (metadataErr: any) {
             await client.storage.from(BUCKET_NAME).remove([storagePath]);
-            throw new Error(`Kepemilikan berkas gagal dicatat: ${metadataError.message}`);
+            throw new Error(`Kepemilikan berkas gagal dicatat: ${metadataErr.message}`);
           }
           // Generate initial signed URL (expires in 24 hours)
           const { data: signedData, error: signError } = await client.storage
@@ -143,7 +193,7 @@ export class StorageService {
             .createSignedUrl(storagePath, 86400);
           if (signError || !signedData?.signedUrl) {
             await client.storage.from(BUCKET_NAME).remove([storagePath]);
-            await client.from('school_storage_objects').delete().eq('storage_path', storagePath);
+            await this.removeOwnership(client, storagePath, schoolId).catch(() => {});
             throw new Error(signError?.message || 'Tautan berkas gagal dibuat');
           }
 
@@ -186,9 +236,8 @@ export class StorageService {
     const client = this.getCloudClient();
     if (client) {
       try {
-        const { data: object, error: ownerError } = await client.from('school_storage_objects')
-          .select('storage_path').eq('storage_path', storagePath).eq('school_id', schoolId).eq('uploaded_by', uploadedBy).maybeSingle();
-        if (ownerError || !object) throw new Error('Akses berkas ditolak');
+        const isOwner = await this.verifyOwnership(client, storagePath, schoolId, uploadedBy);
+        if (!isOwner) throw new Error('Akses berkas ditolak');
         const { data, error } = await client.storage
           .from(BUCKET_NAME)
           .createSignedUrl(storagePath, expiresInSeconds);
@@ -213,9 +262,11 @@ export class StorageService {
     if (client) {
       const { data, error } = await client.storage.from(BUCKET_NAME).remove([storagePath]);
       if (error) throw new Error(`Penghapusan berkas gagal: ${error.message}`);
-      const { error: metadataError } = await client.from('school_storage_objects')
-        .delete().eq('storage_path', storagePath);
-      if (metadataError) throw new Error(`Kepemilikan berkas gagal dihapus: ${metadataError.message}`);
+      try {
+        await this.removeOwnership(client, storagePath, schoolId);
+      } catch (metadataErr: any) {
+        throw new Error(`Kepemilikan berkas gagal dihapus: ${metadataErr.message}`);
+      }
       return Boolean(data?.length);
     }
     if (process.env.NODE_ENV === 'test') return this.inMemoryFiles.delete(storagePath);

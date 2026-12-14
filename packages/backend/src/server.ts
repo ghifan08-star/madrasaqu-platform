@@ -22,7 +22,18 @@ const server = app.listen(env.PORT, env.HOST, async () => {
   console.log(`[SMS Backend] Environment: ${env.NODE_ENV}`);
 
   const supabase = getSupabaseClient();
-  if (supabase) {
+  if (isPostgresDatabaseActive()) {
+    console.log('[SMS Backend] Database Mode: PostgreSQL Database (Active)');
+    const client = getDatabaseClient();
+    if (client instanceof PostgresDatabaseClient) {
+      const conn = await client.testConnection();
+      if (conn.ok) {
+        console.log(`\x1b[32m[SMS Backend] Database Connected:\x1b[0m ${conn.message}`);
+      } else {
+        console.error(`\x1b[31m[SMS Backend] Database Connection Warning:\x1b[0m ${conn.error}`);
+      }
+    }
+  } else if (supabase) {
     console.log('[SMS Backend] Checking Supabase cloud database connectivity...');
     const client = new SupabaseDatabaseClient(supabase);
     const conn = await client.testConnection();
@@ -39,17 +50,6 @@ const server = app.listen(env.PORT, env.HOST, async () => {
       probeSupabaseHealth().catch(() => {});
     }, 60000);
     healthInterval.unref?.();
-  } else if (isPostgresDatabaseActive()) {
-    console.log('[SMS Backend] Database Mode: PostgreSQL Database (Active)');
-    const client = getDatabaseClient();
-    if (client instanceof PostgresDatabaseClient) {
-      const conn = await client.testConnection();
-      if (conn.ok) {
-        console.log(`\x1b[32m[SMS Backend] Database Connected:\x1b[0m ${conn.message}`);
-      } else {
-        console.error(`\x1b[31m[SMS Backend] Database Connection Warning:\x1b[0m ${conn.error}`);
-      }
-    }
   } else {
     console.log('[SMS Backend] Database Mode: In-Memory Relational Engine (Standalone / Local Mode)');
   }
