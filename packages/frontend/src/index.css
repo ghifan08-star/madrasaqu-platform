@@ -269,3 +269,16 @@ dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: cont
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell[data-layout="desktop"] .workspace-sidebar { transition: none; }
 }
+@media print {
+  .workspace-shell,
+  .workspace-shell > div {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+  .workspace-sidebar,
+  .workspace-mobile-bar,
+  .workspace-mobile-backdrop {
+    display: none !important;
+  }
+}

@@ -692,32 +692,34 @@ export const AppShell: React.FC = () => {
         />
 
         {/* Main Workspace Area */}
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors print:h-auto print:overflow-visible print:bg-white">
           {/* Top Header */}
-          <Header compact={compact} workspaceMode={workspaceMode} onWorkspaceModeChange={changeWorkspaceMode} onToggleMobileMenu={() => setIsMobileNavOpen(prev => !prev)} />
-          {workspaceMode === 'desktop' && narrowViewport && <div className="mx-3 mt-2 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:bg-blue-950 dark:text-blue-100">Mode Desktop aktif pada layar kecil. <button type="button" onClick={() => changeWorkspaceMode('mobile')} className="font-semibold underline focus-visible:outline-blue-600">Kembali ke Mobile</button></div>}
+          <div className="print:hidden">
+            <Header compact={compact} workspaceMode={workspaceMode} onWorkspaceModeChange={changeWorkspaceMode} onToggleMobileMenu={() => setIsMobileNavOpen(prev => !prev)} />
+          </div>
+          {workspaceMode === 'desktop' && narrowViewport && <div className="print:hidden mx-3 mt-2 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:bg-blue-950 dark:text-blue-100">Mode Desktop aktif pada layar kecil. <button type="button" onClick={() => changeWorkspaceMode('mobile')} className="font-semibold underline focus-visible:outline-blue-600">Kembali ke Mobile</button></div>}
 
           {/* Multitasking Workspace Tabs Bar (up to 10 open tabs) relative z-30 shrink-0 bg-white */}
-          <div className="relative z-20 shrink-0 px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1 overflow-x-auto">
+          <div className="print:hidden relative z-20 shrink-0 px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1 overflow-x-auto">
             <WorkspaceTabBar />
           </div>
-          {compact && complexModule && <div className="mx-3 mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100">
+          {compact && complexModule && <div className="print:hidden mx-3 mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100">
             Seluruh fungsi tersedia. Untuk tabel atau pengaturan yang padat, gunakan <button type="button" onClick={() => changeWorkspaceMode('desktop')} className="font-semibold underline focus-visible:outline-blue-600">Mode Desktop</button>.
           </div>}
 
           {/* Tab Module Screens Container with Full State & DOM Preservation */}
-          <main className="flex-1 relative min-h-0 overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors">
+          <main className="flex-1 relative min-h-0 overflow-x-hidden overflow-y-hidden bg-[#F1F5F9] dark:bg-slate-950 transition-colors print:overflow-visible print:bg-white">
             {tabs.map(tab => (
               <div
                 key={tab.id}
-                className={`h-full w-full absolute inset-0 flex flex-col min-h-0 overflow-hidden ${
+                className={`h-full w-full absolute inset-0 flex-col min-h-0 overflow-hidden print:static print:h-auto print:overflow-visible ${
                   tab.id === activeTabId ? 'flex' : 'hidden'
                 }`}
                 style={{
                   transform: 'translate(0, 0)',
                 }}
               >
-                <div className={`workspace-module-scroll flex-1 overflow-y-auto ${compact ? 'p-3 pb-24' : 'p-4 md:p-6'}`}>
+                <div className={`workspace-module-scroll flex-1 overflow-y-auto print:overflow-visible print:p-0 ${compact ? 'p-3 pb-24' : 'p-4 md:p-6'}`}>
                   <ModuleErrorBoundary moduleKey={tab.moduleKey} tabId={tab.id}>
                     {renderModuleContent(tab.moduleKey, tab.id)}
                   </ModuleErrorBoundary>
@@ -725,7 +727,7 @@ export const AppShell: React.FC = () => {
               </div>
             ))}
           </main>
-          {compact && <nav aria-label="Navigasi cepat mobile" className="workspace-mobile-bar shrink-0 grid grid-cols-4 gap-1 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1 shadow-lg">
+          {compact && <nav aria-label="Navigasi cepat mobile" className="print:hidden workspace-mobile-bar shrink-0 grid grid-cols-4 gap-1 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 pt-1 shadow-lg">
             <button type="button" onClick={() => !isDemoMode && userContext?.is_super_admin && !userContext.school_id ? openTab('schools', 'Tata Kelola Platform', 'Building2') : openTab('dashboard', 'Dashboard', 'LayoutDashboard')} className="workspace-mobile-action"><LayoutDashboard aria-hidden="true" className="w-5 h-5" /><span>Beranda</span></button>
             <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Search aria-hidden="true" className="w-5 h-5" /><span>Cari</span></button>
             <button type="button" onClick={() => window.dispatchEvent(new Event('madrasaqu_open_palette'))} className="workspace-mobile-action"><Star aria-hidden="true" className="w-5 h-5" /><span>Favorit</span></button>

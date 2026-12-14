@@ -1000,7 +1000,7 @@ inventoryRouter.post(
         customer_id: z.string().uuid().optional(),
         customer_name: z.string().min(1),
         order_date: z.string().optional(),
-        payment_status: z.enum(['PENDING', 'PAID', 'PARTIALLY_PAID', 'WAIVED']).optional(),
+        payment_status: z.enum(['PENDING', 'WAIVED']).optional(),
         notes: z.string().optional(),
         items: z.array(
           z.object({

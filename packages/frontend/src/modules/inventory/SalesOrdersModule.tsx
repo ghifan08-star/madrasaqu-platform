@@ -605,12 +605,13 @@ export const SalesOrdersModule: React.FC<{ tabId?: string }> = () => {
                 value={formPaymentStatus}
                 onChange={e => setFormPaymentStatus(e.target.value as SalesOrderPaymentStatus)}
                 options={[
-                  { value: 'PAID', label: 'Paid in Full' },
-                  { value: 'PENDING', label: 'Pending Payment' },
-                  { value: 'PARTIALLY_PAID', label: 'Partially Paid' },
-                  { value: 'WAIVED', label: 'Waived / Free' },
+                  { value: 'PENDING', label: 'Menunggu Pembayaran (Pending)' },
+                  { value: 'WAIVED', label: 'Dibebaskan / Gratis (Waived)' },
                 ]}
               />
+              <p className="mt-1 text-[11px] text-slate-500">
+                Pencatatan penerimaan kas koperasi belum aktif; pesanan dicatat sebagai Pending atau Waived.
+              </p>
             </div>
           </div>
 

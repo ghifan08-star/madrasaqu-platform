@@ -602,6 +602,9 @@ export class InventoryService {
     if (!data.customer_name || !data.items || data.items.length === 0) {
       throw new Error('Customer name and at least one line item are required');
     }
+    if (data.payment_status === 'PAID' || data.payment_status === 'PARTIALLY_PAID') {
+      throw new Error('Status pembayaran PAID/PARTIALLY_PAID belum tersedia tanpa pencatatan penerimaan kas koperasi. Gunakan PENDING atau WAIVED.');
+    }
     if (data.customer_id && !await userRepository.findById(data.customer_id, schoolId)) {
       throw new Error('Customer does not belong to this school');
     }

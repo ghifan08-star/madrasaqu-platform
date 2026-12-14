@@ -419,4 +419,39 @@ describe('Inventory & Order Management Module', () => {
     assert.equal(schoolBProducts.length, 0);
     assert.ok(schoolAProducts.length > 0);
   });
+
+  it('Scenario 13: Rejects PAID and PARTIALLY_PAID sales orders without payment ledger, allows PENDING and WAIVED', async () => {
+    const skus = await inventoryService.getSKUs(schoolId);
+    const targetSku = skus[0];
+
+    await assert.rejects(
+      () =>
+        inventoryService.createSalesOrder(schoolId, locMain, userId, {
+          customer_type: 'EXTERNAL',
+          customer_name: 'Pelanggan Uji Koperasi',
+          payment_status: 'PAID',
+          items: [{ sku_id: targetSku.id, quantity_ordered: 1, unit_price: 5000 }],
+        }),
+      /PAID\/PARTIALLY_PAID/
+    );
+
+    await assert.rejects(
+      () =>
+        inventoryService.createSalesOrder(schoolId, locMain, userId, {
+          customer_type: 'EXTERNAL',
+          customer_name: 'Pelanggan Uji Koperasi',
+          payment_status: 'PARTIALLY_PAID',
+          items: [{ sku_id: targetSku.id, quantity_ordered: 1, unit_price: 5000 }],
+        }),
+      /PAID\/PARTIALLY_PAID/
+    );
+
+    const waivedOrder = await inventoryService.createSalesOrder(schoolId, locMain, userId, {
+      customer_type: 'EXTERNAL',
+      customer_name: 'Pelanggan Uji Koperasi',
+      payment_status: 'WAIVED',
+      items: [{ sku_id: targetSku.id, quantity_ordered: 1, unit_price: 0 }],
+    });
+    assert.equal(waivedOrder.payment_status, 'WAIVED');
+  });
 });
