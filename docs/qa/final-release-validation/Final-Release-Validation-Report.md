@@ -1,5 +1,13 @@
 # Final Release Validation Report — Madrasaqu
 
+## Pembaruan gate lokal 14 Desember 2026
+
+Bagian ini menggantikan angka halaman, jumlah tes, dan versi migrasi yang lebih lama di bawah. HEAD sebelum pembaruan ini `266784d` pada branch `fix/first-customer-uat-corrective`; file owner/Antigravity yang modified atau untracked tidak disentuh. Matriks 56 halaman saat ini: **48 PASS fungsi existing, 7 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional, 0 NOT TESTED seluruh halaman**, dengan 16 operasi/skenario bernama yang belum tertutup dari worklist. Tujuh halaman PARTIAL adalah 6 (hasil cetak jadwal), 8 (hasil cetak kuitansi), 14 (hasil cetak rapor dan portal), 15 (hasil cetak analitik), 35 (pembayaran/retur koperasi), 41 (approval/lelang aset), dan 50 (kunjungan fisik). Beberapa skenario adalah alur yang tidak tersedia pada kontrak produk existing; statusnya tidak dinaikkan menjadi PASS dengan asumsi.
+
+Gate kode terbaru: `npm run build` PASS (backend TypeScript, frontend TypeScript/Vite); `npm run test:backend` PASS **326/326** pada 28 suite; tes frontend `node --import tsx --test packages/frontend/tests/*.test.ts` PASS **9/9**. Percobaan backend di sandbox mendapat `EPERM` socket `tsx`, lalu eksekusi lokal yang diizinkan lulus; log berada di `/private/tmp/mq-final-backend-20261214.log`. Clean migration **001–060** pada database PostgreSQL disposable baru PASS, ulangannya 0 migration baru; 130 tabel publik dan 437 FK. Migration 058–060 mengamankan siklus aset dan konkurensi peminjaman copy; tidak dijalankan pada production. Bukti API/PG dan browser per halaman ada pada matriks serta checkpoint 86–94. Uji browser RBAC dan scope cabang mengubah fixture sementara lalu mengembalikannya; toggle modul komunikasi SaaS oleh owner fixture juga dipulihkan dan auditnya terbaca.
+
+Pratinjau kuitansi pada Chrome lokal memuat sekolah, nama siswa, NIS, kelas, metode, dan nominal yang benar. Klik cetak pada IAB dan Chrome memanggil jalur dialog native yang tidak dapat diselesaikan/diobservasi otomasi; belum ada bukti hasil PDF atau kertas. Jangan menganggap tes klik sebagai PASS cetak. Browser provider GPS, Storage production, approval aset, serta payment ledger koperasi tetap memerlukan prasyarat/keputusan spesifik. Rekomendasi pelanggan tetap **NO-GO** sampai blocker integritas data production dan Storage utama ditangani dengan izin terpisah; migrasi VPS masa depan bukan gate release pada infrastruktur sekarang.
+
 **Tanggal:** 11 Desember 2026 WIB; validasi operasional lanjutan 12 Desember 2026 WIB
 **Branch:** `fix/first-customer-uat-corrective`
 **Status keseluruhan:** **BLOCKED / NO-GO** untuk release pelanggan dan migrasi VPS. Tidak ada push, merge, deployment, migrasi atau mutasi production.
