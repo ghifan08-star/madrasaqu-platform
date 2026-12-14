@@ -1,5 +1,47 @@
 # Antigravity Deployment Handover — jangan deploy dahulu
 
+> **Baca ini lebih dulu.** Bagian bertanggal 14 Desember berikut adalah instruksi aktif. Paragraf dan angka lama di bawahnya adalah riwayat bukti, bukan daftar tugas baru; khususnya jangan membuat staging lagi atau mengulang tes yang sudah PASS.
+
+## Serah-terima penghentian sesi — 14 Desember 2026
+
+- Repository: `/Users/wakhidd/Documents/Projects/madrasaqu-platform`; branch `fix/first-customer-uat-corrective`; HEAD sebelum checkpoint handover ini `e61bcc1`. Commit dokumentasi terakhir dan HEAD aktual harus dibaca lewat `git log -1` saat melanjutkan.
+- Working tree sebelum checkpoint: hanya perubahan modified/untracked milik owner/Antigravity pada `AGENTS.md`, `GEMINI.md`, dokumen 13/17/20, rencana security, beberapa dokumen konteks/product/audit dan ZIP lama. **Jangan reset, clean, add-all, atau memasukkannya ke commit handover.** Daftar lengkap ada di `git status --short` saat serah-terima.
+- Fixture tetap di PostgreSQL disposable port 55439 (`/private/tmp/mq-audit-pg`), manifest `/private/tmp/mq-release-operational-fixture.json`, password lokal terpisah `/private/tmp/mq-release-operational-password`. Snapshot production read-only juga di `/private/tmp`; jangan masukkan ketiganya ke Git/ZIP atau tampilkan nilainya. Launcher backend/frontend dan PostgreSQL disposable dihentikan secara aman pada akhir sesi; `lsof` tidak menemukan listener pada 4000/5179/55439. Manifest, file password, dan direktori PG tetap ada. Untuk melanjutkan, hidupkan cluster yang sama, bukan membuat fixture baru.
+- Bukti terbaru: matriks **48 PASS, 7 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional**; build penuh PASS, backend 326/326 PASS, frontend 9/9 PASS, clean migration 001–060 pada PostgreSQL disposable PASS, API/PG/browser dan keamanan multi-role terarah tercatat dalam matriks dan checkpoint 68–94. Scope perpustakaan cabang/tenant, RBAC role/scope, entitlement SaaS, transaksi keuangan, inventaris, aset, komunikasi dan transport sudah memiliki bukti; jangan mengulangnya kecuali regresi akibat perubahan baru. ZIP bukti tanpa fixture/secret: `docs/qa/Madrasaqu-Operational-Checkpoint-2026-12-14.zip` (21 dokumen; arsip dan pola secret diperiksa).
+
+### Tepat 16 pemeriksaan/disposition tersisa pada tujuh halaman PARTIAL
+
+Penomoran di bawah menghitung keluaran atau keputusan terpisah. **Sebagian belum merupakan operasi dalam kontrak existing**; jangan mengembangkan fitur atau menaikkan PASS hanya untuk menutup angka. Mulai dari bukti pada baris halaman terkait di `56-Page-Technical-Retest-Results.md`.
+
+| No. | Halaman | Pemeriksaan atau disposition berikutnya |
+|---:|---:|---|
+| 1 | 6 Jadwal Pelajaran Siswa | Buktikan hasil cetak jadwal dari browser native pada data fixture yang sudah tersimpan. |
+| 2 | 6 | Buktikan hasil ekspor/simpan berkas bila aksi cetak menyediakan PDF; jangan menganggap klik tombol sebagai berkas. |
+| 3 | 8 Kuitansi | Buktikan keluaran PDF kuitansi `REC-2026-00002` dengan siswa/NIS/kelas/nominal benar. |
+| 4 | 8 | Buktikan keluaran kertas/pratinjau cetak native secara manual; IAB dan Chrome otomatisasi sama-sama tertahan pada dialog native. |
+| 5 | 14 Rapor | Buktikan hasil PDF rapor PUBLISHED `REL-EXAM-1212`. |
+| 6 | 14 | Buktikan cetak rapor native; readback API/PG dan tampilan rapor sudah lulus. |
+| 7 | 14 | Putuskan apakah akses rapor dari portal siswa/wali termasuk penawaran pelanggan; portal self-service rapor belum ada sebagai workflow existing yang terbukti. |
+| 8 | 15 Analitik Hasil | Buktikan hasil cetak tabel/grafik analitik pada fixture tiga siswa. |
+| 9 | 15 | Buktikan simpan PDF/berkas analitik bila disediakan dialog cetak; ranking dan perhitungan sudah lulus. |
+| 10 | 35 Kasir Koperasi | Putuskan sumber dan penyimpanan nominal penerimaan kas untuk Sales Order; sekarang belum ada payment ledger koperasi. |
+| 11 | 35 | Putuskan validasi sebelum status `PAID` boleh dipilih; form dapat menandainya tanpa transaksi kas yang terbukti. |
+| 12 | 35 | Putuskan kebutuhan pembayaran parsial/rekonsiliasi; status `PARTIALLY_PAID` ada, alur penerimaannya belum terbukti. |
+| 13 | 35 | Putuskan alur retur/pembatalan setelah fulfillment dan dampaknya pada stok/uang; belum ada operasi retur existing yang diuji. |
+| 14 | 41 Disposal/Lelang Aset | Putuskan tindakan persetujuan bisnis sebelum disposal; kolom `approved_by` hanya mencatat staf, bukan approval workflow. |
+| 15 | 41 | Putuskan bukti hasil lelang/penjualan dan rekonsiliasi nilai pemulihan; `SCRAP_SALE` dan nilai sudah tersimpan, lelang terpisah belum ada. |
+| 16 | 50 Kunjungan & Sirkulasi | Putuskan apakah pencatatan kunjungan fisik diperlukan; keenam laporan/CSV lulus, route/form visit tidak ada. |
+
+### Keputusan owner dan gate production — satu daftar
+
+1. **Produk:** pilih apakah skenario 7, 10–16 akan dijanjikan pada commercial release atau dijadwalkan setelahnya; putuskan apakah GPS Live ditawarkan tanpa provider. Tanpa provider GPS API `NOT_CONFIGURED`, koordinat null dan kendaraan/rute/trip tetap berjalan; jangan klaim GPS live PASS. Skenario cetak 1–6 dan 8–9 memerlukan observasi native/manual atau alat yang bisa menangkap hasil, bukan perubahan business logic.
+2. **Data production:** owner menyetujui *rencana* konservatif, **belum eksekusi**. Tidak ada backup historis lain yang diketahui; pencarian ditutup. Ambil backup read-only baru, validasi UUID dan tepat 8 copy tanpa parent serta 1 `drop_stop_id` yatim terhadap snapshot terkini. Pada clone terisolasi, pertahankan sembilan row asli dalam karantina ber-ACL/RLS, keluarkan hanya delapan copy dari stok aktif, set hanya referensi halte turun yatim ke NULL, bangun/validasi dua FK, lalu full dump/restore dan perbandingan hash, jumlah, UUID, permission serta workflow. Simulasi sebelumnya PASS 131 tabel/2.729 row/437 FK/0 beda hash; **minta izin eksekusi production terpisah** dan hentikan jika preflight berubah. Jangan mencipta parent fiktif, mengubah ALFALAH, atau menjalankan skrip simulasi clone pada production.
+3. **Migration:** setelah gate restore/koreksi disetujui, review migration additive **048–060** dan urutan upgrade dari ledger production 047; 048–057 telah lulus pada clone snapshot, 058–060 clean migration lokal lulus. Tetapkan backup/rollback point dan uji upgrade representatif serta permission/grant/RLS sebelum meminta izin migration production terpisah. Jangan edit migrasi inti 001–024.
+4. **Storage/Render:** satu proyek utama Free `madrasaqu-db`. Setelah izin dan migration 051, Supabase Dashboard → Storage → Buckets: buat `school-documents`, **private**, batas 10 MB, tanpa public read/write policy. Project Settings → API Keys: ambil legacy `service_role` melalui dashboard aman, jangan key publik. Render → service `madrasaqu-platform` → Environment: isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` langsung tanpa chat/repo; perubahan env dapat memicu restart, jadi perlu izin restart/deploy tersendiri. Setelah diaktifkan, uji upload, metadata ownership PostgreSQL, signed download, penolakan unsigned/tenant/uploader asing, objek lama tanpa ownership, readback setelah restart, dan pembersihan fixture. Staging Free sebelumnya PASS dan **sudah dihapus**; jangan buat ulang. Dokumen lama tidak boleh otomatis dibuka karena tidak punya metadata ownership; keputusan backfill perlu bukti dan izin.
+5. **Release:** sebelum push/merge/deploy, cocokkan diff, backup/restore/rollback terbaru, build/test/regresi keamanan, smoke pelanggan non-Demo, Storage operasional, dan status 16 item di atas. Verifikasi jalur Render PostgreSQL langsung dan Hostinger; push `main`/`workflow_dispatch` dapat memicu deployment. Minta izin deployment/restart terpisah. Rollback berarti mengembalikan artefak aplikasi yang cocok dengan schema serta restore dari backup terverifikasi bila data/schema harus mundur; jangan berasumsi migration down tersedia. VPS tetap rencana masa depan, bukan blocker otomatis infrastruktur saat ini.
+
+Rekomendasi saat penghentian: **NO-GO commercial release** karena koreksi integritas sumber dan Storage production belum dijalankan/diuji serta keputusan produk di atas belum ditetapkan. Tidak ada push, merge, migration production, mutasi production, atau deployment.
+
 ## Status handover terbaru — 14 Desember 2026
 
 Gunakan bagian ini dan matriks 56 halaman sebagai status terkini; angka checkpoint lama di bawah adalah riwayat. Branch tetap `fix/first-customer-uat-corrective`. HEAD sebelum catatan ini `266784d`; lihat `git log -1` untuk checkpoint final. **48 PASS fungsi existing, 7 PARTIAL, 0 FAIL, 1 BLOCKED GPS opsional**, 16 operasi/skenario bernama terbuka. Build penuh, 326/326 tes backend, 9/9 tes frontend, clean migration 001–060 pada PostgreSQL disposable serta retest browser RBAC/entitlement lulus. Fixture role, cakupan cabang dan toggle fitur telah dikembalikan ke nilai awal; audit toggle tersimpan. Pratinjau kuitansi benar, tetapi keluaran cetak native belum dapat dibuktikan pada IAB maupun Chrome.
