@@ -59,15 +59,46 @@ WHERE conname IN ('library_book_copies_book_id_fkey', 'student_transport_assignm
 
 **Syarat lanjut:** `orphan_book_copies = 8`, `orphan_drop_stops = 1`, `issue_refs = 0`, `lost_refs = 0`, `reservation_refs = 0`. Jika salah satu angka berubah, **HENTIKAN** dan investigasi terlebih dahulu.
 
-### 3.2 Rencana SQL Koreksi Konservatif Production (Hanya setelah izin eksekusi owner)
+### 3.2 Rencana SQL Koreksi Konservatif Production (Diperkuat: Lock + Exact 9 UUID + Tenant MAK + Status)
 
 ```sql
 BEGIN;
 
-DO $$ BEGIN
-  IF (SELECT count(*) FROM library_book_copies c LEFT JOIN library_books b ON b.id = c.book_id WHERE b.id IS NULL) <> 8
-     OR (SELECT count(*) FROM student_transport_assignments a LEFT JOIN transport_route_stops s ON s.id = a.drop_stop_id WHERE a.drop_stop_id IS NOT NULL AND s.id IS NULL) <> 1 THEN
-    RAISE EXCEPTION 'Aborted: orphan counts do not match preflight 8+1';
+-- Cegah concurrent writes pada keempat tabel selama verifikasi, karantina, dan koreksi
+LOCK TABLE public.library_book_copies, public.library_books, public.student_transport_assignments, public.transport_route_stops IN SHARE ROW EXCLUSIVE MODE;
+
+DO $$
+DECLARE
+  expected_copies uuid[] := ARRAY[
+    'a8a2ceef-7242-454d-9b89-f6c595c4e3c5'::uuid,
+    'b9d1fa3b-f268-41fa-8e84-a798ac2e7b50'::uuid,
+    '2d34018a-5b51-41b9-924d-790cdb18f2d0'::uuid,
+    '0160ede2-9387-47ae-ba11-b1a7cd215f63'::uuid,
+    '7ac9a4cc-564c-4ed0-ad59-fcbd08ff1042'::uuid,
+    '3f179ef9-34bf-4c55-9850-2b13f0a59364'::uuid,
+    'ae994c30-9396-42ad-bd94-9fc37a8054e0'::uuid,
+    'feedfaf0-b12f-497c-b2c7-34b949ed5af2'::uuid
+  ];
+  expected_assignment uuid := 'fac5f14f-bed6-4e35-948f-e09534bb72b0'::uuid;
+  actual_copy_count int;
+  actual_assign_count int;
+BEGIN
+  SELECT count(*) INTO actual_copy_count
+  FROM library_book_copies c
+  LEFT JOIN library_books b ON b.id = c.book_id
+  JOIN schools s ON s.id = c.school_id
+  WHERE b.id IS NULL AND s.school_code = 'MAK' AND c.status = 'AVAILABLE' AND c.id = ANY(expected_copies);
+
+  SELECT count(*) INTO actual_assign_count
+  FROM student_transport_assignments a
+  LEFT JOIN transport_route_stops st ON st.id = a.drop_stop_id
+  JOIN schools s ON s.id = a.school_id
+  WHERE a.drop_stop_id IS NOT NULL AND st.id IS NULL AND s.school_code = 'MAK' AND a.status = 'ACTIVE' AND a.id = expected_assignment;
+
+  IF actual_copy_count <> 8 OR actual_assign_count <> 1
+     OR (SELECT count(*) FROM library_book_copies c LEFT JOIN library_books b ON b.id = c.book_id WHERE b.id IS NULL) <> 8
+     OR (SELECT count(*) FROM student_transport_assignments a LEFT JOIN transport_route_stops st ON st.id = a.drop_stop_id WHERE a.drop_stop_id IS NOT NULL AND st.id IS NULL) <> 1 THEN
+    RAISE EXCEPTION 'Aborted: orphan records do not match exact preflight UUID/tenant/status';
   END IF;
 END $$;
 
