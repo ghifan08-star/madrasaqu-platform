@@ -43,6 +43,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
   const [activeTab, setActiveTab] = useState<ReportTab>('BOOKS');
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+  const [loadError, setLoadError] = useState<string>('');
 
   const [books, setBooks] = useState<LibraryBook[]>([]);
   const [copies, setCopies] = useState<LibraryBookCopy[]>([]);
@@ -53,6 +54,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
   const fetchReportData = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const [resBooks, resCopies, resIssues, resFines, resLost] = await Promise.all([
         api.get<LibraryBook[]>('/library/books'),
         api.get<LibraryBookCopy[]>('/library/copies'),
@@ -68,6 +70,12 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       if (resLost) setLostDamaged(resLost);
     } catch (err: any) {
       console.error('Error loading report datasets:', err);
+      setLoadError('Data laporan gagal dimuat. Segarkan sebelum ekspor.');
+      setBooks([]);
+      setCopies([]);
+      setIssues([]);
+      setFines([]);
+      setLostDamaged([]);
     } finally {
       setLoading(false);
     }
@@ -79,26 +87,37 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
 
   // CSV Export utility
   const exportToCSV = (filename: string, headers: string[], rows: (string | number)[][]) => {
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))].join('\n');
+    const csvUrl = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', csvUrl);
     link.setAttribute('download', `${filename}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(csvUrl), 60_000);
   };
 
   const isIssueOverdue = (i: LibraryIssue) => {
     return i.status === 'OVERDUE' || (i.status === 'ISSUED' && new Date(i.due_date) < new Date());
   };
 
+  const term = search.trim().toLowerCase();
+  const matches = (...values: Array<string | null | undefined>) =>
+    !term || values.some(value => (value || '').toLowerCase().includes(term));
+  const visibleBooks = books.filter(book => matches(book.title, book.isbn));
+  const visibleCopies = copies.filter(copy => matches(copy.accession_number, copy.barcode, copy.book?.title));
+  const visibleIssues = issues.filter(issue => matches(issue.member_user?.first_name,
+    `${issue.member_user?.first_name || ''} ${issue.member_user?.last_name || ''}`, issue.book_copy?.book?.title));
+  const visibleFines = fines.filter(fine => matches(fine.member_user?.first_name,
+    `${fine.member_user?.first_name || ''} ${fine.member_user?.last_name || ''}`, fine.reason));
+  const visibleLostDamaged = lostDamaged.filter(record => matches(record.book_copy?.book?.title, record.description));
+  const overdueIssues = issues.filter(isIssueOverdue);
+
   const handleExport = () => {
     if (activeTab === 'BOOKS') {
       const headers = ['Title', 'ISBN', 'Category', 'Publisher', 'Edition', 'Total Copies', 'Available Copies', 'Price'];
-      const rows = books.map((b) => [
+      const rows = visibleBooks.map((b) => [
         b.title,
         b.isbn || '',
         b.category?.name || '',
@@ -111,7 +130,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       exportToCSV('Library_Book_Master_Report', headers, rows);
     } else if (activeTab === 'COPIES') {
       const headers = ['Accession No', 'Barcode', 'Title', 'ISBN', 'Location', 'Rack/Shelf', 'Status', 'Condition', 'Purchase Date'];
-      const rows = copies.map((c) => [
+      const rows = visibleCopies.map((c) => [
         c.accession_number || '',
         c.barcode || '',
         c.book?.title || '',
@@ -124,7 +143,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       ]);
       exportToCSV('Library_Physical_Holdings_Report', headers, rows);
     } else if (activeTab === 'CIRCULATION' || activeTab === 'OVERDUE') {
-      const data = activeTab === 'OVERDUE' ? issues.filter(isIssueOverdue) : issues;
+      const data = activeTab === 'OVERDUE' ? visibleIssues.filter(isIssueOverdue) : visibleIssues;
       const headers = ['Issue ID', 'Accession No', 'Book Title', 'Borrower Name', 'Borrower Email', 'Issue Date', 'Due Date', 'Return Date', 'Status', 'Overdue Days'];
       const rows = data.map((i) => [
         i.id,
@@ -141,7 +160,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       exportToCSV(activeTab === 'OVERDUE' ? 'Library_Overdue_Report' : 'Library_Circulation_Report', headers, rows);
     } else if (activeTab === 'FINES') {
       const headers = ['Member Name', 'Member Email', 'Fine Date', 'Reason', 'Total Fine', 'Paid', 'Balance', 'Status', 'Payment Ref'];
-      const rows = fines.map((f) => [
+      const rows = visibleFines.map((f) => [
         f.member_user ? `${f.member_user.first_name} ${f.member_user.last_name}` : '',
         f.member_user?.email || '',
         f.fine_date,
@@ -155,7 +174,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       exportToCSV('Library_Fines_Ledger_Report', headers, rows);
     } else if (activeTab === 'LOST_DAMAGED') {
       const headers = ['Accession No', 'Book Title', 'Record Type', 'Date', 'Description', 'Responsible Borrower', 'Cost Charged'];
-      const rows = lostDamaged.map((r) => [
+      const rows = visibleLostDamaged.map((r) => [
         r.book_copy?.accession_number || '',
         r.book_copy?.book?.title || '',
         r.record_type,
@@ -167,8 +186,6 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
       exportToCSV('Library_Lost_Damaged_Report', headers, rows);
     }
   };
-
-  const overdueIssues = issues.filter(isIssueOverdue);
 
   return (
     <div className="space-y-6">
@@ -188,12 +205,14 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button variant="primary" onClick={handleExport} disabled={loading}>
+          <Button variant="primary" onClick={handleExport} disabled={loading || Boolean(loadError)}>
             <Download className="w-4 h-4 mr-2" />
             Ekspor CSV
           </Button>
         </div>
       </div>
+
+      {loadError && <p className="text-sm text-rose-700" role="alert">{loadError}</p>}
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
@@ -293,8 +312,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {books
-                  .filter((b) => !search || b.title.toLowerCase().includes(search.toLowerCase()) || (b.isbn && b.isbn.includes(search)))
+                {visibleBooks
                   .map((b) => (
                     <tr key={b.id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4">
@@ -332,15 +350,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {copies
-                  .filter((c) => {
-                    if (!search) return true;
-                    const term = search.toLowerCase();
-                    const acc = (c.accession_number || '').toLowerCase();
-                    const bar = (c.barcode || '').toLowerCase();
-                    const title = (c.book?.title || '').toLowerCase();
-                    return acc.includes(term) || bar.includes(term) || title.includes(term);
-                  })
+                {visibleCopies
                   .map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4">
@@ -378,8 +388,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {(activeTab === 'OVERDUE' ? overdueIssues : issues)
-                  .filter((i) => !search || (i.member_user && `${i.member_user.first_name} ${i.member_user.last_name}`.toLowerCase().includes(search.toLowerCase())) || (i.book_copy?.book?.title && i.book_copy.book.title.toLowerCase().includes(search.toLowerCase())))
+                {(activeTab === 'OVERDUE' ? visibleIssues.filter(isIssueOverdue) : visibleIssues)
                   .map((i) => (
                     <tr key={i.id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4">
@@ -421,8 +430,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {fines
-                  .filter((f) => !search || (f.member_user && `${f.member_user.first_name} ${f.member_user.last_name}`.toLowerCase().includes(search.toLowerCase())) || f.reason.toLowerCase().includes(search.toLowerCase()))
+                {visibleFines
                   .map((f) => (
                     <tr key={f.id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4">
@@ -462,8 +470,7 @@ export const LibraryReportsModule: React.FC<{ tabId?: string }> = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {lostDamaged
-                  .filter((r) => !search || (r.book_copy?.book?.title && r.book_copy.book.title.toLowerCase().includes(search.toLowerCase())) || r.description.toLowerCase().includes(search.toLowerCase()))
+                {visibleLostDamaged
                   .map((r) => (
                     <tr key={r.id} className="hover:bg-slate-50/50">
                       <td className="py-3 px-4">
