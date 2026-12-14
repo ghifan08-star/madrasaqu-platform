@@ -7,7 +7,6 @@
 import React, { useEffect, useState } from 'react';
 import { ToggleRight, Check, X, Shield, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
-import { usePermission } from '../../hooks/usePermission.js';
 import { api } from '../../api/client.js';
 import { SchoolFeature } from '../../types/index.js';
 import { Card } from '../../components/common/Card.js';
@@ -20,7 +19,7 @@ interface FeatureConfigModuleProps {
 
 export const FeatureConfigModule: React.FC<FeatureConfigModuleProps> = ({ tabId: _tabId }) => {
   const { userContext } = useAuth();
-  const { hasPermission } = usePermission();
+  const canManage = !!userContext?.is_super_admin && !!userContext?.school_id;
 
   const [features, setFeatures] = useState<SchoolFeature[]>([]);
   const [platformCatalog, setPlatformCatalog] = useState<any[]>([]);
@@ -70,6 +69,12 @@ export const FeatureConfigModule: React.FC<FeatureConfigModuleProps> = ({ tabId:
         </p>
       </div>
 
+      {!canManage && (
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          Konfigurasi fitur sekolah hanya dapat diubah oleh pemilik platform melalui SaaS Control Center.
+        </p>
+      )}
+
       {loading ? (
         <div className="text-center py-12 text-slate-400 text-xs">
           Memuat katalog fitur...
@@ -94,7 +99,9 @@ export const FeatureConfigModule: React.FC<FeatureConfigModuleProps> = ({ tabId:
                   </div>
 
                   <button
-                    disabled={!hasPermission('features.manage')}
+                    type="button"
+                    aria-label={`${pf.name}: ${isEnabled ? 'aktif' : 'nonaktif'}${canManage ? '' : ', hanya dapat diubah pemilik platform'}`}
+                    disabled={!canManage}
                     onClick={() => handleToggle(pf.feature_key, isEnabled, schoolFeat?.configuration)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                       isEnabled ? 'bg-teal-600' : 'bg-slate-200'
