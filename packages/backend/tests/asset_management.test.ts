@@ -115,7 +115,7 @@ describe('Asset Management Module — Unit & Integration Engine', () => {
       async () => {
         await assetService.assignAsset(schoolAId, {
           asset_id: asset.id,
-          assigned_to_user_id: uSuperAId,
+          assigned_to_user_id: uTeacherAId,
         });
       },
       /already assigned/

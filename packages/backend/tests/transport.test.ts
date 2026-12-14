@@ -179,6 +179,7 @@ describe('Transport Management Module — Unit & Integration Engine', () => {
     const route = await transportService.createRoute(schoolAId, {
       route_name: 'South Campus Route',
       route_code: 'RT-SC-01',
+      location_id: locationAId,
       start_point: 'Main Gate',
       end_point: 'South Block',
     });
@@ -222,6 +223,7 @@ describe('Transport Management Module — Unit & Integration Engine', () => {
     const rSmall = await transportService.createRoute(schoolAId, {
       route_name: 'Express Route',
       route_code: 'RT-EXP-01',
+      location_id: locationAId,
       start_point: 'Origin',
       end_point: 'Terminus',
       assigned_vehicle_id: vSmall.id,
@@ -259,6 +261,7 @@ describe('Transport Management Module — Unit & Integration Engine', () => {
     const r1 = await transportService.createRoute(schoolAId, {
       route_name: 'Route Alpha',
       route_code: 'RT-ALP-01',
+      location_id: locationAId,
       start_point: 'A',
       end_point: 'B',
     });
@@ -266,6 +269,7 @@ describe('Transport Management Module — Unit & Integration Engine', () => {
     const r2 = await transportService.createRoute(schoolAId, {
       route_name: 'Route Beta',
       route_code: 'RT-BET-01',
+      location_id: locationAId,
       start_point: 'C',
       end_point: 'D',
     });

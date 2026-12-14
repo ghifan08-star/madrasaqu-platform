@@ -1,0 +1,9 @@
+# Checkpoint settings dan regresi backend — 14 Desember 2026
+
+Melanjutkan `4a43a89` pada branch `fix/first-customer-uat-corrective`. Browser lokal non-Demo, backend dan PostgreSQL disposable dipakai tanpa mutasi production.
+
+- Halaman 51: browser membaca Operations & Cutoffs, Branding & Identity, Platform & System. Ketiganya menampilkan "Belum ada parameter dalam kategori ini" dan tidak memiliki form simpan existing. Academic Settings dan General & Localization sudah diuji simpan API/PG/browser pada checkpoint terdahulu; login ulang setelah refresh memperlihatkan INR, DD/MM/YYYY dan Asia/Kolkata yang sama dengan nilai awal fixture. Matriks halaman 51 menjadi PASS fungsi existing. Kategori kosong adalah backlog produk, bukan bukti gagal simpan.
+- `npm run build` lulus untuk backend TypeScript dan frontend Vite. Full `npm run test:backend` awalnya 322/326 lulus; empat tes unit lama gagal karena fixture tidak memenuhi guard cabang/custodian yang kini berlaku. Tes aset sekarang memakai guru sah pada cabang aset untuk kasus double assignment. Tes transport memberikan `location_id` yang sama dengan assignment untuk empat route uji. Tes terarah aset/transport 24/24 lulus, lalu full backend regression **326/326 lulus**, 0 gagal.
+- Matriks saat checkpoint ini: **45 PASS, 10 PARTIAL, 0 FAIL, 1 BLOCKED GPS**, 19 operasi/skenario bernama masih terbuka. Beberapa berupa operasi cetak yang dialog browser belum membuktikan hasil file, atau fungsi yang memang belum tersedia pada kontrak existing (penerimaan kas/retur koperasi, approval/lelang aset, kunjungan fisik). Browser toggle entitlement dan variasi role/scope fixture masih pekerjaan lokal yang memungkinkan.
+
+Tidak ada push, merge, deployment, migration atau mutasi production. File owner/Antigravity yang sudah kotor tetap tidak di-stage.
