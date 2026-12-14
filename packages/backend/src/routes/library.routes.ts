@@ -10,6 +10,8 @@ import { libraryService } from '../services/library.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
+import { getDatabaseClient, isPostgresDatabaseActive } from '../db/client.js';
+import { userRepository } from '../repositories/user.repository.js';
 
 export const libraryRouter = Router();
 
@@ -90,6 +92,80 @@ function libraryFineScope(codes: string[], directId = false) {
       next();
     } catch { deny(); }
   };
+}
+
+/** Membership is tied to the person's active school branch, never just the school UUID. */
+async function visibleLibraryMemberIds(schoolId: string, allowed: Set<string>): Promise<Set<string>> {
+  if (allowed.size === 0) return new Set();
+  const members = await libraryService.getMembers(schoolId);
+  if (isPostgresDatabaseActive()) {
+    const result = await getDatabaseClient().query<{ user_id: string }>(
+      `SELECT DISTINCT lm.user_id FROM library_members lm
+       JOIN users u ON u.id=lm.user_id AND u.school_id=lm.school_id AND u.deleted_at IS NULL
+       WHERE lm.school_id=$1 AND (
+         EXISTS (SELECT 1 FROM user_location_access ula WHERE ula.school_id=lm.school_id
+           AND ula.user_id=lm.user_id AND ula.location_id=ANY($2::uuid[]))
+         OR EXISTS (SELECT 1 FROM student_academic_enrollments sae WHERE sae.school_id=lm.school_id
+           AND sae.student_user_id=lm.user_id AND sae.location_id=ANY($2::uuid[])
+           AND sae.deleted_at IS NULL AND sae.enrollment_status IN ('ENROLLED','ACTIVE')))
+      `, [schoolId, [...allowed]]);
+    return new Set(result.rows.map(row => row.user_id));
+  }
+  const visible = await Promise.all(members.map(async member => {
+    const user = await userRepository.findById(member.user_id, schoolId);
+    return user?.locations?.some(location => allowed.has(location.id)) ? member.user_id : null;
+  }));
+  return new Set(visible.filter((id): id is string => !!id));
+}
+
+async function visibleLibraryPerson(schoolId: string, userId: string, allowed: Set<string>): Promise<boolean> {
+  if (isPostgresDatabaseActive()) {
+    const result = await getDatabaseClient().queryOne<{ visible: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM users u WHERE u.id=$1 AND u.school_id=$2 AND u.deleted_at IS NULL
+        AND (EXISTS (SELECT 1 FROM user_location_access ula WHERE ula.school_id=u.school_id
+          AND ula.user_id=u.id AND ula.location_id=ANY($3::uuid[]))
+        OR EXISTS (SELECT 1 FROM student_academic_enrollments sae WHERE sae.school_id=u.school_id
+          AND sae.student_user_id=u.id AND sae.location_id=ANY($3::uuid[])
+          AND sae.deleted_at IS NULL AND sae.enrollment_status IN ('ENROLLED','ACTIVE')))) AS visible`,
+      [userId, schoolId, [...allowed]]);
+    return result?.visible === true;
+  }
+  const user = await userRepository.findById(userId, schoolId);
+  return !!user?.locations?.some(location => allowed.has(location.id));
+}
+
+function libraryMemberScope(codes: string[], source: 'list' | 'user' | 'member' | 'reservation' | 'body') {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const deny = () => res.status(403).json({ success: false,
+      error: { code: 'DATA_SCOPE_VIOLATION', message: 'Library member outside permitted branches' } });
+    try {
+      const allowed = allowedLibraryLocations(req, codes);
+      if (!allowed) { next(); return; }
+      const schoolId = req.userContext!.school_id!;
+      const visible = await visibleLibraryMemberIds(schoolId, allowed);
+      res.locals.visibleLibraryMembers = visible;
+      if (source === 'list') { next(); return; }
+      let userId: string | undefined;
+      if (source === 'body') userId = req.body?.member_user_id || req.body?.user_id;
+      if (source === 'user') userId = getParam(req, 'userId');
+      if (source === 'member') userId = (await libraryService.getMemberById(schoolId, getParam(req, 'id'))).user_id;
+      if (source === 'reservation') userId = (await libraryService.repo.findReservationById(schoolId, getParam(req, 'id')))?.member_user_id;
+      const personVisible = source === 'body' && req.body?.user_id && !req.body?.member_user_id
+        ? !!userId && await visibleLibraryPerson(schoolId, userId, allowed)
+        : !!userId && visible.has(userId);
+      if (!personVisible) { deny(); return; }
+      next();
+    } catch { deny(); }
+  };
+}
+
+function scopedLibraryBook<T extends { copies?: Array<{ location_id: string; status: string }>; total_copies_count?: number; available_copies_count?: number }>(
+  book: T, allowed: Set<string> | undefined,
+): T {
+  if (!allowed) return book;
+  const copies = (book.copies || []).filter(copy => allowed.has(copy.location_id));
+  return { ...book, copies, total_copies_count: copies.length,
+    available_copies_count: copies.filter(copy => copy.status === 'AVAILABLE').length };
 }
 
 // ----------------------------------------------------------------------
@@ -328,7 +404,8 @@ libraryRouter.get(
         status: (req.query.status as string)?.trim() || undefined,
       };
       const books = await libraryService.getBooks(schoolId, filters);
-      res.json({ success: true, data: books });
+      const allowed = allowedLibraryLocations(req, ['library.books.view']);
+      res.json({ success: true, data: books.map(book => scopedLibraryBook(book, allowed)) });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -343,7 +420,8 @@ libraryRouter.get(
       const schoolId = req.userContext!.school_id!;
       const bookId = getParam(req, 'id');
       const book = await libraryService.getBookById(schoolId, bookId);
-      res.json({ success: true, data: book });
+      const allowed = allowedLibraryLocations(req, ['library.books.view']);
+      res.json({ success: true, data: scopedLibraryBook(book, allowed) });
     } catch (err: any) {
       res.status(404).json({ success: false, error: { message: err.message } });
     }
@@ -534,6 +612,7 @@ libraryRouter.put(
 libraryRouter.get(
   '/members',
   requirePermission(['library.members.manage', 'library.issue.manage']),
+  libraryMemberScope(['library.members.manage', 'library.issue.manage'], 'list'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -543,7 +622,8 @@ libraryRouter.get(
         status: (req.query.status as string)?.trim() || undefined,
       };
       const members = await libraryService.getMembers(schoolId, filters);
-      res.json({ success: true, data: members });
+      const visible = res.locals.visibleLibraryMembers as Set<string> | undefined;
+      res.json({ success: true, data: visible ? members.filter(member => visible.has(member.user_id)) : members });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -553,6 +633,7 @@ libraryRouter.get(
 libraryRouter.get(
   '/members/user/:userId',
   requirePermission(['library.members.manage', 'library.issue.manage']),
+  libraryMemberScope(['library.members.manage', 'library.issue.manage'], 'user'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -568,6 +649,7 @@ libraryRouter.get(
 libraryRouter.get(
   '/members/:id',
   requirePermission(['library.members.manage', 'library.issue.manage']),
+  libraryMemberScope(['library.members.manage', 'library.issue.manage'], 'member'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -583,6 +665,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/members',
   requirePermission(['library.members.manage']),
+  libraryMemberScope(['library.members.manage'], 'body'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -607,6 +690,7 @@ libraryRouter.post(
 libraryRouter.put(
   '/members/:id',
   requirePermission(['library.members.manage']),
+  libraryMemberScope(['library.members.manage'], 'member'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -649,6 +733,7 @@ libraryRouter.post(
   '/issues',
   requirePermission(['library.issue.manage']),
   libraryCopyScope(['library.issue.manage'], 'issue'),
+  libraryMemberScope(['library.issue.manage'], 'body'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -721,6 +806,7 @@ libraryRouter.post(
 libraryRouter.get(
   '/reservations',
   requirePermission(['library.reservation.manage', 'library.issue.manage']),
+  libraryMemberScope(['library.reservation.manage', 'library.issue.manage'], 'list'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -730,7 +816,9 @@ libraryRouter.get(
         status: (req.query.status as string)?.trim() || undefined,
       };
       const reservations = await libraryService.getReservations(schoolId, filters);
-      res.json({ success: true, data: reservations });
+      const visible = res.locals.visibleLibraryMembers as Set<string> | undefined;
+      res.json({ success: true, data: visible
+        ? reservations.filter(reservation => visible.has(reservation.member_user_id)) : reservations });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
     }
@@ -740,6 +828,7 @@ libraryRouter.get(
 libraryRouter.post(
   '/reservations',
   requirePermission(['library.reservation.manage']),
+  libraryMemberScope(['library.reservation.manage'], 'body'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -760,6 +849,7 @@ libraryRouter.post(
 libraryRouter.post(
   '/reservations/:id/cancel',
   requirePermission(['library.reservation.manage']),
+  libraryMemberScope(['library.reservation.manage'], 'reservation'),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;

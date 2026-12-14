@@ -37,6 +37,8 @@ async function main() {
   assert.ok(book && otherLocation);
   const beforeDashboard = await call('/library/dashboard', branch);
   assert.equal(beforeDashboard.status, 200);
+  const beforeBook = await call(`/library/books/${book.id}`, branch);
+  assert.equal(beforeBook.status, 200);
   const copy = await call('/library/copies', admin, 'POST', { book_id: book.id,
     location_id: otherLocation.id, condition: 'GOOD', remarks: 'Branch scope fixture' });
   assert.equal(copy.status, 201, JSON.stringify(copy.body.error || {}));
@@ -44,6 +46,8 @@ async function main() {
   let issueId: string | undefined;
   try {
     const list = await call('/library/copies', branch);
+    const books = await call('/library/books', branch);
+    const bookAfter = await call(`/library/books/${book.id}`, branch);
     const afterDashboard = await call('/library/dashboard', branch);
     const direct = await call(`/library/copies/${copyId}`, branch);
     const barcode = await call(`/library/copies/barcode/${copy.body.data.barcode}`, branch);
@@ -53,9 +57,13 @@ async function main() {
       location_id: otherLocation.id, condition: 'GOOD' });
     const damage = await call('/library/lost-damaged/damaged', branch, 'POST', {
       book_copy_id: copyId, description: 'Unauthorized damage' });
-    const member = (await pool.query<{ user_id: string }>(
-      "SELECT user_id FROM library_members WHERE school_id='a0000000-0000-0000-0000-000000000001' AND status='ACTIVE' LIMIT 1")).rows[0];
+    const member = (await pool.query<{ id: string; user_id: string; status: string }>(
+      `SELECT lm.id,lm.user_id,lm.status FROM library_members lm JOIN users u ON u.id=lm.user_id
+       WHERE lm.school_id='a0000000-0000-0000-0000-000000000001'
+       AND u.username='releaseqa_staff_472d9fc6' LIMIT 1`)).rows[0];
     assert.ok(member);
+    const activated = await call(`/library/members/${member.id}`, admin, 'PUT', { status: 'ACTIVE' });
+    assert.equal(activated.status, 200);
     const issue = await call('/library/issues', admin, 'POST', { book_copy_id: copyId,
       member_user_id: member.user_id, due_date: '2026-12-11' });
     assert.equal(issue.status, 201, JSON.stringify(issue.body.error || {}));
@@ -75,6 +83,10 @@ async function main() {
       directReturn: directReturn.status, directRenew: directRenew.status, directIssue: directIssue.status }));
     if (list.status === 200) assert.ok(!list.body.data.some((row: any) => row.id === copyId));
     assert.equal(afterDashboard.body.data.total_copies, beforeDashboard.body.data.total_copies);
+    assert.equal(bookAfter.status, 200);
+    assert.equal(bookAfter.body.data.total_copies_count, beforeBook.body.data.total_copies_count);
+    assert.ok(!bookAfter.body.data.copies?.some((row: any) => row.id === copyId));
+    assert.ok(!books.body.data.find((row: any) => row.id === book.id)?.copies?.some((row: any) => row.id === copyId));
     assert.ok([403, 404].includes(direct.status));
     assert.ok([403, 404].includes(update.status));
     for (const result of [barcode, selector, create, damage, directReturn, directRenew, directIssue]) {
@@ -152,6 +164,12 @@ async function main() {
       'SELECT count(*) FROM library_lost_damaged WHERE book_copy_id=$1', [copyId])).rows[0].count;
     assert.equal(after, before);
     console.log(JSON.stringify({ disposedRepeatLossDamageDisposalDenied: true }));
+    console.log(JSON.stringify({ scopedBookMasterCountsAndCopies: true }));
+    const member = (await pool.query<{ id: string }>(
+      `SELECT lm.id FROM library_members lm JOIN users u ON u.id=lm.user_id
+       WHERE lm.school_id='a0000000-0000-0000-0000-000000000001'
+       AND u.username='releaseqa_staff_472d9fc6' LIMIT 1`)).rows[0];
+    if (member) await call(`/library/members/${member.id}`, admin, 'PUT', { status: 'INACTIVE' });
   }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => pool.end());
