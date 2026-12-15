@@ -849,7 +849,7 @@ export class AttendanceRepository {
     const markedCount = present + absent + late + halfDay + leave + excused;
     const notMarked = Math.max(0, totalExpected - markedCount);
     const positivePresent = present + late + (halfDay * 0.5) + excused;
-    const denominator = markedCount > 0 ? markedCount : (totalExpected > 0 ? totalExpected : 1);
+    const denominator = totalExpected > 0 ? totalExpected : (markedCount > 0 ? markedCount : 1);
     const pct = Math.round((positivePresent / denominator) * 100);
 
     return {

@@ -7,9 +7,12 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { admissionsService } from '../services/admissions.service.js';
+import { storageService } from '../services/storage.service.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { tenantIsolationMiddleware } from '../middleware/tenant.middleware.js';
 import { requirePermission } from '../middleware/authorize.middleware.js';
+
+const ADMISSIONS_READ_PERMISSIONS = ['users.create', 'users.update', 'academics.manage', 'students.class_assign'];
 
 export const admissionsRouter = Router();
 
@@ -71,7 +74,7 @@ admissionsRouter.use(tenantIsolationMiddleware);
 // 1. Dashboard Metrics
 admissionsRouter.get(
   '/dashboard-metrics',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -87,7 +90,7 @@ admissionsRouter.get(
 // 2. Lead Sources
 admissionsRouter.get(
   '/sources',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -121,7 +124,7 @@ admissionsRouter.post(
 // 3. Enquiries / CRM Leads
 admissionsRouter.get(
   '/enquiries',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -141,7 +144,7 @@ admissionsRouter.get(
 
 admissionsRouter.get(
   '/enquiries/:id',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -188,7 +191,7 @@ admissionsRouter.put(
 // 4. Follow-ups
 admissionsRouter.get(
   '/enquiries/:id/followups',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -222,7 +225,7 @@ admissionsRouter.post(
 // 5. Applications
 admissionsRouter.get(
   '/applications',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -242,7 +245,7 @@ admissionsRouter.get(
 
 admissionsRouter.get(
   '/applications/:id',
-  requirePermission(['users.view', 'academics.view']),
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
   async (req: Request, res: Response): Promise<void> => {
     try {
       const schoolId = req.userContext!.school_id!;
@@ -282,6 +285,42 @@ admissionsRouter.put(
       res.json({ success: true, data: updated });
     } catch (err: any) {
       res.status(400).json({ success: false, error: { message: err.message } });
+    }
+  }
+);
+
+// 5b. Authorized PPDB Document Signed URL (Private Storage)
+admissionsRouter.post(
+  '/applications/:id/documents/signed-url',
+  requirePermission(ADMISSIONS_READ_PERMISSIONS),
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const schoolId = req.userContext!.school_id!;
+      const schema = z.object({
+        storage_path: z.string().min(1),
+        expiresInSeconds: z.number().int().min(1).max(3600).optional(),
+      });
+      const parsed = schema.parse(req.body);
+      const app = await admissionsService.getApplication(schoolId, req.params.id as string, req.userContext!);
+      if (!app) {
+        res.status(404).json({ success: false, error: { message: 'Application not found' } });
+        return;
+      }
+      const docs = Array.isArray(app.documents) ? app.documents : [];
+      const hasDoc = docs.some((d: any) => d?.storage_path === parsed.storage_path);
+      if (!hasDoc) {
+        res.status(404).json({ success: false, error: { message: 'Document not found on this application' } });
+        return;
+      }
+      const signedUrl = await storageService.getAuthorizedSignedUrl(
+        schoolId,
+        parsed.storage_path,
+        parsed.expiresInSeconds ?? 3600
+      );
+      res.json({ success: true, data: { signed_url: signedUrl } });
+    } catch (err: any) {
+      const status = err?.message?.includes('Access denied') || err?.message?.includes('ditolak') ? 403 : 400;
+      res.status(status).json({ success: false, error: { message: err.message } });
     }
   }
 );

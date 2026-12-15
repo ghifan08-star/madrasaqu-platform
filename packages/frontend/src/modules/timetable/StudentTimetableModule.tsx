@@ -111,7 +111,8 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
         setSessions(sessList || []);
         setLocations(locList || []);
         setClasses(clsList || []);
-        setSections(secList || []);
+        const sortedSections = [...(secList || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        setSections(sortedSections);
 
         const paramSession = currentTab?.params?.sessionId;
         const paramLocation = currentTab?.params?.locationId;

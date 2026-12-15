@@ -114,6 +114,8 @@ export const DashboardModule: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const isStudent = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'STUDENT');
+  const isParent = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'PARENT') && !userContext?.roles?.some((role: any) => ['SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN', 'SUPER_ADMIN', 'TEACHER'].includes(role.code));
+  const isTeacherOnly = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'TEACHER') && !userContext?.roles?.some((role: any) => ['SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN', 'SUPER_ADMIN'].includes(role.code));
 
   // Active Tab for Attendance Area Chart: 'semua' | 'siswa' | 'guru'
   const [attendanceTab, setAttendanceTab] = useState<'semua' | 'siswa' | 'guru'>('semua');
@@ -214,18 +216,19 @@ export const DashboardModule: React.FC = () => {
   // Fetch real data from backend endpoints when available
   useEffect(() => {
     async function loadData() {
-      if (isStudent) {
+      if (isStudent || isParent) {
         setLoading(false);
         return;
       }
       try {
         setLoading(true);
-        const [usersRes, feesRes, paymentsRes] = await Promise.all([
+        const [usersRes, teacherStudentsRes, feesRes, paymentsRes] = await Promise.all([
           api.get<any[]>('/users').catch(() => null),
+          isTeacherOnly ? api.get<any[]>('/people/students').catch(() => null) : Promise.resolve(null),
           api.get<any>('/fees/dashboard').catch(() => null),
           api.get<any[]>('/fees/receipts').catch(() => null),
         ]);
-        setUserDataAvailable(isDemoMode || Array.isArray(usersRes));
+        setUserDataAvailable(isDemoMode || Array.isArray(usersRes) || Array.isArray(teacherStudentsRes));
         setFinancialDataAvailable(isDemoMode || feesRes !== null);
         setPaymentsDataAvailable(isDemoMode || Array.isArray(paymentsRes));
 
@@ -233,9 +236,11 @@ export const DashboardModule: React.FC = () => {
           ? (Array.isArray(usersRes) && usersRes.length > 50
             ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length || 1280
             : 1280)
-          : Array.isArray(usersRes)
-            ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length
-            : 0;
+          : isTeacherOnly && Array.isArray(teacherStudentsRes)
+            ? teacherStudentsRes.length
+            : Array.isArray(usersRes)
+              ? usersRes.filter((u: any) => u.user_type_code === 'STUDENT' || u.user_type?.code === 'STUDENT').length
+              : 0;
         setTotalTeachers(Array.isArray(usersRes)
           ? usersRes.filter((u: any) => u.user_type_code === 'TEACHER' || u.user_type?.code === 'TEACHER').length
           : 0);
@@ -287,7 +292,7 @@ export const DashboardModule: React.FC = () => {
       }
     }
     loadData();
-  }, [userContext?.school_id, activeBranch?.id, refreshKey, isStudent]);
+  }, [userContext?.school_id, activeBranch?.id, refreshKey, isStudent, isParent, isTeacherOnly]);
 
   // Target Gauge Completion Ratio
   const targetPercentage = useMemo(() => {
@@ -308,6 +313,31 @@ export const DashboardModule: React.FC = () => {
       <div className="max-w-3xl mx-auto mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Selamat datang, {userContext?.username || 'Siswa'}</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Informasi akademik pribadi akan tampil di sini setelah sekolah menyiapkan data periode dan penempatan Anda.</p>
+      </div>
+    );
+  }
+
+  if (isParent) {
+    return (
+      <div className="max-w-3xl mx-auto mt-8 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            Selamat datang, {userContext?.username || 'Orang Tua / Wali'}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            Portal Wali Murid menampilkan pengumuman sekolah dan informasi terkait putra/putri Anda sesuai hak akses yang aktif.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => openTab('communication_inbox', 'Kotak Masuk', 'Inbox')}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+            >
+              <span>Buka Kotak Masuk & Pengumuman</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -1223,7 +1253,7 @@ export const DashboardModule: React.FC = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Ruang Kerja Madrasaqu
             </span>
-            <span className="font-mono text-blue-700 dark:text-blue-300 font-semibold" title="Maksimal 10 tab workspace terbuka bersamaan">Maks. 10 Tab Aktif</span>
+            <span className="font-mono text-blue-700 dark:text-blue-300 font-semibold" title="Mendukung banyak tab workspace terbuka bersamaan">Tab Kerja Multitasking</span>
           </div>
         </div>
       </div>

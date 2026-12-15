@@ -28,7 +28,7 @@ function getUserId(req: Request): string {
 // ------------------------------------------------------------------------
 // 1. Exam Master
 // ------------------------------------------------------------------------
-router.get('/', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
+router.get('/', authorizeDomain(['exams.read', 'exams.marks.read']), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { academicSessionId, status, search } = req.query;
@@ -57,7 +57,7 @@ router.post('/', authorizeDomain('exams.create'), async (req: Request, res: Resp
 // ------------------------------------------------------------------------
 // 2. Exam Structures
 // ------------------------------------------------------------------------
-router.get('/structures/list', authorizeDomain('exams.read'), async (req: Request, res: Response) => {
+router.get('/structures/list', authorizeDomain(['exams.read', 'exams.marks.read']), async (req: Request, res: Response) => {
   try {
     const schoolId = getSchoolId(req);
     const { examId, academicSessionId, locationId, classId, sectionId, exactSection, status } = req.query;

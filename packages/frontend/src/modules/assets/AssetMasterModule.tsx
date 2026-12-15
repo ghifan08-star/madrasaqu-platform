@@ -150,6 +150,18 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
     }
   };
 
+  useEffect(() => {
+    if (!isModalOpen || editingAsset) return;
+    if (!formCategoryId && categories.length > 0) {
+      const defaultCatId = categories[0].id;
+      setFormCategoryId(defaultCatId);
+      loadSubcategories(defaultCatId);
+    }
+    if (!formLocationId && locations.length > 0) {
+      setFormLocationId(locations[0].id);
+    }
+  }, [isModalOpen, editingAsset, categories, locations, formCategoryId, formLocationId]);
+
   const handleOpenCreateModal = () => {
     setEditingAsset(null);
     setFormName('');
@@ -544,7 +556,10 @@ export const AssetMasterModule: React.FC<{ tabId?: string }> = () => {
             <div>
               <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">Category *</label>
               <Select
-                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                options={[
+                  { value: '', label: '-- Pilih Kategori --' },
+                  ...categories.map((c) => ({ value: c.id, label: c.name })),
+                ]}
                 value={formCategoryId}
                 onChange={(e) => {
                   setFormCategoryId(e.target.value);

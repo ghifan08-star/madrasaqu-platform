@@ -25,7 +25,7 @@ const modulePermissions: Record<string, readonly string[] | null> = {
   exam_master: ['exams.read'],
   exam_structure: ['exams.read'],
   exam_schedule: ['exams.read'],
-  marks_entry: ['exams.read', 'exams.marks.read'],
+  marks_entry: ['exams.marks.read'],
   exam_results: ['exams.read', 'exams.results.read'],
   report_cards: ['exams.read', 'exams.results.read'],
   exam_reports: ['exams.read', 'exams.reports.export'],

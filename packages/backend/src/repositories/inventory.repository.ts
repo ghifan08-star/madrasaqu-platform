@@ -1245,7 +1245,11 @@ export class InventoryRepository {
           st.sku.product = this.mem.findById('products', st.sku.product_id) as Product;
           if (st.sku.product) {
             const catId = st.sku.product.category_id || st.sku.category_id;
-            if (catId) st.sku.product.category = this.mem.findById('inventory_categories', catId) as InventoryCategory;
+            if (catId) {
+              const cat = this.mem.findById('inventory_categories', catId) as InventoryCategory;
+              st.sku.product.category = cat;
+              if (!st.sku.category) st.sku.category = cat;
+            }
           }
         }
         st.location = this.mem.findById('locations', st.location_id) as Location;

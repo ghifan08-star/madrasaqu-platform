@@ -104,13 +104,22 @@ export class ProfileRepository {
       stream: data.stream || null,
       medium: data.medium || null,
       nationality: data.nationality || 'Indonesia',
+      gender: data.gender || null,
       blood_group: data.blood_group || null,
       emergency_contact_name: data.emergency_contact_name || null,
       emergency_contact_phone: data.emergency_contact_phone || null,
     };
 
     if (this.pg) {
-      return this.pg.insert<StudentProfile>('student_profiles', payload);
+      try {
+        return await this.pg.insert<StudentProfile>('student_profiles', payload);
+      } catch (err: any) {
+        if (err?.message?.includes('gender')) {
+          const { gender: _ignored, ...withoutGender } = payload;
+          return this.pg.insert<StudentProfile>('student_profiles', withoutGender);
+        }
+        throw err;
+      }
     }
     if (isSupabaseDatabaseActive() && getSupabaseClient()) {
       const { data: inserted, error } = await getSupabaseClient()!
@@ -133,7 +142,7 @@ export class ProfileRepository {
     const cleanUpdates: Record<string, any> = {};
     const allowedCols = [
       'admission_number', 'admission_date', 'roll_number', 'academic_session',
-      'class_name', 'section_name', 'house', 'stream', 'medium', 'nationality', 'blood_group',
+      'class_name', 'section_name', 'house', 'stream', 'medium', 'nationality', 'gender', 'blood_group',
       'emergency_contact_name', 'emergency_contact_phone',
     ] as const;
     for (const key of allowedCols) {
