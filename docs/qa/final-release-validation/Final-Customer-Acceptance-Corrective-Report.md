@@ -1,15 +1,20 @@
 # Final Customer Acceptance Corrective Report — MA Al-Falah Nusantara (`ALFALAH`)
 
 **Tanggal:** 15 Desember 2026  
-**Branch Corrective:** `fix/second-customer-acceptance-corrective` (dari `a36769b`, baseline production `18e53c9`)  
-**Status:** Siap untuk review owner, keputusan konfigurasi, dan retest independen oleh ChatGPT Work. Belum di-commit/push/deploy ke production sesuai aturan pengamanan.
+**Branch Corrective:** `fix/second-customer-acceptance-corrective` (commit `44b194b`, plus `34ef5fd` untuk `migrate.ts` & `migrate-061-production.sh`)  
+**Commit Production Terbaru (`main`):** `9d7b419` (cherry-pick dari `44b194b`, baseline sebelumnya `18e53c9`)  
+**Deploy Frontend Hostinger:** GitHub Actions `49519823598` **success** (`https://madrasaquu.lulusinkuy.com/`, `HTTP/2 200`, bundle `assets/index-BHtBpM00.js` berisi `/documents/signed-url` & `Tab Kerja Multitasking`)  
+**Live Backend Health:** `https://api-madrasaquu.lulusinkuy.com/health` → `HTTP 200` (`mode: "postgresql"`, `status: "connected"` pasca-migrasi `061`); endpoint PPDB & signed-url tanpa sesi mengembalikan `HTTP 401`.  
+**Migration Ledger Production:** `61|061_student_profile_gender.sql` (**TERPASANG** oleh owner via `migrate-061-production.sh` dengan TLS `verify-full` + CA `prod-ca-2021.crt`, `158ms`, `student_profiles.gender` tersedia untuk `171` baris; backup `pre-061` `864.447` byte & `post-061` `864.589` byte mode `0600` terverifikasi `pg_restore`).  
+**Status:** Release candidate `9d7b419` dan migrasi `061` aktif di production. Pengujian UI terautentikasi (`F-06`, `F-08`, `F-14`, `F-17`, `F-18`, `F-19`, `F-21`, PDF, `ALF-PST` jadwal, dan role `Bendahara`) diserahkan untuk targeted retest ChatGPT Work bersama owner. *Commercial GO* tetap menunggu hasil retest independen.
 
 ---
 
 ## 1. Ringkasan Eksekutif & Hasil Verifikasi
 
 - **Build penuh (`npm run build`):** **LULUS** (`exit 0` — backend `tsc` + frontend `tsc && vite build && stamp-service-worker.mjs`).
-- **Regression test backend (`npm run test:backend`):** **LULUS** (`332/332` test di `29` suite, `0` gagal, `0` skipped — termasuk 5 suite test baru di `packages/backend/tests/second-customer-acceptance-corrective.test.ts` yang menguji positive & negative cases untuk F-04, F-08, F-12, F-14, F-17, F-18, F-19, F-21).
+- **Regression test backend (`npm run test:backend`):** **LULUS** (`332/332` test di `29` suite, `0` gagal, `0` skipped — termasuk 5 suite test baru di `packages/backend/tests/second-customer-acceptance-corrective.test.ts`).
+- **PostgreSQL 17 Release Gate (`release-gate-postgres.integration.ts` pada clone `060 → 061`):** **LULUS** (`2/2` suite, `0` gagal — memverifikasi kompatibilitas pra-061, transisi idempoten `060 → 061`, persistence `gender`, `F-14` school-wide vs partial-branch scope, `F-17` & `F-19` `ASSIGNED_CLASSES`, `F-18` penolakan PPDB `TEACHER` & user tanpa izin, `F-08` signed URL + referensi dokumen + cross-tenant, serta `F-21` relasi wali PPDB atomik + pencegahan duplikasi).
 - **Integritas perubahan lokal:** Seluruh perubahan lokal dan dokumen untracked milik owner/agen sebelumnya dipertahankan utuh.
 - **Migrasi database baru:** Disiapkan 1 migrasi aditif opsional `packages/backend/src/db/migrations/061_student_profile_gender.sql` (`ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS gender VARCHAR(20);`) untuk F-06; belum diterapkan ke production (menunggu persetujuan owner) dan kode repository dilengkapi fallback aman bila kolom belum tersedia.
 
@@ -87,12 +92,16 @@
 
 ---
 
-## 5. Keputusan Owner yang Diperlukan Sebelum Release Production
+## 5. Status Migrasi Production & Konfigurasi `ALFALAH`
 
-1. **Persetujuan Release Candidate:** Review & merge branch `fix/second-customer-acceptance-corrective` ke `main` untuk memicu deployment frontend Hostinger dan backend Render.
-2. **Persetujuan Migrasi `061_student_profile_gender.sql`:** Terapkan kolom `gender VARCHAR(20)` pada `student_profiles` di PostgreSQL production setelah backup terenkripsi.
-3. **Konfigurasi Jadwal `ALFALAH` (`ALF-PST` 2026/2027):** Apakah owner menyetujui pembuatan/aktivasi template jadwal untuk cabang uji `ALF-PST` agar skenario cetak jadwal & kelengkapan akademik `C-01` dapat dituntaskan.
-4. **Role Bendahara Uji:** Jika diperlukan pengujian role keuangan terpisah, buat role kustom `Bendahara` via `Pengaturan Peran & Hak Akses` (`roles.manage`) dengan izin `fees.*` tanpa menggunakan `SCHOOL_ADMIN`.
+1. **Migration Production `060 → 061` (SELESAI):**
+   - Telah dijalankan oleh owner via [migrate-061-production.sh](file:///Users/wakhidd/Documents/Projects/madrasaqu-platform/packages/backend/scripts/migrate-061-production.sh) dengan TLS `verify-full` + `prod-ca-2021.crt`:
+   - Backup `pre-061`: `madrasaqu-production-pre-061-20261215-180311.dump` (`864.447` byte, `0600`, terverifikasi).
+   - Ledger akhir: `61|061_student_profile_gender.sql` (`158ms`, `student_profiles.gender` tersedia, `171` baris aman).
+   - Backup `post-061`: `madrasaqu-production-post-061-20261215-180311.dump` (`864.589` byte, `0600`, terverifikasi).
+2. **Konfigurasi Jadwal `ALFALAH` (`ALF-PST 2026/2027`) & Custom Role `Bendahara` (UNTUK SESI RETEST):**
+   - Persetujuan owner berlaku untuk mengaktifkan jadwal uji `ALF-PST 2026/2027` pada kelas/rombel simulasi serta membuat custom role `Bendahara` melalui `Pengaturan Peran & Hak Akses` (`roles.manage`) dengan izin keuangan minimal (`fees.*`), tanpa memakai `SCHOOL_ADMIN` dan tanpa mengubah tenant lain.
+   - Panduan lengkap targeted retest telah disiapkan di [Second-Customer-Acceptance-Retest-Handover-ALFALAH-ChatGPT-Work.md](file:///Users/wakhidd/Documents/Projects/madrasaqu-platform/docs/qa/final-release-validation/Second-Customer-Acceptance-Retest-Handover-ALFALAH-ChatGPT-Work.md).
 
 ---
 
