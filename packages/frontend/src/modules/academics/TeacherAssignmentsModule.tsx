@@ -91,10 +91,10 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
     setLoading(true);
     try {
       const [sessData, locData, clsData, staffData] = await Promise.all([
-        api.get<AcademicSession[]>('/academics/sessions?includeInactive=true'),
-        api.get<Location[]>('/locations'),
-        api.get<ClassItem[]>('/academics/classes'),
-        api.get<User[]>('/people/staff'),
+        api.get<AcademicSession[]>('/academics/sessions?includeInactive=true').catch(() => [] as AcademicSession[]),
+        api.get<Location[]>('/locations').catch(() => [] as Location[]),
+        api.get<ClassItem[]>('/academics/classes').catch(() => [] as ClassItem[]),
+        api.get<User[]>('/people/staff').catch(() => [] as User[]),
       ]);
 
       setSessions(sessData);
@@ -155,15 +155,21 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
   }, [selectedSessionId, selectedLocationId, selectedClassId]);
 
   // When class changes in Assign Modal, load configured sections and subjects
-  const handleModalClassChange = async (classId: string) => {
+  const handleModalClassChange = async (classId: string, sessionIdOverride?: string) => {
     setModalClassId(classId);
+    const activeSessId = sessionIdOverride || selectedSessionId;
+    if (!classId || !activeSessId) {
+      setModalConfiguredSections([]);
+      setModalConfiguredSubjects([]);
+      return;
+    }
     try {
       const [secOfferings, subjOfferings] = await Promise.all([
         api.get<AcademicClassSection[]>(
-          `/academics/class-sections?sessionId=${selectedSessionId}&classId=${classId}`
+          `/academics/class-sections?sessionId=${activeSessId}&classId=${classId}`
         ),
         api.get<AcademicClassSubject[]>(
-          `/academics/class-subjects?sessionId=${selectedSessionId}&classId=${classId}`
+          `/academics/class-subjects?sessionId=${activeSessId}&classId=${classId}`
         ),
       ]);
       setModalConfiguredSections(secOfferings);
@@ -179,8 +185,17 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
     }
   };
 
+  useEffect(() => {
+    if (!isAssignModalOpen) return;
+    const targetClassId = modalClassId || (selectedClassId !== 'ALL' ? selectedClassId : classes[0]?.id || '');
+    if (targetClassId && selectedSessionId) {
+      handleModalClassChange(targetClassId, selectedSessionId);
+    }
+  }, [isAssignModalOpen, selectedSessionId, classes.length]);
+
   const handleOpenAssignModal = () => {
-    const firstClassId = classes[0]?.id || '';
+    const firstClassId = (selectedClassId !== 'ALL' ? selectedClassId : classes[0]?.id) || '';
+    setModalClassId(firstClassId);
     setAssignForm({
       teacher_user_id: teachers[0]?.id || '',
       section_id: '',
@@ -189,8 +204,8 @@ export const TeacherAssignmentsModule: React.FC<TeacherAssignmentsModuleProps> =
     });
     setErrorMessage(null);
     setIsAssignModalOpen(true);
-    if (firstClassId) {
-      handleModalClassChange(firstClassId);
+    if (firstClassId && selectedSessionId) {
+      handleModalClassChange(firstClassId, selectedSessionId);
     }
   };
 

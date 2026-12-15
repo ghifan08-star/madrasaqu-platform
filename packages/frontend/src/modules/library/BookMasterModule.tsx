@@ -342,7 +342,7 @@ export const BookMasterModule: React.FC<{ tabId?: string }> = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => setSelectedBook(b)}
-                          title="View Copies & Details"
+                          title="Lihat Eksemplar & Detail"
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
                           Lihat

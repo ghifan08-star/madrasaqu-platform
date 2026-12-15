@@ -254,6 +254,49 @@ export class StorageService {
     throw new Error('Berkas tidak tersedia');
   }
 
+  /**
+   * Generate a signed URL for an authorized school staff member (e.g., PPDB reviewer)
+   * without requiring them to be the original uploader, while enforcing strict tenant isolation.
+   */
+  async getAuthorizedSignedUrl(schoolId: string, storagePath: string, expiresInSeconds: number = 3600): Promise<string> {
+    if (!storagePath || typeof storagePath !== 'string') throw new Error('Path berkas wajib diisi');
+    if (!storagePath.startsWith(`schools/${schoolId}/`) || storagePath.includes('..') || storagePath.includes('\\')) {
+      throw new Error('Access denied: cross-tenant document path.');
+    }
+    if (!Number.isInteger(expiresInSeconds) || expiresInSeconds < 1 || expiresInSeconds > 3600) {
+      throw new Error('Masa berlaku tautan tidak valid');
+    }
+
+    const client = this.getCloudClient();
+    if (client) {
+      let exists = false;
+      const pgDb = this.getDirectPostgresClient();
+      if (pgDb) {
+        const row = await pgDb.queryOne<{ storage_path: string }>(
+          'SELECT storage_path FROM school_storage_objects WHERE storage_path = $1 AND school_id = $2 LIMIT 1',
+          [storagePath, schoolId]
+        );
+        exists = !!row;
+      } else {
+        const { data, error } = await client.from('school_storage_objects')
+          .select('storage_path').eq('storage_path', storagePath).eq('school_id', schoolId).maybeSingle();
+        exists = !error && !!data;
+      }
+      if (!exists) throw new Error('Akses berkas ditolak');
+
+      const { data, error } = await client.storage
+        .from(BUCKET_NAME)
+        .createSignedUrl(storagePath, expiresInSeconds);
+      if (!error && data?.signedUrl) return data.signedUrl;
+      throw new Error(error?.message || 'Berkas tidak tersedia');
+    }
+
+    if (process.env.NODE_ENV === 'test' && this.inMemoryFiles.get(storagePath)?.schoolId === schoolId) {
+      return storagePath;
+    }
+    throw new Error('Berkas tidak tersedia');
+  }
+
   async deleteFile(schoolId: string, storagePath: string): Promise<boolean> {
     if (!storagePath.startsWith(`schools/${schoolId}/`) || storagePath.includes('..') || storagePath.includes('\\')) {
       throw new Error('Access denied: cross-tenant document deletion.');

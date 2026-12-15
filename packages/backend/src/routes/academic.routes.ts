@@ -33,7 +33,7 @@ function param(p: string | string[] | undefined): string {
 // ------------------------------------------------------------------------
 router.get(
   '/sessions',
-  requirePermission('academic_sessions.view'),
+  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -48,7 +48,7 @@ router.get(
 
 router.get(
   '/sessions/current',
-  requirePermission('academic_sessions.view'),
+  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);

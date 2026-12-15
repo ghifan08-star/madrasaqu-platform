@@ -710,6 +710,7 @@ export class PeopleService {
       medium: input.medium,
       nationality: input.nationality?.trim() || 'Indonesia',
       house: input.house,
+      gender: input.gender || 'MALE',
       blood_group: input.blood_group,
       admission_date: input.admission_date && input.admission_date.trim() ? input.admission_date : new Date().toISOString().split('T')[0],
       emergency_contact_name: input.emergency_contact_name,

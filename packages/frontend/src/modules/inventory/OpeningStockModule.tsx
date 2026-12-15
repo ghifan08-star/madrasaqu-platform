@@ -283,7 +283,7 @@ export const OpeningStockModule: React.FC<{ tabId?: string }> = () => {
                         )}
                       </td>
                       <td className="px-4 py-3 text-slate-500">
-                        {prod?.category?.name || 'General'}
+                        {prod?.category?.name || sku?.category?.name || 'General'}
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1 text-slate-800 font-medium">

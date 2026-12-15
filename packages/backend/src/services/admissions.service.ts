@@ -10,6 +10,8 @@ import { admissionsRepository } from '../repositories/admissions.repository.js';
 import { peopleService } from './people.service.js';
 import { auditRepository } from '../repositories/audit.repository.js';
 import { academicRepository } from '../repositories/academic.repository.js';
+import { profileRepository } from '../repositories/profile.repository.js';
+import { userRepository } from '../repositories/user.repository.js';
 import {
   AdmissionSource,
   AdmissionEnquiry,
@@ -278,10 +280,16 @@ export class AdmissionsService {
       if (conversionData.create_login_access && (!login_password || login_password.length < 12)) {
         throw new Error('A student login password of at least 12 characters is required');
       }
-      return admissionsRepository.convertApplicationAtomic(schoolId, applicationId, userContext.user_id, {
+      const result = await admissionsRepository.convertApplicationAtomic(schoolId, applicationId, userContext.user_id, {
         ...safeData, location_id: locationId,
         ...(conversionData.create_login_access ? { password_hash: hashPassword(login_password!) } : {}),
       });
+      const convertedApp = result?.application || (await admissionsRepository.getApplicationById(schoolId, applicationId));
+      const studentId = result?.student?.id || convertedApp?.converted_student_id;
+      if (convertedApp && studentId) {
+        await this.ensureGuardianLinkFromApplication(schoolId, convertedApp, studentId, userContext.user_id);
+      }
+      return result;
     }
 
     const app = await admissionsRepository.getApplicationById(schoolId, applicationId);
@@ -357,6 +365,8 @@ export class AdmissionsService {
       });
     }
 
+    await this.ensureGuardianLinkFromApplication(schoolId, app, createdStudentUser.id, userContext.user_id);
+
     await auditRepository.log({
       school_id: schoolId,
       user_id: userContext.user_id,
@@ -375,6 +385,68 @@ export class AdmissionsService {
       student: createdStudentUser,
       admission_number: admissionNo,
     };
+  }
+
+  /**
+   * F-21: Link or create a login-less guardian profile from PPDB application primary_contact_* fields
+   * without creating duplicate parent accounts for the same phone/email in the school.
+   */
+  private async ensureGuardianLinkFromApplication(
+    schoolId: string,
+    app: AdmissionApplication,
+    studentUserId: string,
+    actorId: string
+  ): Promise<void> {
+    const contactName = app.primary_contact_name?.trim();
+    if (!contactName) return;
+
+    const existingLinks = await profileRepository.getParentsForStudent(studentUserId);
+    if (existingLinks.length > 0) return;
+
+    const relType = (['FATHER', 'MOTHER', 'GUARDIAN'].includes(app.primary_contact_relation || '')
+      ? app.primary_contact_relation
+      : 'GUARDIAN') as 'FATHER' | 'MOTHER' | 'GUARDIAN';
+
+    const normalizePhone = (p?: string) => (p || '').replace(/\D/g, '');
+    const targetPhone = normalizePhone(app.primary_contact_phone);
+    const targetEmail = app.primary_contact_email?.trim().toLowerCase();
+
+    const existingParents = await peopleService.listParents(schoolId, {});
+    const matchedParent = existingParents.find((p) => {
+      if (targetPhone && targetPhone.length >= 6 && normalizePhone(p.phone) === targetPhone) return true;
+      if (targetEmail && p.email?.trim().toLowerCase() === targetEmail) return true;
+      return false;
+    });
+
+    if (matchedParent) {
+      await profileRepository.linkParentStudent(schoolId, matchedParent.id, studentUserId, relType, true);
+      return;
+    }
+
+    const parts = contactName.split(/\s+/);
+    const firstName = parts[0] || contactName;
+    const lastName = parts.slice(1).join(' ');
+    const safeEmailLocal = `wali.${firstName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'ortu'}.${crypto.randomBytes(3).toString('hex')}`;
+    let parentEmail = `${safeEmailLocal}@parent.sms.internal`;
+    if (targetEmail) {
+      const emailTaken = await userRepository.findByEmail(targetEmail);
+      if (!emailTaken) parentEmail = targetEmail;
+    }
+
+    await peopleService.createParent(
+      schoolId,
+      {
+        email: parentEmail,
+        phone: app.primary_contact_phone || undefined,
+        first_name: firstName,
+        last_name: lastName,
+        relationship_type: relType,
+        is_emergency_contact: true,
+        create_login_access: false,
+        student_ids: [studentUserId],
+      },
+      actorId
+    );
   }
 
   // ======================================================================

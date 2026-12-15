@@ -220,7 +220,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
       setStudents(studentsData || []);
       setLocations(locsData || []);
       setClassesList(classesData || []);
-      setSectionsList(sectionsData || []);
+      setSectionsList([...(sectionsData || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
       if (currSession) {
         setCurrentSession(currSession);
       }
@@ -1144,7 +1144,7 @@ export const StudentsMasterModule: React.FC<StudentsMasterModuleProps> = ({ tabI
               {/* Admission Number, Roll Number, Admission Date */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Admission Number *</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Nomor Induk Siswa (NIS) *</label>
                   <Input
                     required
                     value={enrollForm.admission_number}

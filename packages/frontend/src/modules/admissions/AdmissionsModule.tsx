@@ -301,6 +301,11 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
   const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Ukuran berkas melebihi batas maksimal 10 MB.');
+      e.target.value = '';
+      return;
+    }
 
     try {
       setLoading(true);
@@ -338,6 +343,29 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       setError(err.message || 'Failed to upload document');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenDocument = async (appId: string, doc: { storage_path?: string; file_url?: string; file_name: string }) => {
+    try {
+      setError(null);
+      if (doc.storage_path) {
+        const res: any = await api.post(`/admissions/applications/${appId}/documents/signed-url`, {
+          storage_path: doc.storage_path,
+        });
+        const signedUrl = res?.signed_url || res?.data?.signed_url;
+        if (signedUrl) {
+          window.open(signedUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      if (doc.file_url) {
+        window.open(doc.file_url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      setError(`Tautan dokumen "${doc.file_name}" tidak tersedia.`);
+    } catch (err: any) {
+      setError(err?.message || `Gagal membuka dokumen "${doc.file_name}".`);
     }
   };
 
@@ -902,13 +930,16 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                         {app.documents && app.documents.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {app.documents.map((doc, idx) => (
-                              <span
+                              <button
                                 key={idx}
-                                className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200"
+                                type="button"
+                                onClick={() => handleOpenDocument(app.id, doc)}
+                                title={`Buka / unduh ${doc.file_name}`}
+                                className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
                               >
-                                <FileText className="w-3 h-3 text-blue-500" />
-                                {doc.file_name}
-                              </span>
+                                <FileText className="w-3 h-3 text-blue-600 shrink-0" />
+                                <span className="truncate max-w-[160px]">{doc.file_name}</span>
+                              </button>
                             ))}
                           </div>
                         ) : (
@@ -1613,7 +1644,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Admission Number *
+                Nomor Induk Siswa (NIS) *
               </label>
               <input
                 type="text"

@@ -500,7 +500,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
             className="flex items-center gap-2 text-xs px-5 py-2.5"
           >
             <Send className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
-            {generating ? 'Generating Demands...' : 'Generate Invoices / Demands'}
+            {generating ? 'Menerbitkan Tagihan...' : 'Terbitkan Tagihan SPP'}
           </Button>
         </div>
       </Card>

@@ -249,7 +249,7 @@ export const AssetAssignmentModule: React.FC<{ tabId?: string }> = () => {
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            Returned History
+            Riwayat Pengembalian
           </button>
           <button
             onClick={() => setStatusFilter('ALL')}

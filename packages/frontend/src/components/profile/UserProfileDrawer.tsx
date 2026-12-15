@@ -216,37 +216,39 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end">
-      <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
+      <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 overflow-hidden">
         {/* Drawer Header */}
-        <div className="px-6 py-5 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-teal-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200 bg-slate-900 text-white flex items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-500 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm shrink-0">
               {user?.first_name ? user.first_name[0].toUpperCase() : 'U'}
               {user?.last_name ? user.last_name[0].toUpperCase() : ''}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold text-white">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base sm:text-lg font-semibold text-white break-words">
                   {user ? `${user.first_name} ${user.last_name || ''}` : 'Loading profile...'}
                 </h3>
                 {user?.status && (
-                  <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${
+                  <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full shrink-0 ${
                     user.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300'
                   }`}>
                     {user.status}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                <span>@{user?.username}</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400 mt-0.5 min-w-0">
+                <span className="break-all">@{user?.username}</span>
                 <span>•</span>
                 <span className="text-teal-300 font-medium">{user?.user_type?.name || 'User'}</span>
               </div>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            aria-label="Tutup panel profil"
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -403,22 +405,22 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-lg text-xs">
-                      <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-lg text-xs">
+                      <div className="min-w-0">
                         <span className="text-[10px] uppercase font-semibold text-slate-400 block">Kode Sekolah</span>
-                        <span className="font-mono font-bold text-slate-800">
+                        <span className="font-mono font-bold text-slate-800 break-words">
                           {loginAccess?.school_id_code || (user.locations?.[0]?.school_id_code) || '—'}
                         </span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <span className="text-[10px] uppercase font-semibold text-slate-400 block">ID Pengguna</span>
-                        <span className="font-medium text-slate-800 font-mono">
+                        <span className="font-medium text-slate-800 font-mono break-all block">
                           {loginAccess?.username || user.username}
                         </span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <span className="text-[10px] uppercase font-semibold text-slate-400 block">Login Terakhir</span>
-                        <span className="text-slate-600">
+                        <span className="text-slate-600 break-words">
                           {loginAccess?.last_login_at ? new Date(loginAccess.last_login_at).toLocaleString('id-ID') : 'Belum pernah'}
                         </span>
                       </div>
@@ -569,7 +571,14 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     <div className="p-3 bg-white rounded-lg border border-slate-200">
                       <span className="text-slate-400 font-medium block">Golongan Darah dan Jenis Kelamin</span>
                       <span className="text-slate-900 font-semibold mt-0.5 block">
-                        {profile.student_profile.blood_group || 'N/A'} • {profile.student_profile.gender || 'N/A'}
+                        {profile.student_profile.blood_group || 'N/A'} •{' '}
+                        {profile.student_profile.gender === 'MALE'
+                          ? 'Laki-laki'
+                          : profile.student_profile.gender === 'FEMALE'
+                            ? 'Perempuan'
+                            : profile.student_profile.gender === 'OTHER'
+                              ? 'Lainnya'
+                              : profile.student_profile.gender || 'N/A'}
                       </span>
                     </div>
                     <div className="p-3 bg-white rounded-lg border border-slate-200">

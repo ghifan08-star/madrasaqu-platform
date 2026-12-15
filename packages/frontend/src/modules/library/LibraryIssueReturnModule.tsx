@@ -245,7 +245,7 @@ export const LibraryIssueReturnModule: React.FC<{ tabId?: string }> = () => {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              {st === 'ALL' ? 'All Loans' : st === 'ISSUED' ? 'Active Loans' : 'Returned History'}
+              {st === 'ALL' ? 'Semua Pinjaman' : st === 'ISSUED' ? 'Sedang Dipinjam' : 'Riwayat Pengembalian'}
             </button>
           ))}
         </div>

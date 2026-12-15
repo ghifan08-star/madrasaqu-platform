@@ -90,6 +90,7 @@ interface NavItem {
   iconName: string;
   icon: React.ReactNode;
   permission?: string;
+  anyOfPermissions?: string[];
   superAdminOnly?: boolean;
 }
 
@@ -302,7 +303,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
           label: 'PPDB & Calon Siswa',
           iconName: 'UserPlus',
           icon: <UserPlus className="w-4 h-4" />,
-          permission: 'users.view',
+          anyOfPermissions: ['users.create', 'users.update', 'academics.manage', 'students.class_assign'],
         },
         {
           key: 'students',
@@ -1188,6 +1189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
     if (isDemoMode) return true;
     const required = requiredModulePermissions(item.key);
     if (required !== undefined) return hasModuleAccess(item.key, hasPermission);
+    if (item.anyOfPermissions && !item.anyOfPermissions.some(p => hasPermission(p))) return false;
     if (item.permission && !hasPermission(item.permission)) return false;
     return true;
   };
