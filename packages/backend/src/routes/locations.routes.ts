@@ -27,7 +27,7 @@ const createLocationSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'),
 });
 
-locationsRouter.get('/', requirePermission(['locations.view', 'academics.view', 'attendance.students.read', 'exams.marks.read']), async (req: Request, res: Response): Promise<void> => {
+locationsRouter.get('/', requirePermission(['locations.view', 'academics.view', 'attendance.students.read', 'exams.marks.read', 'fees.read']), async (req: Request, res: Response): Promise<void> => {
   try {
     const schoolId = (req.query.school_id as string) || req.userContext!.school_id;
     if (!schoolId) {

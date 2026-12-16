@@ -13,6 +13,7 @@ import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
+import { formatIndonesianDate, translatePaymentMode, translateStatus } from '../../utils/localization.js';
 
 const receiptStudentName = (receipt: FeeReceipt): string =>
   receipt.student?.full_name ||
@@ -67,7 +68,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Receipt className="w-6 h-6 text-indigo-600" />
@@ -80,12 +81,12 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
 
         <Button variant="secondary" size="sm" onClick={loadReceipts} className="flex items-center gap-1.5 text-xs">
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Ledger
+          Segarkan Data
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="print:hidden flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex-1 min-w-[200px] relative">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
@@ -99,7 +100,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
 
         <div className="flex items-center gap-2 text-xs text-slate-600">
           <Calendar className="w-4 h-4 text-slate-400" />
-          <span>From:</span>
+          <span>Dari:</span>
           <Input
             type="date"
             value={startDate}
@@ -109,7 +110,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span>To:</span>
+          <span>Sampai:</span>
           <Input
             type="date"
             value={endDate}
@@ -129,26 +130,26 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
             }}
             className="text-xs"
           >
-            Clear Filters
+            Hapus Filter
           </Button>
         )}
       </div>
 
       {/* Receipts Table */}
-      <Card className="overflow-hidden border border-slate-200 shadow-sm">
+      <Card className={`overflow-hidden border border-slate-200 shadow-sm ${isModalOpen ? 'print:hidden' : ''}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Receipt #</th>
+                <th className="px-4 py-3">No. Kuitansi</th>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3">Nama Siswa</th>
-                <th className="px-4 py-3">Adm #</th>
-                <th className="px-4 py-3">Kelas dan Rombel</th>
+                <th className="px-4 py-3">NIS</th>
+                <th className="px-4 py-3">Kelas & Rombel</th>
                 <th className="px-4 py-3">Metode Pembayaran</th>
-                <th className="px-4 py-3 text-right">Amount ({symbol})</th>
+                <th className="px-4 py-3 text-right">Nominal ({symbol})</th>
                 <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -168,7 +169,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                 receipts.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3 font-mono font-bold text-indigo-600">{r.receipt_number}</td>
-                    <td className="px-4 py-3 text-slate-600">{r.receipt_date}</td>
+                    <td className="px-4 py-3 text-slate-600">{formatIndonesianDate(r.receipt_date)}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
                       {receiptStudentName(r)}
                     </td>
@@ -176,11 +177,11 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                       {r.admission_number || '—'}
                     </td>
                     <td className="px-4 py-3 text-slate-700">
-                      {r.class_name ? `${r.class_name} (${r.section_name || 'A'})` : '—'}
+                      {r.class_name ? (r.section_name ? `${r.class_name} (${r.section_name})` : r.class_name) : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
-                        {r.payment?.payment_mode || 'Cash'}
+                        {translatePaymentMode(r.payment?.payment_mode || 'CASH')}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-slate-900">
@@ -188,7 +189,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <Badge variant={r.status === 'ACTIVE' ? 'success' : 'default'} size="sm">
-                        {r.status}
+                        {translateStatus(r.status)}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -217,50 +218,59 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
         {selectedReceipt && (
           <div className="space-y-5 text-xs">
             {/* Printable Box */}
-            <div className="p-6 border border-slate-300 rounded-xl bg-white space-y-4 shadow-xs">
+            <div className="p-6 border border-slate-300 rounded-xl bg-white space-y-4 shadow-xs print:border print:border-slate-300 print:shadow-none print:rounded-none">
               <div className="text-center border-b pb-4 border-slate-200">
                 <h2 className="text-base font-bold text-slate-900 uppercase">
                   {selectedReceipt.school?.school_name || selectedReceipt.school?.name || 'Madrasaqu'}
                 </h2>
+                {selectedReceipt.location?.location_name && (
+                  <p className="text-[11px] font-medium text-slate-600 mt-0.5">
+                    {selectedReceipt.location.location_name}
+                  </p>
+                )}
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Bukti Pembayaran Biaya Pendidikan
+                  Kuitansi Resmi Pembayaran Biaya Pendidikan
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-400">Receipt Voucher #:</span>
+                  <span className="text-slate-500">Nomor Kuitansi:</span>
                   <p className="font-mono font-bold text-indigo-700 text-sm">
                     {selectedReceipt.receipt_number}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Tanggal Pembayaran:</span>
-                  <p className="font-semibold text-slate-900">{selectedReceipt.receipt_date}</p>
+                  <span className="text-slate-500">Tanggal Pembayaran:</span>
+                  <p className="font-semibold text-slate-900">{formatIndonesianDate(selectedReceipt.receipt_date)}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Nama Siswa:</span>
+                  <span className="text-slate-500">Nama Siswa:</span>
                   <p className="font-bold text-slate-900">
                     {receiptStudentName(selectedReceipt)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">NIS / Nomor Absen:</span>
+                  <span className="text-slate-500">NIS / Nomor Absen:</span>
                   <p className="font-mono font-semibold text-slate-900">
                     {selectedReceipt.admission_number || '—'}{' '}
                     {selectedReceipt.roll_number ? `(${selectedReceipt.roll_number})` : ''}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Kelas dan Rombel:</span>
+                  <span className="text-slate-500">Kelas & Rombel:</span>
                   <p className="font-semibold text-slate-900">
-                    {selectedReceipt.class_name || 'Class'} ({selectedReceipt.section_name || 'A'})
+                    {selectedReceipt.class_name
+                      ? selectedReceipt.section_name
+                        ? `${selectedReceipt.class_name} — ${selectedReceipt.section_name}`
+                        : selectedReceipt.class_name
+                      : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Uang yang Diterima:</span>
+                  <span className="text-slate-500">Metode Pembayaran:</span>
                   <p className="font-semibold text-slate-900">
-                    {selectedReceipt.payment?.payment_mode || 'Cash'}{' '}
+                    {translatePaymentMode(selectedReceipt.payment?.payment_mode || 'CASH')}{' '}
                     {selectedReceipt.payment?.transaction_reference ? (
                       <span className="font-mono text-[11px] text-slate-500">
                         [{selectedReceipt.payment.transaction_reference}]
@@ -271,25 +281,31 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
               </div>
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center bg-slate-50 p-3 rounded-lg">
-                <span className="font-bold text-slate-800 text-sm">Jumlah Dibayar:</span>
+                <span className="font-bold text-slate-800 text-sm">Total Pembayaran Diterima:</span>
                 <span className="text-emerald-700 font-bold text-lg">
                   {format(selectedReceipt.total_amount)}
                 </span>
               </div>
 
-              <div className="pt-8 flex justify-between text-[11px] text-slate-400 border-t border-slate-100">
+              <div className="pt-8 flex justify-between text-[11px] text-slate-600 border-t border-slate-100">
                 <div>
-                  <div className="w-32 border-b border-slate-300 mb-1"></div>
-                  <span>Cashier / Collector</span>
+                  <p className="mb-8 text-slate-500">Petugas / Kasir</p>
+                  <div className="w-40 border-b border-slate-300 mb-1"></div>
+                  <span className="font-semibold text-slate-800">
+                    {selectedReceipt.collector
+                      ? [selectedReceipt.collector.first_name, selectedReceipt.collector.last_name].filter(Boolean).join(' ')
+                      : 'Bendahara / Kasir'}
+                  </span>
                 </div>
                 <div className="text-right">
-                  <div className="w-32 border-b border-slate-300 mb-1 ml-auto"></div>
-                  <span>Authorized Seal</span>
+                  <p className="mb-8 text-slate-500">Pengesahan Resmi</p>
+                  <div className="w-40 border-b border-slate-300 mb-1 ml-auto"></div>
+                  <span className="text-slate-500">Stempel & Tanda Tangan Lembaga</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2 print:hidden">
               <Button variant="secondary" onClick={handlePrint} className="flex items-center gap-1.5 text-xs">
                 <Printer className="w-3.5 h-3.5" />
                 Cetak Bukti Pembayaran

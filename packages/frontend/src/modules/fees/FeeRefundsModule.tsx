@@ -13,6 +13,8 @@ import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
+import { usePermission } from '../../hooks/usePermission.js';
+import { formatIndonesianDate, translatePaymentMode, translateStatus } from '../../utils/localization.js';
 
 interface FeeRefundsModuleProps {
   tabId?: string;
@@ -20,6 +22,8 @@ interface FeeRefundsModuleProps {
 
 export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
   const { symbol, format } = useCurrency();
+  const { hasPermission } = usePermission();
+  const canCreateRefund = hasPermission('fees.refunds.create');
   const [refunds, setRefunds] = useState<FeeRefund[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -85,6 +89,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
   }, [paymentSearch]);
 
   const handleOpenAdd = () => {
+    if (!canCreateRefund) return;
     refundRequestKey.current = null;
     setSelectedPayment(null);
     setPaymentSearch('');
@@ -100,8 +105,12 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canCreateRefund) {
+      setFormError('Anda tidak memiliki izin untuk memproses pengembalian dana (fees.refunds.create).');
+      return;
+    }
     if (!selectedPayment) {
-      setFormError('Please select a payment voucher to refund from.');
+      setFormError('Pilih bukti pembayaran yang akan dikembalikan dananya.');
       return;
     }
 
@@ -111,11 +120,11 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
       return;
     }
     if (formData.refund_amount > maxRefundable) {
-      setFormError(`Refund amount cannot exceed remaining payment balance (${format(maxRefundable)})`);
+      setFormError(`Nominal pengembalian tidak boleh melebihi sisa saldo pembayaran (${format(maxRefundable)})`);
       return;
     }
     if (!formData.reason.trim()) {
-      setFormError('Reason for refund is required.');
+      setFormError('Alasan pengembalian dana wajib diisi.');
       return;
     }
 
@@ -139,7 +148,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
       setIsModalOpen(false);
       loadRefunds();
     } catch (err: any) {
-      setFormError(err.message || 'Failed to process refund');
+      setFormError(err.message || 'Gagal memproses pengembalian dana');
     } finally {
       setSubmitting(false);
     }
@@ -159,11 +168,19 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
           </p>
         </div>
 
-        <Button onClick={handleOpenAdd} className="flex items-center gap-1.5 text-xs">
-          <Plus className="w-4 h-4" />
-          Proses Pengembalian Dana
-        </Button>
+        {canCreateRefund && (
+          <Button onClick={handleOpenAdd} className="flex items-center gap-1.5 text-xs">
+            <Plus className="w-4 h-4" />
+            Proses Pengembalian Dana
+          </Button>
+        )}
       </div>
+
+      {!canCreateRefund && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          Mode lihat-saja: akun Anda belum memiliki izin <span className="font-mono font-semibold">fees.refunds.create</span> untuk memproses pengembalian dana.
+        </div>
+      )}
 
       {/* Refunds Table */}
       <Card className="overflow-hidden border border-slate-200 shadow-sm">
@@ -171,13 +188,13 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Refund #</th>
+                <th className="px-4 py-3">No. Pengembalian</th>
                 <th className="px-4 py-3">Tanggal</th>
                 <th className="px-4 py-3">Nama Siswa</th>
-                <th className="px-4 py-3">Nomor Referensi Pembayaran</th>
-                <th className="px-4 py-3">Mode</th>
-                <th className="px-4 py-3 text-right">Jumlah Pengembalian ({symbol})</th>
-                <th className="px-4 py-3">Reason</th>
+                <th className="px-4 py-3">No. Pembayaran</th>
+                <th className="px-4 py-3">Metode</th>
+                <th className="px-4 py-3 text-right">Nominal Pengembalian ({symbol})</th>
+                <th className="px-4 py-3">Alasan</th>
                 <th className="px-4 py-3 text-center">Status</th>
               </tr>
             </thead>
@@ -198,16 +215,16 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                 refunds.map((rf) => (
                   <tr key={rf.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3 font-mono font-bold text-indigo-600">{rf.refund_number}</td>
-                    <td className="px-4 py-3 text-slate-600">{rf.refund_date}</td>
+                    <td className="px-4 py-3 text-slate-600">{formatIndonesianDate(rf.refund_date)}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      {rf.student?.full_name || rf.student?.first_name || 'Student'}
+                      {rf.student?.full_name || rf.student?.first_name || 'Siswa'}
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
-                      {rf.payment?.payment_number || 'Payment'}
+                      {rf.payment?.payment_number || 'Pembayaran'}
                     </td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
-                        {rf.refund_mode}
+                        {translatePaymentMode(rf.refund_mode)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-rose-700">
@@ -216,7 +233,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                     <td className="px-4 py-3 text-slate-600 max-w-xs truncate">{rf.reason}</td>
                     <td className="px-4 py-3 text-center">
                       <Badge variant="success" size="sm">
-                        {rf.status}
+                        {translateStatus(rf.status)}
                       </Badge>
                     </td>
                   </tr>
@@ -228,7 +245,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
       </Card>
 
       {/* Process Refund Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Process Fee Refund">
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Proses Pengembalian Dana">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {formError && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 flex items-center gap-2">
@@ -268,7 +285,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                         {p.payment_number} — {p.student?.full_name || 'Student'}
                       </p>
                       <p className="text-[10px] text-slate-500">
-                        Paid: {format(p.total_amount)} | Remaining: {format(remaining)} | Mode: {p.payment_mode}
+                        Dibayar: {format(p.total_amount)} | Sisa Dapat Dikembalikan: {format(remaining)} | Metode: {translatePaymentMode(p.payment_mode)}
                       </p>
                     </div>
                   );
@@ -281,7 +298,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                 <div>
                   <p className="font-bold text-indigo-900">{selectedPayment.payment_number}</p>
                   <p className="text-[11px] text-indigo-700">
-                    Max Refundable: {format(selectedPayment.total_amount - (selectedPayment.refunded_amount || 0))}
+                    Maksimal Pengembalian: {format(selectedPayment.total_amount - (selectedPayment.refunded_amount || 0))}
                   </p>
                 </div>
                 <button
@@ -289,7 +306,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
                   onClick={() => setSelectedPayment(null)}
                   className="text-indigo-600 font-semibold text-xs hover:underline"
                 >
-                  Change
+                  Ganti
                 </button>
               </div>
             )}
@@ -310,22 +327,22 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Refund Mode *</label>
+              <label className="block font-semibold text-slate-700 mb-1">Metode Pengembalian *</label>
               <select
                 value={formData.refund_mode}
                 onChange={(e) => setFormData({ ...formData, refund_mode: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200"
               >
-                <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
-                <option value="UPI">UPI Reversal</option>
-                <option value="CASH">Cash</option>
-                <option value="CHEQUE">Cheque</option>
+                <option value="BANK_TRANSFER">Transfer Bank</option>
+                <option value="UPI">UPI</option>
+                <option value="CASH">Tunai</option>
+                <option value="CHEQUE">Cek / Giro</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Transaction Ref / Cheque #</label>
+            <label className="block font-semibold text-slate-700 mb-1">Nomor Referensi Transaksi / Cek</label>
             <Input
               type="text"
               placeholder="contoh: REF-BANK-99128"
@@ -335,7 +352,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Refund Justification / Reason *</label>
+            <label className="block font-semibold text-slate-700 mb-1">Alasan Pengembalian Dana *</label>
             <textarea
               rows={2}
               placeholder="Tuliskan alasan pembatalan atau pengembalian dana..."
@@ -351,7 +368,7 @@ export const FeeRefundsModule: React.FC<FeeRefundsModuleProps> = () => {
               Batal
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Processing...' : 'Submit Refund'}
+              {submitting ? 'Memproses...' : 'Proses Pengembalian Dana'}
             </Button>
           </div>
         </form>

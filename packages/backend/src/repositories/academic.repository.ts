@@ -1072,7 +1072,7 @@ export class AcademicRepository {
       if (filters.search) {
         params.push(`%${filters.search.toLowerCase()}%`);
         const idx = params.length;
-        sql += ` AND (LOWER(COALESCE(e.admission_number,'')) LIKE $${idx} OR LOWER(COALESCE(e.roll_number,'')) LIKE $${idx} OR LOWER(COALESCE(u.first_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.last_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.username,'')) LIKE $${idx})`;
+        sql += ` AND (LOWER(COALESCE(e.admission_number,'')) LIKE $${idx} OR LOWER(COALESCE(e.roll_number,'')) LIKE $${idx} OR LOWER(COALESCE(u.first_name,'')) LIKE $${idx} OR LOWER(COALESCE(u.last_name,'')) LIKE $${idx} OR LOWER(TRIM(CONCAT_WS(' ', u.first_name, u.last_name))) LIKE $${idx} OR LOWER(COALESCE(u.username,'')) LIKE $${idx})`;
       }
       sql += ` ORDER BY NULLIF(regexp_replace(COALESCE(e.roll_number,''), '[^0-9]', '', 'g'), '')::int NULLS LAST, u.first_name ASC, e.admission_number ASC`;
       const res = await this.pg!.query<StudentAcademicEnrollment>(sql, params);

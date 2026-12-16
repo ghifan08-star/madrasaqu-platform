@@ -1446,9 +1446,9 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   onChange={e => setApplicationForm(p => ({ ...p, gender: e.target.value }))}
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
+                  <option value="MALE">Laki-laki</option>
+                  <option value="FEMALE">Perempuan</option>
+                  <option value="OTHER">Lainnya</option>
                 </select>
               </div>
               <div>
@@ -1540,8 +1540,8 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm bg-white border-slate-200"
                 >
-                  <option value="FATHER">Father</option>
-                  <option value="MOTHER">Mother</option>
+                  <option value="FATHER">Ayah</option>
+                  <option value="MOTHER">Ibu</option>
                   <option value="GUARDIAN">Guardian</option>
                 </select>
               </div>

@@ -24,6 +24,8 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
+import { usePermission } from '../../hooks/usePermission.js';
+import { formatIndonesianDate, translatePaymentMode } from '../../utils/localization.js';
 
 interface FeeReportsModuleProps {
   tabId?: string;
@@ -34,6 +36,8 @@ type ReportTab = 'daily_collection' | 'monthly_collection' | 'head_wise' | 'clas
 export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
   const { symbol, format } = useCurrency();
   const { activeBranch } = useAuth();
+  const { hasPermission } = usePermission();
+  const canExportReports = hasPermission('fees.reports.export');
 
   const [activeTab, setActiveTab] = useState<ReportTab>('daily_collection');
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -83,22 +87,27 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
   }, [activeTab, selectedSessionId, startDate, endDate, activeBranch?.id]);
 
   const handleExportCSV = () => {
-    if (reportData.length === 0) return;
-    const headers = Object.keys(reportData[0]).join(',');
+    if (!canExportReports || reportData.length === 0) return;
+    const escapeCell = (v: unknown) => {
+      if (v === null || v === undefined) return '""';
+      const str = typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+    const keys = Object.keys(reportData[0]);
+    const headers = keys.map(escapeCell).join(',');
     const rows = reportData.map((row) =>
-      Object.values(row)
-        .map((v) => `"${v}"`)
-        .join(',')
+      keys.map((k) => escapeCell(row[k])).join(',')
     );
-    const csvContent = [headers, ...rows].join('\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `Fee_Report_${activeTab}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `Laporan_Keuangan_${activeTab}_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -108,18 +117,20 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <FileSpreadsheet className="w-6 h-6 text-indigo-600" />
-            Financial Audit & Analytics Reports
+            Laporan & Audit Keuangan
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Laporan keuangan resmi: penerimaan harian, rincian jenis biaya, piutang per kelas, dan metode pembayaran.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={handleExportCSV} className="flex items-center gap-1.5 text-xs">
-            <Download className="w-3.5 h-3.5" />
-            Ekspor CSV
-          </Button>
+        <div className="flex items-center gap-2 print:hidden">
+          {canExportReports && (
+            <Button variant="secondary" size="sm" onClick={handleExportCSV} className="flex items-center gap-1.5 text-xs">
+              <Download className="w-3.5 h-3.5" />
+              Ekspor CSV
+            </Button>
+          )}
           <Button variant="secondary" size="sm" onClick={() => window.print()} className="flex items-center gap-1.5 text-xs">
             <Printer className="w-3.5 h-3.5" />
             Cetak Laporan
@@ -138,7 +149,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
           }`}
         >
           <Calendar className="w-4 h-4" />
-          Daily Collection
+          Penerimaan Harian
         </button>
 
         <button
@@ -150,7 +161,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          Monthly Collection
+          Penerimaan Bulanan
         </button>
 
         <button

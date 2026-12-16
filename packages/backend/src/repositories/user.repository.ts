@@ -386,6 +386,16 @@ export class UserRepository {
             WHERE e.student_user_id=u.id AND e.school_id=u.school_id AND e.deleted_at IS NULL), '[]'::jsonb) AS locations,
           COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM user_roles ur JOIN roles r ON r.id=ur.role_id
             WHERE ur.user_id=u.id AND ur.school_id=u.school_id), '[]'::jsonb) AS roles,
+          COALESCE((SELECT jsonb_agg(
+            jsonb_build_object(
+              'user', (to_jsonb(pu) - 'password_hash'),
+              'parent', (to_jsonb(pu) - 'password_hash'),
+              'relationship_type', psr.relationship_type,
+              'is_emergency_contact', psr.is_emergency_contact
+            ) ORDER BY pu.first_name ASC, pu.last_name ASC)
+            FROM parent_student_relationships psr
+            JOIN users pu ON pu.id = psr.parent_user_id AND pu.deleted_at IS NULL
+            WHERE psr.student_user_id = u.id AND psr.school_id = u.school_id), '[]'::jsonb) AS parents,
           EXISTS(SELECT 1 FROM user_credentials cr WHERE cr.user_id=u.id AND cr.school_id=u.school_id) AS has_login
          FROM users u JOIN user_types ut ON ut.id=u.user_type_id AND ut.code='STUDENT'
          JOIN student_profiles sp ON sp.user_id=u.id AND sp.school_id=u.school_id
@@ -464,6 +474,16 @@ export class UserRepository {
             WHERE ula.user_id=u.id AND ula.school_id=u.school_id), '[]'::jsonb) AS locations,
           COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM user_roles ur JOIN roles r ON r.id=ur.role_id
             WHERE ur.user_id=u.id AND ur.school_id=u.school_id), '[]'::jsonb) AS roles,
+          COALESCE((SELECT jsonb_agg(
+            jsonb_build_object(
+              'user', (to_jsonb(pu) - 'password_hash'),
+              'parent', (to_jsonb(pu) - 'password_hash'),
+              'relationship_type', psr.relationship_type,
+              'is_emergency_contact', psr.is_emergency_contact
+            ) ORDER BY pu.first_name ASC, pu.last_name ASC)
+            FROM parent_student_relationships psr
+            JOIN users pu ON pu.id = psr.parent_user_id AND pu.deleted_at IS NULL
+            WHERE psr.student_user_id = u.id AND psr.school_id = u.school_id), '[]'::jsonb) AS parents,
           EXISTS(SELECT 1 FROM user_credentials cr WHERE cr.user_id=u.id AND cr.school_id=u.school_id) AS has_login
          FROM users u JOIN user_types ut ON ut.id=u.user_type_id AND ut.code IN ('TEACHER','STAFF','ADMIN','DIRECTOR')
          LEFT JOIN staff_profiles sp ON sp.user_id=u.id AND sp.school_id=u.school_id

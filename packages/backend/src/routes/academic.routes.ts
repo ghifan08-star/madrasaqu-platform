@@ -33,7 +33,7 @@ function param(p: string | string[] | undefined): string {
 // ------------------------------------------------------------------------
 router.get(
   '/sessions',
-  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read']),
+  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -48,7 +48,7 @@ router.get(
 
 router.get(
   '/sessions/current',
-  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read']),
+  requirePermission(['academic_sessions.view', 'academics.view', 'attendance.students.read', 'exams.marks.read', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -121,7 +121,7 @@ router.delete(
 // ------------------------------------------------------------------------
 router.get(
   '/classes',
-  requirePermission('classes.view'),
+  requirePermission(['classes.view', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -195,7 +195,7 @@ router.delete(
 // ------------------------------------------------------------------------
 router.get(
   '/sections',
-  requirePermission('sections.view'),
+  requirePermission(['sections.view', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -255,7 +255,7 @@ router.delete(
 // ------------------------------------------------------------------------
 router.get(
   '/class-sections',
-  requirePermission('classes.view'),
+  requirePermission(['classes.view', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);
@@ -478,7 +478,7 @@ router.delete(
 // ------------------------------------------------------------------------
 router.get(
   '/student-enrollments',
-  requirePermission('users.view'),
+  requirePermission(['users.view', 'fees.read']),
   async (req: Request, res: Response) => {
     try {
       const schoolId = getSchoolId(req);

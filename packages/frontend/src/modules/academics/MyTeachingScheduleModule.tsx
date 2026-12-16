@@ -161,7 +161,8 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
       return { totalAssigned: 0, totalTeachingSlots: 0, freeSlots: 0, daysCount: 0 };
     }
     const teachingPeriods = scheduleData.periods.filter((p) => !p.is_lunch);
-    const workingDaysCount = scheduleData.working_days.length;
+    const workingDays = scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const workingDaysCount = workingDays.length;
     const totalTeachingSlots = teachingPeriods.length * workingDaysCount;
     const totalAssigned = scheduleData.details.length;
     const freeSlots = Math.max(0, totalTeachingSlots - totalAssigned);
@@ -448,7 +449,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                             </span>
                           </td>
                           <td
-                            colSpan={scheduleData.working_days.length}
+                            colSpan={(scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).length}
                             className="py-3 px-4 text-center text-xs font-bold text-amber-900 uppercase tracking-wider bg-amber-50/60"
                           >
                             <span className="inline-flex items-center gap-2">

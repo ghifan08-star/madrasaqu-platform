@@ -166,7 +166,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
 
     try {
       setGridLoading(true);
-      const [schedData, histList] = await Promise.all([
+      const [schedRes, histRes] = await Promise.allSettled([
         api.get<{
           master: TimetableMaster | null;
           periods: GeneratedPeriod[];
@@ -182,6 +182,9 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
           locationId: selectedLocationId,
         }),
       ]);
+
+      const schedData = schedRes.status === 'fulfilled' ? schedRes.value : null;
+      const histList = histRes.status === 'fulfilled' ? histRes.value : null;
 
       if (schedData?.master) {
         setActiveMaster(schedData.master);
@@ -503,7 +506,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="print:hidden flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
             <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
@@ -539,7 +542,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
       </div>
 
       {/* Selectors Bar: Branch, Session, Class, Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
             Sesi Akademik
@@ -713,7 +716,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                   <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px]">
                     Period & Timing
                   </th>
-                  {currentViewingMaster.working_days.map((day) => (
+                  {(currentViewingMaster.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).map((day) => (
                     <th key={day} className="py-3 px-4 border-r border-slate-200 min-w-[170px] text-center">
                       {day}
                     </th>
@@ -736,7 +739,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                           </span>
                         </td>
                         <td
-                          colSpan={currentViewingMaster.working_days.length}
+                          colSpan={(currentViewingMaster.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).length}
                           className="py-3 px-4 text-center text-xs font-bold text-amber-800 uppercase tracking-wider"
                         >
                           Non-Teaching Interval • Refuel & Recreation ({period.start_time} - {period.end_time})
@@ -758,7 +761,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                         </span>
                       </td>
 
-                      {currentViewingMaster.working_days.map((day) => {
+                      {(currentViewingMaster.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).map((day) => {
                         const detail = getCellDetail(day, period.period_no);
 
                         return (

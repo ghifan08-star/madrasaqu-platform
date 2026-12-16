@@ -1,44 +1,23 @@
-# Matriks Cakupan Audit Lokalisasi
+# Matriks Cakupan Audit & Stabilisasi Lokalisasi Indonesia
 
-Baseline source: `f3c4896`; inventaris 10 Desember 2026: **26 domain modul, 115 file tampilan TSX modul, 20 komponen TSX, 22 file route backend**. `packages/frontend/src` berisi 152 file termasuk utilitas. Inventaris AST menemukan 4.815 kemunculan JSX literal (3.427 teks unik) dan 382 atribut placeholder. Angka ini adalah cakupan pencarian source, bukan 4.815 masalah.
+**Pembaruan Terakhir:** 17 Desember 2026 (`fix/final-stabilization-localization`)  
+**Helper Terpusat:** `packages/frontend/src/utils/localization.ts`, `packages/frontend/src/utils/date.ts`, `packages/frontend/src/utils/currency.ts`
 
-Status `Audited` berarti inventaris source dan pencarian string selesai. Status `Verified` hanya diberikan pada pemeriksaan yang benar-benar diuji. Pemeriksaan setiap kombinasi role dan kondisi UI belum lengkap.
+Prinsip:
+- Identifier teknis (`PAID`, `PARTIALLY_PAID`, `UPI`, `BANK_TRANSFER`, `CASH`, `MALE`, `FEMALE`, `FATHER`, `MOTHER`, permission key, role code, route) **tidak diubah** di API/database; seluruhnya diterjemahkan pada presentation layer.
+- Metode pembayaran `UPI` dipertahankan sebagai `UPI` (tidak diubah menjadi `QRIS/Dompet Digital`) agar selaras dengan enum/business logic yang ada.
+- Matriks ini **tidak** mengklaim 100% localized; modul dengan sisa string validasi/error Inggris dicatat secara transparan.
 
-| Domain modul | File TSX | Status source | Status browser |
-| --- | ---: | --- | --- |
-| academics | 12 | Audited; terjemahan terarah | Not Yet Tested |
-| admissions | 1 | Audited; default data dilindungi | Not Yet Tested setelah perubahan |
-| assets | 9 | Audited; terjemahan terarah | Not Yet Tested |
-| attendance | 5 | Audited; terjemahan terarah | Not Yet Tested |
-| audit | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| communication | 7 | Audited; zona penjadwalan dilindungi | Not Yet Tested |
-| dashboard | 1 | Audited | Verified: direktur dan guru non-Demo lokal |
-| designations | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| exams | 8 | Audited; skala CBSE dilindungi | Not Yet Tested |
-| features | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| fees | 10 | Audited; GST dilindungi | Not Yet Tested |
-| import | 2 | Audited; kontrak template dilindungi | Not Yet Tested |
-| inventory | 15 | Audited; terjemahan terarah | Not Yet Tested |
-| library | 12 | Audited; terjemahan terarah | Not Yet Tested |
-| locations | 1 | Audited | Not Yet Tested |
-| parents | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| roles | 6 | Audited; kode permission dilindungi | Not Yet Tested |
-| schools | 1 | Audited; default provisioning dilindungi | Not Yet Tested |
-| settings | 2 | Audited; terjemahan terarah | Not Yet Tested |
-| setup | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| staff | 1 | Audited; terjemahan terarah | Not Yet Tested |
-| students | 2 | Audited; default nationality dilindungi | Verified: direktori dan modal setelah perubahan pada akun direktur lokal |
-| taxonomy | 3 | Audited; terjemahan terarah | Not Yet Tested |
-| timetable | 2 | Audited; terjemahan terarah | Not Yet Tested |
-| transport | 9 | Audited; terjemahan terarah | Not Yet Tested |
-| users | 1 | Audited | Not Yet Tested |
-
-| Area lintas modul | Status | Bukti/batas |
-| --- | --- | --- |
-| Login, sidebar, header, tab kerja, Command Palette, pencarian global, Demo | Audited | Login direktur/guru, header 320 px sebelum/sesudah, tab kerja, dan pencarian global terlihat; role lain dan seluruh kondisi Demo belum. |
-| Form, modal, drawer, tabel, empty/loading/error state | Audited | AST JSX dan atribut placeholder; string runtime dinamis masih memiliki sisa Inggris. |
-| Branding, currency, date, phone | Audited | Tes currency/date ada; format kontak dan timestamp belum menyeluruh. |
-| API, validasi, laporan/PDF, seed, migrasi, import/export | Audited | Pencarian source; banyak elemen dilindungi sebagai kontrak/perilaku. |
-| PWA | Audited | Build menjalankan stamp service worker; perangkat fisik belum diuji. |
-
-Penghitungan kandidat sisa bahasa Inggris melalui regex tidak dapat dipakai sebagai jumlah bug karena kata `Status`, `Total`, dan kode permission juga valid. Register audit mencatat temuan terkonfirmasi; audit lanjutan harus memeriksa kondisi UI yang belum dibuka satu per satu.
+| Modul / Area | Halaman / Komponen | Istilah Sebelumnya | Perbaikan Lokalisasi | Format Nominal, Tanggal & Status | Status Verifikasi | Keterbatasan / Sisa Bahasa Inggris |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Keuangan (Prioritas Utama)** | `FeeReceiptsModule.tsx` | `Refresh Ledger`, `From:`, `To:`, `Clear Filters`, `Receipt #`, `Adm #`, `Amount`, `Actions`, `Cashier / Collector`, `Authorized Seal`, `Class`/`A` | `Segarkan Data`, `Dari:`, `Sampai:`, `Hapus Filter`, `No. Kuitansi`, `NIS`, `Nominal`, `Aksi`, `Petugas / Kasir`, `Pengesahan Resmi`, hapus fallback `Class`/`A` | `Rp` (`id-ID`), `formatIndonesianDate`, `translatePaymentMode`, `translateStatus` | **VERIFIED BY BROWSER** & **VERIFIED BY PDF** | Kode kuitansi (`REC-...`) dipertahankan. |
+| **Keuangan** | `FeeRefundsModule.tsx` | `Refund #`, `Mode`, `Reason`, `Process Fee Refund`, `Bank Transfer / NEFT`, `UPI Reversal`, `Cash`, `Cheque`, `Submit Refund`, pesan validasi Inggris | `No. Pengembalian`, `Metode`, `Alasan`, `Proses Pengembalian Dana`, `Transfer Bank`, `UPI`, `Tunai`, `Cek / Giro`, pesan validasi Indonesia | `Rp` (`id-ID`), `formatIndonesianDate`, `translatePaymentMode`, `translateStatus` | **VERIFIED BY BROWSER** (mode lihat-saja) & **VERIFIED BY API/PG** | Form modal refund belum dibuka live pada role berizin di browser. |
+| **Keuangan** | `StudentFeeAssignmentModule.tsx` | `Billing Period`, `Issued Demands / Invoices`, `Demand #`, `Period`, `Paid`, `Outstanding`, `Select All`, pesan validasi Inggris | `Periode Tagihan`, `Daftar Tagihan Diterbitkan`, `No. Tagihan`, `Periode`, `Terbayar`, `Sisa Tagihan`, `Pilih Semua`, pesan validasi Indonesia | `Rp` (`id-ID`), `formatIndonesianDate`, `translateBillingPeriod`, `translateStatus` | **VERIFIED BY BROWSER** (Bendahara E2E) | Nomor tagihan (`DEM-...`) dipertahankan. |
+| **Keuangan** | `FeeCollectionModule.tsx` | `Fee Payment Voucher Generated`, `Authorized Signatory`, `Done`, pesan validasi Inggris | `Kuitansi Pembayaran Diterbitkan`, `Petugas / Kasir`, `Pengesahan Resmi`, `Selesai`, pesan validasi Indonesia | `Rp` (`id-ID`), `formatIndonesianDate`, `translatePaymentMode`, `translateBillingPeriod` | **VERIFIED BY BROWSER** (Bendahara E2E) | Label tombol tabel `Full` & opsi `Cash` pada select kasir dipertahankan ringkas. |
+| **Keuangan** | `FeeReportsModule.tsx`, `FeeHeadsModule.tsx`, `FeeStructuresModule.tsx`, `FeeDiscountsModule.tsx`, `FeeDashboardModule.tsx` | `Financial Audit & Analytics Reports`, `Daily/Monthly Collection`, pesan validasi & alert Inggris | `Laporan & Audit Keuangan`, `Penerimaan Harian/Bulanan`, seluruh pesan validasi & error modul ke Bahasa Indonesia, CSV UTF-8 BOM | `Rp` (`id-ID`), angka numerik utuh di CSV | **VERIFIED BY BROWSER** (`FeeReportsModule` & CSV) / **SOURCE FIX ONLY** (pesan validasi modal) | — |
+| **Akademik & Ujian** | `ExamResultsModule.tsx` | `Examination Results Ledger`, `Re-Calculate`, `Publish Results`, `Name or Roll...`, `Pass Rate`, `DRAFT / PREVIEW`, `Section A` | `Leger Hasil Ujian`, `Hitung Ulang`, `Terbitkan Hasil`, `Nama atau No. Absen...`, `Tingkat Kelulusan`, `DRAF / PRATINJAU`, hapus fallback `Section A` | Persentase & nilai numerik sesuai konfigurasi | **VERIFIED BY BROWSER** & **VERIFIED BY PDF** | Banner info draf & badge `PASS`/`FAIL` dipertahankan. |
+| **Akademik & Rapor** | `ReportCardsModule.tsx` | `UNOFFICIAL DRAFT PREVIEW`, `Hide Preview`, `Roll Number`, `Examination`, footer `Diterbitkan resmi` pada draf | `PRATINJAU DRAF (BELUM DITERBITKAN RESMI)`, `Tutup Pratinjau`, `No. Absen`, `Ujian`, footer draf eksplisit | `formatIndonesianDate` | **VERIFIED BY BROWSER** & **VERIFIED BY PDF** | Header tabel nilai (`Max Marks`, `Pass Marks`, `Grade`) masih Inggris. |
+| **Jadwal** | `StudentTimetableModule.tsx`, `MyTeachingScheduleModule.tsx` | Guard `working_days`, `print:hidden` pada kontrol cetak | Tampilan utama & label sesi Indonesia | `24h` (`HH:mm`) | **VERIFIED BY BROWSER** & **VERIFIED BY PDF** | Beberapa label grid (`Period 1`, `Lunch Break`, `Free Period`) masih Inggris. |
+| **PPDB, Siswa & Wali** | `AdmissionsModule.tsx`, `ParentsMasterModule.tsx`, `StudentsMasterModule.tsx` | `Male`, `Female`, `Other`, `Father`, `Mother`, `All Locations` | `Laki-laki`, `Perempuan`, `Lainnya`, `Ayah`, `Ibu`, `Semua Cabang` | `translateGender`, `translateRelationship` | **VERIFIED BY BROWSER** (`Data Induk Siswa`) | Sebagian pesan error catch di `AdmissionsModule` masih Inggris. |
+| **Dashboard, Portal & Navigasi** | `DashboardModule.tsx`, `Sidebar.tsx`, `AppShell.tsx` | Pintasan PPDB guru & panggilan `/fees/*` `/users` tanpa izin | Guard izin di Dashboard & `AppShell`, Portal Wali khusus | `Rp` (`id-ID`) | **VERIFIED BY BROWSER** (4 role) | Mobile viewport (`390px`) mengacu verifikasi F-15 sebelumnya. |
+| **Modul Lain (Program 01–06)** | `attendance`, `inventory`, `assets`, `transport`, `library`, `communication`, `settings`, `roles`, `schools`, `users` | Diaudit pada baseline `f3c4896` | Helper `localization.ts` tersedia untuk dipakai bertahap | Mengikuti standar `id-ID` | **SOURCE AUDITED** (belum seluruhnya dibuka ulang di browser) | Masih terdapat pesan validasi/error/alert berbahasa Inggris (mis. `Brand name is required`, `Asset name is required`, `Failed to load...`) di source. |
