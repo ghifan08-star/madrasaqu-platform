@@ -340,7 +340,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
           }));
       } else throw new Error('Berkas belum tersimpan');
     } catch (err: any) {
-      setError(err.message || 'Failed to upload document');
+      setError(err.status === 413 ? 'Ukuran unggahan melebihi batas server.' : err.message || 'Gagal mengunggah dokumen');
     } finally {
       setLoading(false);
     }
@@ -365,7 +365,7 @@ export const AdmissionsModule: React.FC<AdmissionsModuleProps> = () => {
       }
       setError(`Tautan dokumen "${doc.file_name}" tidak tersedia.`);
     } catch (err: any) {
-      setError(err?.message || `Gagal membuka dokumen "${doc.file_name}".`);
+      setError(err?.status === 403 ? 'Anda tidak memiliki izin membuka dokumen ini.' : err?.message || `Gagal membuka dokumen "${doc.file_name}".`);
     }
   };
 

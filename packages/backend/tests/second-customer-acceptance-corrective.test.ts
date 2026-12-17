@@ -142,12 +142,13 @@ describe('Second Independent Customer Acceptance Corrective Maintenance (F-04 to
       const teacherEnq = await jsonReq(baseUrl, '/api/v1/admissions/enquiries', teacherToken);
       assert.equal(teacherEnq.status, 403);
 
-      // Admin uploads a small PDF (< 10 MB)
-      const smallPdfBase64 = Buffer.from('%PDF-1.4\n%test-pdf\n').toString('base64');
+      // Payload exceeds Express's default 100 KiB JSON limit.
+      const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(128 * 1024), Buffer.from('%%EOF')]);
+      const smallPdfBase64 = pdf.toString('base64');
       const uploadRes = await jsonReq(baseUrl, '/api/v1/people/upload', adminToken, 'POST', {
         fileName: 'akta-uji.pdf',
         fileType: 'application/pdf',
-        fileSize: Buffer.from('%PDF-1.4\n%test-pdf\n').length,
+        fileSize: pdf.length,
         base64Data: `data:application/pdf;base64,${smallPdfBase64}`,
         category: 'admissions',
       });

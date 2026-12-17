@@ -53,6 +53,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const PAYMENT_MODE_LABELS: Record<string, string> = {
   CASH: 'Tunai',
+  OTHER: 'Lainnya',
   BANK_TRANSFER: 'Transfer Bank',
   UPI: 'UPI',
   CHEQUE: 'Cek / Giro',

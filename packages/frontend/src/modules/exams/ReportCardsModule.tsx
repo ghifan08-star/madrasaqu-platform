@@ -2,9 +2,11 @@ import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // ReportCardsModule
 // Professional School Report Card Generation & Print-Ready Layout
-// Clean Layout, School Profile Stamping, Subject Matrix & Signature Blocks
+// Clean Layout, School Profile Stamping, Subject Matrix & Tanda Tangan Blocks
 // ========================================================================
 
+import { printDocument } from '../../utils/printDocument.js';
+import { resultLabel, subjectLabel } from './resultPresentation.js';
 import React, { useEffect, useState } from 'react';
 import {
   FileText,
@@ -90,6 +92,11 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
     loadMasters();
   }, []);
 
+  useEffect(() => {
+    const eligible = exams.filter(ex => ex.academic_session_id === selectedSessionId);
+    if (!eligible.some(ex => ex.id === selectedExamId)) setSelectedExamId(eligible[0]?.id || '');
+  }, [selectedSessionId, exams, selectedExamId]);
+
   // 2. Load Class-Sections for Academic Session
   useEffect(() => {
     if (!selectedSessionId) return;
@@ -106,7 +113,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           if (cs.class) {
             classMap.set(cs.class.id, {
               ...cs.class,
-              display_name: (cs as any).display_name || (cs.class as any).display_label || (cs.class.name.toLowerCase().startsWith('class') ? cs.class.name : `Class ${cs.class.name}`),
+              display_name: (cs as any).display_name || (cs.class as any).display_label || (cs.class.name.toLowerCase().startsWith('class') ? cs.class.name : `Kelas ${cs.class.name}`),
             });
           }
         });
@@ -156,6 +163,9 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
       return;
     }
 
+    let cancelled = false;
+    setStudents([]);
+    setSelectedStudentUserId('');
     const loadEnrollments = async () => {
       try {
         setLoadingStudents(true);
@@ -167,6 +177,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           status: 'ENROLLED',
         });
 
+        if (cancelled) return;
         setStudents(enrList || []);
         if (enrList && enrList.length > 0) {
           setSelectedStudentUserId(enrList[0].student_user_id);
@@ -176,15 +187,20 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
       } catch (err) {
         console.error('[ReportCardsModule] Error loading students:', err);
       } finally {
-        setLoadingStudents(false);
+        if (!cancelled) setLoadingStudents(false);
       }
     };
 
     loadEnrollments();
+    return () => { cancelled = true; };
   }, [selectedSessionId, selectedClassId, selectedSectionId, activeBranch?.id]);
 
   // 5. Load Report Card for Student
+  const cardRequest = React.useRef(0);
   const loadReportCard = async () => {
+    const id = ++cardRequest.current;
+    setReportCard(null);
+    setLoading(false);
     if (!selectedExamId || !selectedStudentUserId) {
       setReportCard(null);
       setIsPublished(false);
@@ -196,8 +212,10 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
       setError(null);
       const res: any = await api.get(`/exams/report-card/${selectedStudentUserId}`, {
         examId: selectedExamId,
+        locationId: activeBranch?.id,
       });
 
+      if (id !== cardRequest.current) return;
       const card = res?.reportCard || res?.data || (res?.student ? res : null);
       const isPub = res?.is_published !== undefined
         ? Boolean(res.is_published)
@@ -206,21 +224,23 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
       setReportCard(card);
       setIsPublished(isPub);
     } catch (err: any) {
+      if (id !== cardRequest.current) return;
       console.error('[ReportCardsModule] Error loading report card:', err);
-      setError(err.message || 'Failed to generate report card.');
+      setError(err.message || 'Gagal membuat rapor.');
       setReportCard(null);
       setIsPublished(false);
     } finally {
-      setLoading(false);
+      if (id === cardRequest.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadReportCard();
-  }, [selectedExamId, selectedStudentUserId]);
+  }, [selectedExamId, selectedStudentUserId, activeBranch?.id]);
 
+  const incomplete = reportCard?.summary?.result_status === 'WITHHELD';
   const handlePrint = () => {
-    window.print();
+    printDocument('Rapor', reportCard?.school?.school_code, reportCard?.exam?.code, reportCard?.exam?.session_name, isPublished ? 'Resmi' : 'Draf');
   };
 
   return (
@@ -237,7 +257,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="outline"
             size="sm"
@@ -252,7 +272,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           <Button
             variant="primary"
             onClick={handlePrint}
-            disabled={!reportCard}
+            disabled={!reportCard || loading || loadingStudents || (!isPublished && !showDraftPreview)}
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Printer className="w-4 h-4" />
@@ -268,7 +288,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
           <select
             value={selectedSessionId}
-            onChange={(e) => setSelectedSessionId(e.target.value)}
+            onChange={(e) => { setSelectedClassId(''); setSelectedSectionId(''); setSelectedSessionId(e.target.value); }}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
             {sessions.map((s) => (
@@ -287,7 +307,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
             onChange={(e) => setSelectedExamId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            {exams.map((ex) => (
+            {exams.filter(ex => ex.academic_session_id === selectedSessionId).map((ex) => (
               <option key={ex.id} value={ex.id}>
                 {ex.exam_name} ({ex.exam_code})
               </option>
@@ -300,7 +320,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tingkat Kelas</label>
           <select
             value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
+            onChange={(e) => { setSelectedSectionId(''); setSelectedClassId(e.target.value); }}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
             {classes.map((c) => (
@@ -375,7 +395,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           </div>
           <h3 className="text-base font-bold text-slate-900">Hasil Belum Diterbitkan</h3>
           <p className="text-xs text-slate-600 max-w-md mx-auto mt-2 leading-relaxed">
-            Hasil ujian ini belum diterbitkan. Tinjau daftar hasil dan pilih <strong>Publish Results</strong> untuk mengesahkan dan membuat rapor resmi.
+            Hasil ujian ini belum diterbitkan. Anda dapat meninjau draf tanpa menerbitkan hasil.
           </p>
           <div className="flex items-center justify-center gap-3 mt-6">
             <Button
@@ -385,7 +405,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
                 if (onNavigate) {
                   onNavigate('exam-results');
                 } else {
-                  openTab('exam-results', 'Results Ledger', 'Award');
+                  openTab('exam-results', 'Leger Hasil Ujian', 'Award');
                 }
               }}
               className="flex items-center gap-1.5 shadow-2xs"
@@ -399,12 +419,12 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
               onClick={() => setShowDraftPreview(true)}
               className="text-slate-700 border-slate-300"
             >
-              Preview Unofficial Draft
+              Pratinjau Draf
             </Button>
           </div>
         </div>
       ) : (
-        <div className="bg-white p-8 md:p-12 rounded-xl border border-slate-300 shadow-md max-w-4xl mx-auto print:border-none print:shadow-none print:p-0">
+        <div className="report-document bg-white p-3 sm:p-8 md:p-12 rounded-xl border border-slate-300 shadow-md max-w-4xl mx-auto print:border-none print:shadow-none print:p-0">
           {/* Draft Preview Indicator */}
           {!isPublished && (
             <div className="print:hidden mb-6 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between">
@@ -444,7 +464,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           </div>
 
           {/* Metadata Grid */}
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs mb-6">
+          <div className="report-identity grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs mb-6">
             <div className="space-y-1.5">
               <p className="text-slate-600">
                 <span className="font-semibold text-slate-900 w-28 inline-block">Nama Siswa:</span>
@@ -463,7 +483,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
             <div className="space-y-1.5">
               <p className="text-slate-600">
                 <span className="font-semibold text-slate-900 w-28 inline-block">Sesi Akademik:</span>
-                <span className="font-medium">{reportCard.exam?.session_name || '2026-27'}</span>
+                <span className="font-medium">{reportCard.exam?.session_name || '—'}</span>
               </p>
               <p className="text-slate-600">
                 <span className="font-semibold text-slate-900 w-28 inline-block">Kelas dan Rombel:</span>
@@ -486,11 +506,11 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
               <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-300 uppercase text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Nama Mata Pelajaran</th>
-                  <th className="py-3 px-4 text-center">Max Marks</th>
-                  <th className="py-3 px-4 text-center">Pass Marks</th>
-                  <th className="py-3 px-4 text-center">Marks Obtained</th>
-                  <th className="py-3 px-4 text-center">Grade</th>
-                  <th className="py-3 px-4 text-right">Result</th>
+                  <th className="py-3 px-4 text-center">Nilai Maksimal</th>
+                  <th className="py-3 px-4 text-center">Batas Lulus</th>
+                  <th className="py-3 px-4 text-center">Nilai Perolehan</th>
+                  <th className="py-3 px-4 text-center">Predikat</th>
+                  <th className="py-3 px-4 text-right">Hasil</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -513,7 +533,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
                     </td>
                     <td className="py-3 px-4 text-right font-semibold">
                       <span className={sub.is_pass ? 'text-emerald-700' : 'text-rose-700'}>
-                        {sub.is_pass ? 'PASS' : 'FAIL'}
+                        {subjectLabel(sub)}
                       </span>
                     </td>
                   </tr>
@@ -528,26 +548,26 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
             <div>
               <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Nilai</span>
               <p className="text-xl font-black text-slate-900 mt-0.5">
-                {reportCard.summary?.total_obtained} / {reportCard.summary?.total_maximum}
+                {incomplete ? '—' : `${reportCard.summary?.total_obtained} / ${reportCard.summary?.total_maximum}`}
               </p>
             </div>
 
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">Percentage</span>
+              <span className="text-[11px] font-semibold text-slate-500 uppercase">Persentase</span>
               <p className="text-xl font-black text-brand-800 mt-0.5">
-                {reportCard.summary?.percentage}%
+                {incomplete ? '—' : `${reportCard.summary?.percentage}%`}
               </p>
             </div>
 
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">Overall Grade</span>
+              <span className="text-[11px] font-semibold text-slate-500 uppercase">Predikat Akhir</span>
               <p className="text-xl font-black text-slate-900 mt-0.5">
-                {reportCard.summary?.grade}
+                {reportCard.summary?.grade || '—'}
               </p>
             </div>
 
             <div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">Result Status</span>
+              <span className="text-[11px] font-semibold text-slate-500 uppercase">Status Hasil</span>
               <p
                 className={`text-xl font-black mt-0.5 ${
                   reportCard.summary?.result_status === 'PASS'
@@ -555,39 +575,39 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
                     : 'text-rose-700'
                 }`}
               >
-                {reportCard.summary?.result_status}
+                {resultLabel(reportCard.summary?.result_status)}
               </p>
             </div>
           </div>
 
-          {/* Signatures & Certification Area */}
-          <div className="grid grid-cols-3 gap-8 pt-12 text-center text-xs text-slate-700">
+          {/* Tanda Tangans & Certification Area */}
+          {isPublished && <div className="grid grid-cols-3 gap-8 pt-12 text-center text-xs text-slate-700">
             <div>
               <div className="border-b border-slate-400 pb-1 mb-2 font-medium italic">
                 Wali Kelas
               </div>
-              <p className="text-[11px] text-slate-500">Signature</p>
+              <p className="text-[11px] text-slate-500">Tanda Tangan</p>
             </div>
 
             <div>
               <div className="border-b border-slate-400 pb-1 mb-2 font-medium italic">
-                Examination In-Charge
+                Penanggung Jawab Ujian
               </div>
-              <p className="text-[11px] text-slate-500">Verified & Sealed</p>
+              <p className="text-[11px] text-slate-500">Verifikasi dan Stempel</p>
             </div>
 
             <div>
               <div className="border-b border-slate-400 pb-1 mb-2 font-medium italic">
-                Principal / Director
+                Kepala Sekolah
               </div>
-              <p className="text-[11px] text-slate-500">Authorized Signatory</p>
+              <p className="text-[11px] text-slate-500">Tanda Tangan Pejabat</p>
             </div>
-          </div>
+          </div>}
 
           {/* Footer stamp */}
           <div className="mt-8 pt-4 border-t border-slate-200 text-center text-[10px] text-slate-400">
             {isPublished
-              ? `Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: ${formatIndonesianDate(new Date())}`
+              ? `Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: ${formatIndonesianDate(reportCard.summary?.published_at || new Date())}`
               : `Pratinjau Draf (Belum Diterbitkan Resmi) • Dicetak pada: ${formatIndonesianDate(new Date())}`}
           </div>
         </div>

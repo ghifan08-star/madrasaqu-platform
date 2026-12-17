@@ -8,6 +8,7 @@ import cors from 'cors';
 import { isOriginAllowed } from './config/security.js';
 import { env, isDatabaseConfigured } from './config/env.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
+import { requirePermission } from './middleware/authorize.middleware.js';
 import { authMiddleware } from './middleware/auth.middleware.js';
 import { requireEntitlement } from './middleware/entitlement.middleware.js';
 import { seedInMemoryDatabase } from './db/seed.js';
@@ -52,6 +53,9 @@ export function createApp() {
   app.use('/api/v1/smart-import/:kind/parse', express.json({ limit: '7mb' }));
   app.use('/api/v1/people/students/import', express.json({ limit: '1mb' }));
   app.use('/api/v1/smart-import', express.json({ limit: '1mb' }));
+  // A 10 MiB document expands to ~13.34 MiB in base64. Authenticate before
+  // buffering it. The people router still checks tenant, permission and decoded size.
+  app.post('/api/v1/people/upload', authMiddleware, requirePermission('users.create'), express.json({ limit: '14mb' }));
   app.use(express.json());
 
   // Health check

@@ -272,11 +272,74 @@ dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: cont
 @media print {
   @page timetable-landscape {
     size: A4 landscape;
-    margin: 8mm;
+    margin: 14mm 10mm;
   }
-  .timetable-print-area {
+  /* Apply the named page to the full active workspace so wrappers cannot
+     create an extra portrait page. Inactive tabs remain mounted. */
+  html:has(main > .flex .timetable-print-area) {
     page: timetable-landscape;
   }
+  .workspace-shell, .workspace-shell > div, .workspace-shell main,
+  .workspace-shell main > .flex, .workspace-module-scroll {
+    display: block !important;
+    transform: none !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .student-schedule, .ledger-document, .exam-analysis {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .student-schedule > :not(.timetable-print-area),
+  :is(.timetable-print-area, .ledger-document, .exam-analysis) :is(button, svg, input, select),
+  .ledger-document tr > :last-child {
+    display: none !important;
+  }
+  :is(.timetable-print-area, .ledger-document, .report-document, .exam-analysis) {
+    color-scheme: light;
+    overflow-wrap: anywhere;
+    margin: 0 !important;
+  }
+  :is(.timetable-print-area, .ledger-document, .report-document, .exam-analysis) * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    white-space: normal !important;
+  }
+  :is(.timetable-print-area, .ledger-document, .report-document, .exam-analysis) thead {
+    display: table-header-group;
+  }
+  :is(.timetable-print-area, .ledger-document, .report-document, .exam-analysis) tr,
+  .report-document > .grid {
+    break-inside: avoid;
+  }
+  :is(.timetable-print-area, .ledger-document, .exam-analysis) :is(td, th) {
+    padding: 4px !important;
+    height: auto !important;
+    border: 1px solid #999;
+    font-size: 11px;
+  }
+  .timetable-print-area table { border-collapse: separate; border-spacing: 0; }
+  .timetable-print-area :is(th, td) { border-width: 0 1px 1px 0; }
+  .timetable-print-area tr > :first-child { border-left-width: 1px; }
+  .timetable-print-area th { border-top-width: 1px; }
+  .timetable-print-area td > div {
+    height: auto;
+    padding: 1px;
+    border: none;
+  }
+  .timetable-print-area td * { margin-block: 0 !important; line-height: 1.25; }
+  .timetable-print-area td:first-child { width: 110px; }
+  @page academic-portrait { size: A4; margin: 12mm; }
+  html:has(main > .flex :is(.report-document, .ledger-document, .exam-analysis)) {
+    page: academic-portrait;
+  }
+  .report-document table :is(th, td) { padding-inline: 6px; }
+  .report-document th { overflow-wrap: normal; letter-spacing: normal; }
+  .ledger-document table { table-layout: fixed; width: 100%; }
+  .ledger-document th { width: auto !important; }
+  .ledger-document th:nth-child(3) { width: 22% !important; }
   .workspace-shell,
   .workspace-shell > div {
     height: auto !important;
@@ -289,3 +352,11 @@ dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: cont
     display: none !important;
   }
 }
+
+.report-identity p {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+  gap: .5rem;
+  overflow-wrap: anywhere;
+}
+.report-identity p > span { width: auto; }

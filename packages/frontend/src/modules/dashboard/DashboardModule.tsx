@@ -113,8 +113,12 @@ export const DashboardModule: React.FC = () => {
   // Loading & Refresh State
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
-  const isStudent = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'STUDENT');
-  const isParent = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'PARENT') && !userContext?.roles?.some((role: any) => ['SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN', 'SUPER_ADMIN', 'TEACHER'].includes(role.code));
+  const hasOperationalRole = userContext?.roles?.some(role =>
+    ['SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN', 'SUPER_ADMIN', 'TEACHER'].includes(role.code));
+  const isStudent = !isDemoMode && (userContext?.roles?.some(role => role.code === 'STUDENT') ||
+    (!hasOperationalRole && userContext?.user_type_code === 'STUDENT'));
+  const isParent = !isDemoMode && !hasOperationalRole &&
+    (userContext?.user_type_code === 'PARENT' || userContext?.roles?.some(role => role.code === 'PARENT'));
   const isTeacherOnly = !isDemoMode && userContext?.roles?.some((role: any) => role.code === 'TEACHER') && !userContext?.roles?.some((role: any) => ['SCHOOL_DIRECTOR', 'SCHOOL_ADMIN', 'BRANCH_ADMIN', 'SUPER_ADMIN'].includes(role.code));
 
   // Active Tab for Attendance Area Chart: 'semua' | 'siswa' | 'guru'
@@ -312,7 +316,7 @@ export const DashboardModule: React.FC = () => {
     return (
       <div className="max-w-3xl mx-auto mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Selamat datang, {userContext?.username || 'Siswa'}</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Informasi akademik pribadi akan tampil di sini setelah sekolah menyiapkan data periode dan penempatan Anda.</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Jadwal pribadi belum tersedia di portal siswa. Hubungi sekolah untuk informasi jadwal pelajaran.</p>
       </div>
     );
   }

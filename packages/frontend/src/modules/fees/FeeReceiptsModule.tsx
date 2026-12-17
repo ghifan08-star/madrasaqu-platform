@@ -3,6 +3,8 @@
 // Searchable Receipts Ledger & Printable Payment Vouchers
 // ========================================================================
 
+import { printDocument } from '../../utils/printDocument.js';
+import { useAuth } from '../../context/AuthContext.js';
 import React, { useEffect, useState } from 'react';
 import { Receipt, Search, Calendar, Printer, Eye, RefreshCw, FileText, Download } from 'lucide-react';
 import { api } from '../../api/client.js';
@@ -25,6 +27,7 @@ interface FeeReceiptsModuleProps {
 }
 
 export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
+  const { userContext } = useAuth();
   const { symbol, format } = useCurrency();
   const [receipts, setReceipts] = useState<FeeReceipt[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -62,7 +65,7 @@ export const FeeReceiptsModule: React.FC<FeeReceiptsModuleProps> = () => {
   };
 
   const handlePrint = () => {
-    window.print();
+    printDocument('Kuitansi', userContext?.school_code || userContext?.school_id_code, selectedReceipt?.receipt_number);
   };
 
   return (

@@ -1,3 +1,4 @@
+import { printDocument } from '../../utils/printDocument.js';
 // ========================================================================
 // FeeReportsModule
 // Executive Financial Reports, Head-wise, Class-wise, and Collection Breakdown
@@ -131,7 +132,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
               Ekspor CSV
             </Button>
           )}
-          <Button variant="secondary" size="sm" onClick={() => window.print()} className="flex items-center gap-1.5 text-xs">
+          <Button variant="secondary" size="sm" onClick={() => printDocument('Laporan-Biaya', activeBranch?.location_code, sessions.find(s => s.id === selectedSessionId)?.name, startDate, endDate)} className="flex items-center gap-1.5 text-xs">
             <Printer className="w-3.5 h-3.5" />
             Cetak Laporan
           </Button>
@@ -216,7 +217,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
         </select>
 
         <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span>From:</span>
+          <span>Dari:</span>
           <Input
             type="date"
             value={startDate}
@@ -226,7 +227,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span>To:</span>
+          <span>Sampai:</span>
           <Input
             type="date"
             value={endDate}
@@ -250,11 +251,11 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
               <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
                 <tr>
                   <th className="px-4 py-3">Tanggal Penerimaan</th>
-                  <th className="px-4 py-3 text-right">Cash ({symbol})</th>
+                  <th className="px-4 py-3 text-right">Tunai ({symbol})</th>
                   <th className="px-4 py-3 text-right">UPI / QR ({symbol})</th>
-                  <th className="px-4 py-3 text-right">Bank Transfer ({symbol})</th>
-                  <th className="px-4 py-3 text-right">Card ({symbol})</th>
-                  <th className="px-4 py-3 text-center">Receipts</th>
+                  <th className="px-4 py-3 text-right">Transfer Bank ({symbol})</th>
+                  <th className="px-4 py-3 text-right">Kartu ({symbol})</th>
+                  <th className="px-4 py-3 text-center">Kuitansi</th>
                   <th className="px-4 py-3 text-right font-bold text-slate-900">Penerimaan Hari Ini ({symbol})</th>
                 </tr>
               </thead>
@@ -274,7 +275,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
                 ) : (
                   reportData.map((row) => (
                     <tr key={row.date} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono font-semibold text-slate-900">{row.date}</td>
+                      <td className="px-4 py-3 font-mono font-semibold text-slate-900">{formatIndonesianDate(row.date)}</td>
                       <td className="px-4 py-3 text-right text-slate-600">{format(row.cash)}</td>
                       <td className="px-4 py-3 text-right text-indigo-700 font-medium">
                         {format(row.upi)}
@@ -404,7 +405,7 @@ export const FeeReportsModule: React.FC<FeeReportsModuleProps> = () => {
               <tbody className="divide-y divide-slate-100">
                 {reportData.map((row) => (
                   <tr key={row.mode} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-bold text-slate-900">{row.mode}</td>
+                    <td className="px-4 py-3 font-bold text-slate-900">{translatePaymentMode(row.mode)}</td>
                     <td className="px-4 py-3 text-center font-semibold text-slate-700">{row.count}</td>
                     <td className="px-4 py-3 text-right font-bold text-emerald-700 text-sm">
                       {format(row.total)}

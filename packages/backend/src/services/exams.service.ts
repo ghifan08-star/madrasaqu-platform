@@ -502,6 +502,7 @@ export class ExamsService {
 
     const exam = await this.repo.findExamById(schoolId, dto.exam_id);
     if (!exam) throw new Error('Exam not found in this school.');
+    if (exam.academic_session_id !== dto.academic_session_id) throw new Error('Tahun ajaran tidak sesuai dengan ujian.');
     const enrolled = await academicRepository.findEnrollments(schoolId, {
       sessionId: dto.academic_session_id, locationId: dto.location_id,
       classId: dto.class_id, sectionId: dto.section_id, status: 'ENROLLED',
@@ -533,13 +534,19 @@ export class ExamsService {
 
     const marksToSave: Array<Partial<ExamMark>> = [];
     for (const m of dto.marks) {
-      if (m.attendance_status === 'PRESENT') {
-        const val = Number(m.obtained_marks);
-        if (isNaN(val) || val < 0) {
-          throw new Error(`Marks cannot be negative.`);
+      const raw = m.obtained_marks;
+      if (!['PRESENT', 'ABSENT', 'EXEMPT'].includes(m.attendance_status) ||
+          (raw != null && typeof raw !== 'number' && typeof raw !== 'string')) {
+        throw new Error('Status kehadiran atau nilai tidak valid.');
+      }
+      const score = m.attendance_status === 'PRESENT' && raw != null && String(raw).trim() !== ''
+        ? Number(raw) : null;
+      if (score !== null) {
+        if (!Number.isFinite(score) || score < 0) {
+          throw new Error('Nilai harus berupa angka nol atau positif.');
         }
-        if (val > maxMarks) {
-          throw new Error(`Marks (${val}) cannot exceed Maximum Marks (${maxMarks}).`);
+        if (score > maxMarks) {
+          throw new Error(`Nilai ${score} melebihi batas maksimum ${maxMarks}.`);
         }
       }
 
@@ -553,7 +560,7 @@ export class ExamsService {
         subject_id: dto.subject_id,
         maximum_marks: maxMarks,
         passing_marks: passMarks,
-        obtained_marks: m.attendance_status === 'PRESENT' ? Number(m.obtained_marks) : null,
+        obtained_marks: score,
         attendance_status: m.attendance_status,
         remarks: m.remarks || null,
         status: 'ENTERED',
@@ -666,6 +673,7 @@ export class ExamsService {
       const studentMarks = marksByStudent.get(enr.student_user_id) || [];
       let totalObtained = 0;
       let totalMax = 0;
+      let incomplete = structureSubjects.length === 0;
       let hasFailSubject = false;
       let hasAbsent = false;
       let allAbsent = studentMarks.length > 0;
@@ -700,8 +708,13 @@ export class ExamsService {
           subGrade = 'ABS';
           isPass = false;
         } else {
-          // Not entered yet
-          hasFailSubject = true;
+          // Preserve the existing EXEMPT policy. A blank PRESENT score is not zero.
+          if (attStatus === 'PRESENT') {
+            incomplete = true;
+            subGrade = '';
+          } else {
+            hasFailSubject = true;
+          }
           allAbsent = false;
         }
 
@@ -726,7 +739,9 @@ export class ExamsService {
       const overallGrade = matchedOverall ? matchedOverall.grade_name : 'F';
 
       let resultStatus: 'PASS' | 'FAIL' | 'ABSENT' | 'WITHHELD' = 'PASS';
-      if (allAbsent) {
+      if (incomplete) {
+        resultStatus = 'WITHHELD';
+      } else if (allAbsent) {
         resultStatus = 'ABSENT';
       } else if (hasFailSubject || hasAbsent) {
         resultStatus = 'FAIL';
@@ -744,7 +759,7 @@ export class ExamsService {
         total_obtained_marks: totalObtained,
         total_maximum_marks: totalMax,
         percentage: overallPct,
-        grade: overallGrade,
+        grade: incomplete ? '' : overallGrade,
         result_status: resultStatus,
         status: 'DRAFT',
         details,
@@ -772,9 +787,14 @@ export class ExamsService {
     },
     actorUserId?: string
   ): Promise<ExamResult[]> {
+    const exam = await this.getExamById(schoolId, params.examId);
+    if (exam.academic_session_id !== params.academicSessionId) throw new Error('Tahun ajaran tidak sesuai dengan ujian.');
     const calculated = await this.calculateResults(schoolId, params);
+    if (calculated.some(r => r.result_status === 'WITHHELD')) {
+      throw new Error('Nilai belum lengkap. Periksa mata pelajaran dan lengkapi nilai seluruh peserta sebelum menerbitkan hasil.');
+    }
     if (calculated.length === 0) {
-      throw new Error('No enrolled students found to publish results.');
+      throw new Error('Tidak ada peserta terdaftar untuk penerbitan hasil.');
     }
 
     const now = new Date().toISOString();
@@ -818,6 +838,7 @@ export class ExamsService {
     if (!result) {
       const enrollments = await academicRepository.findEnrollments(schoolId, {
         studentId: studentUserId,
+        sessionId: exam.academic_session_id,
         locationId,
         status: 'ENROLLED',
       });
@@ -970,7 +991,9 @@ export class ExamsService {
         subjectId: sub.subject_id,
       });
 
-      const entered = marks.length;
+      const completed = new Set(marks.filter(m => m.attendance_status !== 'PRESENT' || m.obtained_marks != null)
+        .map(m => m.student_user_id));
+      const entered = enrollments.filter(e => completed.has(e.student_user_id)).length;
       const pending = Math.max(0, totalStudents - entered);
 
       report.push({

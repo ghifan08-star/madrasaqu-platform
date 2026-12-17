@@ -1,3 +1,4 @@
+import { translateRelationship } from '../../utils/localization.js';
 import { formatIndonesianDate } from '../../utils/date.js';
 // ========================================================================
 // UserProfileDrawer Component
@@ -213,6 +214,8 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
   if (!userId) return null;
 
   const user = profile?.user;
+  const guardians = (profile?.relationships || []).filter(({ user: guardian }) =>
+    user?.school_id && guardian?.school_id === user.school_id);
 
   return (
     <div className="fixed inset-0 z-40 overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end">
@@ -227,7 +230,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base sm:text-lg font-semibold text-white break-words">
-                  {user ? `${user.first_name} ${user.last_name || ''}` : 'Loading profile...'}
+                  {user ? `${user.first_name} ${user.last_name || ''}` : 'Memuat profil…'}
                 </h3>
                 {user?.status && (
                   <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full shrink-0 ${
@@ -589,6 +592,19 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     </div>
                   </div>
 
+                  {guardians.length > 0 && (
+                    <section className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                      <h5 className="font-semibold text-slate-700 mb-2">Orang Tua dan Wali</h5>
+                      <ul className="space-y-1 break-words">
+                        {guardians.map(({ user: guardian, relationship_type }) => (
+                          <li key={guardian.id}>
+                            {guardian.first_name} {guardian.last_name} ({translateRelationship(relationship_type)})
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
                   {/* Emergency Contact */}
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <h5 className="text-xs font-semibold text-slate-700 mb-2">Detail Kontak Darurat</h5>
@@ -604,12 +620,12 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     </div>
                   </div>
 
-                  {/* Previous School Academic History */}
+                  {/* Riwayat Sekolah Sebelumnya */}
                   {profile.student_profile.previous_academic_records && profile.student_profile.previous_academic_records.length > 0 && (
                     <div className="space-y-3">
                       <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
                         <History className="w-3.5 h-3.5 text-teal-600" />
-                        Previous School Academic History ({profile.student_profile.previous_academic_records.length})
+                        Riwayat Sekolah Sebelumnya ({profile.student_profile.previous_academic_records.length})
                       </h5>
                       <div className="space-y-2">
                         {profile.student_profile.previous_academic_records.map((rec, idx) => (
@@ -636,7 +652,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     <div className="space-y-3">
                       <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
                         <Award className="w-3.5 h-3.5 text-amber-500" />
-                        Awards & Extracurricular Achievements ({profile.student_profile.achievements.length})
+                        Prestasi dan Penghargaan ({profile.student_profile.achievements.length})
                       </h5>
                       <div className="space-y-2">
                         {profile.student_profile.achievements.map((ach, idx) => (
@@ -662,7 +678,7 @@ export const UserProfileDrawer: React.FC<UserProfileDrawerProps> = ({
                     <div className="space-y-3">
                       <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-teal-600" />
-                        Verified Documents & Attachments ({profile.student_profile.documents.length})
+                        Dokumen dan Lampiran ({profile.student_profile.documents.length})
                       </h5>
                       <div className="space-y-2">
                         {profile.student_profile.documents.map((doc, idx) => (

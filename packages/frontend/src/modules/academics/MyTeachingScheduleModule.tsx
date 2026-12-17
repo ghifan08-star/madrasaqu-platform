@@ -5,6 +5,7 @@
 // ZERO duplicate timetable structures.
 // ========================================================================
 
+import { printDocument } from '../../utils/printDocument.js';
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   Calendar,
@@ -41,22 +42,7 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Select } from '../../components/common/Select.js';
 
-const DAY_TRANSLATIONS: Record<string, string> = {
-  monday: 'Senin',
-  tuesday: 'Selasa',
-  wednesday: 'Rabu',
-  thursday: 'Kamis',
-  friday: 'Jumat',
-  saturday: 'Sabtu',
-  sunday: 'Minggu',
-  senin: 'Senin',
-  selasa: 'Selasa',
-  rabu: 'Rabu',
-  kamis: 'Kamis',
-  jumat: 'Jumat',
-  sabtu: 'Sabtu',
-  minggu: 'Minggu',
-};
+import { DAY_TRANSLATIONS } from '../../utils/weekdays.js';
 
 interface MyTeachingScheduleModuleProps {
   tabId: string;
@@ -176,7 +162,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
   }, [scheduleData]);
 
   const handlePrint = () => {
-    window.print();
+    printDocument('Jadwal-Mengajar', userContext?.school_code, scheduleData?.sessions?.find(s => s.id === selectedSessionId)?.name);
   };
 
   return (
@@ -187,7 +173,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
               <UserCheck className="w-5 h-5 text-indigo-600" />
-              My Teaching Schedule
+              Jadwal Mengajar Saya
             </h2>
             {scheduleData?.master && (
               <Badge variant="indigo" className="font-mono text-xs">
@@ -335,7 +321,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
           </div>
 
           <div className="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-            <div className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider">Lunch Break</div>
+            <div className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider">Istirahat</div>
             <div className="text-sm font-bold font-mono text-amber-950 mt-1">
               {scheduleData.master.lunch_start_time} - {scheduleData.master.lunch_end_time}
             </div>
@@ -375,7 +361,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
           </Card>
         ) : (
           <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-            {/* Timetable Configuration Bar */}
+            {/* Konfigurasi Jadwal Bar */}
             <div className="bg-slate-50/80 px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-slate-900">Schedule Version:</span>
@@ -392,11 +378,11 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                 </span>
                 <span>•</span>
                 <span>
-                  Duration: <strong className="text-slate-800">{scheduleData.master.period_duration_minutes}m</strong>
+                  Durasi: <strong className="text-slate-800">{scheduleData.master.period_duration_minutes}m</strong>
                 </span>
                 <span>•</span>
                 <span>
-                  Days: <strong className="text-slate-800">{scheduleData.working_days.join(', ')}</strong>
+                  Hari: <strong className="text-slate-800">{scheduleData.working_days.map(d => DAY_TRANSLATIONS[d.toLowerCase()] || d).join(', ')}</strong>
                 </span>
               </div>
             </div>
@@ -407,7 +393,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider print:text-[10px]">
                     <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px] print:w-28 print:min-w-0 print:px-2 print:py-2">
-                      Period & Timing
+                      Jam Pelajaran
                     </th>
                     {(scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).map((day) => {
                       const dayLower = day.toLowerCase();
@@ -435,14 +421,14 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                 </thead>
                 <tbody className="divide-y divide-slate-200 text-xs">
                   {scheduleData.periods.map((period) => {
-                    // Lunch Break Row
+                    // Istirahat Row
                     if (period.is_lunch) {
                       return (
                         <tr key={period.period_no} className="bg-amber-50/70">
                           <td className="py-3 px-4 border-r border-amber-200 font-mono font-bold text-amber-900 bg-amber-100/50">
                             <div className="flex items-center gap-1.5">
                               <Utensils className="w-4 h-4 text-amber-600 shrink-0" />
-                              <span>Lunch Break</span>
+                              <span>Istirahat</span>
                             </div>
                             <span className="text-[10px] text-amber-700 block font-normal mt-0.5">
                               {period.start_time} - {period.end_time}
@@ -454,7 +440,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                           >
                             <span className="inline-flex items-center gap-2">
                               <Coffee className="w-4 h-4 text-amber-600" />
-                              Non-Teaching Interval • Refuel & Recreation ({period.start_time} - {period.end_time})
+                              Istirahat ({period.start_time} - {period.end_time})
                             </span>
                           </td>
                         </tr>
@@ -465,12 +451,9 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                     return (
                       <tr key={period.period_no} className="hover:bg-slate-50/30 transition-colors">
                         <td className="py-3 px-4 border-r border-slate-200 bg-slate-50/50 align-top">
-                          <span className="font-bold text-slate-900 block">{period.label}</span>
+                          <span className="font-bold text-slate-900 block">{period.label.replace(/^Period\s*/i, 'Jam ke-')}</span>
                           <span className="text-[11px] font-mono text-indigo-600 font-semibold block mt-0.5">
                             {period.start_time} - {period.end_time}
-                          </span>
-                          <span className="text-[10px] text-slate-400 block mt-0.5">
-                            Slot #{period.period_no}
                           </span>
                         </td>
 
@@ -516,7 +499,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                                 // Free / Unassigned Period
                                 <div className="h-full rounded-lg border border-dashed border-slate-200 p-2.5 flex flex-col items-center justify-center text-center text-slate-400 bg-slate-50/30">
                                   <span className="text-[11px] font-medium text-slate-400 block">
-                                    — Free Period —
+                                    — Jam Kosong —
                                   </span>
                                   <span className="text-[10px] text-slate-400 block mt-0.5">
                                     Preparation / Office

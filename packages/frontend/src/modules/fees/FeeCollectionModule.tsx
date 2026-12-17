@@ -3,6 +3,7 @@
 // Real-Time Fee Collection POS, Line-Item Allocation & Instant Voucher Generation
 // ========================================================================
 
+import { printDocument } from '../../utils/printDocument.js';
 import React, { useEffect, useState, useRef, useTransition } from 'react';
 import {
   CreditCard,
@@ -53,7 +54,7 @@ interface StudentSearchResult {
 
 export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
   const { symbol, format } = useCurrency();
-  const { activeBranch } = useAuth();
+  const { activeBranch, userContext } = useAuth();
   const [, startTransition] = useTransition();
 
   const paymentRequestKey = useRef<{ payload: string; key: string } | null>(null);
@@ -227,7 +228,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
       // Refresh student's demands
       handleSelectStudent(selectedStudent);
     } catch (err: any) {
-      setErrorMessage(err.message || 'Payment collection failed.');
+      setErrorMessage(err.message || 'Gagal memproses pembayaran.');
     } finally {
       setSubmitting(false);
     }
@@ -431,7 +432,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                                 onClick={() => handlePayFull(d)}
                                 className="text-[11px] text-indigo-600 font-semibold hover:underline"
                               >
-                                Full
+                                Bayar penuh
                               </button>
                             </td>
                           </tr>
@@ -451,12 +452,12 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                         onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
                         className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 font-medium"
                       >
-                        <option value="UPI">Referensi Transfer / Kode QR</option>
-                        <option value="CASH">Cash</option>
-                        <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
-                        <option value="CARD">Debit / Credit Card</option>
-                        <option value="CHEQUE">Cheque / Demand Draft</option>
-                        <option value="OTHER">Other</option>
+                        <option value="UPI">UPI / Kode QR</option>
+                        <option value="CASH">Tunai</option>
+                        <option value="BANK_TRANSFER">Transfer Bank / NEFT</option>
+                        <option value="CARD">Kartu Debit / Kredit</option>
+                        <option value="CHEQUE">Cek / Giro</option>
+                        <option value="OTHER">Lainnya</option>
                       </select>
                     </div>
 
@@ -515,7 +516,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                       className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2.5 text-xs flex items-center justify-center gap-2"
                     >
                       <ShieldCheck className="w-4 h-4" />
-                      {submitting ? 'Processing Payment...' : 'Collect Fee & Generate Receipt'}
+                      {submitting ? 'Memproses pembayaran…' : 'Terima Pembayaran dan Buat Kuitansi'}
                     </Button>
                   </div>
                 </form>
@@ -620,7 +621,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
             <div className="flex justify-end gap-2 pt-2 print:hidden">
               <Button
                 variant="secondary"
-                onClick={() => window.print()}
+                onClick={() => printDocument('Kuitansi', userContext?.school_code || userContext?.school_id_code, completedReceipt.receipt_number)}
                 className="flex items-center gap-1.5 text-xs"
               >
                 <Printer className="w-3.5 h-3.5" />

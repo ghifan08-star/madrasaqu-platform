@@ -4,6 +4,8 @@
 // Real data aggregation from exam results, marks & student academic placements
 // ========================================================================
 
+import { printDocument } from '../../utils/printDocument.js';
+import { summarizeResults, resultLabel } from './resultPresentation.js';
 import React, { useEffect, useState } from 'react';
 import {
   FileSpreadsheet,
@@ -52,13 +54,12 @@ interface SubjectPerformanceItem {
 interface MarksEntryStatusItem {
   subject_id: string;
   subject_name: string;
-  max_marks: number;
+  maximum_marks: number;
   passing_marks: number;
   total_students: number;
   entered_count: number;
   pending_count: number;
   completion_percentage: number;
-  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 }
 
 export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
@@ -115,7 +116,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
 
   const loadExams = async (sessionId: string) => {
     try {
-      const res = await api.get<ExamMaster[]>(`/exams?academic_session_id=${sessionId}`);
+      const res = await api.get<ExamMaster[]>('/exams', { academicSessionId: sessionId });
       setExams(res || []);
       if (res && res.length > 0) {
         setSelectedExamId(res[0].id);
@@ -168,18 +169,22 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
     setSections(Array.from(secMap.values()));
   }, [selectedClassId, classSections]);
 
+  const reportRequest = React.useRef(0);
   // Fetch report data whenever filters or active tab changes
   useEffect(() => {
+    ++reportRequest.current;
+    setResultsLedger([]);
+    setSubjectPerformance([]);
+    setMarksProgress([]);
     if (selectedExamId && selectedClassId) {
       fetchReportData();
     } else {
-      setResultsLedger([]);
-      setSubjectPerformance([]);
-      setMarksProgress([]);
+      setLoading(false);
     }
-  }, [selectedSessionId, selectedExamId, selectedClassId, selectedSectionId, activeTab]);
+  }, [selectedSessionId, selectedExamId, selectedClassId, selectedSectionId, activeTab, activeBranch?.id]);
 
   const fetchReportData = async () => {
+    const id = reportRequest.current;
     setLoading(true);
     try {
       if (activeTab === 'ledger') {
@@ -188,44 +193,49 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
           academicSessionId: selectedSessionId,
           classId: selectedClassId,
         });
+        if (activeBranch?.id) queryParams.append('locationId', activeBranch.id);
         if (selectedSectionId) queryParams.append('sectionId', selectedSectionId);
 
         const res = await api.get<{ results: ExamResult[] }>(`/exams/results?${queryParams.toString()}`);
         if (!Array.isArray(res?.results)) throw new Error('Invalid exam results response');
-        setResultsLedger(res.results);
+        if (id === reportRequest.current) setResultsLedger(res.results);
       } else if (activeTab === 'analytics') {
         const queryParams = new URLSearchParams({
           examId: selectedExamId,
           classId: selectedClassId,
         });
+        if (activeBranch?.id) queryParams.append('locationId', activeBranch.id);
         if (selectedSectionId) queryParams.append('sectionId', selectedSectionId);
 
         const res = await api.get<SubjectPerformanceItem[]>(
           `/exams/reports/subject-performance?${queryParams.toString()}`
         );
-        setSubjectPerformance(res || []);
+        if (id === reportRequest.current) setSubjectPerformance(res || []);
       } else if (activeTab === 'progress') {
         const queryParams = new URLSearchParams({
           examId: selectedExamId,
           academicSessionId: selectedSessionId,
           classId: selectedClassId,
         });
+        if (activeBranch?.id) queryParams.append('locationId', activeBranch.id);
         if (selectedSectionId) queryParams.append('sectionId', selectedSectionId);
 
         const res = await api.get<MarksEntryStatusItem[]>(
           `/exams/reports/marks-entry-status?${queryParams.toString()}`
         );
-        setMarksProgress(res || []);
+        if (id === reportRequest.current) setMarksProgress(res || []);
       }
     } catch (err) {
       console.error('Failed to fetch report data:', err);
     } finally {
-      setLoading(false);
+      if (id === reportRequest.current) setLoading(false);
     }
   };
 
   // Filtered Ledger
-  const filteredLedger = rankExamResults(resultsLedger).filter(({ result: res }) => {
+  const { complete, passed: passedStudents, rate: overallPassRate } = summarizeResults(resultsLedger);
+  const filteredLedger = [...rankExamResults(complete), ...resultsLedger
+    .filter(result => result.result_status === 'WITHHELD').map(result => ({ result, rank: null }))].filter(({ result: res }) => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     const sName = ((res.student as any)?.full_name || `${(res.student as any)?.first_name || ''} ${(res.student as any)?.last_name || ''}`).toLowerCase();
@@ -236,23 +246,15 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
 
   // Analytics Metrics
   const totalLedgerStudents = resultsLedger.length;
-  const passedStudents = resultsLedger.filter((r) => r.result_status === 'PASS').length;
-  const overallPassRate =
-    totalLedgerStudents > 0 ? ((passedStudents / totalLedgerStudents) * 100).toFixed(1) : '0';
-  const averagePercentage =
-    totalLedgerStudents > 0
-      ? (
-          resultsLedger.reduce((acc, r) => acc + Number(r.percentage || 0), 0) /
-          totalLedgerStudents
-        ).toFixed(1)
-      : '0';
+  const averagePercentage = complete.length
+    ? (complete.reduce((sum, r) => sum + Number(r.percentage), 0) / complete.length).toFixed(1) + '%' : '—';
 
   const handlePrint = () => {
-    window.print();
+    printDocument('Laporan-Ujian', activeBranch?.location_code, exams.find(e => e.id === selectedExamId)?.exam_code, sessions.find(s => s.id === selectedSessionId)?.name);
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="exam-analysis p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -269,15 +271,16 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
+          <Button variant="outline" size="sm" disabled={loading} onClick={handlePrint} className="gap-1.5">
             <Printer className="w-4 h-4" />
             Cetak Laporan
           </Button>
         </div>
       </div>
 
+      <p className="hidden print:block">{activeTab === 'ledger' && (resultsLedger[0]?.status === 'PUBLISHED' ? 'Resmi • ' : 'Draf • ')}{exams.find(e => e.id === selectedExamId)?.exam_name} • {sessions.find(s => s.id === selectedSessionId)?.name} • {classes.find(c => c.id === selectedClassId)?.name} • {sections.find(s => s.id === selectedSectionId)?.name}</p>
       {/* Filter Ribbon */}
-      <Card className="p-4 bg-slate-50/70 border-slate-200 shadow-sm">
+      <Card className="print:hidden p-4 bg-slate-50/70 border-slate-200 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -285,7 +288,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             </label>
             <select
               value={selectedSessionId}
-              onChange={(e) => setSelectedSessionId(e.target.value)}
+              onChange={(e) => { setSelectedClassId(''); setSelectedSectionId(''); setSelectedSessionId(e.target.value); }}
               className="w-full text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-1 focus:ring-indigo-500"
             >
               {sessions.map((s) => (
@@ -356,12 +359,12 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
       </Card>
 
       {/* High-Level Overview Metrics */}
-      {selectedExamId && selectedClassId && (
+      {activeTab === 'ledger' && selectedExamId && selectedClassId && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="p-4 bg-white border-slate-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Evaluated Students</p>
+                <p className="text-xs font-medium text-slate-500">Jumlah Peserta</p>
                 <p className="text-2xl font-bold text-slate-900 mt-1">{totalLedgerStudents}</p>
               </div>
               <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
@@ -375,7 +378,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-slate-500">Rata-rata Kelas</p>
-                <p className="text-2xl font-bold text-indigo-600 mt-1">{averagePercentage}%</p>
+                <p className="text-2xl font-bold text-indigo-600 mt-1">{averagePercentage}</p>
               </div>
               <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
                 <TrendingUp className="w-5 h-5" />
@@ -387,24 +390,24 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
           <Card className="p-4 bg-white border-slate-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Pass Rate</p>
-                <p className="text-2xl font-bold text-emerald-600 mt-1">{overallPassRate}%</p>
+                <p className="text-xs font-medium text-slate-500">Tingkat Kelulusan</p>
+                <p className="text-2xl font-bold text-emerald-600 mt-1">{overallPassRate}</p>
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
-              {passedStudents} lulus dari {totalLedgerStudents}
+              {passedStudents} lulus dari {complete.length} peserta dengan hasil lengkap
             </p>
           </Card>
 
           <Card className="p-4 bg-white border-slate-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-slate-500">Subjects Configured</p>
+                <p className="text-xs font-medium text-slate-500">Mata Pelajaran</p>
                 <p className="text-2xl font-bold text-amber-600 mt-1">
-                  {subjectPerformance.length || marksProgress.length || '—'}
+                  {resultsLedger[0]?.details?.length || '—'}
                 </p>
               </div>
               <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
@@ -450,7 +453,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             }`}
           >
             <Clock className="w-4 h-4" />
-            Marks Entry Progress
+            Progres Pengisian Nilai
           </button>
         </div>
 
@@ -475,13 +478,13 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Roll</th>
+                  <th className="py-3 px-4">No. Absen</th>
                   <th className="py-3 px-4">Nama Siswa</th>
                   <th className="py-3 px-4">NIS</th>
                   <th className="py-3 px-4">Nilai Maksimum</th>
                   <th className="py-3 px-4">Total Nilai Diperoleh</th>
-                  <th className="py-3 px-4">Percentage</th>
-                  <th className="py-3 px-4">Grade</th>
+                  <th className="py-3 px-4">Persentase</th>
+                  <th className="py-3 px-4">Predikat</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-center">Peringkat Kelas</th>
                 </tr>
@@ -496,8 +499,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                 ) : filteredLedger.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-slate-400">
-                      No results calculated yet for this examination and class. Compute results in
-                      the Results module.
+                      Belum ada hasil yang sesuai. Periksa pilihan ujian, kelas, dan pencarian.
                     </td>
                   </tr>
                 ) : (
@@ -521,14 +523,14 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                           {res.total_maximum_marks}
                         </td>
                         <td className="py-3 px-4 font-bold text-slate-900">
-                          {res.total_obtained_marks}
+                          {rank ? res.total_obtained_marks : '—'}
                         </td>
                         <td className="py-3 px-4 font-bold text-indigo-600">
-                          {res.percentage}%
+                          {rank ? `${res.percentage}%` : '—'}
                         </td>
                         <td className="py-3 px-4">
                           <Badge variant="indigo" size="sm">
-                            {res.grade || 'N/A'}
+                            {res.grade || '—'}
                           </Badge>
                         </td>
                         <td className="py-3 px-4">
@@ -536,11 +538,11 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                             variant={res.result_status === 'PASS' ? 'success' : 'danger'}
                             size="sm"
                           >
-                            {res.result_status}
+                            {resultLabel(res.result_status)}
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-center font-bold text-slate-800">
-                          #{rank}
+                          {rank ? `#${rank}` : '—'}
                         </td>
                       </tr>
                     );
@@ -560,14 +562,14 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">Mata Pelajaran</th>
-                  <th className="py-3 px-4">Enrolled</th>
-                  <th className="py-3 px-4">Appeared</th>
-                  <th className="py-3 px-4">Absent</th>
-                  <th className="py-3 px-4">Average Score</th>
-                  <th className="py-3 px-4">Highest Score</th>
-                  <th className="py-3 px-4">Lowest Score</th>
-                  <th className="py-3 px-4">Pass / Fail</th>
-                  <th className="py-3 px-4">Pass Rate</th>
+                  <th className="py-3 px-4">Tercatat</th>
+                  <th className="py-3 px-4">Dinilai</th>
+                  <th className="py-3 px-4">Tidak Hadir</th>
+                  <th className="py-3 px-4">Nilai Rata-rata</th>
+                  <th className="py-3 px-4">Nilai Tertinggi</th>
+                  <th className="py-3 px-4">Nilai Terendah</th>
+                  <th className="py-3 px-4">Lulus / Tidak Lulus</th>
+                  <th className="py-3 px-4">Tingkat Kelulusan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -596,9 +598,9 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                       <td className="py-3 px-4 font-bold text-emerald-700">{sp.highest_score}</td>
                       <td className="py-3 px-4 font-bold text-rose-600">{sp.lowest_score}</td>
                       <td className="py-3 px-4">
-                        <span className="font-semibold text-emerald-600">{sp.passed_count}P</span>
+                        <span className="font-semibold text-emerald-600">{sp.passed_count}</span>
                         <span className="text-slate-400 mx-1">/</span>
-                        <span className="font-semibold text-rose-500">{sp.failed_count}F</span>
+                        <span className="font-semibold text-rose-500">{sp.failed_count}</span>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
@@ -626,7 +628,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
         </Card>
       )}
 
-      {/* Tab 3: Marks Entry Progress */}
+      {/* Tab 3: Progres Pengisian Nilai */}
       {activeTab === 'progress' && (
         <Card className="overflow-hidden border-slate-200">
           <div className="overflow-x-auto">
@@ -634,12 +636,12 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
               <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">Mata Pelajaran</th>
-                  <th className="py-3 px-4">Max Marks</th>
-                  <th className="py-3 px-4">Passing Marks</th>
+                  <th className="py-3 px-4">Nilai Maksimal</th>
+                  <th className="py-3 px-4">Batas Lulus</th>
                   <th className="py-3 px-4">Jumlah Siswa</th>
-                  <th className="py-3 px-4">Marks Entered</th>
+                  <th className="py-3 px-4">Nilai Terisi</th>
                   <th className="py-3 px-4">Menunggu</th>
-                  <th className="py-3 px-4">Progress</th>
+                  <th className="py-3 px-4">Progres</th>
                   <th className="py-3 px-4">Status Penilaian</th>
                 </tr>
               </thead>
@@ -660,7 +662,7 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                   marksProgress.map((mp) => (
                     <tr key={mp.subject_id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="py-3 px-4 font-bold text-slate-900">{mp.subject_name}</td>
-                      <td className="py-3 px-4 text-slate-700 font-semibold">{mp.max_marks}</td>
+                      <td className="py-3 px-4 text-slate-700 font-semibold">{mp.maximum_marks}</td>
                       <td className="py-3 px-4 text-slate-700">{mp.passing_marks}</td>
                       <td className="py-3 px-4 font-semibold text-slate-900">
                         {mp.total_students}
@@ -689,15 +691,15 @@ export const ExamReportsModule: React.FC<ExamReportsModuleProps> = () => {
                       <td className="py-3 px-4">
                         <Badge
                           variant={
-                            mp.status === 'COMPLETED'
+                            mp.completion_percentage === 100
                               ? 'success'
-                              : mp.status === 'IN_PROGRESS'
+                              : mp.entered_count > 0
                               ? 'warning'
                               : 'slate'
                           }
                           size="sm"
                         >
-                          {mp.status}
+                          {mp.completion_percentage === 100 ? 'Lengkap' : mp.entered_count ? 'Sebagian' : 'Belum diisi'}
                         </Badge>
                       </td>
                     </tr>

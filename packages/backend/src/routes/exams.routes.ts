@@ -254,37 +254,21 @@ router.get('/results', authorizeDomain('exams.results.read'), async (req: Reques
     });
 
     const isPublished = published.length > 0;
-    let finalResults: any[] = [];
-
-    if (isPublished) {
-      finalResults = published;
-    } else {
-      // Calculate dynamically
-      const results = await examsService.calculateResults(schoolId, {
-        examId: String(examId),
-        academicSessionId: String(academicSessionId),
-        locationId: locationId ? String(locationId) : undefined,
-        classId: String(classId),
-        sectionId: sectionId ? String(sectionId) : undefined,
-      });
-
-      finalResults = studentUserId
-        ? results.filter((r) => r.student_user_id === String(studentUserId))
-        : results;
-    }
-
-    // Calculate marks completion & pending counts
-    const statusReport = await examsService.getMarksEntryStatusReport(schoolId, {
-      locationId: req.query.locationId ? String(req.query.locationId) : undefined,
+    // Official rows are snapshots. Re-publication must check today's roster,
+    // including late enrollments and marks cleared after the first publication.
+    const calculated = await examsService.calculateResults(schoolId, {
       examId: String(examId),
       academicSessionId: String(academicSessionId),
+      locationId: locationId ? String(locationId) : undefined,
       classId: String(classId),
       sectionId: sectionId ? String(sectionId) : undefined,
-    }).catch(() => []);
-
-    const totalExpected = statusReport.reduce((acc, r) => acc + (r.total_students || 0), 0);
-    const totalEntered = statusReport.reduce((acc, r) => acc + (r.entered_count || 0), 0);
-    const pendingMarksCount = Math.max(0, totalExpected - totalEntered);
+    });
+    const current = studentUserId
+      ? calculated.filter(r => r.student_user_id === String(studentUserId))
+      : calculated;
+    const finalResults = isPublished ? published : current;
+    const pendingMarksCount = current.reduce((n, result) => n +
+      (result.details || []).filter(d => d.attendance_status === 'PRESENT' && d.obtained_marks == null).length, 0);
 
     const totalStudents = finalResults.length;
     const passCount = finalResults.filter((r) => r.result_status === 'PASS').length;
@@ -337,7 +321,7 @@ router.post('/results/publish', authorizeDomain('exams.results.publish'), async 
     res.json({
       success: true,
       data: published,
-      message: `Successfully published results for ${published.length} students.`,
+      message: `Hasil ujian ${published.length} siswa berhasil diterbitkan.`,
     });
   } catch (err: any) {
     res.status(400).json({ success: false, error: { message: err.message } });

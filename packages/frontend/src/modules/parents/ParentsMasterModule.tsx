@@ -1,3 +1,4 @@
+import { translateRelationship } from '../../utils/localization.js';
 // ========================================================================
 // ParentsMasterModule Component
 // Dedicated Operational Master for Parents & Guardians
@@ -41,9 +42,11 @@ interface ParentsMasterModuleProps {
 }
 
 export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId }) => {
-  const { userContext, activeBranch } = useAuth();
+  const { hasAnyPermission } = usePermission();
+  const { userContext, activeBranch, isDemoMode } = useAuth();
+  const canLink = isDemoMode || hasAnyPermission(['users.update', 'parents.manage']);
   const { tabs, updateTabState } = useWorkspace();
-  const { hasPermission } = usePermission();
+
 
   const currentTab = tabs.find(t => t.id === tabId);
   const initialSearch = currentTab?.state.searchQuery || '';
@@ -84,7 +87,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
     is_emergency_contact: true,
   });
 
-  // Link Student Modal state
+  // Hubungkan siswa Modal state
   const [isLinkOpen, setIsLinkOpen] = useState(false);
   const [linkParent, setLinkParent] = useState<User | null>(null);
   const [linkStudentId, setLinkStudentId] = useState('');
@@ -236,12 +239,12 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
   };
 
   const handleUnlink = async (parentUserId: string, studentUserId: string) => {
-    if (!confirm('Are you sure you want to unlink this student from the parent?')) return;
+    if (!confirm('Putuskan hubungan siswa ini dengan orang tua atau wali?')) return;
     try {
       await api.delete(`/people/parents/${parentUserId}/students/${studentUserId}`);
       loadData();
     } catch (err: any) {
-      alert(err.message || 'Failed to unlink student');
+      alert(err.message || 'Gagal memutus hubungan dengan siswa');
     }
   };
 
@@ -273,7 +276,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
         </div>
 
         <div className="flex items-center space-x-3">
-          <Button
+          {canLink && <Button
             variant="outline"
             size="sm"
             onClick={() => {
@@ -285,9 +288,9 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
           >
             <Link className="w-4 h-4" />
             <span>Hubungkan Siswa</span>
-          </Button>
+          </Button>}
 
-          <Button
+          {(isDemoMode || hasAnyPermission(['users.create', 'parents.manage'])) && <Button
             variant="primary"
             size="sm"
             onClick={() => setIsAddOpen(true)}
@@ -295,7 +298,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Orang Tua / Wali</span>
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -453,20 +456,20 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                                     </span>
                                   )}
                                   <span className="text-slate-500 font-normal capitalize">
-                                    • {(c.relationship_type || '').toLowerCase()}
+                                    • {translateRelationship(c.relationship_type)}
                                   </span>
-                                  <button
+                                  {canLink && <button
                                     onClick={e => {
                                       e.stopPropagation();
                                       if (child.id) {
                                         handleUnlink(parent.id, child.id);
                                       }
                                     }}
-                                    title="Unlink student"
+                                    title="Putuskan hubungan dengan siswa"
                                     className="text-slate-400 hover:text-red-600 ml-1"
                                   >
                                     <Unlink className="w-2.5 h-2.5" />
-                                  </button>
+                                  </button>}
                                 </span>
                               );
                             })}
@@ -506,24 +509,24 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end space-x-1">
-                          <Button
+                          {canLink && <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => {
                               setLinkParent(parent);
                               setIsLinkOpen(true);
                             }}
-                            title="Link Student"
+                            title="Hubungkan siswa"
                             className="p-1 h-7 text-indigo-600 hover:bg-indigo-50"
                           >
                             <Link className="w-3.5 h-3.5" />
-                          </Button>
+                          </Button>}
 
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => setSelectedUserId(parent.id)}
-                            title="View Full Profile"
+                            title="Lihat profil lengkap"
                             className="p-1 h-7 text-slate-600 hover:bg-slate-100"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -613,7 +616,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
             </select>
           </div>
 
-          {/* Link Student Selection Section */}
+          {/* Hubungkan siswa Selection Section */}
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
             <div className="font-semibold text-slate-800 flex items-center space-x-1.5">
               <GraduationCap className="w-4 h-4 text-indigo-600" />
@@ -745,11 +748,11 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
         </form>
       </Modal>
 
-      {/* Quick Link Student Modal */}
+      {/* Quick Hubungkan siswa Modal */}
       <Modal
         isOpen={isLinkOpen}
         onClose={() => setIsLinkOpen(false)}
-        title={`Link Student to Parent: ${linkParent?.first_name || ''} ${linkParent?.last_name || ''}`}
+        title={`Hubungkan siswa to Parent: ${linkParent?.first_name || ''} ${linkParent?.last_name || ''}`}
       >
         <form onSubmit={handleQuickLink} className="space-y-4 text-xs">
           <div>

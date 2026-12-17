@@ -1,3 +1,4 @@
+import { formatIndonesianDate, translatePaymentMode } from '../../utils/localization.js';
 // ========================================================================
 // FeeDashboardModule
 // Executive Financial Overview, Real-Time Collection Analytics & Dues Breakdown
@@ -367,12 +368,12 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3 font-mono font-bold text-indigo-600">{p.payment_number}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      {p.student?.full_name || p.student?.first_name || 'Student'}
+                      {p.student?.full_name || p.student?.first_name || 'Siswa'}
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{p.payment_date}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatIndonesianDate(p.payment_date)}</td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
-                        {p.payment_mode}
+                        {translatePaymentMode(p.payment_mode)}
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-slate-500">

@@ -173,6 +173,29 @@ test('exam result publication requires publish grant and cannot target another b
  const payload={examId:mark.exam_id,academicSessionId:mark.academic_session_id,locationId:branch,classId:mark.class_id,sectionId:mark.section_id};
  assert.equal((await request('/exams/results/publish','POST',payload)).status,403);
  const permission=grant('exams.results.publish');
+ // The existing fixture has one mark for several enrollments. Publishing must fail closed.
+ const incomplete = await request('/exams/results/publish', 'POST', payload);
+ assert.equal(incomplete.status, 400);
+ assert.match(await incomplete.text(), /Nilai belum lengkap/);
+ const students = mem.findAll('student_academic_enrollments', e => e.school_id === user.school_id &&
+   e.location_id === branch && e.academic_session_id === mark.academic_session_id &&
+   e.class_id === mark.class_id && e.section_id === mark.section_id && e.enrollment_status === 'ENROLLED');
+ const save = (score: number | null) => request('/exams/marks/bulk', 'POST', {
+   exam_id: mark.exam_id, academic_session_id: mark.academic_session_id, location_id: branch,
+   class_id: mark.class_id, section_id: mark.section_id, subject_id: mark.subject_id,
+   marks: students.map((student, index) => ({ student_user_id: student.student_user_id,
+     attendance_status: 'PRESENT', obtained_marks: index ? 75 : score })),
+ });
+ assert.equal((await save(null)).status, 200);
+ const ledger = async () => (await (await request('/exams/results?' + new URLSearchParams(payload))).json() as any).data;
+ const draft = await ledger();
+ assert.equal(draft.pendingMarksCount, 1);
+ assert.equal(draft.failCount, 0);
+ assert.equal(draft.results.find((r: any) => r.result_status === 'WITHHELD').details[0].obtained_marks, null);
+ assert.equal((await request('/exams/results/publish','POST',payload)).status, 400);
+ assert.equal(mem.findAll('exam_results', r => r.exam_id === mark.exam_id && r.location_id === branch).length, 0);
+ assert.equal((await save(0)).status, 200);
+ assert.equal((await ledger()).failCount, 1);
  const published=await request('/exams/results/publish','POST',payload);assert.equal(published.status,200,await published.text());
  assert.equal((await request('/exams/results/publish','POST',{...payload,locationId:other})).status,403);
  mem.delete('role_permissions',permission.id);assert.equal((await request('/exams/results/publish','POST',payload)).status,403);

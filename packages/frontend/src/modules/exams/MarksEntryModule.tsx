@@ -19,6 +19,7 @@ import {
   CheckSquare,
   XCircle,
 } from 'lucide-react';
+import { usePermission } from '../../hooks/usePermission.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { api } from '../../api/client.js';
 import {
@@ -56,7 +57,10 @@ interface StudentMarksRow {
 }
 
 export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
-  const { activeBranch } = useAuth();
+  const { activeBranch, isDemoMode } = useAuth();
+  const { hasPermission } = usePermission();
+  const canSave = isDemoMode || hasPermission('exams.marks.bulk');
+  const rosterRequest = React.useRef(0);
 
   // Filters
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -106,6 +110,11 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
     loadMasters();
   }, []);
 
+  useEffect(() => {
+    const eligible = exams.filter(ex => ex.academic_session_id === selectedSessionId);
+    if (!eligible.some(ex => ex.id === selectedExamId)) setSelectedExamId(eligible[0]?.id || '');
+  }, [selectedSessionId, exams, selectedExamId]);
+
   // 2. Load Class-Sections for Academic Session
   useEffect(() => {
     if (!selectedSessionId) return;
@@ -122,7 +131,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
           if (cs.class) {
             classMap.set(cs.class.id, {
               ...cs.class,
-              display_name: (cs as any).display_name || (cs.class as any).display_label || (cs.class.name.toLowerCase().startsWith('class') ? cs.class.name : `Class ${cs.class.name}`),
+              display_name: (cs as any).display_name || (cs.class as any).display_label || (cs.class.name.toLowerCase().startsWith('class') ? cs.class.name : `Kelas ${cs.class.name}`),
             });
           }
         });
@@ -167,6 +176,9 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
   // 4. Load Subjects Configured for this Exam & Class
   useEffect(() => {
+    let stale = false;
+    setSelectedSubjectId('');
+    setSubjects([]);
     if (!selectedExamId || !selectedClassId || !selectedSessionId) {
       setSubjects([]);
       return;
@@ -175,12 +187,14 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
     const loadExamSubjects = async () => {
       try {
         const structs = await api.get<ExamStructure[]>('/exams/structures/list', {
+          locationId: activeBranch?.id,
           academicSessionId: selectedSessionId,
           examId: selectedExamId,
           classId: selectedClassId,
           sectionId: selectedSectionId || undefined,
         });
 
+        if (stale) return;
         if (structs && structs.length > 0) {
           const allSubs: SubjectItem[] = [];
           for (const st of structs) {
@@ -199,6 +213,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
         // Fallback to all subjects
         const fallback = await api.get<SubjectItem[]>('/academics/subjects');
+        if (stale) return;
         setSubjects(fallback || []);
         if (fallback && fallback.length > 0) {
           setSelectedSubjectId(fallback[0].id);
@@ -209,10 +224,14 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
     };
 
     loadExamSubjects();
-  }, [selectedExamId, selectedClassId, selectedSectionId, selectedSessionId]);
+    return () => { stale = true; };
+  }, [selectedExamId, selectedClassId, selectedSectionId, selectedSessionId, activeBranch?.id]);
 
   // 5. Load Marks Roster for Active Context
   const loadRoster = async () => {
+    const id = ++rosterRequest.current;
+    setRoster([]);
+    setLoading(false);
     if (!selectedExamId || !selectedSessionId || !selectedClassId || !selectedSubjectId) {
       setRoster([]);
       return;
@@ -232,9 +251,10 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
         subjectId: selectedSubjectId,
       });
 
+      if (id !== rosterRequest.current) return;
       if (res && res.roster) {
         setMaximumMarks(res.maximum_marks || 100);
-        setPassingMarks(res.passing_marks || 33);
+        setPassingMarks(res.passing_marks ?? 33);
         setRoster(
           res.roster.map((r: any) => ({
             ...r,
@@ -245,10 +265,11 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
         setRoster([]);
       }
     } catch (err: any) {
+      if (id !== rosterRequest.current) return;
       console.error('[MarksEntryModule] Error loading roster:', err);
       setErrorMessage(err.message || 'Failed to load enrolled roster.');
     } finally {
-      setLoading(false);
+      if (id === rosterRequest.current) setLoading(false);
     }
   };
 
@@ -285,7 +306,10 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
   const handleAttendanceChange = (idx: number, status: 'PRESENT' | 'ABSENT' | 'EXEMPT') => {
     const next = [...roster];
     next[idx].attendance_status = status;
-    if (status === 'ABSENT') {
+    if (status === 'PRESENT') {
+      next[idx].grade = '';
+      next[idx].is_pass = false;
+    } else if (status === 'ABSENT') {
       next[idx].obtained_marks = null;
       next[idx].grade = 'ABS';
       next[idx].is_pass = false;
@@ -305,19 +329,25 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
 
   // Bulk Save
   const handleSaveMarks = async () => {
+    if (!canSave || loading || saving) return;
     setSuccessMessage(null);
     setErrorMessage(null);
 
+    const saveSection = selectedSectionId || (sections.length === 1 ? sections[0].id : '');
+    if (!saveSection) {
+      setErrorMessage('Pilih satu rombel sebelum menyimpan nilai.');
+      return;
+    }
     // Validation
     for (const r of roster) {
       if (r.attendance_status === 'PRESENT' && r.obtained_marks !== '' && r.obtained_marks !== null) {
         const num = Number(r.obtained_marks);
         if (num < 0) {
-          setErrorMessage(`Marks for ${r.student_name} cannot be negative.`);
+          setErrorMessage(`Nilai ${r.student_name} tidak boleh negatif.`);
           return;
         }
         if (num > maximumMarks) {
-          setErrorMessage(`Marks for ${r.student_name} (${num}) exceed maximum marks (${maximumMarks}).`);
+          setErrorMessage(`Nilai ${r.student_name} (${num}) melebihi batas maksimum (${maximumMarks}).`);
           return;
         }
       }
@@ -330,7 +360,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
         academic_session_id: selectedSessionId,
         location_id: activeBranch?.id,
         class_id: selectedClassId,
-        section_id: selectedSectionId || (sections[0]?.id || ''),
+        section_id: saveSection,
         subject_id: selectedSubjectId,
         marks: roster.map((r) => ({
           student_user_id: r.student_user_id,
@@ -343,10 +373,10 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
       };
 
       await api.post('/exams/marks/bulk', payload);
-      setSuccessMessage(`Marks saved successfully for ${roster.length} students.`);
+      setSuccessMessage(`Data nilai ${roster.length} siswa berhasil disimpan.`);
       await loadRoster();
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to save marks.');
+      setErrorMessage(err.message || 'Gagal menyimpan nilai.');
     } finally {
       setSaving(false);
     }
@@ -378,7 +408,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
             Muat Ulang Siswa
           </Button>
 
-          <Button
+          {canSave ? <Button
             variant="primary"
             onClick={handleSaveMarks}
             loading={saving}
@@ -387,7 +417,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
           >
             <Save className="w-4 h-4" />
             Simpan Nilai
-          </Button>
+          </Button> : <span className="text-xs">Hanya baca</span>}
         </div>
       </div>
 
@@ -398,7 +428,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
           <select
             value={selectedSessionId}
-            onChange={(e) => setSelectedSessionId(e.target.value)}
+            onChange={(e) => { setSelectedClassId(''); setSelectedSectionId(''); setSelectedSessionId(e.target.value); }}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
             {sessions.map((s) => (
@@ -417,7 +447,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
             onChange={(e) => setSelectedExamId(e.target.value)}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
-            {exams.map((ex) => (
+            {exams.filter(ex => ex.academic_session_id === selectedSessionId).map((ex) => (
               <option key={ex.id} value={ex.id}>
                 {ex.exam_name} ({ex.exam_code})
               </option>
@@ -430,7 +460,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">Tingkat Kelas</label>
           <select
             value={selectedClassId}
-            onChange={(e) => setSelectedClassId(e.target.value)}
+            onChange={(e) => { setSelectedSectionId(''); setSelectedClassId(e.target.value); }}
             className="w-full text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800 font-medium focus:outline-hidden"
           >
             {classes.map((c) => (
@@ -564,6 +594,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
                       </td>
                       <td className="py-3 px-4">
                         <select
+                          disabled={!canSave}
                           value={row.attendance_status}
                           onChange={(e) => handleAttendanceChange(idx, e.target.value as any)}
                           className={`text-xs px-2 py-1 rounded border font-medium focus:outline-hidden ${
@@ -574,16 +605,16 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
                               : 'bg-white text-slate-700 border-slate-200'
                           }`}
                         >
-                          <option value="PRESENT">Present</option>
-                          <option value="ABSENT">Absent</option>
-                          <option value="EXEMPT">Exempt</option>
+                          <option value="PRESENT">Hadir</option>
+                          <option value="ABSENT">Tidak hadir</option>
+                          <option value="EXEMPT">Dikecualikan</option>
                         </select>
                       </td>
                       <td className="py-3 px-4">
                         <Input
                           type="number"
-                          disabled={isAbsent || isExempt}
-                          placeholder={isAbsent ? 'ABS' : isExempt ? 'EXM' : '0'}
+                          disabled={!canSave || isAbsent || isExempt}
+                          placeholder={isAbsent ? 'ABS' : isExempt ? 'EXM' : '—'}
                           value={row.obtained_marks === null ? '' : row.obtained_marks}
                           onChange={(e) => handleMarkChange(idx, e.target.value)}
                           className="h-8 text-xs font-bold w-28"
@@ -612,12 +643,12 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
                       </td>
                       <td className="py-3 px-4 text-center">
                         {isAbsent ? (
-                          <Badge variant="amber">ABSENT</Badge>
+                          <Badge variant="amber">Tidak hadir</Badge>
                         ) : isExempt ? (
-                          <Badge variant="purple">EXEMPT</Badge>
+                          <Badge variant="purple">Dikecualikan</Badge>
                         ) : hasMark ? (
                           <Badge variant={row.is_pass ? 'emerald' : 'rose'}>
-                            {row.is_pass ? 'PASS' : 'FAIL'}
+                            {row.is_pass ? 'Lulus' : 'Tidak lulus'}
                           </Badge>
                         ) : (
                           <span className="text-slate-300">—</span>
@@ -627,6 +658,7 @@ export const MarksEntryModule: React.FC<MarksEntryModuleProps> = () => {
                         <input
                           type="text"
                           placeholder="Catatan guru..."
+                          disabled={!canSave}
                           value={row.remarks}
                           onChange={(e) => handleRemarksChange(idx, e.target.value)}
                           className="w-full text-xs px-2 py-1 rounded border border-slate-200 bg-white focus:outline-hidden focus:border-brand-500"
