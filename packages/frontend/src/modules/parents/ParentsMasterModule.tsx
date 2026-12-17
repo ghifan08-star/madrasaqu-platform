@@ -394,7 +394,7 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               <tbody className="divide-y divide-slate-100">
                 {parents.map(parent => {
                   const hasLogin = parent.login_access?.has_login;
-                  const primaryLocation = parent.locations?.[0]?.location_name || 'All Locations';
+                  const primaryLocation = parent.locations?.[0]?.location_name || 'Semua Cabang';
                   const children = parent.children || [];
 
                   return (
@@ -644,8 +644,8 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
                   onChange={e => setParentForm({ ...parentForm, relationship_type: e.target.value })}
                   className="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
                 >
-                  <option value="FATHER">Father</option>
-                  <option value="MOTHER">Mother</option>
+                  <option value="FATHER">Ayah</option>
+                  <option value="MOTHER">Ibu</option>
                   <option value="GUARDIAN">Guardian</option>
                   <option value="OTHER">Other</option>
                 </select>
@@ -776,8 +776,8 @@ export const ParentsMasterModule: React.FC<ParentsMasterModuleProps> = ({ tabId 
               onChange={e => setLinkRelType(e.target.value)}
               className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
             >
-              <option value="FATHER">Father</option>
-              <option value="MOTHER">Mother</option>
+              <option value="FATHER">Ayah</option>
+              <option value="MOTHER">Ibu</option>
               <option value="GUARDIAN">Guardian</option>
               <option value="OTHER">Other</option>
             </select>

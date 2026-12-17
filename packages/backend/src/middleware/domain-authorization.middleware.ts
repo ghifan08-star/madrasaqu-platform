@@ -39,7 +39,8 @@ export function authorizeDomain(code: string | string[]) {
    if(domain==='communication' && id && !req.path.startsWith('/templates')) object=await accessControlRepository.getScopedRecord('communications',String(id),school);
    if(id && !(domain==='communication' && req.path.startsWith('/templates')) && (!object || (object.location_id ? !valid(object.location_id):!broad))){deny();return;}
    const isExamListRead=domain==='exams' && req.path==='/' && req.method==='GET';
-   if((scope === 'SELECTED_CLASSES' || scope === 'ASSIGNED_CLASSES') && !(domain==='attendance' && req.path==='/statuses') && !isExamListRead) {
+   const isTimetableHistoryRead=domain==='timetable' && req.path==='/history' && req.method==='GET';
+   if((scope === 'SELECTED_CLASSES' || scope === 'ASSIGNED_CLASSES') && !(domain==='attendance' && req.path==='/statuses') && !isExamListRead && !isTimetableHistoryRead) {
     const values = (camel:string,snake:string) => [req.query[camel],req.query[snake],req.body?.[camel],req.body?.[snake],object?.[snake]].filter(v=>v!==undefined && v!==null);
     const classes=values('classId','class_id'), sections=values('sectionId','section_id');
     if(!classes.length || classes.some(v=>typeof v!=='string') || new Set(classes).size!==1 || new Set(sections).size>1){deny();return;}

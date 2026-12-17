@@ -410,7 +410,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
             <div className="print:hidden mb-6 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                <span><strong>UNOFFICIAL DRAFT PREVIEW:</strong> Hasil ujian ini belum diterbitkan secara resmi.</span>
+                <span><strong>PRATINJAU DRAF (BELUM RESMI):</strong> Hasil ujian ini belum diterbitkan secara resmi.</span>
               </div>
               <Button
                 variant="outline"
@@ -418,7 +418,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
                 onClick={() => setShowDraftPreview(false)}
                 className="h-7 text-[11px] text-amber-800 border-amber-300"
               >
-                Hide Preview
+                Tutup Pratinjau
               </Button>
             </div>
           )}
@@ -426,14 +426,16 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
           {/* Institutional Header */}
           <div className="text-center border-b-2 border-slate-900 pb-6 mb-6">
             <h2 className="text-2xl font-black tracking-wide text-slate-900 uppercase">
-              {reportCard.school?.name || 'MAK Al-Hikmah'}
+              {reportCard.school?.name || 'Madrasaqu'}
             </h2>
             <p className="text-xs font-semibold text-slate-600 mt-1">
-              {reportCard.location?.name || 'Kampus Pusat Al-Hikmah'} • Kode Madrasah: {reportCard.school?.school_code || 'MAK'}
+              {reportCard.location?.name ? `${reportCard.location.name} • ` : ''}Kode Lembaga: {reportCard.school?.school_code || '—'}
             </p>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              {reportCard.school?.address || 'Jl. Raya Pesantren No. 12, Jagakarsa, Jakarta Selatan'} • Tel: {reportCard.school?.phone || '021-78891234'}
-            </p>
+            {(reportCard.school?.address || reportCard.school?.phone) && (
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {[reportCard.school?.address, reportCard.school?.phone ? `Tel: ${reportCard.school.phone}` : ''].filter(Boolean).join(' • ')}
+              </p>
+            )}
             <div className={`mt-4 inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
               isPublished ? 'bg-slate-900 text-white' : 'bg-amber-600 text-white'
             }`}>
@@ -453,7 +455,7 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
                 <span className="font-mono font-medium">{reportCard.student?.admission_number || '—'}</span>
               </p>
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Roll Number:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">No. Absen:</span>
                 <span className="font-mono font-bold">{reportCard.student?.roll_number || '—'}</span>
               </p>
             </div>
@@ -465,10 +467,13 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
               </p>
               <p className="text-slate-600">
                 <span className="font-semibold text-slate-900 w-28 inline-block">Kelas dan Rombel:</span>
-                <span className="font-medium">{reportCard.student?.class_name} — {reportCard.student?.section_name}</span>
+                <span className="font-medium">
+                  {reportCard.student?.class_name || '—'}
+                  {reportCard.student?.section_name && reportCard.student.section_name !== '—' ? ` — ${reportCard.student.section_name}` : ''}
+                </span>
               </p>
               <p className="text-slate-600">
-                <span className="font-semibold text-slate-900 w-28 inline-block">Examination:</span>
+                <span className="font-semibold text-slate-900 w-28 inline-block">Ujian:</span>
                 <span className="font-bold text-slate-900">{reportCard.exam?.name}</span>
               </p>
             </div>
@@ -581,7 +586,9 @@ export const ReportCardsModule: React.FC<ReportCardsModuleProps> = ({ tabId, onN
 
           {/* Footer stamp */}
           <div className="mt-8 pt-4 border-t border-slate-200 text-center text-[10px] text-slate-400">
-            Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: {formatIndonesianDate(new Date())}
+            {isPublished
+              ? `Diterbitkan resmi melalui Sistem Madrasaqu • Tanggal: ${formatIndonesianDate(new Date())}`
+              : `Pratinjau Draf (Belum Diterbitkan Resmi) • Dicetak pada: ${formatIndonesianDate(new Date())}`}
           </div>
         </div>
       )}

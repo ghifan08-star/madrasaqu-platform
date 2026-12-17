@@ -212,19 +212,19 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.academic_session_id) {
-      setFormError('Academic session is required');
+      setFormError('Tahun ajaran wajib dipilih');
       return;
     }
     if (!formData.class_id) {
-      setFormError('Class is required');
+      setFormError('Kelas wajib dipilih');
       return;
     }
     if (!formData.fee_head_id) {
-      setFormError('Fee head is required');
+      setFormError('Pos biaya wajib dipilih');
       return;
     }
     if (formData.amount <= 0) {
-      setFormError('Valid fee amount greater than zero is required');
+      setFormError('Nominal tarif biaya harus lebih besar dari nol');
       return;
     }
 
@@ -245,7 +245,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
       setIsModalOpen(false);
       loadStructures();
     } catch (err: any) {
-      setFormError(err.message || 'Failed to save fee structure');
+      setFormError(err.message || 'Gagal menyimpan struktur biaya');
     } finally {
       setSaving(false);
     }
@@ -263,7 +263,7 @@ export const FeeStructuresModule: React.FC<FeeStructuresModuleProps> = () => {
       await api.delete(`/fees/structures/${struct.id}`);
       loadStructures();
     } catch (err: any) {
-      alert(err.message || 'Failed to delete fee structure');
+      alert(err.message || 'Gagal menghapus struktur biaya');
     }
   };
 

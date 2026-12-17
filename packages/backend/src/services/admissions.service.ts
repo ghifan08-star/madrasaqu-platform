@@ -20,6 +20,15 @@ import {
   UserContext,
 } from '../types/index.js';
 
+function normalizeCanonicalGender(raw?: string | null): 'MALE' | 'FEMALE' | 'OTHER' | undefined {
+  if (!raw || typeof raw !== 'string') return undefined;
+  const v = raw.trim().toUpperCase();
+  if (v === 'MALE' || v === 'LAKI-LAKI' || v === 'LAKI_LAKI' || v === 'L') return 'MALE';
+  if (v === 'FEMALE' || v === 'PEREMPUAN' || v === 'P') return 'FEMALE';
+  if (v === 'OTHER' || v === 'LAINNYA') return 'OTHER';
+  return undefined;
+}
+
 export class AdmissionsService {
   // ======================================================================
   // 1. Lead Sources
@@ -287,6 +296,7 @@ export class AdmissionsService {
       const convertedApp = result?.application || (await admissionsRepository.getApplicationById(schoolId, applicationId));
       const studentId = result?.student?.id || convertedApp?.converted_student_id;
       if (convertedApp && studentId) {
+        await this.syncConvertedStudentGender(schoolId, applicationId, studentId, convertedApp.gender, userContext.user_id);
         await this.ensureGuardianLinkFromApplication(schoolId, convertedApp, studentId, userContext.user_id);
       }
       return result;
@@ -338,7 +348,7 @@ export class AdmissionsService {
         section_id: targetSectionId || undefined,
         section_name: targetSection?.name,
         date_of_birth: app.date_of_birth,
-        gender: (app.gender as any) || 'OTHER',
+        gender: normalizeCanonicalGender(app.gender) || 'OTHER',
         blood_group: app.blood_group as any,
         nationality: app.nationality,
         religion: app.religion,
@@ -496,6 +506,52 @@ export class AdmissionsService {
       notes: input.notes?.trim(),
       status: 'NEW',
     });
+  }
+
+  /**
+   * Synchronize canonical gender onto student_profiles after atomic conversion.
+   * Retries transient failures and logs audit trail so idempotent conversion retries heal safely.
+   */
+  private async syncConvertedStudentGender(
+    schoolId: string,
+    applicationId: string,
+    studentId: string,
+    rawGender: string | null | undefined,
+    actorId: string
+  ): Promise<void> {
+    const canonicalGender = normalizeCanonicalGender(rawGender);
+    if (!canonicalGender) return;
+
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const existing = await profileRepository.getStudentProfile(studentId);
+        if (existing?.gender === canonicalGender) return;
+        await profileRepository.updateStudentProfile(studentId, { gender: canonicalGender });
+        return;
+      } catch (err) {
+        lastError = err;
+        if (attempt < 3) {
+          await new Promise(resolve => setTimeout(resolve, attempt * 50));
+        }
+      }
+    }
+
+    await auditRepository.log({
+      school_id: schoolId,
+      user_id: actorId,
+      action: 'GENDER_SYNC_FAILED',
+      module: 'ADMISSIONS',
+      entity_name: 'student_profile',
+      record_id: studentId,
+      new_values: {
+        application_id: applicationId,
+        gender: canonicalGender,
+        error: lastError instanceof Error ? lastError.message : String(lastError),
+      },
+    }).catch(() => {});
+
+    throw new Error('Siswa berhasil dikonversi, tetapi sinkronisasi jenis kelamin gagal sementara. Silakan ulangi konversi untuk menyinkronkan ulang.');
   }
 }
 

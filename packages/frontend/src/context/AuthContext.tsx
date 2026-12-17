@@ -32,6 +32,20 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const LOCATION_READ_PERMISSIONS = new Set([
+  'locations.view',
+  'academics.view',
+  'attendance.students.read',
+  'exams.marks.read',
+  'fees.read',
+]);
+
+function canReadBranches(context: UserContext | null | undefined): boolean {
+  if (!context) return false;
+  if (context.is_super_admin) return true;
+  return (context.permissions || []).some(p => LOCATION_READ_PERMISSIONS.has(p.code));
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [userContext, setUserContext] = useState<UserContext | null>(null);
   const [branches, setBranches] = useState<Location[]>([]);
@@ -82,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserContext(context);
       setApiActiveBranchId(context.active_location_id || null);
 
-      if (context.school_id) {
+      if (context.school_id && canReadBranches(context)) {
         const branchList = await fetchBranches(context.school_id, true);
         if (branchList && context.active_location_id) {
           const matched = branchList.find(b => b.id === context.active_location_id);
@@ -90,6 +104,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } else if (branchList && branchList.length > 0) {
           setActiveBranch(branchList[0]);
         }
+      } else {
+        setBranches([]);
+        setActiveBranch(null);
       }
     } catch (err) {
       console.warn('Session refresh failed', err);
@@ -190,7 +207,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUserContext(res.context);
     setApiActiveBranchId(res.context.active_location_id || null);
 
-    if (res.context.school_id) {
+    if (res.context.school_id && canReadBranches(res.context)) {
       const branchList = await fetchBranches(res.context.school_id);
       if (branchList && res.context.active_location_id) {
         const matched = branchList.find(b => b.id === res.context.active_location_id);
@@ -198,6 +215,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else if (branchList && branchList.length > 0) {
         setActiveBranch(branchList[0]);
       }
+    } else {
+      setBranches([]);
+      setActiveBranch(null);
     }
   };
 

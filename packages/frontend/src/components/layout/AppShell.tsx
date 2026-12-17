@@ -263,8 +263,15 @@ export const AppShell: React.FC = () => {
       // People
       case 'admissions':
       case 'admissions_crm':
-      case 'admissions-crm':
-        return <AdmissionsModule tabId={tabId} />;
+      case 'admissions-crm': {
+        const canAccessAdmissions =
+          isDemoMode ||
+          hasPermission('users.create') ||
+          hasPermission('users.update') ||
+          hasPermission('academics.manage') ||
+          hasPermission('students.class_assign');
+        return canAccessAdmissions ? <AdmissionsModule tabId={tabId} /> : <DashboardModule />;
+      }
       case 'students':
         return <StudentsMasterModule tabId={tabId} />;
       case 'staff':

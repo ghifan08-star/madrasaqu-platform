@@ -223,10 +223,10 @@ export const DashboardModule: React.FC = () => {
       try {
         setLoading(true);
         const [usersRes, teacherStudentsRes, feesRes, paymentsRes] = await Promise.all([
-          api.get<any[]>('/users').catch(() => null),
+          hasPermission('users.view') ? api.get<any[]>('/users').catch(() => null) : Promise.resolve(null),
           isTeacherOnly ? api.get<any[]>('/people/students').catch(() => null) : Promise.resolve(null),
-          api.get<any>('/fees/dashboard').catch(() => null),
-          api.get<any[]>('/fees/receipts').catch(() => null),
+          hasPermission('fees.read') ? api.get<any>('/fees/dashboard').catch(() => null) : Promise.resolve(null),
+          hasPermission('fees.read') ? api.get<any[]>('/fees/receipts').catch(() => null) : Promise.resolve(null),
         ]);
         setUserDataAvailable(isDemoMode || Array.isArray(usersRes) || Array.isArray(teacherStudentsRes));
         setFinancialDataAvailable(isDemoMode || feesRes !== null);
@@ -1219,7 +1219,7 @@ export const DashboardModule: React.FC = () => {
               <div className="text-[10px] text-slate-400 dark:text-slate-500">Asesmen & rapor</div>
             </button>}
 
-            {(isDemoMode || hasPermission('users.view')) && <button
+            {(isDemoMode || hasPermission('users.create') || hasPermission('users.update') || hasPermission('academics.manage') || hasPermission('students.class_assign')) && <button
               type="button"
               onClick={() => openTab('admissions', 'PPDB & Calon Siswa', 'UserPlus')}
               className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-slate-800/60 transition-all text-left group"

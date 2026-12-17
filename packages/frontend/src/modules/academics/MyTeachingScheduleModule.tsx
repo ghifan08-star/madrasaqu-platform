@@ -161,7 +161,8 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
       return { totalAssigned: 0, totalTeachingSlots: 0, freeSlots: 0, daysCount: 0 };
     }
     const teachingPeriods = scheduleData.periods.filter((p) => !p.is_lunch);
-    const workingDaysCount = scheduleData.working_days.length;
+    const workingDays = scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const workingDaysCount = workingDays.length;
     const totalTeachingSlots = teachingPeriods.length * workingDaysCount;
     const totalAssigned = scheduleData.details.length;
     const freeSlots = Math.max(0, totalTeachingSlots - totalAssigned);
@@ -401,21 +402,21 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
             </div>
 
             {/* Authoritative Grid Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
+            <div className="timetable-print-area overflow-x-auto print:overflow-visible">
+              <table className="w-full border-collapse text-left print:table-fixed">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px]">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider print:text-[10px]">
+                    <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px] print:w-28 print:min-w-0 print:px-2 print:py-2">
                       Period & Timing
                     </th>
-                    {scheduleData.working_days.map((day) => {
+                    {(scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).map((day) => {
                       const dayLower = day.toLowerCase();
                       const isToday = dayLower === todayDayNameEn || dayLower === todayDayNameId;
                       const dayDisplay = DAY_TRANSLATIONS[dayLower] || day;
                       return (
                         <th
                           key={day}
-                          className={`py-3 px-4 border-r border-slate-200 min-w-[180px] text-center ${
+                          className={`py-3 px-4 border-r border-slate-200 min-w-[180px] text-center print:min-w-0 print:px-1.5 print:py-2 ${
                             isToday ? 'bg-blue-50/80 text-blue-900 font-extrabold border-b-2 border-b-blue-600' : ''
                           }`}
                         >
@@ -448,7 +449,7 @@ export const MyTeachingScheduleModule: React.FC<MyTeachingScheduleModuleProps> =
                             </span>
                           </td>
                           <td
-                            colSpan={scheduleData.working_days.length}
+                            colSpan={(scheduleData.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).length}
                             className="py-3 px-4 text-center text-xs font-bold text-amber-900 uppercase tracking-wider bg-amber-50/60"
                           >
                             <span className="inline-flex items-center gap-2">

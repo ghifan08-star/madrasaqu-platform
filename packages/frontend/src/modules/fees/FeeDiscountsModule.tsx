@@ -99,7 +99,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDemand) {
-      setFormError('Please select a fee invoice to apply concession on.');
+      setFormError('Pilih tagihan siswa terlebih dahulu untuk menerapkan keringanan.');
       return;
     }
     if (formData.amount <= 0) {
@@ -109,7 +109,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
 
     const outstanding = Math.max(0, selectedDemand.net_amount - selectedDemand.paid_amount);
     if (formData.amount > outstanding) {
-      setFormError(`Adjustment amount cannot exceed current outstanding balance (${format(outstanding)})`);
+      setFormError(`Nominal penyesuaian tidak boleh melebihi sisa tagihan (${format(outstanding)})`);
       return;
     }
 
@@ -132,7 +132,7 @@ export const FeeDiscountsModule: React.FC<FeeDiscountsModuleProps> = () => {
       setIsModalOpen(false);
       loadAdjustments();
     } catch (err: any) {
-      setFormError(err.message || 'Failed to apply adjustment');
+      setFormError(err.message || 'Gagal menerapkan penyesuaian biaya');
     } finally {
       setSubmitting(false);
     }

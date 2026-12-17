@@ -52,7 +52,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
       setLoading(true);
       // The financial overview can use the API's current-session default.
       // Loading the session selector is optional for finance-only staff.
-      const sessionsRes = hasPermission('academic_sessions.view')
+      const sessionsRes = (hasPermission('academic_sessions.view') || hasPermission('fees.read'))
         ? await api.get<AcademicSession[]>('/academics/sessions')
         : [];
       setSessions(sessionsRes || []);
@@ -107,7 +107,7 @@ export const FeeDashboardModule: React.FC<FeeDashboardModuleProps> = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {hasPermission('academic_sessions.view') && <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+          {(hasPermission('academic_sessions.view') || hasPermission('fees.read')) && <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <Calendar className="w-4 h-4 text-slate-400" />
             <span className="text-xs font-medium text-slate-600">Tahun Ajaran:</span>
             <select

@@ -6,9 +6,12 @@
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
-import { env } from '../config/env.js';
+import dotenv from 'dotenv';
 
 const currentDir = typeof __dirname !== 'undefined' ? __dirname : path.resolve(process.cwd(), 'src/db');
+if (!process.env.DATABASE_URL) {
+  dotenv.config({ path: path.resolve(currentDir, '../../.env') });
+}
 
 export interface MigrationResult {
   applied: string[];
@@ -17,7 +20,7 @@ export interface MigrationResult {
 }
 
 export async function runMigrations(dbUrl?: string): Promise<MigrationResult> {
-  const connectionString = dbUrl || env.DATABASE_URL;
+  const connectionString = dbUrl || process.env.DATABASE_URL;
 
   if (!connectionString || connectionString.includes('postgres.xxx')) {
     const msg = 'DATABASE_URL is not configured with a valid database connection string. Please update .env with your Supabase credentials.';
@@ -25,9 +28,16 @@ export async function runMigrations(dbUrl?: string): Promise<MigrationResult> {
     return { applied: [], skipped: [], error: msg };
   }
 
+  const isLocal = /localhost|127\.0\.0\.1/.test(new URL(connectionString).hostname);
+  const sslConfig = isLocal
+    ? false
+    : process.env.PGSSLMODE === 'verify-full' && process.env.PGSSLROOTCERT && fs.existsSync(process.env.PGSSLROOTCERT)
+      ? { rejectUnauthorized: true, ca: fs.readFileSync(process.env.PGSSLROOTCERT, 'utf8') }
+      : { rejectUnauthorized: false };
+
   const pool = new pg.Pool({
     connectionString,
-    ssl: (/localhost|127\.0\.0\.1/.test(new URL(connectionString).hostname)) ? false : { rejectUnauthorized: false },
+    ssl: sslConfig,
     connectionTimeoutMillis: 10000,
   });
 

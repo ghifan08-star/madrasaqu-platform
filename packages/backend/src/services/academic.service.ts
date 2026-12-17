@@ -706,14 +706,63 @@ export class AcademicService {
     },
     actorContext: UserContext
   ): Promise<StudentAcademicEnrollment[]> {
-    // Check location scope if actor is restricted
-    if (filters.locationId && !actorContext.is_super_admin) {
-      if (actorContext.permitted_location_ids.length > 0 && !actorContext.permitted_location_ids.includes(filters.locationId)) {
-        throw new Error(`Data Scope Violation: You do not have access to location [${filters.locationId}].`);
+    const effectiveFilters = { ...filters };
+    let allowedLocations: string[] | null = null;
+
+    if (!actorContext.is_super_admin) {
+      const matchedPerm =
+        actorContext.permissions.find(p => p.code === 'users.view') ||
+        actorContext.permissions.find(p => p.code === 'fees.read');
+      const scopeCode = matchedPerm?.scope_code;
+
+      if (scopeCode === 'ONE_LOCATION') {
+        if (!actorContext.active_location_id) {
+          throw new Error('Data Scope Violation: Active branch location is required.');
+        }
+        if (effectiveFilters.locationId && effectiveFilters.locationId !== actorContext.active_location_id) {
+          throw new Error(`Data Scope Violation: You do not have access to location [${effectiveFilters.locationId}].`);
+        }
+        effectiveFilters.locationId = actorContext.active_location_id;
+      } else if (scopeCode === 'SELECTED_LOCATIONS') {
+        if (effectiveFilters.locationId && !actorContext.permitted_location_ids.includes(effectiveFilters.locationId)) {
+          throw new Error(`Data Scope Violation: You do not have access to location [${effectiveFilters.locationId}].`);
+        }
+        allowedLocations = actorContext.permitted_location_ids;
+      } else if (
+        effectiveFilters.locationId &&
+        actorContext.permitted_location_ids.length > 0 &&
+        !actorContext.permitted_location_ids.includes(effectiveFilters.locationId)
+      ) {
+        throw new Error(`Data Scope Violation: You do not have access to location [${effectiveFilters.locationId}].`);
       }
     }
 
-    return academicRepository.findEnrollments(schoolId, filters);
+    let list = await academicRepository.findEnrollments(schoolId, effectiveFilters);
+    if (allowedLocations) {
+      list = list.filter(item => allowedLocations!.includes(item.location_id));
+    }
+
+    const canViewFullUser =
+      actorContext.is_super_admin || actorContext.permissions.some(p => p.code === 'users.view');
+    if (!canViewFullUser) {
+      list = list.map(item => ({
+        ...item,
+        student: item.student
+          ? ({
+              id: item.student.id,
+              first_name: item.student.first_name,
+              last_name: item.student.last_name,
+              full_name:
+                (item.student as any).full_name ||
+                [item.student.first_name, item.student.last_name].filter(Boolean).join(' '),
+              username: item.student.username,
+              status: item.student.status,
+            } as any)
+          : undefined,
+      }));
+    }
+
+    return list;
   }
 
   async assignStudentToClass(

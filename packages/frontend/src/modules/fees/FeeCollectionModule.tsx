@@ -34,6 +34,7 @@ import { Button } from '../../components/common/Button.js';
 import { Modal } from '../../components/common/Modal.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
+import { formatIndonesianDate, translateBillingPeriod, translatePaymentMode } from '../../utils/localization.js';
 
 interface FeeCollectionModuleProps {
   tabId?: string;
@@ -181,7 +182,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
     e.preventDefault();
     if (!selectedStudent) return;
     if (totalPaymentAmount <= 0) {
-      setErrorMessage('Please allocate an amount to at least one fee invoice.');
+      setErrorMessage('Alokasikan nominal pembayaran ke minimal satu tagihan SPP.');
       return;
     }
 
@@ -234,6 +235,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      <div className={isReceiptModalOpen ? 'print:hidden space-y-6' : 'space-y-6'}>
       {/* Header */}
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -393,8 +395,8 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                               {d.demand_number}
                             </td>
                             <td className="px-3 py-2.5">
-                              <p className="font-semibold text-slate-900">{d.fee_head?.name || 'Fee'}</p>
-                              <p className="text-[10px] text-slate-500">{d.billing_period}</p>
+                              <p className="font-semibold text-slate-900">{d.fee_head?.name || 'Biaya'}</p>
+                              <p className="text-[10px] text-slate-500">{translateBillingPeriod(d.billing_period)}</p>
                             </td>
                             <td className="px-3 py-2.5 text-right text-slate-700 font-medium">
                               {format(d.net_amount)}
@@ -522,16 +524,17 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
           </Card>
         </div>
       </div>
+      </div>
 
       {/* Success Voucher Modal */}
       <Modal
         isOpen={isReceiptModalOpen}
         onClose={() => setIsReceiptModalOpen(false)}
-        title="Fee Payment Voucher Generated"
+        title="Kuitansi Pembayaran Diterbitkan"
       >
         {completedReceipt && (
           <div className="space-y-4 text-xs">
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 flex items-center gap-3">
+            <div className="print:hidden p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 flex items-center gap-3">
               <CheckCircle className="w-6 h-6 text-emerald-600 flex-shrink-0" />
               <div>
                 <p className="font-bold text-sm">Pembayaran Berhasil!</p>
@@ -557,7 +560,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 </div>
                 <div>
                   <span className="text-slate-400">Tanggal:</span>
-                  <p className="font-bold text-slate-900">{completedReceipt.receipt_date}</p>
+                  <p className="font-bold text-slate-900">{formatIndonesianDate(completedReceipt.receipt_date)}</p>
                 </div>
                 <div>
                   <span className="text-slate-400">Siswa:</span>
@@ -584,7 +587,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 <div>
                   <span className="text-slate-400">Metode Pembayaran:</span>
                   <p className="font-bold text-slate-900">
-                    {completedReceipt.payment?.payment_mode || paymentMode}
+                    {translatePaymentMode(completedReceipt.payment?.payment_mode || paymentMode)}
                   </p>
                 </div>
               </div>
@@ -596,13 +599,25 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 </span>
               </div>
 
-              <div className="pt-6 flex justify-between text-[10px] text-slate-400 border-t border-slate-100">
-                <span>Authorized Signatory</span>
-                <span>System Generated Receipt</span>
+              <div className="pt-8 flex justify-between text-[10px] text-slate-600 border-t border-slate-100">
+                <div>
+                  <p className="mb-6 text-slate-500">Petugas / Kasir</p>
+                  <div className="w-36 border-b border-slate-300 mb-1"></div>
+                  <span className="font-semibold text-slate-800">
+                    {completedReceipt.collector
+                      ? [completedReceipt.collector.first_name, completedReceipt.collector.last_name].filter(Boolean).join(' ')
+                      : 'Bendahara / Kasir'}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <p className="mb-6 text-slate-500">Pengesahan Resmi</p>
+                  <div className="w-36 border-b border-slate-300 mb-1 ml-auto"></div>
+                  <span>Stempel & Tanda Tangan Lembaga</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2 print:hidden">
               <Button
                 variant="secondary"
                 onClick={() => window.print()}
@@ -612,7 +627,7 @@ export const FeeCollectionModule: React.FC<FeeCollectionModuleProps> = () => {
                 Cetak Bukti Pembayaran
               </Button>
               <Button onClick={() => setIsReceiptModalOpen(false)} className="text-xs">
-                Done
+                Selesai
               </Button>
             </div>
           </div>

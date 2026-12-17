@@ -111,11 +111,11 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      setFormError('Fee Head name is required');
+      setFormError('Nama pos biaya wajib diisi');
       return;
     }
     if (!formData.code.trim()) {
-      setFormError('Fee Head code is required');
+      setFormError('Kode pos biaya wajib diisi');
       return;
     }
 
@@ -130,7 +130,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
       setIsModalOpen(false);
       loadHeads();
     } catch (err: any) {
-      setFormError(err.message || 'Failed to save fee head');
+      setFormError(err.message || 'Gagal menyimpan pos biaya');
     } finally {
       setSaving(false);
     }
@@ -144,7 +144,7 @@ export const FeeHeadsModule: React.FC<FeeHeadsModuleProps> = () => {
       await api.delete(`/fees/heads/${head.id}`);
       loadHeads();
     } catch (err: any) {
-      alert(err.message || 'Failed to delete fee head');
+      alert(err.message || 'Gagal menghapus pos biaya');
     }
   };
 

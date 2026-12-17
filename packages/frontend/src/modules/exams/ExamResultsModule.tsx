@@ -255,7 +255,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
             <Award className="w-6 h-6 text-brand-600" />
-            Examination Results Ledger
+            Leger Hasil Ujian
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Rekap nilai, persentase berbobot, predikat, dan penerbitan hasil resmi.
@@ -283,7 +283,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             className="flex items-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Re-Calculate
+            Hitung Ulang
           </Button>
 
           <Button
@@ -294,7 +294,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             className="flex items-center gap-1.5 shadow-2xs"
           >
             <Send className="w-4 h-4" />
-            {isPublished ? 'Re-Publish Results' : 'Publish Results'}
+            {isPublished ? 'Terbitkan Ulang Hasil' : 'Terbitkan Hasil'}
           </Button>
         </div>
       </div>
@@ -311,7 +311,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
           >
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                {s.name} {s.status === 'ACTIVE' ? '(Aktif)' : ''}
               </option>
             ))}
           </select>
@@ -319,7 +319,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
 
         {/* Exam */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Examination</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Ujian</label>
           <select
             value={selectedExamId}
             onChange={(e) => setSelectedExamId(e.target.value)}
@@ -373,7 +373,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Name or Roll..."
+              placeholder="Nama atau No. Absen..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-brand-500 bg-slate-50"
@@ -397,7 +397,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
           <p className="text-lg font-bold text-rose-700">{failedStudents}</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
-          <span className="text-[11px] text-brand-600 font-medium">Pass Rate</span>
+          <span className="text-[11px] text-brand-600 font-medium">Tingkat Kelulusan</span>
           <p className="text-lg font-bold text-brand-800">{passRate}%</p>
         </div>
         <div className="text-center sm:text-left sm:border-l sm:border-slate-100 sm:pl-4">
@@ -493,7 +493,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
         <div className="flex items-center gap-2">
           <span className="text-slate-400">Ledger State:</span>
           <Badge variant={isPublished ? 'emerald' : 'amber'}>
-            {isPublished ? 'OFFICIALLY PUBLISHED' : 'DRAFT / PREVIEW'}
+            {isPublished ? 'DITERBITKAN RESMI' : 'DRAF / PRATINJAU'}
           </Badge>
         </div>
       </div>
@@ -546,7 +546,8 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({ onNavigate
                       <td className="py-3 px-4 font-medium text-slate-800">
                         {r.class?.display_name || r.class?.name || 'Class'}
                         <span className="block text-[10px] text-slate-400 font-normal">
-                          {r.section ? `Section ${r.section.name}` : 'Section A'}
+                          {r.class ? `${r.class.display_name || r.class.name} — ` : ''}
+                          {r.section ? `Rombel ${r.section.name}` : '—'}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center font-bold text-slate-900">

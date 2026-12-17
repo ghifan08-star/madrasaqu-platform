@@ -36,6 +36,8 @@ import { Badge } from '../../components/common/Badge.js';
 import { Button } from '../../components/common/Button.js';
 import { Input } from '../../components/common/Input.js';
 import { useCurrency } from '../../utils/currency.js';
+import { usePermission } from '../../hooks/usePermission.js';
+import { formatIndonesianDate, translateBillingPeriod, translateStatus } from '../../utils/localization.js';
 
 interface StudentFeeAssignmentModuleProps {
   tabId?: string;
@@ -44,6 +46,9 @@ interface StudentFeeAssignmentModuleProps {
 export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProps> = () => {
   const { symbol, format } = useCurrency();
   const { activeBranch } = useAuth();
+  const { hasPermission } = usePermission();
+  const canCreateDemands = hasPermission('fees.demands.create');
+  const canCancelDemands = hasPermission('fees.demands.cancel');
   const [, startTransition] = useTransition();
 
   // Masters
@@ -239,11 +244,11 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
 
   const handleGenerateDemands = async () => {
     if (selectedStudentUserIds.size === 0) {
-      setGenerationError('Please select at least one student to generate fee demands.');
+      setGenerationError('Pilih minimal satu siswa untuk menerbitkan tagihan SPP.');
       return;
     }
     if (structures.length === 0) {
-      setGenerationError('No active Fee Structures found for this Class. Please add fee structures first.');
+      setGenerationError('Belum ada struktur biaya aktif untuk kelas ini. Atur struktur biaya terlebih dahulu.');
       return;
     }
 
@@ -274,7 +279,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
       });
       setExistingDemands(refreshedDemands || []);
     } catch (err: any) {
-      setGenerationError(err.message || 'Failed to generate fee demands.');
+      setGenerationError(err.message || 'Gagal menerbitkan tagihan SPP.');
     } finally {
       setGenerating(false);
     }
@@ -295,7 +300,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
       });
       setExistingDemands(refreshedDemands || []);
     } catch (err: any) {
-      alert(err.message || 'Failed to cancel demand');
+      alert(err.message || 'Gagal membatalkan tagihan');
     }
   };
 
@@ -331,7 +336,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
             >
               {sessions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} {s.status === 'ACTIVE' ? '(Active)' : ''}
+                  {s.name} {s.status === 'ACTIVE' ? '(Aktif)' : ''}
                 </option>
               ))}
             </select>
@@ -372,7 +377,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Billing Period</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Periode Tagihan</label>
             <Input
               type="text"
               placeholder="contoh: April 2026"
@@ -396,7 +401,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
         {/* Applicable Structures Preview */}
         <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
           <span className="text-xs font-semibold text-slate-700 block mb-2">
-            Struktur Biaya yang Berlaku ({structures.length} heads):
+            Struktur Biaya yang Berlaku ({structures.length} pos biaya):
           </span>
           {structures.length === 0 ? (
             <p className="text-xs text-rose-600 flex items-center gap-1.5">
@@ -427,14 +432,14 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-slate-500" />
-              Pilih Siswa yang Ditempatkan ({selectedStudentUserIds.size} of {enrolledStudents.length} selected):
+              Pilih Siswa yang Ditempatkan ({selectedStudentUserIds.size} dari {enrolledStudents.length} dipilih):
             </span>
             <button
               type="button"
               onClick={handleToggleAllStudents}
               className="text-xs text-indigo-600 font-semibold hover:underline"
             >
-              {selectedStudentUserIds.size === enrolledStudents.length ? 'Deselect All' : 'Select All'}
+              {selectedStudentUserIds.size === enrolledStudents.length ? 'Batal Pilih Semua' : 'Pilih Semua'}
             </button>
           </div>
 
@@ -467,7 +472,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
                         {enr.student ? `${enr.student.first_name} ${enr.student.last_name || ''}`.trim() : (enr.student as any)?.full_name || 'Student'}
                       </p>
                       <p className="text-[10px] text-slate-500">
-                        Adm: {enr.admission_number} {enr.roll_number ? `| Roll: ${enr.roll_number}` : ''}
+                        NIS: {enr.admission_number} {enr.roll_number ? `| No. Absen: ${enr.roll_number}` : ''}
                       </p>
                     </div>
                   </div>
@@ -493,16 +498,18 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
         )}
 
         {/* Generate Action Button */}
-        <div className="flex justify-end pt-2">
-          <Button
-            onClick={handleGenerateDemands}
-            disabled={generating || structures.length === 0 || selectedStudentUserIds.size === 0}
-            className="flex items-center gap-2 text-xs px-5 py-2.5"
-          >
-            <Send className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
-            {generating ? 'Menerbitkan Tagihan...' : 'Terbitkan Tagihan SPP'}
-          </Button>
-        </div>
+        {canCreateDemands && (
+          <div className="flex justify-end pt-2">
+            <Button
+              onClick={handleGenerateDemands}
+              disabled={generating || structures.length === 0 || selectedStudentUserIds.size === 0}
+              className="flex items-center gap-2 text-xs px-5 py-2.5"
+            >
+              <Send className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
+              {generating ? 'Menerbitkan Tagihan...' : 'Terbitkan Tagihan SPP'}
+            </Button>
+          </div>
+        )}
       </Card>
 
       {/* Existing Demands Ledger */}
@@ -510,7 +517,7 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
         <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Issued Demands / Invoices ({existingDemands.length})
+              Daftar Tagihan Diterbitkan ({existingDemands.length})
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">Data tagihan biaya pendidikan siswa</p>
           </div>
@@ -520,17 +527,17 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-100/70 border-b border-slate-200 font-semibold text-slate-600 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Demand #</th>
+                <th className="px-4 py-3">No. Tagihan</th>
                 <th className="px-4 py-3">Nama Siswa</th>
-                <th className="px-4 py-3">Adm #</th>
+                <th className="px-4 py-3">NIS</th>
                 <th className="px-4 py-3">Jenis Biaya</th>
-                <th className="px-4 py-3">Period</th>
+                <th className="px-4 py-3">Periode</th>
                 <th className="px-4 py-3">Tanggal Jatuh Tempo</th>
                 <th className="px-4 py-3 text-right">Jumlah Bersih ({symbol})</th>
-                <th className="px-4 py-3 text-right">Paid ({symbol})</th>
-                <th className="px-4 py-3 text-right">Outstanding ({symbol})</th>
+                <th className="px-4 py-3 text-right">Terbayar ({symbol})</th>
+                <th className="px-4 py-3 text-right">Sisa Tagihan ({symbol})</th>
                 <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -557,8 +564,8 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-500">{d.admission_number || '—'}</td>
                       <td className="px-4 py-3 text-slate-800 font-medium">{d.fee_head?.name || 'Fee'}</td>
-                      <td className="px-4 py-3 text-slate-600">{d.billing_period}</td>
-                      <td className="px-4 py-3 text-slate-600">{d.due_date}</td>
+                      <td className="px-4 py-3 text-slate-600">{translateBillingPeriod(d.billing_period)}</td>
+                      <td className="px-4 py-3 text-slate-600">{formatIndonesianDate(d.due_date)}</td>
                       <td className="px-4 py-3 text-right font-semibold text-slate-900">
                         {format(d.net_amount)}
                       </td>
@@ -581,15 +588,15 @@ export const StudentFeeAssignmentModule: React.FC<StudentFeeAssignmentModuleProp
                           }
                           size="sm"
                         >
-                          {d.status}
+                          {translateStatus(d.status)}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {d.paid_amount === 0 && d.status !== 'CANCELLED' ? (
+                        {canCancelDemands && d.paid_amount === 0 && d.status !== 'CANCELLED' ? (
                           <button
                             onClick={() => handleCancelDemand(d)}
                             className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100"
-                            title="Cancel Invoice"
+                            title="Batalkan Tagihan"
                           >
                             <Ban className="w-3.5 h-3.5" />
                           </button>
