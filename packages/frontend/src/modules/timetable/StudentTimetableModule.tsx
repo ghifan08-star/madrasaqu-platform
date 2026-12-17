@@ -647,9 +647,10 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
         </div>
       )}
 
-      {/* Active Version Info Bar */}
+      {/* Active Version Info Bar + Timetable Grid (Landscape Print Area) */}
+      <div className={currentViewingMaster ? 'timetable-print-area space-y-4 print:space-y-2' : ''}>
       {currentViewingMaster ? (
-        <div className="bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4 print:p-2 print:border-slate-300">
           <div className="flex items-center gap-3">
             <span className="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md">
               {currentViewingMaster.timetable_id}
@@ -701,7 +702,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
 
       {/* The Dynamic Timetable Grid */}
       {currentViewingMaster && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden print:overflow-visible print:border-none print:shadow-none">
           {gridLoading && (
             <div className="p-4 bg-slate-50 border-b border-slate-200 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
               <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
@@ -709,15 +710,15 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
             </div>
           )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full border-collapse text-left print:table-fixed">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px]">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider print:text-[10px]">
+                  <th className="py-3 px-4 border-r border-slate-200 w-36 min-w-[140px] print:w-28 print:min-w-0 print:px-2 print:py-2">
                     Period & Timing
                   </th>
                   {(currentViewingMaster.working_days || ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).map((day) => (
-                    <th key={day} className="py-3 px-4 border-r border-slate-200 min-w-[170px] text-center">
+                    <th key={day} className="py-3 px-4 border-r border-slate-200 min-w-[170px] text-center print:min-w-0 print:px-1.5 print:py-2">
                       {day}
                     </th>
                   ))}
@@ -767,7 +768,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
                         return (
                           <td
                             key={`${day}-${period.period_no}`}
-                            className="py-2 px-2.5 border-r border-slate-200 align-top h-24 relative group"
+                            className="py-2 px-2.5 border-r border-slate-200 align-top h-24 relative group print:h-12 print:py-1 print:px-1.5"
                           >
                             {detail ? (
                               <div className="h-full rounded-lg bg-brand-50 border border-brand-200 p-2.5 flex flex-col justify-between hover:shadow-xs transition-shadow">
@@ -839,6 +840,7 @@ export const StudentTimetableModule: React.FC<StudentTimetableModuleProps> = ({ 
           </div>
         </div>
       )}
+      </div>
 
       {/* Assignment Modal */}
       {assignModalOpen && selectedCell && (

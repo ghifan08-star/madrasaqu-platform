@@ -270,6 +270,13 @@ dialog.workspace-palette::backdrop { overflow: hidden; overscroll-behavior: cont
   .workspace-shell[data-layout="desktop"] .workspace-sidebar { transition: none; }
 }
 @media print {
+  @page timetable-landscape {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  .timetable-print-area {
+    page: timetable-landscape;
+  }
   .workspace-shell,
   .workspace-shell > div {
     height: auto !important;
